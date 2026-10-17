@@ -1,0 +1,145 @@
+# HayattaSim — Oyun Kuralları
+
+Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[OD-x]** işaretli yerler henüz netleşmemiş kurallardır; uygulamada `open-decisions.md`'deki varsayılan değer kullanılır ve tüm sayısal değerler `packages/shared/src/game-config.ts` içinde tek yerde tutulur.
+
+## 1. Dil ve saat
+
+- Ürün dili Türkçe (varsayılan) ve İngilizce; anında geçiş, tercih cihazda ve hesapta kalıcı.
+- Ekranlarda sabit metin yok; tüm metinler i18n anahtarlarıyla, katalog içerikleri `tr`/`en` alanlarıyla.
+- Oyun saati her zaman `Europe/Istanbul`.
+
+## 2. Hesap, karakter, sezon
+
+- Kayıt: ad, soyad, e-posta. Bunlar **özeldir**, başka oyunculara asla gösterilmez.
+- Her hesabın sezon başına **bir aktif karakteri** vardır. Görünen oyuncu adı karakter adıdır.
+- Karakter adı aynı sezonda benzersizdir: Unicode NFKC normalizasyonu + büyük/küçük harf duyarsız karşılaştırma (Türkçe İ/ı kuralı için [OD-3]).
+- **Sezon** = İstanbul takviminde bir ay. Her **tam sunucu günü** karakteri **3 yıl** yaşlandırır (Doruk, 2026-10-17; önceki 2 yıl kuralının yerine).
+- Sezon sonunda sıfırlanan: karakter, özellikler, beceriler, kimlik puanları, meslek, aktif tasklar, harcanmamış puanlar.
+  Korunan: hesap, coin bakiyesi, arkadaşlıklar, sezon sıralama arşivi (ve mesaj geçmişi [OD-14]).
+
+## 3. Başlangıç puanları (oyun başında bir kez)
+
+- **Özellik havuzu:** 50 puan → Fiziksel / Zihinsel / Finansal arasında serbest dağıtılır.
+- **Kimlik havuzu:** 50 puan → Din / Takım / İdeoloji arasında serbest dağıtılır; her alandaki puan o alanın 3 kurgusal seçeneğine paylaştırılır.
+- Sonrasında bu puanlar oyun içinde ayrı ayrı kazanılır ve harcanır. Başlangıç puanlarının beceri ağacı maliyetleriyle ilişkisi [OD-5].
+
+## 4. Kimlik seçenekleri
+
+| Alan | Seçenek 1 | Seçenek 2 | Seçenek 3 |
+|---|---|---|---|
+| Din | Mesopotamian Root / Mezopotamya Kökü | Anunnaki Path / Anunnaki Yolu | Solar Mysticism / Güneş Gizenciliği |
+| İdeoloji (film temalı) | Romantic Drama Enthusiasts / Romantik Dram Tutkunları [OD-17] | Sci-Fi & Cyberpunk Legion / Bilimkurgu & Distopya Yandaşları | Horror & Thriller Syndicate / Korku & Gerilim Sendikası |
+| Takım | Galaktik İdman Yurdu | Anadolu Demirspor | Metropol United |
+
+- Kimlik becerisi açarken harcanan puanlar oyuncunun seçtiği oranda 3 seçeneğe paylaştırılır.
+- **Mensubiyet** = o alanda en yüksek puanlı seçenek. Eşitlik durumu [OD-6].
+
+## 5. Yaşam dönemleri
+
+"Kişisel gün" = karakter oluşturulduktan sonra tamamlanan tam sunucu günü (1. kişisel gün oluşturma günüdür, [OD-1]).
+
+| Dönem | Kişisel gün | Yaş (0'dan başlar, günde +3) | Bonus |
+|---|---|---|---|
+| Çocukluk | 1–10 | 0–29 | Tüm tasklar %10 daha hızlı |
+| Yetişkinlik | 11–20 | 30–59 | Başarılı task ödülleri %50 artar |
+| Yaşlılık | 21+ | 60–90+ | Task kayıpları %50 azalır |
+
+- Yetişkinliğe geçerken oyuncudan **meslek seçmesi istenir** (Beyaz Yaka / İşçi / Sanatçı).
+- Çocuklukta tasklar yalnızca kendi özelliğinin puanını verir (bkz. §8).
+
+Dönem, yaş, bonus ve kalan süre ana ekranın üstünde sabit bir bilgi şeridinde sürekli gösterilir.
+Ay ortasında katılan oyuncu daha kısa yaşar ve Yaşlılığa ulaşamayabilir [OD-2].
+
+## 6. Beceri ağaçları
+
+Seviye maliyeti: **S1 = 10, S2 = 100, S3 = 200, S4 = 250** puan. Seviyeler sırayla açılır.
+
+| Özellik | Dal | S1 | S2 | S3 |
+|---|---|---|---|---|
+| Fiziksel | GÜÇ | Kaslı | Kondisyon Yüklenmesi | Taş Gibi |
+| Fiziksel | SAĞLIK | Dengeli Beslenme | Hızlı Rehabilitasyon | Hasta Olmaz |
+| Fiziksel | KARİZMA | Yakışıklı & Güzel | Etkileyici | Baştan Çıkartıcı |
+| Zihinsel | EĞİTMEN | Kitap Kurdu | Kütüphaneci | Öğretmen |
+| Zihinsel | ZEKA | Yaratıcılık | Odaklanma | Hızlı Öğrenme |
+| Zihinsel | AKADEMİK | İnek Öğrenci | Problem Çözme | Profesör |
+| Finansal | EKONOMİ | Bütçe Oluşturma | Finansal Okuryazarlık | Kriz Yönetimi |
+| Finansal | YATIRIM | Piyasayı Okumak | Girişim | StartUp |
+| Finansal | TİCARET | Tasarruf | Pazarlık | Risk Sever |
+
+| Kimlik (tek dal) | S1 (10) | S2 (100) | S3 (200) | S4 (250) |
+|---|---|---|---|---|
+| Din | İnanç | İbadet | Mistik | Avatar |
+| Takım (Fanatizm) | Acemi | Amigo | Takım Kaptanı | Klüp İkonu |
+| İdeoloji (Fikir) | Manifesto | Radikal | Doktrin Ustası | Supreme Leader |
+
+Her beceri seviyesinin oyun etkisi (ör. başarı olasılığına +x) [OD-7].
+
+## 7. Meslekler (Yetişkinliğe geçerken seçilir)
+
+| Meslek | Task bonusu | Mutluluk çarpanı |
+|---|---|---|
+| Beyaz Yaka | Başarılı **normal** task ödülü +%50 | Finansal × 1,2 |
+| Sanatçı | **Normal** tasklar %10 hızlı | Zihinsel × 1,2 |
+| İşçi | **Normal** task kayıpları −%50 | Fiziksel × 1,2 |
+
+"Normal task" = grup taskı olmayan task. Meslek değiştirilebilir mi [OD-8].
+
+**Bonuslar toplanır** (Doruk): iki tane +%50 ödül bonusu → ödül ×2 (ör. 10 puan → 20). Hız bonusları da toplanır: Çocukluk %10 + Sanatçı %10 → süre %20 kısalır (pratikte çakışmaz, çünkü meslek yetişkinlikte seçilir).
+
+## 8. Tasklar
+
+- 6 kategori: Fiziksel, Zihinsel, Finansal, Dini, Fanatizm, İdeolojik.
+- 3 zorluk:
+
+| Zorluk | Süre | Temel başarı olasılığı |
+|---|---|---|
+| Kolay | 4 saat | %45 |
+| Orta | 8 saat | %30 |
+| Zor | 12 saat | %15 |
+
+- Oyuncu kategori + zorluk seçer → sunucu uygun şablonlardan **3 rastgele aday** sunar → oyuncu birini başlatır.
+- Süre gerçek zamanlıdır; bitişte sonuç sunucuda belirlenir (zar sunucuda, sonuç kaydedilir).
+- Task başlıkları **günlük hayattan olaylar** gibidir ve çeşitlidir (ör. Fiziksel: emeklemek, spor yapmak; Zihinsel: kitap okumak, düşüncelere dalmak; Finansal: tasarruf yapmak, yatırım yapmak).
+- **Her task şablonunun kendi ödül paketi vardır** (Doruk):
+  - **Çocukluk taskları** yalnızca kendi özelliğinin puanını verir. Örnek: *Emeklemek* (Kolay) +4 Fiziksel, *Evde dolaşmak* (Orta) +8 Fiziksel, *Dışarıda koşmak* (Zor) +12 Fiziksel.
+  - **Çocukluk sonrası tasklar** karışık ödül verebilir. Örnek: *Aynı dinden arkadaşlarınla spor yapmak* (Kolay) +4 Fiziksel, +4 Din, +2 Mutluluk.
+  - Mutluluk her taskta yoktur; yalnızca bazı tasklar ekstra mutluluk verir.
+  - **Başarısızlıkta** task, ödül verdiği alanlarda **eksi** etki yapar (ör. mutluluk ve Fiziksel puan düşer). Miktarı [OD-10].
+- Aktif task slotu: **3**. Coin ile 4. ve 5. slot açılabilir, çok pahalıdır (ör. 1000 coin) [OD-11].
+- Hız bonusları süreyi kısaltır (Çocukluk %10, Sanatçı %10). Coin ile süre kısaltma da var [OD-12].
+
+## 9. Eventler
+
+- **Ortak günlük event:** her sunucu günü 00:00'da tüm sunucu için tek event. Katalog 100: 45 küçük, 45 orta, 10 büyük. Seçim ağırlığı ve etkisi [OD-13].
+- **Kişisel seçimli event:** günde bir kez, yaş dönemine ve mesleğe uygun eventlerden. Başarı olasılığı %50'den başlar, beceri/özelliklerle artar, üst sınır %100.
+
+## 10. Sosyal
+
+- **Arkadaşlık:** istek / kabul / ret / silme. **Uyum yüzdesi** iki karakterin kimlik ve özellik dağılımlarından hesaplanır [OD-15].
+- **Grup taskları:** en fazla 4 kişi (arkadaşlar arasında), 24 şablonluk ayrı katalog.
+- **Takas** (Doruk): iki arkadaş harcanmamış puanlarını **karşılıklı** ve **farklı türden** takas eder; her oyuncu **günde en fazla 1** takas yapar. Her iki tarafa ulaşan miktardan %25 vergi (yukarı yuvarlanır) kesilir. Örnek: A 10 Fiziksel, B 10 İdeoloji verir → A 7 İdeoloji, B 7 Fiziksel alır. Bu hesap takas sayfasında oyunculara not olarak gösterilir.
+- **Mesajlaşma:** bire bir ve grup; engelleme ve şikâyet; uygulama içi bildirimler.
+
+## 11. Coin ve görevler
+
+- Günlük ve haftalık görevler coin verir. Coin **gerçek parayla satın alınamaz**.
+- Coin harcama yerleri: ek task slotu, task süresi kısaltma. Fiyatlar [OD-12].
+
+## 12. Profil puanı ve sıralama
+
+- Profil puanı **mutluluk formülüyle** hesaplanır (Doruk, 2026-10-17):
+
+  ```
+  Mutluluk = Mutluluk Sayısı + Özellik Puanı + Kimlik Puanı
+
+  Mutluluk Sayısı = ortak eventlerden + seçimli eventlerden + tasklardan kazanılan mutluluk toplamı
+  Özellik Puanı   = Fiziksel × kF + Zihinsel × kZ + Finansal × kFin
+                    (mesleğin alanı için k = 1,2; diğerleri 1)
+  Kimlik Puanı    = Din + İdeoloji + Takım puanları (sezon sonundaki değerler)
+  ```
+
+  - Her event ve task şablonunun kataloğunda kendi **mutluluk** değeri olur (başarıda artı, başarısızlıkta eksi olabilir).
+  - Meslek seçilmemişse tüm k değerleri 1'dir.
+  - Haftalık snapshot'larda Kimlik Puanı o anki değerlerle hesaplanır; sezon finali snapshot'ında sezon sonundaki değerler kullanılır [OD-4].
+- Canlı sıralama sezon içinde güncellenir.
+- **Resmî Leaderboard Snapshot:** her pazartesi 00:00 `Europe/Istanbul` anında alınır ve değiştirilemez şekilde arşivlenir. Sezon sonunda ayrıca son snapshot alınır [OD-18].
