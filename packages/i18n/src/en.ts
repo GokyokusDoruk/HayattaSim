@@ -181,10 +181,14 @@ export const en: Messages = {
     start: {
       title: "Your starting points",
       intro:
-        "You have {{total}} points. First you can unlock S1 skills in Physical, Mental and Financial ({{cost}} points each). The rest goes to the attribute you choose.",
+        "You have {{total}} points. Split them however you like between Physical, Mental and Financial. The total must be exactly {{total}}.",
+      invalid: "Enter a whole number (0 is fine).",
       remaining: "Points left: {{amount}}",
-      leftover: "Where should the remaining {{amount}} points go?",
-      submit: "Start",
+      submit: "Split points",
+      reviewTitle: "Look over your skills",
+      review:
+        "Your points are ready. Take your time: look over the skills, unlock some now or save them for later. Start the game when you're ready.",
+      begin: "Start the game",
     },
     errors: {
       INSUFFICIENT_POINTS: "You don't have enough points.",
@@ -193,7 +197,8 @@ export const en: Messages = {
       SKILL_ALREADY_UNLOCKED: "This skill is already unlocked.",
       SKILL_ALREADY_UPGRADED: "This skill is already upgraded.",
       START_ALREADY_DONE: "Your starting points were already handed out.",
-      START_OVER_BUDGET: "The skills you picked cost more than your points.",
+      START_INVALID_SPLIT:
+        "The points you split across the three areas must add up to exactly 2000.",
       UNKNOWN_GROUP: "This group couldn't be found.",
       NETWORK: "Couldn't reach the server. Check your connection and try again.",
       UNKNOWN: "Something went wrong, try again.",

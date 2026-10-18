@@ -1,15 +1,13 @@
 import { Body, Controller, Get, HttpCode, Inject, Post, UseGuards } from "@nestjs/common";
-import { ATTRIBUTE_CATEGORIES, SKILL_BRANCHES } from "@hayattasim/shared";
+import { SKILL_BRANCHES } from "@hayattasim/shared";
 import { z } from "zod";
 import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
 import { type PointsOverview, SkillsService } from "./skills.service.js";
 
 const branch = z.enum(SKILL_BRANCHES);
-const startSchema = z.object({
-  skills: z.array(branch),
-  leftover: z.enum(ATTRIBUTE_CATEGORIES),
-});
+const points = z.number().int().nonnegative();
+const startSchema = z.object({ physical: points, mental: points, financial: points });
 const unlockSchema = z.object({ branch });
 const upgradeSchema = z.object({
   branch,
@@ -38,8 +36,7 @@ export class SkillsController {
   @Post("start")
   @HttpCode(200)
   start(@CurrentAccountId() accountId: string, @Body() body: unknown): Promise<PointsOverview> {
-    const { skills, leftover } = parseBody(startSchema, body);
-    return this.skills.claimStart(accountId, skills, leftover);
+    return this.skills.claimStart(accountId, parseBody(startSchema, body));
   }
 
   @Post("unlock")

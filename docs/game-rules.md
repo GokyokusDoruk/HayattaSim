@@ -34,7 +34,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - **Gruba yatırmak:** her alanın 3 grubu vardır (3 din, 3 takım, 3 ideoloji). Oyuncu elindeki puanı gruplara istediği oranda dağıtır. Örnek: 1000 Din puanının 750'si 1. dine, 250'si 2. dine. Yatırılan puan cepten çıkar ve geri alınmaz. Yatırım başarı şansını etkilemez.
 
 **Başlangıç (bir kez):**
-- **2000 özellik puanı:** ilk anda yalnızca Fiziksel / Zihinsel / Finansal beceri açmak için kullanılır (ör. Güç S1 + Sağlık S1 = 800). Artan puanlar oyuncunun seçtiği özellik puanına dönüşür (ör. kalan 1200 → Fiziksel puan).
+- **2000 özellik puanı:** oyuncu karakteri oluşturunca 2000 puanı Fiziksel / Zihinsel / Finansal puanlarına dilediği gibi böler; toplam tam 2000 olmalı (ör. 1200 Fiziksel + 800 Zihinsel + 0 Finansal). Sonra oyun başlamadan becerileri inceleyebilir ve isterse bu puanlarla beceri açar (ör. Güç S1 = 400 → Fiziksel 800 kalır), istemezse puanı saklar. Hazır olunca "Oyuna başla" der (Doruk).
 - **Başlangıçta kimlik puanı verilmez** (Doruk). Kimlik puanları yalnızca yetişkinlikten itibaren tasklardan kazanılır.
 
 ## 4. Kimlik seçenekleri ve mensubiyet
@@ -69,7 +69,7 @@ Sezonun herhangi bir gününde karakter açılabilir; geç katılan daha kısa y
 
 ## 6. Beceri ağaçları (Doruk, 2026-10-18)
 
-Maliyet: **S1 = 400, S2 = 4000, S3 = 8000, S4 = 10000** puan (Doruk: 4 katı, ×10 ölçek). Her dal kendi yolunda sırayla açılır: Güç S1'i açan Güç S2'ye geçebilir; dilerse önce Sağlık S1 veya Karizma S1'i açabilir. Dallar birbirinden bağımsızdır. Beceriler unvan değildir, oyuncuya kalıcı (sezonluk) bir etki verir.
+Maliyet: **S1 = 400, S2 = 4000, S3 = 8000, S4 = 10000** puan (Doruk: 4 katı, ×10 ölçek). Her dal kendi yolunda sırayla açılır: Güç S1'i açan Güç S2'ye geçebilir; dilerse önce Sağlık S1 veya Karizma S1'i açabilir. Dallar birbirinden bağımsızdır; bir dalın S2'si ancak o dalın S1'i açıkken açılır (S3 için S2, S4 için S3). Beceriler unvan değildir, oyuncuya kalıcı (sezonluk) bir etki verir.
 
 Her seviye kendi kategorisinde **+%5 başarı şansı** verir; S2 ve sonrası buna ek bir etki ekler. "Tüm tasklar" etkileri her kategoride geçerlidir.
 
@@ -98,7 +98,7 @@ Her seviye kendi kategorisinde **+%5 başarı şansı** verir; S2 ve sonrası bu
 | Kategoriye özel kazanç / kayıp | %25 | %40 |
 | Kategori süresi ve "tüm tasklar" etkileri | %10 | %15 |
 
-Geliştirme maliyeti: S1+ 2000, S2+ 6000, S3+ 10000, S4+ 12000. Geliştirmelerin adları içerik görevinde yazılacak (Daha Kaslı gibi).
+Geliştirme maliyeti: S1+ 2000, S2+ 6000, S3+ 10000, S4+ 12000. Açılmış her seviye istenen zaman geliştirilebilir; sıra şartı yok (Doruk). Geliştirmelerin adları içerik görevinde yazılacak (Daha Kaslı gibi).
 
 **Birleşme:** kazanç, süre ve başarı bonusları toplanır (dönem, meslek, beceri). Başarı şansı en fazla **%100**'dür (%100 = kesin başarı). Başarısızlıkta **her zaman bir miktar kayıp olur**: kayıp azaltmaları toplanmaz, **çarpılır** (Doruk). Örnek: %50 ve %50 azaltma → kayıp %25'e iner. Kayıp sonucu yukarı yuvarlanır, en az 1'dir.
 

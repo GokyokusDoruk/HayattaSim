@@ -30,10 +30,9 @@ export interface PointsOverview {
 export const fetchPoints = (client: AuthClient) =>
   client.request<PointsOverview>("GET", "/skills/me");
 
-export const claimStartingPoints = (
-  client: AuthClient,
-  input: { skills: SkillBranch[]; leftover: AttributeCategory },
-) => client.request<PointsOverview>("POST", "/skills/start", input);
+/** Başlangıç 2000 puanının Fiziksel / Zihinsel / Finansal dağılımı. */
+export const claimStartingPoints = (client: AuthClient, split: Record<AttributeCategory, number>) =>
+  client.request<PointsOverview>("POST", "/skills/start", split);
 
 export const unlockSkill = (client: AuthClient, branch: SkillBranch) =>
   client.request<PointsOverview>("POST", "/skills/unlock", { branch });
@@ -52,7 +51,7 @@ const KNOWN_ERRORS = [
   "SKILL_ALREADY_UNLOCKED",
   "SKILL_ALREADY_UPGRADED",
   "START_ALREADY_DONE",
-  "START_OVER_BUDGET",
+  "START_INVALID_SPLIT",
   "UNKNOWN_GROUP",
   "NETWORK",
 ] as const;

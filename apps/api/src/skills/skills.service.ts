@@ -6,12 +6,13 @@ import {
   type OwnedSkill,
   planStartingPoints,
   PointRuleViolation,
+  type StartingSplit,
   skillUnlockCost,
   skillUpgradeCost,
   skillWallet,
 } from "@hayattasim/game-engine";
 import {
-  type AttributeCategory,
+  ATTRIBUTE_CATEGORIES,
   IDENTITY_CATEGORIES,
   type IdentityCategory,
   type SkillBranch,
@@ -117,39 +118,27 @@ export class SkillsService {
   }
 
   /**
-   * Başlangıç 2000 puanını bir kez dağıtır: seçilen dallarda S1 açılır, artan puan seçilen
-   * özellik puanına geçer.
+   * Başlangıç 2000 puanını bir kez dağıtır: oyuncu Fiziksel / Zihinsel / Finansal arasında dilediği
+   * gibi böler (Doruk). Beceriler sonra bu puanlarla açılır.
    */
-  async claimStart(
-    accountId: string,
-    skills: SkillBranch[],
-    leftover: AttributeCategory,
-  ): Promise<PointsOverview> {
+  async claimStart(accountId: string, split: StartingSplit): Promise<PointsOverview> {
     const character = await this.character(accountId);
-    const plan = rule(() => planStartingPoints(skills, leftover));
-    const now = this.clock.now();
+    const plan = rule(() => planStartingPoints(split));
     await this.db.$transaction(async (tx) => {
       const { count } = await tx.character.updateMany({
         where: { id: character.id, startingPointsAt: null },
-        data: { startingPointsAt: now },
+        data: { startingPointsAt: this.clock.now() },
       });
       if (count === 0) throw conflict("START_ALREADY_DONE");
-      await tx.skillUnlock.createMany({
-        data: plan.skills.map((branch) => ({
-          characterId: character.id,
-          branch,
-          level: 1,
-          unlockedAt: now,
-        })),
-      });
-      if (plan.leftover.amount > 0) {
+      for (const kind of ATTRIBUTE_CATEGORIES) {
+        if (plan[kind] === 0) continue;
         await credit(
           tx,
           character.id,
-          plan.leftover.kind,
-          plan.leftover.amount,
+          kind,
+          plan[kind],
           "starting",
-          `starting:${character.id}`,
+          `starting:${character.id}:${kind}`,
         );
       }
     });

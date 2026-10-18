@@ -7,7 +7,6 @@ import {
   skillUnlockCost,
   skillUpgradeCost,
   skillWallet,
-  STARTING_SKILL_BRANCHES,
 } from "./points.js";
 import type { OwnedSkill } from "./skills.js";
 
@@ -64,29 +63,25 @@ describe("beceri maliyeti ve sırası (game-rules §6)", () => {
   });
 });
 
-describe("başlangıç 2000 puanı (game-rules §3)", () => {
-  it("Güç S1 + Sağlık S1 = 800, kalan 1200 seçilen özelliğe", () => {
-    expect(planStartingPoints(["strength", "health"], "physical")).toEqual({
-      skills: ["strength", "health"],
-      leftover: { kind: "physical", amount: 1200 },
+describe("başlangıç 2000 puanı (Doruk)", () => {
+  it("üç özellik puanına dilediği gibi bölünür", () => {
+    expect(planStartingPoints({ physical: 1200, mental: 800, financial: 0 })).toEqual({
+      physical: 1200,
+      mental: 800,
+      financial: 0,
     });
+    expect(planStartingPoints({ physical: 0, mental: 0, financial: 2000 }).financial).toBe(2000);
   });
 
-  it("hiç beceri açılmazsa 2000'in hepsi özellik puanı olur; en fazla 5 beceri açılır", () => {
-    expect(planStartingPoints([], "mental").leftover).toEqual({ kind: "mental", amount: 2000 });
-    const five = ["strength", "health", "charisma", "educator", "economy"] as const;
-    expect(planStartingPoints(five, "financial").leftover.amount).toBe(0);
-    expect(code(() => planStartingPoints([...five, "trade"], "financial"))).toBe(
-      "START_OVER_BUDGET",
-    );
-  });
-
-  it("yalnızca Fiziksel / Zihinsel / Finansal dalları, her biri bir kez", () => {
-    expect(STARTING_SKILL_BRANCHES).toHaveLength(9);
-    expect(code(() => planStartingPoints(["faith"], "physical"))).toBe("START_SKILL_NOT_ALLOWED");
-    expect(code(() => planStartingPoints(["strength", "strength"], "physical"))).toBe(
-      "START_DUPLICATE_SKILL",
-    );
+  it("toplam tam 2000 olmalı; eksi ya da küsuratlı miktar olmaz", () => {
+    for (const split of [
+      { physical: 1000, mental: 500, financial: 0 },
+      { physical: 1500, mental: 600, financial: 0 },
+      { physical: 2100, mental: -100, financial: 0 },
+      { physical: 1000.5, mental: 999.5, financial: 0 },
+    ]) {
+      expect(code(() => planStartingPoints(split))).toBe("START_INVALID_SPLIT");
+    }
   });
 });
 
