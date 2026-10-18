@@ -181,10 +181,14 @@ export const tr = {
     start: {
       title: "Başlangıç puanların",
       intro:
-        "{{total}} puanın var. Önce Fiziksel, Zihinsel ve Finansal becerilerden S1 açabilirsin (her biri {{cost}} puan). Artan puan seçtiğin özellik puanına geçer.",
+        "{{total}} puanın var. Bunları Fiziksel, Zihinsel ve Finansal puanlarına dilediğin gibi böl. Toplam tam {{total}} olmalı.",
+      invalid: "Tam sayı yaz (0 da olur).",
       remaining: "Kalan puan: {{amount}}",
-      leftover: "Artan {{amount}} puan nereye gitsin?",
-      submit: "Başla",
+      submit: "Puanları dağıt",
+      reviewTitle: "Becerilerine göz at",
+      review:
+        "Puanların hazır. Acele etme: becerileri incele, istersen şimdi aç ya da sonraya bırak. Hazır olunca oyuna başla.",
+      begin: "Oyuna başla",
     },
     errors: {
       INSUFFICIENT_POINTS: "Yeterli puanın yok.",
@@ -193,7 +197,7 @@ export const tr = {
       SKILL_ALREADY_UNLOCKED: "Bu beceri zaten açık.",
       SKILL_ALREADY_UPGRADED: "Bu beceri zaten geliştirildi.",
       START_ALREADY_DONE: "Başlangıç puanların zaten dağıtıldı.",
-      START_OVER_BUDGET: "Seçtiğin beceriler puanını aşıyor.",
+      START_INVALID_SPLIT: "Üç alana dağıttığın puanların toplamı tam 2000 olmalı.",
       UNKNOWN_GROUP: "Bu grup bulunamadı.",
       NETWORK: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       UNKNOWN: "Bir şeyler ters gitti, tekrar dene.",

@@ -120,3 +120,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 3.4 PR olarak açıldı (`group-tasks.json` 24 grup taskı, tr/en: çocukluk 6, yetişkinlik ve yaşlılık 18; her dönem ve zorlukta en az bir grup taskı zorunlu; 11'inde ★; varsayılanlar open-decisions T12'de), onay bekleniyor.
 - 2026-10-18 — Görev 3.4 (PR #20) main'e birleştirildi; T12 Doruk tarafından onaylandı.
 - 2026-10-18 — Görev 3.5 PR olarak açıldı (puan cüzdanı + defter, `GET /skills/me`, `POST /skills/start|unlock|upgrade|invest`, başlangıç 2000 puan ekranı, beceri ekranı, gruplara kimlik yatırımı ve mensubiyet; kurallar `packages/game-engine/src/points.ts`; varsayılanlar open-decisions T13'te), onay bekleniyor.
+- 2026-10-18 — T13 Doruk onayıyla değişti: başlangıç 2000 puanı üç özelliğe serbestçe bölünüyor, sonra oyuncu becerileri inceleyip isterse açıyor ve "Oyuna başla" diyor (PR #22 güncellendi).
