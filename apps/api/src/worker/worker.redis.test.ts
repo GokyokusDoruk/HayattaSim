@@ -54,7 +54,7 @@ describe.skipIf(!url)("worker (BullMQ)", () => {
   const prefix = `test-${randomUUID()}`;
   const config = loadConfig({
     DATABASE_URL: "postgresql://unused",
-    REDIS_URL: url,
+    REDIS_URL: url ?? "redis://unused",
     QUEUE_PREFIX: prefix,
   });
   const open: INestApplicationContext[] = [];
