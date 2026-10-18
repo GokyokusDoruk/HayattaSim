@@ -27,7 +27,7 @@ describe.skipIf(!url)("katalog seed'i", () => {
   };
 
   beforeEach(async () => {
-    await db.$executeRaw`TRUNCATE task_templates, daily_events, personal_events, identity_groups`;
+    await db.$executeRaw`TRUNCATE task_templates, daily_events, personal_events, identity_groups CASCADE`;
   });
   afterAll(() => db.$disconnect());
 

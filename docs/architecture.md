@@ -78,8 +78,8 @@ hayattasim/
 
 - `Account` (özel: ad, soyad, e-posta, dil) — `Character` (sezon başına bir aktif) — `Season`.
 - `Character.displayName` + `displayNameKey` (normalize edilmiş anahtar), **unique(seasonId, displayNameKey)**.
-- `AttributeAllocation`, `IdentityAllocation` (din/takım/ideoloji × 3 seçenek), `SkillUnlock`.
-- `PointWallet` (harcanmamış puanlar, türe göre) — her değişiklik `PointLedger` satırıyla.
+- `SkillUnlock` (açılan seviye + geliştirme), `IdentityInvestment` (gruba yatırılan toplam + o toplama ulaşılan an; mensubiyette eşitliği bozar).
+- `PointWallet` (harcanmamış puanlar, türe göre; bakiye eksiye düşemez) — her değişiklik `PointLedger` satırıyla (benzersiz `idempotencyKey`).
 - `CoinLedger` (hesaba bağlı, sezonlar arası korunur).
 - `TaskOffer`, `TaskRun` (durum: `RUNNING → RESOLVED`), `GroupTaskRun`, `GroupTaskMember`.
 - `DailyEvent` (unique(date)), `PersonalEventChoice` (unique(characterId, date)).

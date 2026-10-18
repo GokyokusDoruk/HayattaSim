@@ -55,6 +55,37 @@ export function assertValidSkills(skills: readonly OwnedSkill[]): void {
   }
 }
 
+/** Bir beceri seviyesinin tek bir etkisi; `scope: "category"` dalın kendi kategorisidir. */
+export interface SkillEffect {
+  kind: "success" | "gain" | "speed" | "lossReduction";
+  scope: "category" | "all";
+  pct: number;
+}
+
+/**
+ * Seviyenin etkileri: her seviye kendi kategorisinde başarı şansı, S2 ve sonrası bir ek etki.
+ * Geliştirilmiş hâl değerleri yükseltir (eskisinin yerine geçer).
+ */
+export function skillLevelEffects(
+  branch: SkillBranch,
+  level: SkillLevel,
+  upgraded: boolean,
+): SkillEffect[] {
+  const variant = upgraded ? "upgraded" : "normal";
+  const effects: SkillEffect[] = [
+    { kind: "success", scope: "category", pct: SKILL_EFFECT_PCT.success[variant] },
+  ];
+  const extra = SKILL_TREE[branch].extras[level - 1];
+  if (extra) {
+    const pct =
+      extra.scope === "category" && extra.kind !== "speed"
+        ? SKILL_EFFECT_PCT.categoryGainOrLoss[variant]
+        : SKILL_EFFECT_PCT.speedOrAll[variant];
+    effects.push({ kind: extra.kind, scope: extra.scope, pct });
+  }
+  return effects;
+}
+
 export function skillBonuses(skills: readonly OwnedSkill[]): SkillBonuses {
   assertValidSkills(skills);
   const bonuses: SkillBonuses = {
@@ -67,27 +98,22 @@ export function skillBonuses(skills: readonly OwnedSkill[]): SkillBonuses {
     lossReductionsAll: [],
   };
   for (const { branch, level, upgraded } of skills) {
-    const { category, extras } = SKILL_TREE[branch];
-    const variant = upgraded ? "upgraded" : "normal";
-    bonuses.success[category] += SKILL_EFFECT_PCT.success[variant];
-
-    const extra = extras[level - 1];
-    if (!extra) continue;
-    const pct =
-      extra.scope === "category" && extra.kind !== "speed"
-        ? SKILL_EFFECT_PCT.categoryGainOrLoss[variant]
-        : SKILL_EFFECT_PCT.speedOrAll[variant];
-    const all = extra.scope === "all";
-    if (extra.kind === "gain") {
-      if (all) bonuses.gainAll += pct;
-      else bonuses.gain[category] += pct;
-    } else if (extra.kind === "speed") {
-      if (all) bonuses.speedAll += pct;
-      else bonuses.speed[category] += pct;
-    } else if (all) {
-      bonuses.lossReductionsAll.push(pct);
-    } else {
-      bonuses.lossReductions[category].push(pct);
+    const { category } = SKILL_TREE[branch];
+    for (const effect of skillLevelEffects(branch, level, upgraded)) {
+      const all = effect.scope === "all";
+      if (effect.kind === "success") {
+        bonuses.success[category] += effect.pct;
+      } else if (effect.kind === "gain") {
+        if (all) bonuses.gainAll += effect.pct;
+        else bonuses.gain[category] += effect.pct;
+      } else if (effect.kind === "speed") {
+        if (all) bonuses.speedAll += effect.pct;
+        else bonuses.speed[category] += effect.pct;
+      } else if (all) {
+        bonuses.lossReductionsAll.push(effect.pct);
+      } else {
+        bonuses.lossReductions[category].push(effect.pct);
+      }
     }
   }
   return bonuses;

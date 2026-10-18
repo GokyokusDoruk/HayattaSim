@@ -11,6 +11,8 @@ export interface Character {
   /** 1. kişisel gün, `YYYY-MM-DD` (İstanbul takvimi). */
   birthDate: string;
   profession: "WHITE_COLLAR" | "WORKER" | "ARTIST" | null;
+  /** Başlangıç 2000 puanı henüz dağıtılmadıysa true; oyuncu önce bu adımı tamamlar. */
+  startingPointsPending: boolean;
 }
 
 export function fetchCharacter(client: AuthClient): Promise<Character | null> {

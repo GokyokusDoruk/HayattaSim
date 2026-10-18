@@ -11,7 +11,7 @@ describe.skipIf(!url)("veritabanı şeması", () => {
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
 
   beforeEach(async () => {
-    await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts`;
+    await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
   afterAll(() => db.$disconnect());
 

@@ -14,6 +14,8 @@ type CharacterState =
 interface CharacterContextValue {
   state: CharacterState;
   create(input: { name: string; avatarId: AvatarId }): Promise<void>;
+  /** Başlangıç puanı dağıtıldı; ana ekrana geçilir. */
+  markStarted(): void;
   reload(): void;
 }
 
@@ -53,6 +55,12 @@ export function CharacterProvider({ children }: { children: ReactNode }) {
         const character = await createCharacter(authClient, input);
         setState({ status: "ready", character });
       },
+      markStarted: () =>
+        setState((s) =>
+          s.status === "ready"
+            ? { status: "ready", character: { ...s.character, startingPointsPending: false } }
+            : s,
+        ),
       reload: () => setAttempt((n) => n + 1),
     }),
     [state],
