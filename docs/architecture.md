@@ -81,7 +81,7 @@ hayattasim/
 - `SkillUnlock` (açılan seviye + geliştirme), `IdentityInvestment` (gruba yatırılan toplam + o toplama ulaşılan an; mensubiyette eşitliği bozar).
 - `PointWallet` (harcanmamış puanlar, türe göre; `happiness` türü Mutluluk Sayısıdır; bakiye eksiye düşemez) — her değişiklik `PointLedger` satırıyla (benzersiz `idempotencyKey`).
 - `CoinLedger` (hesaba bağlı, sezonlar arası korunur).
-- `TaskOffer` (kategori + zorluk başına 3 aday; task başlayınca silinir), `TaskRun` (durum: `RUNNING → SUCCEEDED | FAILED`; süre, şans, kazanç ve kayıp başlangıçta kilitlenir; bitişte zar `roll` ve bakiyelere gerçekten uygulanan değişim `outcome` yazılır), `GroupTaskRun`, `GroupTaskMember`.
+- `TaskOffer` (kategori + zorluk başına 3 aday; task başlayınca silinir), `TaskRun` (durum: `RUNNING → SUCCEEDED | FAILED`; süre, şans, kazanç ve kayıp başlangıçta kilitlenir; bitişte zar `roll` yazılır; oyuncu toplayınca `collectedAt` ve bakiyelere gerçekten uygulanan değişim `outcome` yazılır, task o zamana kadar slotu tutar), `GroupTaskRun`, `GroupTaskMember`.
 - `DailyEvent` (unique(date)), `PersonalEventChoice` (unique(characterId, date)).
 - `Friendship`, `Block`, `Report`, `Conversation`, `Message`, `Notification`, `Trade`.
 - `QuestProgress`, `LeaderboardSnapshot` + `LeaderboardSnapshotEntry` (değişmez arşiv).
@@ -110,10 +110,12 @@ hayattasim/
 2. **Koşullu durum geçişi** tek transaction içinde: `UPDATE task_runs SET status='SUCCEEDED'|'FAILED' ... WHERE id=$1 AND status='RUNNING'`; etkilenen satır 0 ise işçi hiçbir şey yapmadan çıkar.
 3. **Ledger'da benzersiz `idempotencyKey`** (ör. `task-reward:{taskRunId}:{tür}`, `task-loss:{taskRunId}:{tür}`): ödül satırı ikinci kez yazılamaz (unique constraint).
 
-Task bitişi (`apps/api/src/tasks/task-resolve.handler.ts`): iş, task başlatılırken aynı transaction içinde bitiş anına gecikmeli eklenir (kuyruğa eklenemezse task başlamaz). İşleyici task satırını kilitler, yalnızca `RUNNING` ise zar atar; kayıp bakiyeden fazlaysa bakiye kadar düşülür (`settleOutcome`). Bitiş anından önce gelen iş hata verip yeniden denenir.
+Task bitişi (`apps/api/src/tasks/task-resolve.handler.ts`): iş, task başlatıldıktan sonra bitiş anına gecikmeli eklenir; kuyruğa eklenemezse task yine başlar, worker'ın her dakika çalışan kurtarma taraması onu bitirir. İşleyici task satırını kilitler, yalnızca `RUNNING` ise zar atar ve sonucu kaydeder; puanlar değişmez. Bitiş anından önce gelen iş hata verip yeniden denenir.
+
+Toplama (`POST /tasks/:id/collect`, Doruk): oyuncu "Topla"ya basınca değişim bakiyelere uygulanır (kayıp bakiyeden fazlaysa bakiye kadar, `settleOutcome`), `collectedAt` ve `outcome` yazılır. Task toplanana kadar slotu tutar (`collectedAt IS NULL`). Satır kilidi ve defter anahtarları ikinci toplamayı engeller (`409 ALREADY_COLLECTED`).
 
 Zar (rastgelelik) sunucuda `crypto.randomInt` ile atılır ve sonuçla birlikte saklanır; yeniden deneme yeni zar atmaz, kayıtlı sonucu kullanır.
-**Kurtarma:** worker çökerse açılışta `status='RUNNING' AND endsAt < now()` kayıtları taranıp yeniden kuyruğa alınır (yine aynı anahtarlarla). Kuyrukta bekleyen iş çoğaltılmaz; kuyrukta bitmiş görünen ama veritabanında bitmemiş iş silinip yeniden eklenir. Kod: `apps/api/src/worker/worker.service.ts`; her iş türü bir `JobHandler`dır (`process`, isteğe bağlı `overdue` ve `repeat`). Tüm işler tek `game` kuyruğundadır.
+**Kurtarma:** worker çökerse açılışta ve sonra her dakika `status='RUNNING' AND endsAt < now()` kayıtları taranıp yeniden kuyruğa alınır (yine aynı anahtarlarla). Kuyrukta bekleyen iş çoğaltılmaz; kuyrukta bitmiş görünen ama veritabanında bitmemiş iş silinip yeniden eklenir. Kod: `apps/api/src/worker/worker.service.ts`; her iş türü bir `JobHandler`dır (`process`, isteğe bağlı `overdue` ve `repeat`). Tüm işler tek `game` kuyruğundadır.
 
 ## 8. Gerçek zamanlı (Socket.IO)
 

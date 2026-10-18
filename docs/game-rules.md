@@ -145,6 +145,8 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
   - **Çocuklukta Dini, Fanatizm ve İdeolojik tasklar tamamen kapalıdır.**
   - **Karma tasklar** (çocukluk sonrası, rastgele üretilir): iki kategoriyi birleştirir (ör. Din + Fiziksel); ödül ve kayıp iki alanı da etkiler.
   - Task bitince sonuç ekranda yazılır. Örnek: "Task başarısız tamamlandı. Kayıplar: 20 Fiziksel puan, 20 Din puanı."
+  - **Topla (Doruk, 2026-10-18):** biten task slotta kalır; başarılıysa yeşil, yanında kazançlar ve kayıplar yazar. Puanlar ancak oyuncu **Topla** butonuna basınca eldeki puanlara eklenir ya da düşülür; toplanana kadar task slotu tutar. Kayıp eldeki puandan fazlaysa eldeki kadar düşülür, puan eksiye inmez (ör. kayıp 20 Fiziksel, elde 15 → 15 düşülür).
+  - Hiçbir task sunucu hatası yüzünden takılı kalmamalıdır (Doruk): bitiş işi kuyruğa girmese bile worker her dakika bitiş anı geçmiş taskları bitirir.
 - Aktif task slotu: **3**. Coin ile 4. ve 5. slot açılabilir, çok pahalıdır (ör. 1000 coin; coin bu ölçekten bağımsızdır) [OD-11].
 - Hız bonusları süreyi kısaltır (Çocukluk %10, Sanatçı %10). Coin ile süre kısaltma da var [OD-12].
 - **Task kartı (Doruk):** oyuncu seçmeden önce her aday kartta tüm bonuslar uygulanmış hâliyle görür: süre, başarı şansı, başarıda kazançlar, başarısızlıkta kayıplar. Kart arka planı zorluğa göre: **Kolay mavi, Orta sarı, Zor kırmızı**.
@@ -179,6 +181,7 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
   Mutluluk = Mutluluk Sayısı + Özellik Puanı + Kimlik Puanı
 
   Mutluluk Sayısı = ortak eventlerden + seçimli eventlerden + tasklardan kazanılan mutluluk toplamı
+                    ("cash mutluluk puanı": hepsi tek bakiyede toplanır, kaynağa göre ayrılmaz; Doruk)
   Özellik Puanı   = sezon sonunda ELDE KALAN Fiziksel × kF + Zihinsel × kZ + Finansal × kFin
                     (mesleğin alanı için k = 1,2; diğerleri 1)
   Kimlik Puanı    = gruplara yatırılan her puan × o grubun sezon sırası çarpanı
