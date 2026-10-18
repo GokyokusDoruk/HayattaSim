@@ -130,7 +130,7 @@ Meslek bonusları grup tasklarında **geçerli değildir**; normal tasklarda ve 
 | Orta | 8 saat | %50 |
 | Zor | 12 saat | %25 |
 
-Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik yatırımı ile artar (Doruk, 2026-10-18).
+Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik yatırımı başarı şansını etkilemez (Doruk, 2026-10-18; OD-21).
 
 - Oyuncu kategori + zorluk seçer → sunucu **3 rastgele aday** sunar: **1 saf** task + **2 karma** task (çocuklukta 3'ü de saf) (Doruk) → oyuncu birini başlatır.
 - Süre gerçek zamanlıdır; bitişte sonuç sunucuda belirlenir (zar sunucuda, sonuç kaydedilir).
