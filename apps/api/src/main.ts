@@ -12,5 +12,6 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 const config = loadConfig();
 const app = await NestFactory.create(AppModule.forRoot(config));
 app.enableShutdownHooks();
+app.enableCors({ origin: config.corsOrigins });
 await app.listen(config.port);
 new Logger("Main").log(`API hazır: http://localhost:${config.port}/health`);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AppConfigError, loadConfig } from "./config.js";
+import { AppConfigError, DEV_JWT_SECRET, loadConfig } from "./config.js";
 
 const base = { DATABASE_URL: "postgresql://x", REDIS_URL: "redis://x" };
 
@@ -14,5 +14,29 @@ describe("loadConfig", () => {
 
   it("geçersiz portu reddeder", () => {
     expect(() => loadConfig({ ...base, API_PORT: "abc" })).toThrow(AppConfigError);
+  });
+});
+
+describe("loadConfig: kimlik doğrulama", () => {
+  it("geliştirmede JWT_SECRET yoksa geliştirme anahtarını kullanır", () => {
+    expect(loadConfig(base).jwtSecret).toBe(DEV_JWT_SECRET);
+  });
+
+  it("production'da JWT_SECRET zorunlu ve geliştirme anahtarı olamaz", () => {
+    expect(() => loadConfig({ ...base, NODE_ENV: "production" })).toThrow(/JWT_SECRET/);
+    expect(() =>
+      loadConfig({ ...base, NODE_ENV: "production", JWT_SECRET: DEV_JWT_SECRET }),
+    ).toThrow(AppConfigError);
+  });
+
+  it("kısa anahtarı reddeder", () => {
+    expect(() => loadConfig({ ...base, JWT_SECRET: "kisa" })).toThrow(/32/);
+  });
+
+  it("CORS adreslerini virgülle ayırır, varsayılan Expo web", () => {
+    expect(loadConfig(base).corsOrigins).toEqual(["http://localhost:8081"]);
+    expect(
+      loadConfig({ ...base, CORS_ORIGINS: "http://a.test, http://b.test" }).corsOrigins,
+    ).toEqual(["http://a.test", "http://b.test"]);
   });
 });

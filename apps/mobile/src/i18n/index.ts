@@ -7,7 +7,7 @@ import { initReactI18next } from "react-i18next";
 import { loadLanguage, saveLanguage } from "./language-store";
 
 // Web'de AsyncStorage localStorage'ı kullanır, iOS'ta cihaz deposunu.
-// Girişten sonra hesaptaki tercih öncelikli olacak (görev 2.2).
+// Girişten sonra hesaptaki tercih önceliklidir (bkz. auth/auth-context.tsx).
 
 function applyDocumentLanguage(language: string) {
   if (typeof document !== "undefined") document.documentElement.lang = language;

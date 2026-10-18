@@ -39,12 +39,15 @@ model Account {
   email          String      @unique
   firstName      String      @map("first_name")
   lastName       String      @map("last_name")
+  /// argon2id özeti; şifrenin kendisi hiçbir yerde saklanmaz.
+  passwordHash   String      @map("password_hash")
   language       Language    @default(tr)
   /// Kayıtta "13 yaşından büyüğüm" beyanının verildiği an.
   ageConfirmedAt DateTime    @map("age_confirmed_at") @db.Timestamptz(3)
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
   characters     Character[]
+  sessions       Session[]
 
   @@map("accounts")
 }
@@ -90,4 +93,19 @@ model Character {
   @@unique([seasonId, displayNameKey])
   @@unique([accountId, seasonId])
   @@map("characters")
+}
+
+/// Bir cihazdaki oturum. Yenileme belirtecinin yalnızca SHA-256 özeti saklanır;
+/// her yenilemede belirteç değişir (eski belirteç geçersiz olur). Çıkışta kayıt silinir.
+model Session {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  accountId  String   @map("account_id") @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt DateTime @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("sessions")
 }

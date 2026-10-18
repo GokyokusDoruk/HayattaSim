@@ -11,13 +11,19 @@ describe.skipIf(!url)("veritabanı şeması", () => {
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
 
   beforeEach(async () => {
-    await db.$executeRaw`TRUNCATE characters, seasons, accounts`;
+    await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts`;
   });
   afterAll(() => db.$disconnect());
 
   const createAccount = (email: string) =>
     db.account.create({
-      data: { email, firstName: "Ada", lastName: "Yılmaz", ageConfirmedAt: new Date() },
+      data: {
+        email,
+        firstName: "Ada",
+        lastName: "Yılmaz",
+        passwordHash: "test",
+        ageConfirmedAt: new Date(),
+      },
     });
 
   const createSeason = (key: string) =>

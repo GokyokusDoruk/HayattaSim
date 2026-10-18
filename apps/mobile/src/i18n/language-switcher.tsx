@@ -2,11 +2,12 @@ import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES, isLanguage } from "@hayattasim/i18
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { setLanguage } from "./index";
+import { useAuth } from "@/auth/auth-context";
 
-/** Başlıktaki TR / EN düğmeleri; seçili dil vurgulanır. */
+/** Başlıktaki TR / EN düğmeleri; seçili dil vurgulanır. Giriş yapılmışsa seçim hesaba da yazılır. */
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation();
+  const { changeLanguage } = useAuth();
   const current = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : undefined;
 
   return (
@@ -24,7 +25,7 @@ export function LanguageSwitcher() {
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
             accessibilityLabel={LANGUAGE_NAMES[language]}
-            onPress={() => void setLanguage(language)}
+            onPress={() => void changeLanguage(language)}
             style={[styles.option, selected && styles.selected]}
           >
             <Text style={[styles.label, selected && styles.selectedLabel]}>
