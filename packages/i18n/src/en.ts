@@ -84,6 +84,9 @@ export const en: Messages = {
     happiness: "At season end your {{category}} points give ×1.2 happiness",
     note: "Profession bonuses don't apply to group tasks; they apply to normal tasks and choice events.",
     submit: "Choose this profession",
+    confirm: "You're choosing {{name}}. You can't change it until the season ends. Are you sure?",
+    confirmYes: "Yes, choose it",
+    confirmNo: "Go back",
     errors: {
       pickOne: "Pick a profession first.",
       PROFESSION_TOO_EARLY: "You choose a profession when you reach adulthood (day 11).",

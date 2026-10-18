@@ -22,14 +22,17 @@ export default function ChooseProfessionScreen() {
   const { t } = useTranslation();
   const { replace, reload } = useCharacter();
   const [profession, setProfession] = useState<Profession | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ProfessionErrorKey | "pickOne" | null>(null);
 
+  const ask = () => {
+    if (!profession) setError("pickOne");
+    else setConfirming(true);
+  };
+
   const submit = async () => {
-    if (!profession) {
-      setError("pickOne");
-      return;
-    }
+    if (!profession) return;
     setBusy(true);
     setError(null);
     try {
@@ -39,6 +42,7 @@ export default function ChooseProfessionScreen() {
       // Başka bir cihazda zaten seçildiyse sunucudaki mesleği yükle.
       if (key === "PROFESSION_ALREADY_CHOSEN") reload();
       else setError(key);
+      setConfirming(false);
       setBusy(false);
     }
   };
@@ -58,6 +62,7 @@ export default function ChooseProfessionScreen() {
                 testID={`profession-${id}`}
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
+                disabled={confirming}
                 onPress={() => {
                   setError(null);
                   setProfession(id);
@@ -76,12 +81,28 @@ export default function ChooseProfessionScreen() {
           })}
         </View>
         <Text style={authStyles.note}>{t("profession.note")}</Text>
-        <Button
-          testID="profession-submit"
-          title={t("profession.submit")}
-          busy={busy}
-          onPress={() => void submit()}
-        />
+        {confirming && profession ? (
+          // Meslek sezon sonuna kadar değişmediği için seçimden önce onay istenir (Doruk, T14).
+          <View testID="profession-confirm" style={styles.confirm}>
+            <Text style={styles.confirmText}>
+              {t("profession.confirm", { name: t(`profession.names.${profession}`) })}
+            </Text>
+            <Button
+              testID="profession-confirm-yes"
+              title={t("profession.confirmYes")}
+              busy={busy}
+              onPress={() => void submit()}
+            />
+            <Button
+              testID="profession-confirm-no"
+              title={t("profession.confirmNo")}
+              variant="secondary"
+              onPress={() => setConfirming(false)}
+            />
+          </View>
+        ) : (
+          <Button testID="profession-submit" title={t("profession.submit")} onPress={ask} />
+        )}
       </View>
     </Screen>
   );
@@ -100,4 +121,13 @@ const styles = StyleSheet.create({
   optionSelected: { borderColor: "#11181c", backgroundColor: "#eef1f4" },
   name: { fontSize: 17, fontWeight: "700", color: "#11181c" },
   detail: { fontSize: 14, color: "#60646c" },
+  confirm: {
+    gap: 10,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: "#11181c",
+    backgroundColor: "#ffffff",
+  },
+  confirmText: { fontSize: 15, fontWeight: "600", color: "#11181c" },
 });
