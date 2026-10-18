@@ -115,3 +115,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 3.1 (PR #13) main'e birleştirildi; T9 varsayılanları Doruk'un onayını bekliyor.
 - 2026-10-18 — Görev 3.2 PR olarak açıldı (`tasks.json` 150 task, tr/en: çocukluk 36, saf 54, karma 60, 34'ünde ★; task sayısı ve her dönem × kategori × zorlukta aday çıkacak kadar şablon artık zorunlu; varsayılanlar open-decisions T10'da), onay bekleniyor.
 - 2026-10-18 — Görev 3.2 (PR #15) main'e birleştirildi; T10 varsayılanları Doruk'un onayını bekliyor.
+- 2026-10-18 — T9 ve T10 Doruk tarafından onaylandı: çocukluk tasklarına ★ eklendi (9 task), biten tasklar ve çıkmış seçimli eventler yeniden aday olabilir.

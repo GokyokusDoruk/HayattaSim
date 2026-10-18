@@ -62,7 +62,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 | Yaşlılık | 21+ | 60–90+ | Task kayıpları %50 azalır |
 
 - Yetişkinliğe geçerken oyuncudan **meslek seçmesi istenir** (Beyaz Yaka / İşçi / Sanatçı). Seçim **zorunludur**: oyuncu 11. gün veya sonra ne zaman bağlanırsa bağlansın, meslek seçmeden yeni task başlatamaz (Doruk).
-- Çocuklukta tasklar yalnızca kendi özelliğinin puanını verir (bkz. §8).
+- Çocuklukta tasklar kendi özelliğinin puanını verir; bazıları ek mutluluk da verir (bkz. §8).
 
 Dönem, yaş, bonus ve kalan süre ana ekranın üstünde sabit bir bilgi şeridinde sürekli gösterilir.
 Sezonun herhangi bir gününde karakter açılabilir; geç katılan daha kısa yaşar, yetişkinliğe/yaşlılığa ulaşamayabilir. Bu bilinçli bir dezavantajdır (Doruk).
@@ -134,10 +134,11 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
 
 - Oyuncu kategori + zorluk seçer → sunucu **3 rastgele aday** sunar: **1 saf** task + **2 karma** task (çocuklukta 3'ü de saf) (Doruk) → oyuncu birini başlatır.
 - Süre gerçek zamanlıdır; bitişte sonuç sunucuda belirlenir (zar sunucuda, sonuç kaydedilir).
+- Biten task (başarılı ya da başarısız) havuzdan silinmez; aynı şablon daha sonra yine aday olarak çıkabilir (Doruk).
 - Sezon bitmeden bitmeyecek task başlatılamaz; kartta "sezon bitimine yetişmez" yazar (Doruk).
 - Task başlıkları **günlük hayattan olaylar** gibidir ve çeşitlidir (ör. Fiziksel: emeklemek, spor yapmak; Zihinsel: kitap okumak, düşüncelere dalmak; Finansal: tasarruf yapmak, yatırım yapmak).
 - **Her task şablonunun kendi ödül paketi vardır** (Doruk):
-  - **Çocukluk taskları** yalnızca kendi özelliğinin puanını verir. Örnek: *Emeklemek* (Kolay) +40 Fiziksel, *Evde dolaşmak* (Orta) +80 Fiziksel, *Dışarıda koşmak* (Zor) +120 Fiziksel.
+  - **Çocukluk taskları** kendi özelliğinin puanını verir; bazıları ★ ile ek mutluluk da verir (Doruk, 2026-10-18), ör. *Oyuncaklarla oynamak* (Kolay) +40 Fiziksel, +10 Mutluluk. Örnek: *Emeklemek* (Kolay) +40 Fiziksel, *Evde dolaşmak* (Orta) +80 Fiziksel, *Dışarıda koşmak* (Zor) +120 Fiziksel.
   - **Çocukluk sonrası tasklar** karışık ödül verebilir. Örnek: *Aynı dinden arkadaşlarınla spor yapmak* (Kolay) +40 Fiziksel, +40 Din, +20 Mutluluk.
   - Mutluluk her taskta yoktur; yalnızca bazı tasklar ekstra mutluluk verir.
   - **Başarısızlıkta** task, ödül verdiği alanlarda **eksi** etki yapar: kayıp = ödülün **yarısı** (ör. 40 kazandıran task başarısızlıkta 20 kaybettirir) (Doruk).
@@ -152,7 +153,7 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
 ## 9. Eventler
 
 - **Ortak günlük event:** her sunucu günü 00:00'da tüm sunucu için tek event; o gün herkese uygulanan bir değiştiricidir (ör. "Ekonomik Kriz: finansal tasklarda kayıplar %25 fazla"). Katalog 100: 45 küçük, 45 orta, 10 büyük; boyut etkinin gücünü belirler. Taslak: [daily-events-draft.md](daily-events-draft.md).
-- **Kişisel seçimli event:** günde bir kez, yaş dönemine ve mesleğe uygun. Bir durum ve 2 seçenek; sonuç anında çıkar. Riskli seçeneğin temel şansı %50, seçeneğin kategorisindeki her beceri +%5, üst sınır %100. O gün kullanılmayan hak yanar (Doruk). Taslak: [personal-events-draft.md](personal-events-draft.md).
+- **Kişisel seçimli event:** günde bir kez, yaş dönemine ve mesleğe uygun. Bir durum ve 2 seçenek; sonuç anında çıkar. Riskli seçeneğin temel şansı %50, seçeneğin kategorisindeki her beceri +%5, üst sınır %100. O gün kullanılmayan hak yanar (Doruk). Daha önce çıkmış seçimli event yine rastgele çıkabilir (Doruk). Taslak: [personal-events-draft.md](personal-events-draft.md).
 
 ## 10. Sosyal
 

@@ -56,11 +56,14 @@ describe("paketle gelen katalog", () => {
     expect(kids).toHaveLength(36);
     expect(later.filter((t) => t.categories.length === 1)).toHaveLength(54);
     expect(later.filter((t) => t.pattern === "C")).toHaveLength(60);
-    expect(kids.some((t) => t.happiness)).toBe(false);
-    // Her kalıp ve zorlukta ★ olan ve olmayan şablon bulunur.
-    for (const pattern of ["A", "B", "C"] as const) {
+    // Her kalıp ve zorlukta ★ olan ve olmayan şablon bulunur (çocukluk da dahil).
+    const groups = [
+      kids,
+      ...(["A", "B", "C"] as const).map((p) => later.filter((t) => t.pattern === p)),
+    ];
+    for (const group of groups) {
       for (const difficulty of ["easy", "medium", "hard"] as const) {
-        const cell = later.filter((t) => t.pattern === pattern && t.difficulty === difficulty);
+        const cell = group.filter((t) => t.difficulty === difficulty);
         expect(cell.some((t) => t.happiness)).toBe(true);
         expect(cell.some((t) => !t.happiness)).toBe(true);
       }
@@ -121,12 +124,6 @@ describe("task şablonu", () => {
     const t = task({ pattern: "B", categories: ["team"], stages: ["childhood", "adulthood"] });
     expect(errorsOf({ tasks: [t] })).toEqual([
       "task-walk/stages: Din, Takım ve İdeoloji taskları çocuklukta açık değildir",
-    ]);
-  });
-
-  it("çocukluk taskı mutluluk veremez", () => {
-    expect(errorsOf({ tasks: [task({ stages: ["childhood"], happiness: true })] })).toEqual([
-      "task-walk/happiness: çocukluk taskları yalnızca kendi özelliğinin puanını verir (★ olamaz)",
     ]);
   });
 

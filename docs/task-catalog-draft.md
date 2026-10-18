@@ -24,7 +24,7 @@ Kayıp her zaman ödülün yarısıdır.
 - C kalıbında iki alanın toplamı A/B ile aynıdır, böylece karma tasklar saf tasklardan otomatik olarak daha güçlü olmaz (soru 1'e bakın).
 - `{din}`, `{takım}`, `{ideoloji}` yerine oyuncunun mensup olduğu grubun adı yazılır (ör. "Mezopotamya Kökü için dağlara çık"). Mensubiyeti yoksa genel bir ad kullanılır.
 
-## Çocukluk (yalnızca kalıp A)
+## Çocukluk (yalnızca kalıp A, bazılarında ★)
 
 | Kategori | 🟦 Kolay | 🟨 Orta | 🟥 Zor |
 |---|---|---|---|
@@ -66,4 +66,4 @@ Kayıp her zaman ödülün yarısıdır.
 
 ## Sayılar
 
-Katalogda 150 şablon var: çocukluk 36 (her hücrede 4), çocukluk sonrası saf 54 (her hücrede 3), karma 60 (her kombinasyon ve zorlukta 2–3). 34 taskta ★ var. Oyuncuya her seferinde 3 rastgele aday gösterildiği için bir hücrede birden fazla alternatif olması tekrar hissini azaltır. Varsayılanlar: open-decisions T10.
+Katalogda 150 şablon var: çocukluk 36 (her hücrede 4), çocukluk sonrası saf 54 (her hücrede 3), karma 60 (her kombinasyon ve zorlukta 2–3). 43 taskta ★ var (9'u çocuklukta). Oyuncuya her seferinde 3 rastgele aday gösterildiği için bir hücrede birden fazla alternatif olması tekrar hissini azaltır. Varsayılanlar: open-decisions T10.
