@@ -1,14 +1,7 @@
 import { randomInt } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import {
-  type PointAmounts,
-  type RewardKey,
-  rollSucceeded,
-  settleOutcome,
-  taskOutcome,
-} from "@hayattasim/game-engine";
+import { rollSucceeded } from "@hayattasim/game-engine";
 import { Clock } from "../clock/clock.js";
-import type { PointKind } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import type { JobHandler, ScheduledJob } from "../jobs/jobs.js";
 
@@ -27,9 +20,10 @@ export function taskResolveJob(run: { id: string; endsAt: Date }): ScheduledJob<
 const ROLL_SIDES = 10_000;
 
 /**
- * Task bitişi (game-rules §8, architecture §7): sunucu zarı atar, başarıda kartta görülen kazancı,
- * başarısızlıkta kaybı bakiyelere uygular. Aynı iş kaç kez çalışırsa çalışsın sonuç bir kez yazılır:
- * task satırı kilitlenir ve yalnızca RUNNING durumundaysa işlenir; defter anahtarları benzersizdir.
+ * Task bitişi (game-rules §8, architecture §7): sunucu zarı atar ve sonucu (başarılı / başarısız)
+ * kaydeder. Puanlar burada değişmez; oyuncu "Topla"ya basınca eklenir ya da düşülür (Doruk, T16).
+ * Aynı iş kaç kez çalışırsa çalışsın zar bir kez atılır: task satırı kilitlenir ve yalnızca RUNNING
+ * durumundaysa işlenir.
  */
 @Injectable()
 export class TaskResolveHandler implements JobHandler<TaskResolveData> {
@@ -52,48 +46,9 @@ export class TaskResolveHandler implements JobHandler<TaskResolveData> {
 
       const roll = randomInt(ROLL_SIDES);
       const succeeded = rollSucceeded(run.successPct, roll / ROLL_SIDES);
-      const card = {
-        durationMs: run.endsAt.getTime() - run.startedAt.getTime(),
-        successPct: run.successPct,
-        rewards: run.rewards as PointAmounts,
-        losses: run.losses as PointAmounts,
-      };
-      const change = taskOutcome(card, succeeded);
-
-      // Aynı karakterin aynı anda biten tasklarıyla ve harcamalarla çakışmasın diye bakiyeler kilitlenir.
-      const characterId = run.characterId;
-      const wallets = await tx.$queryRaw<{ kind: PointKind; balance: number }[]>`
-        SELECT kind, balance FROM point_wallets WHERE character_id = ${characterId}::uuid FOR UPDATE`;
-      const balances: PointAmounts = Object.fromEntries(wallets.map((w) => [w.kind, w.balance]));
-      const outcome = settleOutcome(change, balances);
-
-      const reason = succeeded ? "task_reward" : "task_loss";
-      const keyPrefix = succeeded ? "task-reward" : "task-loss";
-      for (const [kind, delta] of Object.entries(outcome) as [RewardKey, number][]) {
-        const where = { characterId_kind: { characterId, kind } };
-        // Kayıp yalnızca var olan bakiyeden düşer; upsert'in INSERT kısmı eksi bakiyeyle CHECK'e takılır.
-        if (delta < 0) {
-          await tx.pointWallet.update({ where, data: { balance: { increment: delta } } });
-        } else {
-          await tx.pointWallet.upsert({
-            where,
-            create: { characterId, kind, balance: delta },
-            update: { balance: { increment: delta } },
-          });
-        }
-        await tx.pointLedger.create({
-          data: {
-            characterId,
-            kind,
-            delta,
-            reason,
-            idempotencyKey: `${keyPrefix}:${runId}:${kind}`,
-          },
-        });
-      }
       await tx.taskRun.update({
         where: { id: runId },
-        data: { status: succeeded ? "SUCCEEDED" : "FAILED", roll, outcome, resolvedAt: now },
+        data: { status: succeeded ? "SUCCEEDED" : "FAILED", roll, resolvedAt: now },
       });
     });
   }

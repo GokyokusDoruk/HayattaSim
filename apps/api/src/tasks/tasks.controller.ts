@@ -1,4 +1,15 @@
-import { Body, Controller, Get, HttpCode, Inject, Post, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { DIFFICULTIES, TASK_CATEGORIES } from "@hayattasim/shared";
 import { z } from "zod";
 import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
@@ -34,5 +45,12 @@ export class TasksController {
   @Get("active")
   active(@CurrentAccountId() accountId: string) {
     return this.tasks.active(accountId);
+  }
+
+  /** "Topla": biten taskın kazancı ya da kaybı bakiyelere uygulanır, slot boşalır. */
+  @Post(":id/collect")
+  @HttpCode(200)
+  collect(@CurrentAccountId() accountId: string, @Param("id", ParseUUIDPipe) id: string) {
+    return this.tasks.collect(accountId, id);
   }
 }

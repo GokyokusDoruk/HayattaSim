@@ -356,7 +356,9 @@ model TaskRun {
   resolvedAt  DateTime?      @map("resolved_at") @db.Timestamptz(3)
   /// Sunucu zarı, 0–9999: `roll / 100 < successPct` ise başarılı. Bitince yazılır.
   roll        Int?
-  /// Bakiyelere gerçekten uygulanan değişim, ör. { physical: -15, happiness: -5 }. Bakiye eksiye
+  /// Oyuncunun "Topla" ile sonucu bakiyelerine aldığı an. Toplanana kadar task slotu tutar.
+  collectedAt DateTime?      @map("collected_at") @db.Timestamptz(3)
+  /// Toplarken bakiyelere gerçekten uygulanan değişim, ör. { physical: -15 }. Bakiye eksiye
   /// düşmediği için kayıp, karttaki kayıptan küçük olabilir.
   outcome     Json?
   character   Character      @relation(fields: [characterId], references: [id], onDelete: Cascade)

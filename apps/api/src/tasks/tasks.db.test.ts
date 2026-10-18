@@ -319,14 +319,22 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
     });
   });
 
-  describe("bitiş", () => {
+  describe("bitiş ve toplama", () => {
     /** Başlangıç puanı dağıtılmış oyuncu için bir task başlatır ve şansını sabitler (100 → hep başarı). */
     async function running(successPct: number) {
-      const { token } = await player();
+      const { email, token } = await player();
       const res = await startFirst(token, "physical", "easy", 201);
       const run = await db.taskRun.update({ where: { id: res.body.run.id }, data: { successPct } });
-      return { token, run };
+      return { email, token, run };
     }
+    /** Task bitiş anına gelir, iş çalışır; erişim belirteci süresi dolduğu için yeniden giriş yapılır. */
+    async function finish(email: string, run: { id: string; endsAt: Date }) {
+      clock.set(run.endsAt.toISOString());
+      await resolver.process({ runId: run.id });
+      return login(email);
+    }
+    const collect = (token: string, id: string) =>
+      http().post(`/tasks/${id}/collect`).set("Authorization", `Bearer ${token}`);
     const wallet = async (characterId: string, kind: "physical" | "happiness") =>
       (await db.pointWallet.findUnique({ where: { characterId_kind: { characterId, kind } } }))
         ?.balance ?? 0;
@@ -338,55 +346,83 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       ]);
     });
 
-    it("kuyruğa eklenemezse task başlamaz, adaylar kalır", async () => {
-      const { token } = await player();
-      const offered = (await candidates(token, "physical", "easy").expect(200)).body.candidates;
+    it("kuyruğa eklenemese de task başlar; kurtarma taraması onu bulur", async () => {
       queueDown = true;
-      await start(token, {
-        category: "physical",
-        difficulty: "easy",
-        templateId: offered[0].templateId,
-      }).expect(500);
-      expect(await db.taskRun.count()).toBe(0);
-      queueDown = false;
-      const again = (await candidates(token, "physical", "easy").expect(200)).body.candidates;
-      expect(again).toEqual(offered);
+      const { token } = await player();
+      const res = await startFirst(token, "physical", "easy", 201);
+      expect(scheduled).toEqual([]);
+      clock.set(res.body.run.endsAt);
+      expect((await resolver.overdue(clock.now())).map((j) => j.key)).toEqual([res.body.run.id]);
     });
 
-    it("başarıda kazanç bir kez eklenir: aynı iş iki kez ve aynı anda çalışsa da", async () => {
-      const { run } = await running(100);
+    it("bitince sonuç kaydedilir ama puan değişmez; slot toplanana kadar dolu kalır", async () => {
+      const { email, run } = await running(100);
+      const token = await finish(email, run);
       const rewards = run.rewards as Record<string, number>;
-      clock.set(run.endsAt.toISOString());
-      await Promise.all([resolver.process({ runId: run.id }), resolver.process({ runId: run.id })]);
-      await resolver.process({ runId: run.id });
 
       const done = await db.taskRun.findUniqueOrThrow({ where: { id: run.id } });
-      expect(done).toMatchObject({ status: "SUCCEEDED", outcome: rewards, resolvedAt: run.endsAt });
+      expect(done).toMatchObject({
+        status: "SUCCEEDED",
+        resolvedAt: run.endsAt,
+        collectedAt: null,
+      });
       expect(done.roll).toBeGreaterThanOrEqual(0);
+      expect(await wallet(run.characterId, "physical")).toBe(2000);
+      const list = (await active(token).expect(200)).body;
+      expect(list.slots).toEqual({ used: 1, total: 3 });
+      expect(list.runs[0]).toMatchObject({ status: "SUCCEEDED", result: rewards, collected: null });
+    });
+
+    it("Topla: kazanç bir kez eklenir; aynı anda iki istekten biri reddedilir", async () => {
+      const { email, run } = await running(100);
+      const token = await finish(email, run);
+      // İş tekrar çalışsa da zar yeniden atılmaz.
+      const { roll } = await db.taskRun.findUniqueOrThrow({ where: { id: run.id } });
+      await resolver.process({ runId: run.id });
+      expect((await db.taskRun.findUniqueOrThrow({ where: { id: run.id } })).roll).toBe(roll);
+
+      const rewards = run.rewards as Record<string, number>;
+      const results = await Promise.all([collect(token, run.id), collect(token, run.id)]);
+      expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+      const ok = results.find((r) => r.status === 200)!;
+      expect(ok.body.run).toMatchObject({ collected: rewards });
+      expect(ok.body.slots).toEqual({ used: 0, total: 3 });
+      expect(results.find((r) => r.status === 409)!.body.code).toBe("ALREADY_COLLECTED");
+
       expect(await wallet(run.characterId, "physical")).toBe(2000 + rewards.physical!);
       expect(await wallet(run.characterId, "happiness")).toBe(rewards.happiness ?? 0);
       const ledger = await db.pointLedger.findMany({ where: { reason: "task_reward" } });
       expect(ledger.map((l) => [l.kind, l.delta]).sort()).toEqual(Object.entries(rewards).sort());
       expect(ledger.map((l) => l.idempotencyKey)).toContain(`task-reward:${run.id}:physical`);
+      expect((await active(token).expect(200)).body.runs).toEqual([]);
     });
 
-    it("başarısızlıkta kayıp düşülür; bakiye yetmezse bakiye kadar", async () => {
-      const { run } = await running(0);
+    it("Topla: başarısızlıkta kayıp düşülür; bakiye yetmezse bakiye kadar", async () => {
+      const { email, run } = await running(0);
       await db.pointWallet.update({
         where: { characterId_kind: { characterId: run.characterId, kind: "physical" } },
         data: { balance: 15 },
       });
-      clock.set("2026-10-18T20:00:00Z");
-      await resolver.process({ runId: run.id });
+      const token = await finish(email, run);
+      const list = (await active(token).expect(200)).body;
+      expect(list.runs[0]).toMatchObject({ status: "FAILED", result: { physical: -20 } });
 
-      const done = await db.taskRun.findUniqueOrThrow({ where: { id: run.id } });
-      // Kart kaybı 20 Fiziksel; cepte 15 var, 15 düşülür. Mutluluk 0'ın altına inmez.
-      expect(done).toMatchObject({ status: "FAILED", outcome: { physical: -15 } });
+      // Kart kaybı 20 Fiziksel; cepte 15 var, 15 düşülür.
+      const res = await collect(token, run.id).expect(200);
+      expect(res.body.run.collected).toEqual({ physical: -15 });
       expect(await wallet(run.characterId, "physical")).toBe(0);
       const ledger = await db.pointLedger.findMany({ where: { reason: "task_loss" } });
       expect(ledger.map((l) => [l.kind, l.delta, l.idempotencyKey])).toEqual([
         ["physical", -15, `task-loss:${run.id}:physical`],
       ]);
+    });
+
+    it("süren task toplanamaz; başkasının taskı bulunamaz", async () => {
+      const { token, run } = await running(100);
+      expect((await collect(token, run.id).expect(409)).body.code).toBe("TASK_RUNNING");
+      const other = await player();
+      expect((await collect(other.token, run.id).expect(404)).body.code).toBe("TASK_NOT_FOUND");
+      await collect(token, "not-a-uuid").expect(400);
     });
 
     it("bitiş anından önce gelen iş hata verir, task sürer", async () => {

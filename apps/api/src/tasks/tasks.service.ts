@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { ConflictException, Inject, Injectable } from "@nestjs/common";
+import { ConflictException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { fillTitle, type Localized, templateRewards } from "@hayattasim/content";
 import {
   affiliation,
@@ -8,7 +8,10 @@ import {
   pickCandidates,
   type PointAmounts,
   previewTask,
+  type RewardKey,
+  settleOutcome,
   TaskRuleViolation,
+  taskOutcome,
 } from "@hayattasim/game-engine";
 import {
   BASE_TASK_SLOTS,
@@ -23,7 +26,14 @@ import {
 } from "@hayattasim/shared";
 import { CharactersService } from "../characters/characters.service.js";
 import { Clock } from "../clock/clock.js";
-import type { Character, Season, TaskRun, TaskTemplate } from "../generated/prisma/client.js";
+import type {
+  Character,
+  PointKind,
+  Prisma,
+  Season,
+  TaskRun,
+  TaskTemplate,
+} from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
@@ -58,6 +68,10 @@ export interface PublicTaskRun {
   status: TaskRun["status"];
   startedAt: string;
   endsAt: string;
+  /** Bittiyse "Topla" ile bakiyelere gelecek değişim: başarıda kazanç, başarısızlıkta eksi kayıp. */
+  result: PointAmounts | null;
+  /** Toplandıysa bakiyelere gerçekten uygulanan değişim (bakiye eksiye düşmez). */
+  collected: PointAmounts | null;
 }
 
 export interface Slots {
@@ -66,10 +80,28 @@ export interface Slots {
 }
 
 export type TaskErrorCode =
-  "START_PENDING" | "CATEGORY_LOCKED" | "NOT_OFFERED" | "SEASON_ENDING" | "SLOTS_FULL";
+  | "START_PENDING"
+  | "CATEGORY_LOCKED"
+  | "NOT_OFFERED"
+  | "SEASON_ENDING"
+  | "SLOTS_FULL"
+  | "TASK_RUNNING"
+  | "ALREADY_COLLECTED";
 
 function conflict(code: TaskErrorCode) {
   return new ConflictException({ statusCode: 409, code, message: code });
+}
+
+/** Biten taskın bakiyelere gelecek değişimi; task sürüyorsa null. */
+function runResult(run: TaskRun): PointAmounts | null {
+  if (run.status === "RUNNING") return null;
+  const card = {
+    durationMs: run.endsAt.getTime() - run.startedAt.getTime(),
+    successPct: run.successPct,
+    rewards: run.rewards as PointAmounts,
+    losses: run.losses as PointAmounts,
+  };
+  return taskOutcome(card, run.status === "SUCCEEDED");
 }
 
 export function toPublicRun(run: TaskRun): PublicTaskRun {
@@ -85,6 +117,8 @@ export function toPublicRun(run: TaskRun): PublicTaskRun {
     status: run.status,
     startedAt: run.startedAt.toISOString(),
     endsAt: run.endsAt.toISOString(),
+    result: runResult(run),
+    collected: (run.outcome as PointAmounts | null) ?? null,
   };
 }
 
@@ -104,6 +138,8 @@ interface PlayerState {
  */
 @Injectable()
 export class TasksService {
+  private readonly logger = new Logger("Tasks");
+
   constructor(
     @Inject(Database) private readonly db: Database,
     @Inject(Clock) private readonly clock: Clock,
@@ -147,7 +183,7 @@ export class TasksService {
     const run = await this.db.$transaction(async (tx) => {
       // Aynı anda gelen iki başlatma isteği slotları birlikte aşamasın: karakter satırı kilitlenir.
       await tx.$executeRaw`SELECT 1 FROM characters WHERE id = ${characterId}::uuid FOR UPDATE`;
-      const running = await tx.taskRun.count({ where: { characterId, status: "RUNNING" } });
+      const running = await tx.taskRun.count({ where: { characterId, collectedAt: null } });
       if (running >= BASE_TASK_SLOTS) throw conflict("SLOTS_FULL");
       const created = await tx.taskRun.create({
         data: {
@@ -166,21 +202,59 @@ export class TasksService {
       await tx.taskOffer.delete({
         where: { characterId_category_difficulty: { characterId, category, difficulty } },
       });
-      // Bitiş işi transaction içinde eklenir: kuyruğa eklenemezse task da başlamaz. Transaction
-      // sonradan geri alınırsa iş task'ı bulamaz ve hiçbir şey yapmaz.
-      await this.jobs.schedule(taskResolveJob(created));
       return created;
+    });
+    // Kuyruğa eklenemese de (ör. Redis bir anlığına yok) task başlar: worker her dakika bitiş anı
+    // geçmiş taskları tarayıp bitirir (Doruk: task hata vermemeli).
+    await this.jobs.schedule(taskResolveJob(run)).catch((err: unknown) => {
+      this.logger.warn(
+        `Bitiş işi kuyruğa eklenemedi, kurtarma bitirecek: ${run.id} (${String(err)})`,
+      );
     });
     return { run: toPublicRun(run), slots: await this.slots(characterId) };
   }
 
+  /** Slottaki tasklar: sürenler ve bitip henüz toplanmamışlar. */
   async active(accountId: string): Promise<{ runs: PublicTaskRun[]; slots: Slots }> {
     const { character } = await this.characters.own(accountId);
     const runs = await this.db.taskRun.findMany({
-      where: { characterId: character.id, status: "RUNNING" },
+      where: { characterId: character.id, collectedAt: null },
       orderBy: { endsAt: "asc" },
     });
     return { runs: runs.map(toPublicRun), slots: await this.slots(character.id) };
+  }
+
+  /**
+   * "Topla" (Doruk, T16): biten taskın kazancı bakiyelere eklenir ya da kaybı düşülür, slot boşalır.
+   * Kayıp cepteki puandan fazlaysa cepteki kadar düşülür. Aynı task ikinci kez toplanamaz.
+   */
+  async collect(accountId: string, runId: string): Promise<{ run: PublicTaskRun; slots: Slots }> {
+    const { character } = await this.characters.own(accountId);
+    const characterId = character.id;
+    const run = await this.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT 1 FROM task_runs WHERE id = ${runId}::uuid FOR UPDATE`;
+      const found = await tx.taskRun.findFirst({ where: { id: runId, characterId } });
+      if (!found) {
+        throw new NotFoundException({
+          statusCode: 404,
+          code: "TASK_NOT_FOUND",
+          message: "TASK_NOT_FOUND",
+        });
+      }
+      if (found.collectedAt) throw conflict("ALREADY_COLLECTED");
+      const change = runResult(found);
+      if (!change) throw conflict("TASK_RUNNING");
+      const succeeded = found.status === "SUCCEEDED";
+      const outcome = await applyChange(tx, characterId, change, {
+        reason: succeeded ? "task_reward" : "task_loss",
+        keyPrefix: `${succeeded ? "task-reward" : "task-loss"}:${runId}`,
+      });
+      return tx.taskRun.update({
+        where: { id: runId },
+        data: { collectedAt: this.clock.now(), outcome },
+      });
+    });
+    return { run: toPublicRun(run), slots: await this.slots(characterId) };
   }
 
   /** Meslek seçmemiş (11. gün ve sonrası) ya da başlangıç puanını dağıtmamış oyuncu task göremez. */
@@ -278,7 +352,46 @@ export class TasksService {
   }
 
   private async slots(characterId: string): Promise<Slots> {
-    const used = await this.db.taskRun.count({ where: { characterId, status: "RUNNING" } });
+    const used = await this.db.taskRun.count({ where: { characterId, collectedAt: null } });
     return { used, total: BASE_TASK_SLOTS };
   }
+}
+
+/**
+ * Değişimi bakiyelere uygular ve deftere yazar; uygulanan değişimi döner. Bakiyeler kilitlenir ki
+ * aynı anda yapılan harcamalarla çakışmasın; kayıp bakiyeden fazlaysa bakiye kadar düşülür.
+ */
+async function applyChange(
+  tx: Prisma.TransactionClient,
+  characterId: string,
+  change: PointAmounts,
+  ledger: { reason: "task_reward" | "task_loss"; keyPrefix: string },
+): Promise<PointAmounts> {
+  const wallets = await tx.$queryRaw<{ kind: PointKind; balance: number }[]>`
+    SELECT kind, balance FROM point_wallets WHERE character_id = ${characterId}::uuid FOR UPDATE`;
+  const balances: PointAmounts = Object.fromEntries(wallets.map((w) => [w.kind, w.balance]));
+  const outcome = settleOutcome(change, balances);
+  for (const [kind, delta] of Object.entries(outcome) as [RewardKey, number][]) {
+    const where = { characterId_kind: { characterId, kind } };
+    // Kayıp yalnızca var olan bakiyeden düşer; upsert'in INSERT kısmı eksi bakiyeyle CHECK'e takılır.
+    if (delta < 0) {
+      await tx.pointWallet.update({ where, data: { balance: { increment: delta } } });
+    } else {
+      await tx.pointWallet.upsert({
+        where,
+        create: { characterId, kind, balance: delta },
+        update: { balance: { increment: delta } },
+      });
+    }
+    await tx.pointLedger.create({
+      data: {
+        characterId,
+        kind,
+        delta,
+        reason: ledger.reason,
+        idempotencyKey: `${ledger.keyPrefix}:${kind}`,
+      },
+    });
+  }
+  return outcome;
 }

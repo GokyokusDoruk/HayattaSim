@@ -12,6 +12,9 @@ import { GameQueue, JobsService, queueConnection } from "../jobs/jobs.module.js"
 import { GAME_QUEUE, JOB_HANDLERS, JOB_TIME_ZONE, type JobHandler, jobId } from "../jobs/jobs.js";
 import { APP_CONFIG } from "../tokens.js";
 
+/** Kurtarma taraması açılışta ve sonra her dakika çalışır: kuyruğa giremeyen ya da düşen iş kalmaz. */
+export const RECOVERY_INTERVAL_MS = 60_000;
+
 /**
  * Worker süreci (architecture §7): açılışta kurtarma taraması yapar, tekrarlayan işleri kurar ve
  * kuyruktaki işleri ilgili işleyiciye verir.
@@ -21,6 +24,7 @@ export class WorkerService implements OnApplicationBootstrap, OnApplicationShutd
   private readonly logger = new Logger("Worker");
   private readonly handlers: Map<string, JobHandler>;
   private worker: Worker | null = null;
+  private recovery: NodeJS.Timeout | null = null;
 
   constructor(
     @Inject(JOB_HANDLERS) handlers: JobHandler[],
@@ -45,16 +49,23 @@ export class WorkerService implements OnApplicationBootstrap, OnApplicationShutd
         `${job?.id ?? "?"} başarısız (deneme ${job?.attemptsMade ?? 0}): ${err.message}`,
       ),
     );
+    this.recovery = setInterval(() => {
+      this.recover().catch((err: unknown) =>
+        this.logger.warn(`Kurtarma başarısız: ${String(err)}`),
+      );
+    }, RECOVERY_INTERVAL_MS);
     this.logger.log(`Worker hazır: ${[...this.handlers.keys()].join(", ") || "iş türü yok"}`);
   }
 
   async onApplicationShutdown(): Promise<void> {
+    if (this.recovery) clearInterval(this.recovery);
     // Elindeki işi bitirir, yenisini almaz; yarım kalan iş açılışta yeniden işlenir.
     await this.worker?.close();
   }
 
   /**
-   * Kurtarma taraması: zamanı geçmiş ama bitmemiş işler aynı anahtarla yeniden kuyruğa girer.
+   * Kurtarma taraması (açılışta ve her dakika): zamanı geçmiş ama bitmemiş işler aynı anahtarla
+   * yeniden kuyruğa girer.
    * Kuyrukta bekleyen ya da çalışan iş olduğu gibi kalır; bitmiş ya da başarısız sayılmış ama
    * veritabanında hâlâ bitmemiş görünen iş silinip yeniden eklenir (işleyici tekrarı güvenle yapar).
    */
