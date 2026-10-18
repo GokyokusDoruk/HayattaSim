@@ -9,6 +9,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev:api": "pnpm --filter @hayattasim/api dev",
+    "dev:web": "pnpm services:up && turbo run dev --filter=@hayattasim/api --filter=@hayattasim/mobile",
     "typecheck": "turbo run typecheck",
     "lint": "eslint .",
     "test": "turbo run test",
