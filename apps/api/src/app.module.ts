@@ -7,6 +7,7 @@ import type { AppConfig } from "./config.js";
 import { HealthModule } from "./health/health.module.js";
 import { InfraModule } from "./infra/infra.module.js";
 import { SeasonsModule } from "./seasons/seasons.module.js";
+import { SkillsModule } from "./skills/skills.module.js";
 import { APP_CONFIG } from "./tokens.js";
 
 @Module({})
@@ -25,6 +26,7 @@ export class AppModule {
         AccountsModule,
         SeasonsModule,
         CharactersModule,
+        SkillsModule,
       ],
     };
   }

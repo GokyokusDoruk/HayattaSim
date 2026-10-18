@@ -39,7 +39,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 3.2 | Task kataloğu (150): task-catalog-draft.md'den, kalıplar A/B/C + ★, tr/en | Doğrulayıcı: sayı, kalıp, dağılım, tr/en | ✅ |
 | 3.3 | Ortak event (100: 45/45/10, taslak hazır) ve seçimli event (100, 50'si taslakta) katalogları; ad havuzu | Doğrulayıcı | ✅ |
 | 3.4 | Grup task kataloğu (24) | Doğrulayıcı | ✅ |
-| 3.5 | Puan cüzdanları + ledger, beceri ağaçları + geliştirmeler (API + ekran), başlangıç 2000 puan akışı, gruplara kimlik yatırımı, mensubiyet | Testler: maliyet, sıra, yetersiz puan, eşitlik kuralı | ⬜ |
+| 3.5 | Puan cüzdanları + ledger, beceri ağaçları + geliştirmeler (API + ekran), başlangıç 2000 puan akışı, gruplara kimlik yatırımı, mensubiyet | Testler: maliyet, sıra, yetersiz puan, eşitlik kuralı | ⏳ |
 | 3.6 | Zorunlu meslek seçimi (11. gün ve sonrası ilk girişte) | Test: meslek yokken task başlatma reddi | ⬜ |
 
 ## Faz 4 — Task motoru ve worker
@@ -119,3 +119,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 3.3 PR olarak açıldı (`daily-events.json` 100: 45/45/10, `personal-events.json` 100: çocukluk 30, yetişkinlik 25 + meslek 15, yaşlılık 30; 9 grup; event ve grup sayıları artık zorunlu; varsayılanlar open-decisions T11'de), PR #18 ile birleşti. Doruk T11 onayladı (✅); değişiklik: riskli seçenekte başarısızlıkta mutluluk da yarı oranında kaybedilir.
 - 2026-10-18 — Görev 3.4 PR olarak açıldı (`group-tasks.json` 24 grup taskı, tr/en: çocukluk 6, yetişkinlik ve yaşlılık 18; her dönem ve zorlukta en az bir grup taskı zorunlu; 11'inde ★; varsayılanlar open-decisions T12'de), onay bekleniyor.
 - 2026-10-18 — Görev 3.4 (PR #20) main'e birleştirildi; T12 Doruk tarafından onaylandı.
+- 2026-10-18 — Görev 3.5 PR olarak açıldı (puan cüzdanı + defter, `GET /skills/me`, `POST /skills/start|unlock|upgrade|invest`, başlangıç 2000 puan ekranı, beceri ekranı, gruplara kimlik yatırımı ve mensubiyet; kurallar `packages/game-engine/src/points.ts`; varsayılanlar open-decisions T13'te), onay bekleniyor.

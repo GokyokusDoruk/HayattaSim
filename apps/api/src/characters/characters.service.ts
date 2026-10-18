@@ -19,6 +19,8 @@ export interface PublicCharacter {
   /** 1. kişisel gün (İstanbul takvimi), `YYYY-MM-DD`. */
   birthDate: string;
   profession: Character["profession"];
+  /** Başlangıç 2000 puanı henüz dağıtılmadıysa true; oyuncu önce bu adımı tamamlar. */
+  startingPointsPending: boolean;
 }
 
 export function toPublicCharacter(
@@ -32,6 +34,7 @@ export function toPublicCharacter(
     seasonKey: season.key,
     birthDate: character.birthDate.toISOString().slice(0, 10),
     profession: character.profession,
+    startingPointsPending: character.startingPointsAt === null,
   };
 }
 
@@ -60,7 +63,7 @@ export class CharactersService {
   /**
    * Karakteri oluşturur; oluşturma günü 1. kişisel gündür. Ad ve avatar önceden doğrulanmış olmalı.
    * Benzersizliği veritabanı sağlar, böylece aynı anda gelen iki istekten yalnızca biri kazanır.
-   * Başlangıç 2000 özellik puanı görev 3.5'te (puan cüzdanları) verilecek.
+   * Başlangıç 2000 puanı sonra `POST /skills/start` ile dağıtılır.
    */
   async create(accountId: string, name: string, avatarId: AvatarId): Promise<PublicCharacter> {
     const season = await this.seasons.current();

@@ -51,13 +51,18 @@ function AppStack() {
     );
   }
   const hasCharacter = character.status === "ready";
+  const starting = hasCharacter && character.character.startingPointsPending;
 
   // Giriş yapmamış oyuncu yalnızca giriş/kayıt ekranlarını görür; yapmışsa bunlara dönemez.
-  // Bu sezon karakteri olmayan oyuncu önce karakterini oluşturur.
+  // Bu sezon karakteri olmayan oyuncu önce karakterini oluşturur, sonra başlangıç puanını dağıtır.
   return (
     <Stack screenOptions={{ headerTitleAlign: "center", headerRight: () => <LanguageSwitcher /> }}>
-      <Stack.Protected guard={signedIn && hasCharacter}>
+      <Stack.Protected guard={signedIn && hasCharacter && !starting}>
         <Stack.Screen name="index" options={{ title: t("common.appName") }} />
+        <Stack.Screen name="skills" options={{ title: t("skills.title") }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && starting}>
+        <Stack.Screen name="start-points" options={{ title: t("skills.start.title") }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && !hasCharacter}>
         <Stack.Screen name="create-character" options={{ title: t("character.create.title") }} />

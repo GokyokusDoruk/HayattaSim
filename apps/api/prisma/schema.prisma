@@ -72,23 +72,29 @@ model Season {
 
 /// Hesabın bir sezondaki karakteri. Hesap başına sezonda tek karakter; görünen oyuncu adı karakter adıdır.
 model Character {
-  id                 String      @id @default(uuid(7)) @db.Uuid
-  accountId          String      @map("account_id") @db.Uuid
-  seasonId           String      @map("season_id") @db.Uuid
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  accountId          String               @map("account_id") @db.Uuid
+  seasonId           String               @map("season_id") @db.Uuid
   /// Oyuncunun yazdığı hâliyle ad; sezon içinde değiştirilemez.
-  displayName        String      @map("display_name")
+  displayName        String               @map("display_name")
   /// Benzersizlik anahtarı: NFKC + Türkçe küçük harf ("Işık" ve "ışık" aynı anahtar).
-  displayNameKey     String      @map("display_name_key")
+  displayNameKey     String               @map("display_name_key")
   /// Hazır avatarlardan birinin kimliği.
-  avatarId           String      @map("avatar_id")
+  avatarId           String               @map("avatar_id")
   /// Karakterin oluşturulduğu İstanbul günü = 1. kişisel gün. Yaş ve yaşam dönemi buradan hesaplanır.
-  birthDate          DateTime    @map("birth_date") @db.Date
+  birthDate          DateTime             @map("birth_date") @db.Date
   profession         Profession?
-  professionChosenAt DateTime?   @map("profession_chosen_at") @db.Timestamptz(3)
-  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
-  account            Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  season             Season      @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  professionChosenAt DateTime?            @map("profession_chosen_at") @db.Timestamptz(3)
+  /// Başlangıç 2000 puanının dağıtıldığı an; boşsa oyuncu önce bu adımı tamamlar (game-rules §3).
+  startingPointsAt   DateTime?            @map("starting_points_at") @db.Timestamptz(3)
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  account            Account              @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  season             Season               @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  wallets            PointWallet[]
+  ledger             PointLedger[]
+  skills             SkillUnlock[]
+  investments        IdentityInvestment[]
 
   @@unique([seasonId, displayNameKey])
   @@unique([accountId, seasonId])
@@ -210,12 +216,94 @@ model PersonalEvent {
 
 /// Din, takım ve ideoloji grupları (her alanda 3).
 model IdentityGroup {
-  id        String           @id
-  category  IdentityCategory
-  name      Json
-  retiredAt DateTime?        @map("retired_at") @db.Timestamptz(3)
-  updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id          String               @id
+  category    IdentityCategory
+  name        Json
+  retiredAt   DateTime?            @map("retired_at") @db.Timestamptz(3)
+  updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  investments IdentityInvestment[]
 
   @@index([category])
   @@map("identity_groups")
+}
+
+// --- Puanlar ve beceriler (game-rules §3, §4, §6) ---
+// Cüzdan harcanmamış puanı tutar; her değişiklik aynı transaction'da defterde bir satırdır.
+// Bakiye eksiye düşemez (veritabanı kısıtı), bu yüzden aynı anda gelen iki harcamadan yalnızca
+// parası yeten geçer.
+
+/// Puan türü = task kategorisi: üç özellik ve üç kimlik puanı.
+enum PointKind {
+  physical
+  mental
+  financial
+  religion
+  team
+  ideology
+}
+
+enum PointReason {
+  /// Başlangıç 2000 puanından artan kısım.
+  starting
+  skill_unlock
+  skill_upgrade
+  identity_investment
+  /// Task ödülü (görev 4.3).
+  task_reward
+}
+
+model PointWallet {
+  characterId String    @map("character_id") @db.Uuid
+  kind        PointKind
+  balance     Int       @default(0)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, kind])
+  @@map("point_wallets")
+}
+
+model PointLedger {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  characterId    String      @map("character_id") @db.Uuid
+  kind           PointKind
+  /// Kazançta artı, harcamada eksi.
+  delta          Int
+  reason         PointReason
+  /// Aynı ödül ya da harcama iki kez yazılamaz, ör. `skill-unlock:{characterId}:strength:2`.
+  idempotencyKey String      @unique @map("idempotency_key")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  character      Character   @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([characterId, createdAt])
+  @@map("point_ledger")
+}
+
+/// Açılmış beceri seviyesi. Dal adları `packages/shared/src/game-config.ts` içindeki SKILL_BRANCHES.
+model SkillUnlock {
+  characterId String    @map("character_id") @db.Uuid
+  branch      String
+  level       Int
+  unlockedAt  DateTime  @map("unlocked_at") @db.Timestamptz(3)
+  /// Geliştirildiği an (ör. Kaslı → Daha Kaslı); boşsa geliştirilmemiş.
+  upgradedAt  DateTime? @map("upgraded_at") @db.Timestamptz(3)
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, branch, level])
+  @@map("skill_unlocks")
+}
+
+/// Bir gruba yatırılan toplam kimlik puanı; geri alınmaz.
+model IdentityInvestment {
+  characterId String        @map("character_id") @db.Uuid
+  groupId     String        @map("group_id")
+  amount      Int
+  /// Bu toplama ulaşıldığı an; mensubiyette eşitliği bozar (ilk ulaşan kazanır).
+  reachedAt   DateTime      @map("reached_at") @db.Timestamptz(3)
+  character   Character     @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  group       IdentityGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+
+  @@id([characterId, groupId])
+  @@index([groupId])
+  @@map("identity_investments")
 }

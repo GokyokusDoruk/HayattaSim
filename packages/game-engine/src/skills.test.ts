@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { skillBonuses } from "./skills.js";
+import { skillBonuses, skillLevelEffects } from "./skills.js";
 
 describe("beceri bonusları (game-rules §6)", () => {
   it("her seviye kendi kategorisinde +%5, geliştirilmiş +%10", () => {
@@ -52,5 +52,21 @@ describe("beceri bonusları (game-rules §6)", () => {
         { branch: "trade", level: 1, upgraded: true },
       ]),
     ).toThrow(/iki kez/);
+  });
+});
+
+describe("seviye etkileri", () => {
+  it("S1 yalnızca başarı; S2 ek etki; geliştirme değerleri yükseltir", () => {
+    expect(skillLevelEffects("strength", 1, false)).toEqual([
+      { kind: "success", scope: "category", pct: 5 },
+    ]);
+    expect(skillLevelEffects("strength", 2, true)).toEqual([
+      { kind: "success", scope: "category", pct: 10 },
+      { kind: "gain", scope: "category", pct: 40 },
+    ]);
+    expect(skillLevelEffects("idea", 4, false)).toEqual([
+      { kind: "success", scope: "category", pct: 5 },
+      { kind: "lossReduction", scope: "all", pct: 10 },
+    ]);
   });
 });

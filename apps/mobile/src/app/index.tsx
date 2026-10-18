@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -14,6 +15,7 @@ const PLACEHOLDER_CARDS = ["character", "tasks", "social"] as const;
 
 export default function HomeScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { state, logout } = useAuth();
   const { width, breakpoint, columns, gutter } = useLayout();
   const cardWidth = `${100 / columns}%` as const;
@@ -30,6 +32,13 @@ export default function HomeScreen() {
         </Text>
       </View>
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
+      <View style={styles.action}>
+        <Button
+          testID="open-skills"
+          title={t("skills.open")}
+          onPress={() => router.push("/skills")}
+        />
+      </View>
       <Text testID="layout-info" style={styles.meta}>
         {t("home.layoutInfo", {
           width: Math.round(width),
@@ -82,5 +91,6 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: 18, fontWeight: "600", color: "#11181c" },
   cardBody: { fontSize: 15, color: "#60646c" },
+  action: { alignSelf: "flex-start" },
   logout: { alignSelf: "flex-start" },
 });

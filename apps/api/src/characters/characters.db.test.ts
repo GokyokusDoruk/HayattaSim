@@ -46,7 +46,7 @@ describe.skipIf(!url)("karakter oluşturma", () => {
 
   beforeEach(async () => {
     clock.set("2026-10-18T10:00:00Z");
-    await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts`;
+    await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
 
   afterAll(async () => {
@@ -88,6 +88,7 @@ describe.skipIf(!url)("karakter oluşturma", () => {
       seasonKey: "2026-10",
       birthDate: "2026-10-18",
       profession: null,
+      startingPointsPending: true,
     };
     expect(res.body).toEqual(expected);
     expect((await me(token).expect(200)).body).toEqual({ character: expected });

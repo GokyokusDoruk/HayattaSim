@@ -57,7 +57,7 @@ describe.skipIf(!url)("kayıt, giriş, oturum", () => {
 
   beforeEach(async () => {
     clock.set("2026-10-18T10:00:00Z");
-    await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts`;
+    await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
 
   afterAll(async () => {

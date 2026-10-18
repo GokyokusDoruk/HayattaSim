@@ -38,6 +38,9 @@ importers:
       '@hayattasim/content':
         specifier: workspace:*
         version: link:../../packages/content
+      '@hayattasim/game-engine':
+        specifier: workspace:*
+        version: link:../../packages/game-engine
       '@hayattasim/shared':
         specifier: workspace:*
         version: link:../../packages/shared
