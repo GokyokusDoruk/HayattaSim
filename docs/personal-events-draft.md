@@ -1,6 +1,6 @@
 # HayattaSim — Seçimli Event Taslağı
 
-Durum: **taslak, Doruk'un kontrolünü bekliyor.** Hedef 100 event; burada ilk 50 var. Puanlar ×10 ölçektedir.
+Durum: **kataloğa dönüştürüldü (görev 3.3).** 100 eventin tamamı tr + en olarak `packages/content/catalog/personal-events.json` dosyasındadır: çocukluk 30, yetişkinlik 25 + meslek 15 (her meslek 5), yaşlılık 30. Aşağıdaki tablolar ilk 51 taslaktır; asıl kaynak artık o dosyadır. Puanlar ×10 ölçektedir.
 
 ## Kurallar
 
@@ -84,4 +84,5 @@ Kısaltmalar: Fiz = Fiziksel, Zih = Zihinsel, Fin = Finansal, Mut = Mutluluk.
 
 - Riskli ödüller kabaca bir Orta task (80–160) seviyesinde; güvenli seçenekler küçük.
 - "Fin −40 (kesin)" gibi ifadeler: seçeneği seçince sonuçtan bağımsız ödenen bedel.
-- Kalan 50 event aynı tarzda, daha çok meslek ve kimlik eventiyle tamamlanacak.
+- Kalan 49 event aynı tarzda yazıldı (görev 3.3); kararlar open-decisions T11'de.
+- Daha önce çıkmış seçimli event yine rastgele çıkabilir (Doruk).

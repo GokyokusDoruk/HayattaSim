@@ -17,14 +17,20 @@ const task = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const TASKS_ENFORCED = CATALOG_TARGETS.tasks.enforced;
+const ENFORCED = Object.fromEntries(
+  Object.entries(CATALOG_TARGETS).map(([name, target]) => [name, target.enforced]),
+) as Record<keyof typeof CATALOG_TARGETS, boolean>;
+/** Paketle gelen katalogdaki zorunluluk ayarlarını geri yükler. */
+function restoreTargets() {
+  for (const [name, enforced] of Object.entries(ENFORCED)) {
+    CATALOG_TARGETS[name as keyof typeof CATALOG_TARGETS].enforced = enforced;
+  }
+}
 // Tek öğeli örnek kataloglar hedef sayıya ulaşmaz; sayı ve dağılım yalnızca kendi testlerinde zorunlu.
 beforeEach(() => {
-  CATALOG_TARGETS.tasks.enforced = false;
+  for (const target of Object.values(CATALOG_TARGETS)) target.enforced = false;
 });
-afterEach(() => {
-  CATALOG_TARGETS.tasks.enforced = TASKS_ENFORCED;
-});
+afterEach(restoreTargets);
 
 /** Yalnızca verilen dosyalarla doğrular; mesajları "konum: mesaj" olarak döner. */
 function errorsOf(raw: Partial<RawCatalog>): string[] {
@@ -35,15 +41,15 @@ function errorsOf(raw: Partial<RawCatalog>): string[] {
 
 describe("paketle gelen katalog", () => {
   it("hatasız", () => {
-    CATALOG_TARGETS.tasks.enforced = TASKS_ENFORCED;
+    restoreTargets();
     const result = validateCatalogDir();
     expect(result.issues.filter((i) => i.level === "error")).toEqual([]);
     expect(() => loadCatalog()).not.toThrow();
   });
 
   it("150 task, hepsi zorunlu kontrollerden uyarısız geçer", () => {
-    CATALOG_TARGETS.tasks.enforced = TASKS_ENFORCED;
-    expect(TASKS_ENFORCED).toBe(true);
+    restoreTargets();
+    expect(ENFORCED.tasks).toBe(true);
     const result = validateCatalogDir();
     expect(result.catalog.tasks).toHaveLength(150);
     expect(result.issues.filter((i) => i.file === "tasks.json")).toEqual([]);
@@ -68,6 +74,41 @@ describe("paketle gelen katalog", () => {
         expect(cell.some((t) => !t.happiness)).toBe(true);
       }
     }
+  });
+});
+
+describe("paketle gelen event ve grup katalogları", () => {
+  it("hepsi zorunlu; yalnızca grup taskları (3.4) eksik", () => {
+    restoreTargets();
+    expect(ENFORCED).toEqual({
+      tasks: true,
+      groupTasks: false,
+      dailyEvents: true,
+      personalEvents: true,
+      identityGroups: true,
+    });
+    const result = validateCatalogDir();
+    expect(result.issues.filter((i) => i.file !== "group-tasks.json")).toEqual([]);
+  });
+
+  it("ortak eventler 45 küçük, 45 orta, 10 büyük", () => {
+    const { dailyEvents } = validateCatalogDir().catalog;
+    const bySize = (size: string) => dailyEvents.filter((e) => e.size === size).length;
+    expect([bySize("small"), bySize("medium"), bySize("large")]).toEqual([45, 45, 10]);
+  });
+
+  it("seçimli eventler: çocukluk 30, yetişkinlik 25 + meslek 15 (5'er), yaşlılık 30", () => {
+    const { personalEvents } = validateCatalogDir().catalog;
+    const count = (stage: string, profession?: string) =>
+      personalEvents.filter(
+        (e) =>
+          e.stages.includes(stage as never) &&
+          (profession ? e.professions?.includes(profession as never) : !e.professions),
+      ).length;
+    expect([count("childhood"), count("adulthood"), count("oldAge")]).toEqual([30, 25, 30]);
+    expect(["WHITE_COLLAR", "ARTIST", "WORKER"].map((p) => count("adulthood", p))).toEqual([
+      5, 5, 5,
+    ]);
   });
 });
 
@@ -268,6 +309,22 @@ describe("seçimli event", () => {
 
   it("geçerli event kabul edilir", () => {
     expect(errorsOf({ personalEvents: [event()] })).toEqual([]);
+  });
+
+  it("her dönemde herkese açık event olmalı (meslek eventleri sayılmaz)", () => {
+    CATALOG_TARGETS.personalEvents.enforced = true;
+    const adultOnlyWorker = event({
+      id: "personal-shift",
+      stages: ["adulthood"],
+      professions: ["WORKER"],
+      situation: { tr: "Vardiya", en: "Shift" },
+    });
+    expect(
+      errorsOf({ personalEvents: [event(), adultOnlyWorker] }).filter((m) => !m.startsWith(":")),
+    ).toEqual([
+      "adulthood: bu dönemde herkese açık seçimli event yok",
+      "oldAge: bu dönemde herkese açık seçimli event yok",
+    ]);
   });
 
   it("tam iki seçenek olmalı", () => {

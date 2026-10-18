@@ -1,6 +1,6 @@
 # HayattaSim — Ortak Günlük Event Taslağı
 
-Durum: **taslak, Doruk'un kontrolünü bekliyor.** 100 event: 45 küçük, 45 orta, 10 büyük.
+Durum: **kataloğa dönüştürüldü (görev 3.3).** 100 event (45 küçük, 45 orta, 10 büyük) tr + en olarak `packages/content/catalog/daily-events.json` dosyasındadır; asıl kaynak artık o dosyadır.
 
 ## Kurallar
 

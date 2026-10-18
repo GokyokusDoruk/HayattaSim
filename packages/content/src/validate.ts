@@ -20,7 +20,7 @@ import {
   parseCatalog,
   readCatalogFiles,
 } from "./catalog.js";
-import { EVENT_SIZES, type EventSize, type TaskTemplate } from "./schema.js";
+import { EVENT_SIZES, type EventSize, type PersonalEvent, type TaskTemplate } from "./schema.js";
 
 /**
  * Hedef sayılar. `enforced: false` iken eksik/fazla sayı yalnızca uyarıdır; katalog tamamlandığı
@@ -32,11 +32,11 @@ export const CATALOG_TARGETS = {
   dailyEvents: {
     count: 100,
     bySize: { small: 45, medium: 45, large: 10 } satisfies Record<EventSize, number>,
-    enforced: false,
+    enforced: true,
   },
-  personalEvents: { count: 100, enforced: false },
+  personalEvents: { count: 100, enforced: true },
   /** Her alanda (din, takım, ideoloji) tam 3 grup. */
-  identityGroups: { perCategory: 3, enforced: false },
+  identityGroups: { perCategory: 3, enforced: true },
 };
 
 /**
@@ -77,6 +77,22 @@ function taskCoverageIssues(tasks: TaskTemplate[], enforced: boolean): CatalogIs
     }
   }
   return issues;
+}
+
+/**
+ * Seçimli event her gün dönemine uygun havuzdan gelir (game-rules §9). Meslek eventleri yalnızca o
+ * mesleğe çıktığı için her dönemde herkese açık en az bir event olmalı; yoksa mesleksiz oyuncuya
+ * (ör. 11. günde henüz meslek seçmemiş) event çıkmaz.
+ */
+function personalCoverageIssues(events: PersonalEvent[], enforced: boolean): CatalogIssue[] {
+  return LIFE_STAGES.filter(
+    (stage) => !events.some((e) => e.stages.includes(stage) && !e.professions),
+  ).map((stage) => ({
+    level: enforced ? "error" : "warning",
+    file: CATALOG_FILES.personalEvents.file,
+    where: stage,
+    message: "bu dönemde herkese açık seçimli event yok",
+  }));
 }
 
 export interface ValidationResult {
@@ -171,6 +187,7 @@ export function validateCatalog(raw: Partial<RawCatalog>): ValidationResult {
       t.personalEvents.count,
       "seçimli event sayısı",
     ),
+    ...personalCoverageIssues(catalog.personalEvents, t.personalEvents.enforced),
     ...EVENT_SIZES.flatMap((size) =>
       countIssue(
         "dailyEvents",

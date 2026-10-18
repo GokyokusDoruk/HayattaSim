@@ -1,6 +1,6 @@
 # HayattaSim — Din, Takım ve İdeoloji Ad Havuzu
 
-Durum: **taslak, Doruk seçecek.** Her alanda oyunda 3 grup olacak. ⭐ işaretliler şu an seçili olanlar. Değiştirmek istediğinin numarasını söylemen yeterli. Adlar kurgusaldır, gerçek bir din veya kulüple bağ kurulmamıştır.
+Durum: **⭐ işaretli 9 grup kataloğa yazıldı (görev 3.3, `packages/content/catalog/identity-groups.json`); değiştirmek istersen numarasını söylemen yeterli.** Her alanda oyunda 3 grup olacak. ⭐ işaretliler şu an seçili olanlar. Değiştirmek istediğinin numarasını söylemen yeterli. Adlar kurgusaldır, gerçek bir din veya kulüple bağ kurulmamıştır.
 
 ## Dinler (kadim / gizemli)
 
