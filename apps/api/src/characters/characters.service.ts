@@ -1,8 +1,10 @@
-import { ConflictException, Inject, Injectable } from "@nestjs/common";
+import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { professionChoiceBlocker, taskStartBlocker } from "@hayattasim/game-engine";
 import {
   type AvatarId,
   characterNameKey,
   normalizeCharacterName,
+  type Profession,
   toGameDate,
 } from "@hayattasim/shared";
 import { Clock } from "../clock/clock.js";
@@ -38,7 +40,14 @@ export function toPublicCharacter(
   };
 }
 
-function conflict(code: "NAME_TAKEN" | "CHARACTER_EXISTS", message: string) {
+export type CharacterErrorCode =
+  | "NAME_TAKEN"
+  | "CHARACTER_EXISTS"
+  | "PROFESSION_TOO_EARLY"
+  | "PROFESSION_ALREADY_CHOSEN"
+  | "PROFESSION_REQUIRED";
+
+function conflict(code: CharacterErrorCode, message: string = code) {
   return new ConflictException({ statusCode: 409, code, message });
 }
 
@@ -88,5 +97,56 @@ export class CharactersService {
       if (own > 0) throw conflict("CHARACTER_EXISTS", "Bu sezon için zaten bir karakterin var.");
       throw conflict("NAME_TAKEN", "Bu ad bu sezon başka bir oyuncuda.");
     }
+  }
+
+  /**
+   * Mesleği seçer (game-rules §7): 11. günden (yetişkinlik) önce seçilemez, seçildikten sonra sezon
+   * sonuna kadar değişmez. Koşullu güncelleme, aynı anda gelen iki seçimden yalnızca birini yazar.
+   */
+  async chooseProfession(accountId: string, profession: Profession): Promise<PublicCharacter> {
+    const { character, season } = await this.ownCharacter(accountId);
+    const now = this.clock.now();
+    const blocker = professionChoiceBlocker(
+      toPublicCharacter(character, season).birthDate,
+      character.profession,
+      now,
+    );
+    if (blocker) throw conflict(blocker);
+    const { count } = await this.db.character.updateMany({
+      where: { id: character.id, profession: null },
+      data: { profession, professionChosenAt: now },
+    });
+    if (count === 0) throw conflict("PROFESSION_ALREADY_CHOSEN");
+    return toPublicCharacter({ ...character, profession, professionChosenAt: now }, season);
+  }
+
+  /**
+   * Yeni task başlatmadan önce çağrılır (görev 4.2): 11. gün ve sonrasında meslek seçmemiş oyuncu
+   * task başlatamaz (OD-34).
+   */
+  async characterForTaskStart(accountId: string): Promise<Character> {
+    const { character, season } = await this.ownCharacter(accountId);
+    const blocker = taskStartBlocker(
+      toPublicCharacter(character, season).birthDate,
+      character.profession,
+      this.clock.now(),
+    );
+    if (blocker) throw conflict(blocker);
+    return character;
+  }
+
+  private async ownCharacter(accountId: string): Promise<{ character: Character; season: Season }> {
+    const season = await this.seasons.current();
+    const character = await this.db.character.findUnique({
+      where: { accountId_seasonId: { accountId, seasonId: season.id } },
+    });
+    if (!character) {
+      throw new NotFoundException({
+        statusCode: 404,
+        code: "NO_CHARACTER",
+        message: "NO_CHARACTER",
+      });
+    }
+    return { character, season };
   }
 }

@@ -16,6 +16,8 @@ interface CharacterContextValue {
   create(input: { name: string; avatarId: AvatarId }): Promise<void>;
   /** Başlangıç puanı dağıtıldı; ana ekrana geçilir. */
   markStarted(): void;
+  /** Sunucunun döndüğü güncel karakter (ör. meslek seçildikten sonra). */
+  replace(character: Character): void;
   reload(): void;
 }
 
@@ -61,6 +63,7 @@ export function CharacterProvider({ children }: { children: ReactNode }) {
             ? { status: "ready", character: { ...s.character, startingPointsPending: false } }
             : s,
         ),
+      replace: (character) => setState({ status: "ready", character }),
       reload: () => setAttempt((n) => n + 1),
     }),
     [state],

@@ -10,6 +10,7 @@ import { loadConfig } from "../config.js";
 import { Database } from "../infra/infra.module.js";
 import { APP_CONFIG } from "../tokens.js";
 import { CharactersModule } from "./characters.module.js";
+import { CharactersService } from "./characters.service.js";
 
 // Karakter oluşturmayı gerçek veritabanıyla dener. DATABASE_URL_TEST yoksa atlanır.
 const url = process.env.DATABASE_URL_TEST;
@@ -166,5 +167,75 @@ describe.skipIf(!url)("karakter oluşturma", () => {
   it("giriş yapmadan karakter açılamaz", async () => {
     await http().post("/characters").send({ name: "Ada", avatarId: "fox" }).expect(401);
     await http().get("/characters/me").expect(401);
+  });
+
+  describe("zorunlu meslek (görev 3.6)", () => {
+    // Karakter 18 Ekim'de doğar: 27 Ekim 10. gün (çocukluk), 28 Ekim 11. gün (yetişkinlik).
+    const DAY_10 = "2026-10-27T09:00:00Z";
+    const DAY_11 = "2026-10-28T09:00:00Z";
+    const choose = (token: string, body: object) =>
+      http().post("/characters/me/profession").set("Authorization", `Bearer ${token}`).send(body);
+
+    /** Karakter açar; erişim belirteci 15 dakikalık olduğundan saat ilerletilince yeniden girilir. */
+    async function characterOn(day: string): Promise<{ token: string; accountId: string }> {
+      const token = await signUp();
+      await create(token, { name: `Oyuncu ${accounts}`, avatarId: "fox" }).expect(201);
+      clock.set(day);
+      const login = await http()
+        .post("/auth/login")
+        .send({ email: `oyuncu${accounts}@example.com`, password: "gizli-sifre-123" })
+        .expect(200);
+      const { accountId } = await db.character.findFirstOrThrow({ orderBy: { createdAt: "desc" } });
+      return { token: login.body.accessToken as string, accountId };
+    }
+
+    const startCode = (accountId: string) =>
+      app
+        .get(CharactersService)
+        .characterForTaskStart(accountId)
+        .then(
+          () => null,
+          (err: { response?: { code?: string } }) => err.response?.code,
+        );
+
+    it("11. gün ve sonrasında meslek yokken task başlatma reddedilir", async () => {
+      const { accountId } = await characterOn(DAY_11);
+      expect(await startCode(accountId)).toBe("PROFESSION_REQUIRED");
+    });
+
+    it("çocuklukta meslek istenmez ve seçilemez", async () => {
+      const { token, accountId } = await characterOn(DAY_10);
+      expect(await startCode(accountId)).toBeNull();
+      const res = await choose(token, { profession: "ARTIST" }).expect(409);
+      expect(res.body.code).toBe("PROFESSION_TOO_EARLY");
+    });
+
+    it("meslek seçilince task başlatılabilir; meslek bir daha değişmez", async () => {
+      const { token, accountId } = await characterOn(DAY_11);
+      const res = await choose(token, { profession: "WORKER" }).expect(200);
+      expect(res.body.profession).toBe("WORKER");
+      expect((await me(token).expect(200)).body.character.profession).toBe("WORKER");
+      expect(await startCode(accountId)).toBeNull();
+      const again = await choose(token, { profession: "ARTIST" }).expect(409);
+      expect(again.body.code).toBe("PROFESSION_ALREADY_CHOSEN");
+      const stored = await db.character.findFirstOrThrow({ where: { accountId } });
+      expect(stored.professionChosenAt?.toISOString()).toBe("2026-10-28T09:00:00.000Z");
+    });
+
+    it("aynı anda iki seçimden yalnızca biri yazılır", async () => {
+      const { token } = await characterOn(DAY_11);
+      const results = await Promise.all([
+        choose(token, { profession: "WORKER" }),
+        choose(token, { profession: "ARTIST" }),
+      ]);
+      expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    });
+
+    it("geçersiz meslek ve karaktersiz seçim reddedilir", async () => {
+      const { token } = await characterOn(DAY_11);
+      await choose(token, { profession: "PILOT" }).expect(400);
+      await choose(token, {}).expect(400);
+      await choose(await signUp(), { profession: "ARTIST" }).expect(404);
+    });
   });
 });

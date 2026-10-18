@@ -1,3 +1,4 @@
+import { professionRequired } from "@hayattasim/game-engine";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -52,14 +53,23 @@ function AppStack() {
   }
   const hasCharacter = character.status === "ready";
   const starting = hasCharacter && character.character.startingPointsPending;
+  // 11. gün ve sonrasında meslek seçmemiş oyuncu ilk girişte meslek seçer (game-rules §5).
+  const choosing =
+    hasCharacter &&
+    !starting &&
+    professionRequired(character.character.birthDate, character.character.profession, new Date());
 
   // Giriş yapmamış oyuncu yalnızca giriş/kayıt ekranlarını görür; yapmışsa bunlara dönemez.
-  // Bu sezon karakteri olmayan oyuncu önce karakterini oluşturur, sonra başlangıç puanını dağıtır.
+  // Bu sezon karakteri olmayan oyuncu önce karakterini oluşturur, sonra başlangıç puanını dağıtır;
+  // yetişkinliğe geçince de mesleğini seçer.
   return (
     <Stack screenOptions={{ headerTitleAlign: "center", headerRight: () => <LanguageSwitcher /> }}>
-      <Stack.Protected guard={signedIn && hasCharacter && !starting}>
+      <Stack.Protected guard={signedIn && hasCharacter && !starting && !choosing}>
         <Stack.Screen name="index" options={{ title: t("common.appName") }} />
         <Stack.Screen name="skills" options={{ title: t("skills.title") }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && choosing}>
+        <Stack.Screen name="choose-profession" options={{ title: t("profession.title") }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && starting}>
         <Stack.Screen name="start-points" options={{ title: t("skills.start.title") }} />

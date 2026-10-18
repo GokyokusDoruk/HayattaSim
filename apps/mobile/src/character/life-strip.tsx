@@ -28,6 +28,7 @@ export function LifeStrip({ character }: { character: Character }) {
     model.seasonLeft.days > 0
       ? t("lifeStrip.seasonLeft", model.seasonLeft)
       : t("lifeStrip.seasonLeftShort", model.seasonLeft),
+    ...(character.profession ? [t(`profession.names.${character.profession}`)] : []),
   ];
 
   return (

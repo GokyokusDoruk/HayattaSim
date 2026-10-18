@@ -71,6 +71,26 @@ export const en: Messages = {
     seasonLeft: "Season ends in {{days}}d {{hours}}h",
     seasonLeftShort: "Season ends in {{hours}}h {{minutes}}m",
   },
+  profession: {
+    names: { WHITE_COLLAR: "White Collar", WORKER: "Worker", ARTIST: "Artist" },
+    title: "Choose your profession",
+    intro:
+      "You've reached adulthood. Pick a profession for the rest of the season; you can't start new tasks until you do.",
+    bonus: {
+      WHITE_COLLAR: "Successful normal tasks give 50% more",
+      ARTIST: "Normal tasks are 10% faster",
+      WORKER: "Normal task losses are 50% smaller",
+    },
+    happiness: "At season end your {{category}} points give ×1.2 happiness",
+    note: "Profession bonuses don't apply to group tasks; they apply to normal tasks and choice events.",
+    submit: "Choose this profession",
+    errors: {
+      pickOne: "Pick a profession first.",
+      PROFESSION_TOO_EARLY: "You choose a profession when you reach adulthood (day 11).",
+      NETWORK: "Couldn't reach the server. Check your connection and try again.",
+      UNKNOWN: "Something went wrong, try again.",
+    },
+  },
   character: {
     create: {
       title: "Create your character",
