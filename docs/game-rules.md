@@ -153,7 +153,7 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
 ## 9. Eventler
 
 - **Ortak günlük event:** her sunucu günü 00:00'da tüm sunucu için tek event; o gün herkese uygulanan bir değiştiricidir (ör. "Ekonomik Kriz: finansal tasklarda kayıplar %25 fazla"). Katalog 100: 45 küçük, 45 orta, 10 büyük; boyut etkinin gücünü belirler. Taslak: [daily-events-draft.md](daily-events-draft.md).
-- **Kişisel seçimli event:** günde bir kez, yaş dönemine ve mesleğe uygun. Bir durum ve 2 seçenek; sonuç anında çıkar. Riskli seçeneğin temel şansı %50, seçeneğin kategorisindeki her beceri +%5, üst sınır %100. O gün kullanılmayan hak yanar (Doruk). Daha önce çıkmış seçimli event yine rastgele çıkabilir (Doruk). Taslak: [personal-events-draft.md](personal-events-draft.md).
+- **Kişisel seçimli event:** günde bir kez, yaş dönemine ve mesleğe uygun. Bir durum ve 2 seçenek; sonuç anında çıkar. Riskli seçeneğin temel şansı %50, seçeneğin kategorisindeki her beceri +%5, üst sınır %100. Başarısızlıkta mutluluk dahil ödüllerin yarısı kaybedilir (Doruk). O gün kullanılmayan hak yanar (Doruk). Daha önce çıkmış seçimli event yine rastgele çıkabilir (Doruk). Taslak: [personal-events-draft.md](personal-events-draft.md).
 
 ## 10. Sosyal
 

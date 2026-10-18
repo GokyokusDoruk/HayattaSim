@@ -342,6 +342,18 @@ describe("seçimli event", () => {
     ]);
   });
 
+  it("başarıda mutluluk veren riskli seçenek başarısızlıkta mutluluk kaybettirir", () => {
+    const happyWin = { ...risky, success: [...risky.success, { target: "happiness", amount: 20 }] };
+    expect(errorsOf({ personalEvents: [event({ options: [happyWin, safe] })] })).toEqual([
+      "personal-race/options/0/failure: başarıda mutluluk veren riskli seçenek başarısızlıkta mutluluk kaybettirmeli",
+    ]);
+    const happyLoss = {
+      ...happyWin,
+      failure: [...risky.failure, { target: "happiness", amount: -10 }],
+    };
+    expect(errorsOf({ personalEvents: [event({ options: [happyLoss, safe] })] })).toEqual([]);
+  });
+
   it("çocuklukta kimlik puanı ve meslek olmaz", () => {
     const teamSafe = { ...safe, always: [{ target: "team", amount: 40 }] };
     expect(errorsOf({ personalEvents: [event({ options: [risky, teamSafe] })] })).toEqual([

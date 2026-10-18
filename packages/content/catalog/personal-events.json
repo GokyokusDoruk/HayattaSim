@@ -79,7 +79,10 @@
           { "target": "physical", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "physical", "amount": -60 }]
+        "failure": [
+          { "target": "physical", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -231,7 +234,10 @@
           { "target": "mental", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -60 }]
+        "failure": [
+          { "target": "mental", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -342,7 +348,10 @@
           { "target": "physical", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "physical", "amount": -60 }]
+        "failure": [
+          { "target": "physical", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -432,7 +441,10 @@
           { "target": "mental", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -60 }]
+        "failure": [
+          { "target": "mental", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -546,7 +558,10 @@
           { "target": "physical", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "physical", "amount": -60 }]
+        "failure": [
+          { "target": "physical", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -591,7 +606,10 @@
           { "target": "mental", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -60 }]
+        "failure": [
+          { "target": "mental", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -636,7 +654,10 @@
           { "target": "financial", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "financial", "amount": -60 }]
+        "failure": [
+          { "target": "financial", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -660,7 +681,10 @@
           { "target": "mental", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -60 }]
+        "failure": [
+          { "target": "mental", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -705,7 +729,10 @@
           { "target": "physical", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "physical", "amount": -80 }]
+        "failure": [
+          { "target": "physical", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -856,7 +883,10 @@
           { "target": "physical", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "physical", "amount": -80 }]
+        "failure": [
+          { "target": "physical", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -928,7 +958,10 @@
           { "target": "team", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "team", "amount": -80 }]
+        "failure": [
+          { "target": "team", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -994,7 +1027,10 @@
           { "target": "mental", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -80 }]
+        "failure": [
+          { "target": "mental", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1090,7 +1126,10 @@
           { "target": "ideology", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "ideology", "amount": -80 }]
+        "failure": [
+          { "target": "ideology", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1204,7 +1243,10 @@
           { "target": "physical", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "physical", "amount": -80 }]
+        "failure": [
+          { "target": "physical", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1361,7 +1403,10 @@
           { "target": "mental", "amount": 200 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -100 }]
+        "failure": [
+          { "target": "mental", "amount": -100 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1428,7 +1473,10 @@
           { "target": "mental", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -80 }]
+        "failure": [
+          { "target": "mental", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1586,7 +1634,10 @@
           { "target": "physical", "amount": 120 },
           { "target": "happiness", "amount": 30 }
         ],
-        "failure": [{ "target": "physical", "amount": -60 }]
+        "failure": [
+          { "target": "physical", "amount": -60 },
+          { "target": "happiness", "amount": -15 }
+        ]
       },
       {
         "kind": "safe",
@@ -1631,7 +1682,10 @@
           { "target": "mental", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -80 }]
+        "failure": [
+          { "target": "mental", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1676,7 +1730,10 @@
           { "target": "team", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "team", "amount": -80 }]
+        "failure": [
+          { "target": "team", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1769,7 +1826,10 @@
           { "target": "ideology", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "ideology", "amount": -80 }]
+        "failure": [
+          { "target": "ideology", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1793,7 +1853,10 @@
           { "target": "financial", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "financial", "amount": -60 }]
+        "failure": [
+          { "target": "financial", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1817,7 +1880,10 @@
           { "target": "mental", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -60 }]
+        "failure": [
+          { "target": "mental", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1884,7 +1950,10 @@
           { "target": "mental", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -60 }]
+        "failure": [
+          { "target": "mental", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -1935,7 +2004,10 @@
           { "target": "mental", "amount": 120 },
           { "target": "happiness", "amount": 30 }
         ],
-        "failure": [{ "target": "mental", "amount": -60 }]
+        "failure": [
+          { "target": "mental", "amount": -60 },
+          { "target": "happiness", "amount": -15 }
+        ]
       },
       {
         "kind": "safe",
@@ -2025,7 +2097,10 @@
           { "target": "team", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "team", "amount": -80 }]
+        "failure": [
+          { "target": "team", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -2094,7 +2169,10 @@
           { "target": "mental", "amount": 160 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -80 }]
+        "failure": [
+          { "target": "mental", "amount": -80 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",
@@ -2139,7 +2217,10 @@
           { "target": "financial", "amount": 120 },
           { "target": "happiness", "amount": 30 }
         ],
-        "failure": [{ "target": "financial", "amount": -60 }]
+        "failure": [
+          { "target": "financial", "amount": -60 },
+          { "target": "happiness", "amount": -15 }
+        ]
       },
       {
         "kind": "safe",
@@ -2166,7 +2247,10 @@
           { "target": "mental", "amount": 120 },
           { "target": "happiness", "amount": 30 }
         ],
-        "failure": [{ "target": "mental", "amount": -60 }]
+        "failure": [
+          { "target": "mental", "amount": -60 },
+          { "target": "happiness", "amount": -15 }
+        ]
       },
       {
         "kind": "safe",
@@ -2190,7 +2274,10 @@
           { "target": "physical", "amount": 120 },
           { "target": "happiness", "amount": 30 }
         ],
-        "failure": [{ "target": "physical", "amount": -60 }]
+        "failure": [
+          { "target": "physical", "amount": -60 },
+          { "target": "happiness", "amount": -15 }
+        ]
       },
       {
         "kind": "safe",
@@ -2253,7 +2340,10 @@
           { "target": "mental", "amount": 120 },
           { "target": "happiness", "amount": 20 }
         ],
-        "failure": [{ "target": "mental", "amount": -60 }]
+        "failure": [
+          { "target": "mental", "amount": -60 },
+          { "target": "happiness", "amount": -10 }
+        ]
       },
       {
         "kind": "safe",

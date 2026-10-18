@@ -6,7 +6,7 @@ Durum: **kataloğa dönüştürüldü (görev 3.3).** 100 eventin tamamı tr + e
 
 - Günde bir kez, oyuncunun dönemine (ve varsa mesleğine) uygun eventlerden biri rastgele gelir. O gün kullanılmazsa yanar.
 - Bir durum + **2 seçenek**. Sonuç anında çıkar.
-- 🎲 = riskli seçenek: temel şans **%50**; seçeneğin kategorisindeki her beceri +%5; üst sınır %100. Kayıp = ödülün yarısı.
+- 🎲 = riskli seçenek: temel şans **%50**; seçeneğin kategorisindeki her beceri +%5; üst sınır %100. Kayıp = ödülün yarısı, mutluluk dahil (Doruk).
 - ✅ = güvenli seçenek: kesin sonuç, daha küçük ödül.
 - Dönem ve meslek bonusları burada da geçerli (yetişkinlikte kazanç +%50, yaşlılıkta kayıp −%50 …).
 - Çocukluk eventlerinde yalnızca Fiziksel / Zihinsel / Finansal puan ve mutluluk vardır.

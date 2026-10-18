@@ -265,6 +265,15 @@ const optionSchema = z
           message: "riskli seçenekte başarısızlık kaybı (negatif) gerekir",
         });
       }
+      // Başarıda mutluluk veren riskli seçenek başarısızlıkta mutluluk kaybettirir (Doruk, T11).
+      const wins = o.success?.some((c) => c.target === "happiness");
+      if (wins && !o.failure?.some((c) => c.target === "happiness")) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["failure"],
+          message: "başarıda mutluluk veren riskli seçenek başarısızlıkta mutluluk kaybettirmeli",
+        });
+      }
     } else {
       if (o.success || o.failure) {
         ctx.addIssue({
