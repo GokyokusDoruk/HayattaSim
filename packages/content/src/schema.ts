@@ -43,6 +43,21 @@ export const localizedSchema = z
     if (placeholdersOf(text.tr).join() !== placeholdersOf(text.en).join()) {
       ctx.addIssue({ code: "custom", message: "tr ve en metinlerindeki yer tutucular farklı" });
     }
+    // Grup adı oyuncuya göre değiştiği için ek ve tanımlık uyumu önceden bilinemez.
+    if (/\}['’\p{L}]/u.test(text.tr)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["tr"],
+        message: 'yer tutucuya ek bitişemez ({team}\'a yerine "{team} için" gibi yazın)',
+      });
+    }
+    if (/\ban? \{/i.test(text.en)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["en"],
+        message: 'yer tutucudan önce "a/an" kullanılamaz ("the {team} match" gibi yazın)',
+      });
+    }
   });
 export type Localized = z.infer<typeof localizedSchema>;
 
@@ -100,6 +115,14 @@ function makeTaskTemplateSchema(prefix: string) {
           code: "custom",
           path: ["categories"],
           message: `${t.pattern} kalıbı ${expected} ister`,
+        });
+      }
+      // game-rules §8 normal tasklar içindir; grup taskları (görev 3.4) ayrıca kararlaştırılır.
+      if (prefix === "task" && t.happiness && t.stages.includes("childhood")) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["happiness"],
+          message: "çocukluk taskları yalnızca kendi özelliğinin puanını verir (★ olamaz)",
         });
       }
       if (t.categories.some(isIdentity) && t.stages.includes("childhood")) {

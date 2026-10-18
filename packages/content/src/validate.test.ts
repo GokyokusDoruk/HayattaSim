@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type RawCatalog, readCatalogFiles } from "./catalog.js";
 import { templateRewards } from "./rewards.js";
 import { CATALOG_TARGETS, loadCatalog, validateCatalog, validateCatalogDir } from "./validate.js";
@@ -17,6 +17,15 @@ const task = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+const TASKS_ENFORCED = CATALOG_TARGETS.tasks.enforced;
+// Tek öğeli örnek kataloglar hedef sayıya ulaşmaz; sayı ve dağılım yalnızca kendi testlerinde zorunlu.
+beforeEach(() => {
+  CATALOG_TARGETS.tasks.enforced = false;
+});
+afterEach(() => {
+  CATALOG_TARGETS.tasks.enforced = TASKS_ENFORCED;
+});
+
 /** Yalnızca verilen dosyalarla doğrular; mesajları "konum: mesaj" olarak döner. */
 function errorsOf(raw: Partial<RawCatalog>): string[] {
   return validateCatalog(raw)
@@ -26,10 +35,36 @@ function errorsOf(raw: Partial<RawCatalog>): string[] {
 
 describe("paketle gelen katalog", () => {
   it("hatasız", () => {
+    CATALOG_TARGETS.tasks.enforced = TASKS_ENFORCED;
     const result = validateCatalogDir();
     expect(result.issues.filter((i) => i.level === "error")).toEqual([]);
-    expect(result.catalog.tasks.length).toBeGreaterThan(0);
     expect(() => loadCatalog()).not.toThrow();
+  });
+
+  it("150 task, hepsi zorunlu kontrollerden uyarısız geçer", () => {
+    CATALOG_TARGETS.tasks.enforced = TASKS_ENFORCED;
+    expect(TASKS_ENFORCED).toBe(true);
+    const result = validateCatalogDir();
+    expect(result.catalog.tasks).toHaveLength(150);
+    expect(result.issues.filter((i) => i.file === "tasks.json")).toEqual([]);
+  });
+
+  it("task dağılımı: çocukluk 36, saf 54, karma 60; her hücrede seçenek var", () => {
+    const { tasks } = validateCatalogDir().catalog;
+    const kids = tasks.filter((t) => t.stages.includes("childhood"));
+    const later = tasks.filter((t) => !t.stages.includes("childhood"));
+    expect(kids).toHaveLength(36);
+    expect(later.filter((t) => t.categories.length === 1)).toHaveLength(54);
+    expect(later.filter((t) => t.pattern === "C")).toHaveLength(60);
+    expect(kids.some((t) => t.happiness)).toBe(false);
+    // Her kalıp ve zorlukta ★ olan ve olmayan şablon bulunur.
+    for (const pattern of ["A", "B", "C"] as const) {
+      for (const difficulty of ["easy", "medium", "hard"] as const) {
+        const cell = later.filter((t) => t.pattern === pattern && t.difficulty === difficulty);
+        expect(cell.some((t) => t.happiness)).toBe(true);
+        expect(cell.some((t) => !t.happiness)).toBe(true);
+      }
+    }
   });
 });
 
@@ -89,6 +124,25 @@ describe("task şablonu", () => {
     ]);
   });
 
+  it("çocukluk taskı mutluluk veremez", () => {
+    expect(errorsOf({ tasks: [task({ stages: ["childhood"], happiness: true })] })).toEqual([
+      "task-walk/happiness: çocukluk taskları yalnızca kendi özelliğinin puanını verir (★ olamaz)",
+    ]);
+  });
+
+  it("grup adına ek bitişemez, İngilizcede önüne a/an gelemez", () => {
+    const t = (tr: string, en: string) =>
+      task({ pattern: "B", categories: ["team"], title: { tr, en } });
+    expect(errorsOf({ tasks: [t("{team}'ı desteklemek", "Backing {team}")] })).toEqual([
+      'task-walk/title/tr: yer tutucuya ek bitişemez ({team}\'a yerine "{team} için" gibi yazın)',
+    ]);
+    expect(errorsOf({ tasks: [t("{team}nın maçı", "The {team} match")] })).not.toEqual([]);
+    expect(errorsOf({ tasks: [t("{team} maçı", "Buying a {team} ticket")] })).toEqual([
+      'task-walk/title/en: yer tutucudan önce "a/an" kullanılamaz ("the {team} match" gibi yazın)',
+    ]);
+    expect(errorsOf({ tasks: [t("{team} maçı, {team}.", "A match for {team}")] })).toEqual([]);
+  });
+
   it("bilinmeyen alan ve yanlış kimlik öneki hata", () => {
     expect(errorsOf({ tasks: [task({ reward: 40 })] })).not.toEqual([]);
     expect(errorsOf({ tasks: [task({ id: "walk" })] })).not.toEqual([]);
@@ -114,10 +168,6 @@ describe("katalog geneli", () => {
   });
 
   describe("hedef sayılar", () => {
-    afterEach(() => {
-      CATALOG_TARGETS.tasks.enforced = false;
-    });
-
     it("tamamlanmamış katalogda uyarı, zorunlu olunca hata", () => {
       const warn = validateCatalog({ tasks: [task()] });
       expect(warn.errors).toBe(0);
@@ -125,7 +175,49 @@ describe("katalog geneli", () => {
         expect.objectContaining({ level: "warning", message: "task sayısı: 1 / hedef 150" }),
       );
       CATALOG_TARGETS.tasks.enforced = true;
-      expect(errorsOf({ tasks: [task()] })).toEqual([": task sayısı: 1 / hedef 150"]);
+      expect(errorsOf({ tasks: [task()] })).toContain(": task sayısı: 1 / hedef 150");
+    });
+
+    it("aday çıkmayan task hücresi: uyarı, zorunlu olunca hata", () => {
+      const pure = task({ id: "task-a", stages: ["adulthood"] });
+      const mixed = task({
+        id: "task-c",
+        pattern: "C",
+        categories: ["physical", "team"],
+        stages: ["adulthood"],
+        title: { tr: "{team} koşusu", en: "The {team} run" },
+      });
+      const where = (level: string) =>
+        validateCatalog({ tasks: [pure, mixed] })
+          .issues.filter((i) => i.level === level && i.where.startsWith("adulthood/"))
+          .map((i) => `${i.where}: ${i.message}`);
+      const warnings = where("warning");
+      // Fiziksel kolay: 1 saf var ama karma 1; Takım kolay: karma var, saf yok.
+      expect(warnings).toContain(
+        "adulthood/physical/easy: aday çıkmaz: 1 saf, 1 karma (en az 1 saf + 2 karma)",
+      );
+      expect(warnings).toContain(
+        "adulthood/team/easy: aday çıkmaz: 0 saf, 1 karma (en az 1 saf + 2 karma)",
+      );
+      CATALOG_TARGETS.tasks.enforced = true;
+      expect(where("error")).toEqual(warnings);
+    });
+
+    it("çocuklukta yalnızca özellik kategorileri ve 3 saf aday aranır", () => {
+      CATALOG_TARGETS.tasks.enforced = true;
+      const kids = [1, 2].map((n) =>
+        task({
+          id: `task-k${n}`,
+          stages: ["childhood"],
+          title: { tr: `Oyun ${n}`, en: `Game ${n}` },
+        }),
+      );
+      const childhood = errorsOf({ tasks: kids }).filter((m) => m.startsWith("childhood/"));
+      expect(childhood).toContain(
+        "childhood/physical/easy: aday çıkmaz: 2 saf, 0 karma (en az 3 saf + 0 karma)",
+      );
+      expect(childhood.some((m) => m.startsWith("childhood/religion"))).toBe(false);
+      expect(childhood).toHaveLength(9);
     });
   });
 });

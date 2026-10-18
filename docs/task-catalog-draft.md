@@ -1,6 +1,6 @@
 # HayattaSim — Task Kalıpları ve Örnek Taslağı
 
-Durum: **taslak, Doruk'un onayını bekliyor.** Onaylanınca `packages/content/catalog/tasks.json` dosyasına (tr + en) dönüştürülecek ve 150 şablona tamamlanacak. Puanlar ×10 ölçektedir.
+Durum: **kataloğa dönüştürüldü (görev 3.2).** 150 şablonun tamamı tr + en olarak `packages/content/catalog/tasks.json` dosyasındadır; asıl kaynak artık o dosyadır, bu belge kalıpları anlatır. Puanlar ×10 ölçektedir.
 
 ## Kart renkleri
 
@@ -66,4 +66,4 @@ Kayıp her zaman ödülün yarısıdır.
 
 ## Sayılar
 
-Şu an 63 örnek var (çocukluk 18, saf 18, karma 27). Hedef 150 şablon: kalan ~87'yi aynı kalıplarla, her hücreye 2–3 alternatif ekleyerek tamamlayacağım. Oyuncuya her seferinde 3 rastgele aday gösterildiği için bir hücrede birden fazla alternatif olması tekrar hissini azaltır.
+Katalogda 150 şablon var: çocukluk 36 (her hücrede 4), çocukluk sonrası saf 54 (her hücrede 3), karma 60 (her kombinasyon ve zorlukta 2–3). 34 taskta ★ var. Oyuncuya her seferinde 3 rastgele aday gösterildiği için bir hücrede birden fazla alternatif olması tekrar hissini azaltır. Varsayılanlar: open-decisions T10.

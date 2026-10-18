@@ -36,7 +36,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
 | 3.1 | `packages/content`: katalog şemaları, doğrulayıcı, seed betiği (boş/örnek verilerle) | `pnpm content:validate`, `pnpm db:seed` iki kez | ✅ |
-| 3.2 | Task kataloğu (150): task-catalog-draft.md'den, kalıplar A/B/C + ★, tr/en | Doğrulayıcı: sayı, kalıp, dağılım, tr/en | ⬜ |
+| 3.2 | Task kataloğu (150): task-catalog-draft.md'den, kalıplar A/B/C + ★, tr/en | Doğrulayıcı: sayı, kalıp, dağılım, tr/en | ⏳ |
 | 3.3 | Ortak event (100: 45/45/10, taslak hazır) ve seçimli event (100, 50'si taslakta) katalogları; ad havuzu | Doğrulayıcı | ⬜ |
 | 3.4 | Grup task kataloğu (24) | Doğrulayıcı | ⬜ |
 | 3.5 | Puan cüzdanları + ledger, beceri ağaçları + geliştirmeler (API + ekran), başlangıç 2000 puan akışı, gruplara kimlik yatırımı, mensubiyet | Testler: maliyet, sıra, yetersiz puan, eşitlik kuralı | ⬜ |
@@ -113,3 +113,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 2.5 (PR #10) main'e birleştirildi; OD-35 yuvarlama ve karma task süresi kuralları Doruk tarafından onaylandı.
 - 2026-10-18 — Görev 3.1 PR olarak açıldı (`packages/content`: 5 katalog dosyası, zod şemaları, `pnpm content:validate`; veritabanında 4 katalog tablosu, `pnpm db:seed` tekrar çalıştırılabilir; örnek veriler taslaklardan; varsayılanlar open-decisions T9'da), onay bekleniyor.
 - 2026-10-18 — Görev 3.1 (PR #13) main'e birleştirildi; T9 varsayılanları Doruk'un onayını bekliyor.
+- 2026-10-18 — Görev 3.2 PR olarak açıldı (`tasks.json` 150 task, tr/en: çocukluk 36, saf 54, karma 60, 34'ünde ★; task sayısı ve her dönem × kategori × zorlukta aday çıkacak kadar şablon artık zorunlu; varsayılanlar open-decisions T10'da), onay bekleniyor.

@@ -1,7 +1,14 @@
 // Katalog geneli kontroller (architecture §10): şema, yinelenen kimlik, yinelenen metin,
-// hedef sayılar ve dağılım. `pnpm content:validate` ve seed betiği bunu kullanır.
+// hedef sayılar ve dağılım (her task hücresinde aday çıkacak kadar şablon).
+// `pnpm content:validate` ve seed betiği bunu kullanır.
 
-import { IDENTITY_CATEGORIES } from "@hayattasim/shared";
+import {
+  CHILDHOOD_LOCKED_CATEGORIES,
+  DIFFICULTIES,
+  IDENTITY_CATEGORIES,
+  LIFE_STAGES,
+  TASK_CATEGORIES,
+} from "@hayattasim/shared";
 import {
   CATALOG_FILES,
   CATALOG_NAMES,
@@ -13,14 +20,14 @@ import {
   parseCatalog,
   readCatalogFiles,
 } from "./catalog.js";
-import { EVENT_SIZES, type EventSize } from "./schema.js";
+import { EVENT_SIZES, type EventSize, type TaskTemplate } from "./schema.js";
 
 /**
  * Hedef sayılar. `enforced: false` iken eksik/fazla sayı yalnızca uyarıdır; katalog tamamlandığı
  * görevde (3.2 task, 3.3 event ve ad havuzu, 3.4 grup task) `true` yapılır ve hataya dönüşür.
  */
 export const CATALOG_TARGETS = {
-  tasks: { count: 150, enforced: false },
+  tasks: { count: 150, enforced: true },
   groupTasks: { count: 24, enforced: false },
   dailyEvents: {
     count: 100,
@@ -31,6 +38,46 @@ export const CATALOG_TARGETS = {
   /** Her alanda (din, takım, ideoloji) tam 3 grup. */
   identityGroups: { perCategory: 3, enforced: false },
 };
+
+/**
+ * Oyuncu kategori + zorluk seçince 3 aday görür: çocuklukta 3 saf, sonra 1 saf + 2 karma
+ * (game-rules §8). Her dönem × kategori × zorluk hücresinde en az bu kadar farklı şablon olmalı.
+ */
+export const TASK_CANDIDATE_NEEDS = {
+  childhood: { pure: 3, mixed: 0 },
+  later: { pure: 1, mixed: 2 },
+} as const;
+
+/** Adayı çıkamayacak (yeterli şablonu olmayan) hücreler. */
+function taskCoverageIssues(tasks: TaskTemplate[], enforced: boolean): CatalogIssue[] {
+  const issues: CatalogIssue[] = [];
+  for (const stage of LIFE_STAGES) {
+    const need = TASK_CANDIDATE_NEEDS[stage === "childhood" ? "childhood" : "later"];
+    const categories = TASK_CATEGORIES.filter(
+      (c) => stage !== "childhood" || !CHILDHOOD_LOCKED_CATEGORIES.includes(c),
+    );
+    for (const category of categories) {
+      for (const difficulty of DIFFICULTIES) {
+        const cell = tasks.filter(
+          (t) =>
+            t.stages.includes(stage) &&
+            t.difficulty === difficulty &&
+            t.categories.includes(category),
+        );
+        const pure = cell.filter((t) => t.categories.length === 1).length;
+        const mixed = cell.length - pure;
+        if (pure >= need.pure && mixed >= need.mixed) continue;
+        issues.push({
+          level: enforced ? "error" : "warning",
+          file: CATALOG_FILES.tasks.file,
+          where: `${stage}/${category}/${difficulty}`,
+          message: `aday çıkmaz: ${pure} saf, ${mixed} karma (en az ${need.pure} saf + ${need.mixed} karma)`,
+        });
+      }
+    }
+  }
+  return issues;
+}
 
 export interface ValidationResult {
   catalog: Catalog;
@@ -109,6 +156,7 @@ export function validateCatalog(raw: Partial<RawCatalog>): ValidationResult {
   const t = CATALOG_TARGETS;
   issues.push(
     ...countIssue("tasks", t.tasks.enforced, catalog.tasks.length, t.tasks.count, "task sayısı"),
+    ...taskCoverageIssues(catalog.tasks, t.tasks.enforced),
     ...countIssue(
       "groupTasks",
       t.groupTasks.enforced,
