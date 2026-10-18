@@ -5,6 +5,7 @@ import { InfraModule } from "../infra/infra.module.js";
 import { JobsModule } from "../jobs/jobs.module.js";
 import { JOB_HANDLERS } from "../jobs/jobs.js";
 import { SeasonsModule } from "../seasons/seasons.module.js";
+import { TaskResolveHandler } from "../tasks/task-resolve.handler.js";
 import { APP_CONFIG } from "../tokens.js";
 import { SeasonTickHandler } from "./season-tick.handler.js";
 import { WorkerService } from "./worker.service.js";
@@ -20,9 +21,10 @@ export class WorkerModule {
       providers: [
         { provide: APP_CONFIG, useValue: config },
         SeasonTickHandler,
+        TaskResolveHandler,
         {
           provide: JOB_HANDLERS,
-          inject: [SeasonTickHandler],
+          inject: [SeasonTickHandler, TaskResolveHandler],
           useFactory: (...handlers: unknown[]) => handlers,
         },
         WorkerService,

@@ -89,7 +89,7 @@ export class SkillsService {
       TaskCategory,
       number
     >;
-    for (const w of wallets) balance[w.kind] = w.balance;
+    for (const w of wallets) if (w.kind !== "happiness") balance[w.kind] = w.balance;
     return {
       startingPoints: character.startingPointsAt ? null : STARTING_ATTRIBUTE_POINTS,
       wallets: balance,
