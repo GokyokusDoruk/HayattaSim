@@ -5,3 +5,4 @@ pnpm-lock.yaml
 docs
 .expo
 expo-env.d.ts
+apps/api/src/generated

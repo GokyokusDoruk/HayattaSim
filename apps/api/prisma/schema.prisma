@@ -1,0 +1,93 @@
+// HayattaSim veritabanı şeması (PostgreSQL). Kurallar: docs/game-rules.md, docs/architecture.md §5.
+// Tüm zaman damgaları UTC olarak `timestamptz` saklanır; oyun takvimi (gün, sezon) Europe/Istanbul'dur.
+// Değişiklikten sonra: `pnpm db:migrate` (yeni migration üretir ve uygular).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Arayüz dili. Giriş yapıldıktan sonra hesaptaki tercih cihazdakinden önceliklidir.
+enum Language {
+  tr
+  en
+}
+
+enum SeasonStatus {
+  ACTIVE
+  CLOSED
+}
+
+/// Yetişkinliğe geçerken (11. kişisel gün) seçilir, sezon sonuna kadar değişmez.
+enum Profession {
+  WHITE_COLLAR
+  WORKER
+  ARTIST
+}
+
+/// Oyuncunun özel hesabı. Ad, soyad ve e-posta hiçbir genel API yanıtında yer almaz.
+/// Sezonlar arasında korunur; silinince karakterleri de silinir.
+model Account {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  /// Küçük harfe çevrilmiş ve boşlukları kırpılmış hâliyle saklanır.
+  email          String      @unique
+  firstName      String      @map("first_name")
+  lastName       String      @map("last_name")
+  language       Language    @default(tr)
+  /// Kayıtta "13 yaşından büyüğüm" beyanının verildiği an.
+  ageConfirmedAt DateTime    @map("age_confirmed_at") @db.Timestamptz(3)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  characters     Character[]
+
+  @@map("accounts")
+}
+
+/// Sezon = İstanbul takviminde bir ay. Aynı anda yalnızca bir sezon ACTIVE olur (sezon servisi sağlar).
+model Season {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  /// İstanbul takvimine göre ay, ör. "2026-10".
+  key        String       @unique
+  /// Ayın 1'i 00:00 İstanbul (dahil).
+  startsAt   DateTime     @map("starts_at") @db.Timestamptz(3)
+  /// Sonraki ayın 1'i 00:00 İstanbul (hariç). Bu andan sonra bitmeyecek task başlatılamaz.
+  endsAt     DateTime     @map("ends_at") @db.Timestamptz(3)
+  status     SeasonStatus @default(ACTIVE)
+  closedAt   DateTime?    @map("closed_at") @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  characters Character[]
+
+  @@index([status])
+  @@map("seasons")
+}
+
+/// Hesabın bir sezondaki karakteri. Hesap başına sezonda tek karakter; görünen oyuncu adı karakter adıdır.
+model Character {
+  id                 String      @id @default(uuid(7)) @db.Uuid
+  accountId          String      @map("account_id") @db.Uuid
+  seasonId           String      @map("season_id") @db.Uuid
+  /// Oyuncunun yazdığı hâliyle ad; sezon içinde değiştirilemez.
+  displayName        String      @map("display_name")
+  /// Benzersizlik anahtarı: NFKC + Türkçe küçük harf ("Işık" ve "ışık" aynı anahtar).
+  displayNameKey     String      @map("display_name_key")
+  /// Hazır avatarlardan birinin kimliği.
+  avatarId           String      @map("avatar_id")
+  /// Karakterin oluşturulduğu İstanbul günü = 1. kişisel gün. Yaş ve yaşam dönemi buradan hesaplanır.
+  birthDate          DateTime    @map("birth_date") @db.Date
+  profession         Profession?
+  professionChosenAt DateTime?   @map("profession_chosen_at") @db.Timestamptz(3)
+  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  account            Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  season             Season      @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+
+  @@unique([seasonId, displayNameKey])
+  @@unique([accountId, seasonId])
+  @@map("characters")
+}

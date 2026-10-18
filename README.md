@@ -15,6 +15,7 @@ pnpm install
 cp .env.example .env          # Windows (cmd): copy .env.example .env
 pnpm services:up              # PostgreSQL + Redis'i başlatır, ikisi de "healthy" olana kadar bekler
 pnpm build                    # paketleri derler (API ortak paketi kullanır)
+pnpm db:migrate               # veritabanı tablolarını oluşturur / günceller
 pnpm dev:web                  # servisleri, API'yi ve web uygulamasını birlikte başlatır
 ```
 
@@ -42,6 +43,24 @@ Servisler yalnızca bu bilgisayardan erişilebilir (`127.0.0.1`). Veriler Docker
 
 Port doluysa (bilgisayarda başka bir PostgreSQL/Redis varsa) `.env` içinde `POSTGRES_PORT` / `REDIS_PORT` ve URL'leri değiştir.
 
+Veritabanı şeması `apps/api/prisma/schema.prisma` dosyasındadır (Prisma). Şemayı değiştirdikten sonra `pnpm db:migrate` çalıştır; komut `apps/api/prisma/migrations/` altına yeni bir migration yazar ve uygular. Veritabanı testlerini çalıştırmak için test veritabanına da migration uygula:
+
+```bash
+# bash
+DATABASE_URL=postgresql://hayattasim:hayattasim@localhost:5432/hayattasim_test pnpm db:migrate:deploy
+DATABASE_URL_TEST=postgresql://hayattasim:hayattasim@localhost:5432/hayattasim_test pnpm test
+```
+
+```bat
+:: Windows (cmd)
+set "DATABASE_URL=postgresql://hayattasim:hayattasim@localhost:5432/hayattasim_test" && pnpm db:migrate:deploy
+set "DATABASE_URL_TEST=postgresql://hayattasim:hayattasim@localhost:5432/hayattasim_test" && pnpm test
+```
+
+(`set` ile verilen değerler yalnızca o terminal penceresinde geçerlidir; iş bitince pencereyi kapat.)
+
+`DATABASE_URL_TEST` tanımlı değilse veritabanı testleri atlanır, diğer testler yine çalışır.
+
 Veritabanına bağlanmak için ayrıca araç gerekmez:
 
 ```bash
@@ -61,6 +80,9 @@ pnpm format         # Prettier ile biçimlendir
 pnpm services:up    # PostgreSQL + Redis'i başlat
 pnpm services:down  # servisleri durdur (veriler kalır)
 pnpm services:status # servislerin durumu
+pnpm db:migrate     # şema değiştiyse yeni migration üretir ve uygular (geliştirme)
+pnpm db:migrate:deploy # var olan migration'ları uygular (CI / sunucu)
+pnpm db:reset       # yerel veritabanını silip tüm migration'ları baştan uygular
 pnpm dev:web        # PostgreSQL + Redis + API + web uygulaması (http://localhost:8081)
 pnpm dev:api        # yalnızca API (http://localhost:3000)
 ```
@@ -69,7 +91,7 @@ pnpm dev:api        # yalnızca API (http://localhost:3000)
 
 ```
 apps/
-  api/       NestJS sunucusu (/health, clock servisi)
+  api/       NestJS sunucusu (/health, clock servisi); prisma/ altında veritabanı şeması ve migration'lar
   mobile/    Expo + Expo Router istemcisi (web ve iOS); ekranlar src/app/ altında
 docker/      servis yapılandırması (PostgreSQL ilk açılış betikleri)
 packages/
