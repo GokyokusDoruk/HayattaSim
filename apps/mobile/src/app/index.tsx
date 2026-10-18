@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@/auth/auth-context";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { useCharacter } from "@/character/character-context";
+import { LifeStrip } from "@/character/life-strip";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { Button } from "@/ui/form";
@@ -21,7 +22,7 @@ export default function HomeScreen() {
   const character = characterState.status === "ready" ? characterState.character : null;
 
   return (
-    <Screen>
+    <Screen header={character ? <LifeStrip character={character} /> : null}>
       <View style={styles.header}>
         {character ? <Text style={styles.avatar}>{AVATAR_EMOJI[character.avatarId]}</Text> : null}
         <Text testID="greeting" style={styles.title}>

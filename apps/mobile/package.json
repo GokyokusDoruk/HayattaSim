@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@hayattasim/game-engine": "workspace:*",
     "@hayattasim/i18n": "workspace:*",
     "@hayattasim/shared": "workspace:*",
     "@react-native-async-storage/async-storage": "2.2.0",
