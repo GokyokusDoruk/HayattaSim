@@ -1,14 +1,16 @@
 import { Link } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 
 import { Screen } from "@/layout/screen";
 
 export default function NotFoundScreen() {
+  const { t } = useTranslation();
   return (
     <Screen>
-      <Text style={styles.title}>Bu sayfa yok.</Text>
+      <Text style={styles.title}>{t("notFound.message")}</Text>
       <Link href="/" style={styles.link}>
-        Ana sayfaya dön
+        {t("notFound.backHome")}
       </Link>
     </Screen>
   );
