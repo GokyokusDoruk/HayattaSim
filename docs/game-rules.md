@@ -23,10 +23,10 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - Tasklardan kazanılır, başarısız tasklarda kaybedilir.
 - Kendi beceri ağacındaki becerileri açmak için **harcanır**.
 - Takasta kullanılabilir.
-- Sezon sonunda **elde kalan** (harcanmamış) puan mutluluğa dönüşür: 1 puan = 1 mutluluk, mesleğin alanında ×1,2.
+- Beceri açmak için harcanan özellik puanı **kaybolur**, mutluluğa dönüşmez. Sezon sonunda yalnızca **cepte kalan** (harcanmamış) puan mutluluğa dönüşür: 1 puan = 1 mutluluk, mesleğin alanında ×1,2.
   Yani beceri açmak ile puan biriktirmek arasında bilinçli bir seçim vardır.
 
-**Kimlik puanları:** Din, Takım, İdeoloji. Kimlik becerilerini açmak için harcanır. Harcanan her puan, o alanın 3 kurgusal seçeneğinden birine **yatırılır** (oyuncu seçer). Oyuncu ayrıca elindeki kimlik puanlarından istediği kadarını beceri açmadan da bir seçeneğe yatırabilir [OD-21].
+**Kimlik puanları:** Din, Takım, İdeoloji. Kimlik becerilerini açmak için harcanır. Harcanan her puan, o alanın 3 kurgusal seçeneğinden birine **yatırılır** (oyuncu seçer). Kimlik yatırımı başarı şansını doğrudan etkilemez (Doruk); mensubiyeti ve mutluluğu belirler.
 
 **Başlangıç (bir kez):**
 - **50 özellik puanı:** ilk anda yalnızca Fiziksel / Zihinsel / Finansal beceri açmak için kullanılır (ör. Güç S1 + Sağlık S1 = 20). Artan puanlar oyuncunun seçtiği özellik puanına dönüşür (ör. kalan 30 → Fiziksel puan).
@@ -42,7 +42,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 
 - **Mensubiyet** = oyuncunun o alanda en çok puan yatırdığı seçenek. Eşitlik [OD-6].
 - **Mutluluğa etkisi** (Doruk): mensup olunan seçenek o sezon **birinciyse** o alana harcanan puanlar ×1,2 mutluluk, **sonuncuysa** ×0,8, ortadaysa ×1 sayılır. Sıralamanın neye göre yapıldığı [OD-23].
-- **Karma tasklarda etkisi** (Doruk): ör. "Mezopotamya Kökü için dağlara çık" (Din + Fiziksel, Orta, temel %50). Nihai başarı = temel şans + o seçeneğe yatırılan puandan gelen bonus + Fiziksel becerilerden gelen bonuslar. Puanın kaç %'ye dönüştüğü [OD-24].
+- **Karma tasklar:** ör. "Mezopotamya Kökü için dağlara çık" (Din + Fiziksel, Orta, temel %50). Nihai başarı = temel şans + Din becerilerinin bonusu + Fiziksel becerilerin bonusu. Kazanç/kayıp/süre bonusları yalnızca kendi kısmına uygulanır: Güç'ün fiziksel kazanç bonusu yalnızca Fiziksel ödüle, Din bonusları yalnızca Din ödülüne (Doruk).
 
 ## 5. Yaşam dönemleri
 
@@ -83,7 +83,9 @@ Her seviye kendi kategorisinde **+%5 başarı şansı** verir; S2 ve sonrası bu
 
 (+%5 = o kategorideki tasklarda başarı şansı.)
 
-**Birleşme:** tüm bonuslar toplanır (dönem, meslek, beceri). Üst sınırlar [OD-26].
+**Geliştirme (Doruk, 2026-10-18):** her beceri ek puanla bir kez güçlendirilebilir (ör. Kaslı +%5 → **Daha Kaslı** +%10). Geliştirme değerleri ve maliyetleri [OD-27].
+
+**Birleşme:** kazanç, süre ve başarı bonusları toplanır (dönem, meslek, beceri). Başarı şansı en fazla **%100**'dür (%100 = kesin başarı). Başarısızlıkta **her zaman bir miktar kayıp olur**; kayıp azaltmanın nasıl birleşeceği [OD-26].
 
 ## 7. Meslekler (Yetişkinliğe geçerken seçilir)
 
@@ -117,7 +119,7 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
   - **Çocukluk taskları** yalnızca kendi özelliğinin puanını verir. Örnek: *Emeklemek* (Kolay) +4 Fiziksel, *Evde dolaşmak* (Orta) +8 Fiziksel, *Dışarıda koşmak* (Zor) +12 Fiziksel.
   - **Çocukluk sonrası tasklar** karışık ödül verebilir. Örnek: *Aynı dinden arkadaşlarınla spor yapmak* (Kolay) +4 Fiziksel, +4 Din, +2 Mutluluk.
   - Mutluluk her taskta yoktur; yalnızca bazı tasklar ekstra mutluluk verir.
-  - **Başarısızlıkta** task, ödül verdiği alanlarda **eksi** etki yapar (ör. mutluluk ve Fiziksel puan düşer). Miktarı [OD-10].
+  - **Başarısızlıkta** task, ödül verdiği alanlarda **eksi** etki yapar: kayıp = ödülün **yarısı** (ör. 4 kazandıran task başarısızlıkta 2 kaybettirir) (Doruk).
   - **Çocuklukta Dini, Fanatizm ve İdeolojik tasklar tamamen kapalıdır.**
   - **Karma tasklar** (çocukluk sonrası, rastgele üretilir): iki kategoriyi birleştirir (ör. Din + Fiziksel); ödül ve kayıp iki alanı da etkiler.
   - Task bitince sonuç ekranda yazılır. Örnek: "Task başarısız tamamlandı. Kayıplar: 4 Fiziksel puan, 4 Din puanı."
