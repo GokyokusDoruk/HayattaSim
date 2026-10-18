@@ -1,0 +1,178 @@
+import { describe, expect, it } from "vitest";
+import type { OwnedSkill } from "./skills.js";
+import {
+  isTaskCategoryOpen,
+  previewTask,
+  rollSucceeded,
+  type TaskInput,
+  taskOutcome,
+} from "./task.js";
+
+const HOUR_MS = 3_600_000;
+const MINUTE_MS = 60_000;
+
+function task(overrides: Partial<TaskInput>): TaskInput {
+  return {
+    difficulty: "medium",
+    categories: ["physical"],
+    rewards: { physical: 80 },
+    stage: "adulthood",
+    profession: null,
+    skills: [],
+    ...overrides,
+  };
+}
+
+const skill = (branch: OwnedSkill["branch"], upTo: number, upgraded = false): OwnedSkill[] =>
+  Array.from({ length: upTo }, (_, i) => ({
+    branch,
+    level: (i + 1) as OwnedSkill["level"],
+    upgraded,
+  }));
+
+describe("previewTask — game-rules örnekleri", () => {
+  it("bonussuz kolay task: 4 saat, %75, +40 / −20", () => {
+    const p = previewTask(
+      task({ difficulty: "easy", stage: "childhood", rewards: { physical: 40 } }),
+    );
+    expect(p.successPct).toBe(75);
+    expect(p.rewards).toEqual({ physical: 40 });
+    expect(p.losses).toEqual({ physical: 20 });
+  });
+
+  it("§7: Kondisyon Yüklenmesi olan yetişkin Beyaz Yaka, 80'lik fiziksel task → 200", () => {
+    const p = previewTask(task({ profession: "WHITE_COLLAR", skills: skill("strength", 2) }));
+    expect(p.rewards.physical).toBe(200);
+  });
+
+  it("§7: dönem ve meslek kazancı toplanır (Yetişkin Beyaz Yaka ×2)", () => {
+    expect(previewTask(task({ profession: "WHITE_COLLAR" })).rewards.physical).toBe(160);
+    expect(previewTask(task({})).rewards.physical).toBe(120);
+  });
+
+  it("§7: Çocuk + Hızlı Rehabilitasyon, 8 saat → 6 sa 29 dk", () => {
+    const p = previewTask(task({ stage: "childhood", skills: skill("health", 2) }));
+    expect(p.durationMs).toBe(6 * HOUR_MS + 29 * MINUTE_MS);
+  });
+
+  it("§6: %50 ve %50 kayıp azaltması çarpılır → kayıp %25 (Yaşlı İşçi)", () => {
+    const p = previewTask(task({ stage: "oldAge", profession: "WORKER" }));
+    expect(p.losses.physical).toBe(10);
+  });
+
+  it("§6: azaltmalar çok olsa da kayıp yukarı yuvarlanır ve en az 1'dir", () => {
+    const skills = [
+      ...skill("charisma", 3, true),
+      ...skill("academic", 3, true),
+      ...skill("trade", 3, true),
+    ];
+    // 20 × 0,5 × 0,5 × 0,6 × 0,85 × 0,85 × 0,85 = 1,84… → 2
+    const p = previewTask(
+      task({
+        difficulty: "easy",
+        rewards: { physical: 40 },
+        stage: "oldAge",
+        profession: "WORKER",
+        skills,
+      }),
+    );
+    expect(p.losses.physical).toBe(2);
+    const tiny = previewTask(
+      task({ rewards: { physical: 2 }, stage: "oldAge", profession: "WORKER", skills }),
+    );
+    expect(tiny.losses.physical).toBe(1);
+  });
+
+  it("§6: başarı şansı en fazla %100", () => {
+    const skills = [...skill("strength", 3, true), ...skill("health", 3, true)];
+    const p = previewTask(task({ difficulty: "easy", rewards: { physical: 40 }, skills }));
+    expect(p.successPct).toBe(100);
+    expect(previewTask(task({ skills: skill("strength", 3) })).successPct).toBe(65);
+  });
+
+  it("§4: karma task — başarıya iki kategorinin becerileri eklenir, kazanç bonusu yalnızca kendi kısmına", () => {
+    const p = previewTask(
+      task({
+        categories: ["religion", "physical"],
+        rewards: { physical: 40, religion: 40, happiness: 20 },
+        skills: [...skill("faith", 1), ...skill("strength", 2)],
+      }),
+    );
+    expect(p.successPct).toBe(50 + 5 + 10);
+    // Fiziksel: 40 × 1,25 × 1,5 = 75; Din: 40 × 1,5 = 60; mutluluk bonussuz.
+    expect(p.rewards).toEqual({ physical: 75, religion: 60, happiness: 20 });
+    expect(p.losses).toEqual({ physical: 20, religion: 20, happiness: 10 });
+  });
+
+  it("karma taskta kategoriye özel hız taskın yarısına uygulanır, 'tüm tasklar' hızı tamamına", () => {
+    const halfHealth = previewTask(
+      task({ categories: ["religion", "physical"], skills: skill("health", 2) }),
+    );
+    expect(halfHealth.durationMs).toBe(8 * HOUR_MS * 0.95);
+    const allHealth = previewTask(
+      task({ categories: ["religion", "physical"], skills: skill("health", 3) }),
+    );
+    expect(allHealth.durationMs).toBe(8 * HOUR_MS * 0.85);
+  });
+
+  it("'tüm tasklarda kazanç' her kısma, kategori kazancı yalnızca kendine", () => {
+    const p = previewTask(
+      task({
+        categories: ["mental", "financial"],
+        rewards: { mental: 40, financial: 40 },
+        skills: [...skill("economy", 3)],
+      }),
+    );
+    // Zihinsel: 40 × 1,10 × 1,5 = 66; Finansal: 40 × 1,35 × 1,5 = 81.
+    expect(p.rewards).toEqual({ mental: 66, financial: 81 });
+  });
+
+  it("kazanç küsüratlıysa en yakın tama yuvarlanır (34,5 → 35)", () => {
+    const p = previewTask(task({ rewards: { physical: 20 }, skills: skill("strength", 3, true) }));
+    // 20 × (1 + 0,40 + 0,15) × 1,5 = 46,5 → 47
+    expect(p.rewards.physical).toBe(47);
+  });
+
+  it("grup tasklarında meslek bonusu yok, dönem bonusu var", () => {
+    const p = previewTask(task({ profession: "WHITE_COLLAR", kind: "group" }));
+    expect(p.rewards.physical).toBe(120);
+  });
+
+  it("Sanatçı yetişkin: normal tasklar %10 hızlı", () => {
+    const p = previewTask(task({ profession: "ARTIST" }));
+    expect(p.durationMs).toBe(432 * MINUTE_MS);
+  });
+
+  it("çocuklukta Dini, Fanatizm ve İdeolojik tasklar kapalı", () => {
+    expect(isTaskCategoryOpen("childhood", "religion")).toBe(false);
+    expect(isTaskCategoryOpen("childhood", "physical")).toBe(true);
+    expect(isTaskCategoryOpen("adulthood", "team")).toBe(true);
+    expect(() =>
+      previewTask(
+        task({ stage: "childhood", categories: ["ideology"], rewards: { ideology: 80 } }),
+      ),
+    ).toThrow(RangeError);
+  });
+});
+
+describe("zar ve sonuç", () => {
+  it("%100 her zaman, %0 hiçbir zaman başarılı", () => {
+    expect(rollSucceeded(100, 0.999999)).toBe(true);
+    expect(rollSucceeded(0, 0)).toBe(false);
+    expect(rollSucceeded(50, 0.49)).toBe(true);
+    expect(rollSucceeded(50, 0.5)).toBe(false);
+    expect(() => rollSucceeded(50, 1)).toThrow(RangeError);
+  });
+
+  it("§8 örneği: başarısız task 20 Fiziksel ve 20 Din kaybettirir", () => {
+    const p = previewTask(
+      task({
+        difficulty: "easy",
+        categories: ["physical", "religion"],
+        rewards: { physical: 40, religion: 40 },
+      }),
+    );
+    expect(taskOutcome(p, false)).toEqual({ physical: -20, religion: -20 });
+    expect(taskOutcome(p, true)).toEqual({ physical: 60, religion: 60 });
+  });
+});

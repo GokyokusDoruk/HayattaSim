@@ -4,11 +4,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useLayout } from "./use-layout";
 
-/** Her ekranın ortak kabı: güvenli alan, kaydırma, ortalanmış ve genişliği sınırlı içerik. */
-export function Screen({ children }: { children: ReactNode }) {
+/**
+ * Her ekranın ortak kabı: güvenli alan, kaydırma, ortalanmış ve genişliği sınırlı içerik.
+ * `header` kaydırılmaz, ekranın üstünde sabit kalır (ör. yaşam dönemi şeridi).
+ */
+export function Screen({ children, header }: { children: ReactNode; header?: ReactNode }) {
   const { gutter, maxContentWidth } = useLayout();
   return (
     <SafeAreaView style={styles.safeArea}>
+      {header}
       <ScrollView contentContainerStyle={[styles.scroll, { padding: gutter }]}>
         <View style={[styles.content, { maxWidth: maxContentWidth }]}>{children}</View>
       </ScrollView>

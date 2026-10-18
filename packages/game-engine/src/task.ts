@@ -1,0 +1,145 @@
+// Bir taskın bonuslar uygulanmış süresi, başarı şansı, kazancı ve kaybı (game-rules §6–§8).
+//
+// Birleşim kuralları (Doruk, 2026-10-18):
+// - Kazanç: beceri kazançları toplanır, dönem+meslek kazancı (toplanmış) ile çarpılır.
+// - Süre: beceri hızları toplanır, dönem+meslek hızı ile çarpılır.
+// - Kayıp: ödülün yarısıdır; tüm azaltmalar (beceri, dönem, meslek) çarpılır, yukarı yuvarlanır, en az 1.
+// - Başarı: temel şans + taskın kategorilerindeki beceri bonusları, en fazla %100.
+// Karma taskta her bonus yalnızca kendi kategorisinin ödülüne/kaybına uygulanır.
+
+import {
+  CHILDHOOD_LOCKED_CATEGORIES,
+  type Difficulty,
+  LIFE_STAGE_BONUS,
+  type LifeStage,
+  MAX_SUCCESS_CHANCE,
+  PROFESSION_BONUS,
+  type Profession,
+  TASK_DIFFICULTY,
+  type TaskBonus,
+  type TaskCategory,
+} from "@hayattasim/shared";
+import { type OwnedSkill, skillBonuses } from "./skills.js";
+
+/** Bir taskın ödül verebildiği alanlar: altı kategori ve mutluluk. */
+export type RewardKey = TaskCategory | "happiness";
+export type PointAmounts = Partial<Record<RewardKey, number>>;
+
+export interface TaskInput {
+  difficulty: Difficulty;
+  /** Saf task tek, karma task iki kategorilidir. */
+  categories: readonly [TaskCategory] | readonly [TaskCategory, TaskCategory];
+  /** Şablonun temel ödül paketi (×10 ölçek), ör. { physical: 40, religion: 40, happiness: 20 }. */
+  rewards: PointAmounts;
+  stage: LifeStage;
+  profession: Profession | null;
+  skills: readonly OwnedSkill[];
+  /** Grup tasklarında meslek bonusu geçerli değildir. Varsayılan: "normal". */
+  kind?: "normal" | "group";
+}
+
+export interface TaskPreview {
+  durationMs: number;
+  /** Tam sayı yüzde, 0–100. */
+  successPct: number;
+  /** Başarıda kazanılanlar. */
+  rewards: PointAmounts;
+  /** Başarısızlıkta kaybedilenler (pozitif sayılar). */
+  losses: PointAmounts;
+}
+
+const MINUTE_MS = 60_000;
+
+/** Kesri en yakın tam sayıya yuvarlar; tam yarı yukarı (34,5 → 35). */
+function roundHalfUp(numerator: number, denominator: number): number {
+  return Math.floor((2 * numerator + denominator) / (2 * denominator));
+}
+
+function ceilDiv(numerator: number, denominator: number): number {
+  return Math.ceil(numerator / denominator);
+}
+
+/** Çocuklukta Dini, Fanatizm ve İdeolojik tasklar kapalıdır. */
+export function isTaskCategoryOpen(stage: LifeStage, category: TaskCategory): boolean {
+  return stage !== "childhood" || !CHILDHOOD_LOCKED_CATEGORIES.includes(category);
+}
+
+/** Dönem ve meslek bonusları: kazanç ve hız toplanır, kayıp azaltmaları ayrı ayrı (çarpılmak üzere). */
+function lifeBonuses(input: TaskInput) {
+  const sources: TaskBonus[] = [LIFE_STAGE_BONUS[input.stage]];
+  if (input.profession && (input.kind ?? "normal") === "normal") {
+    sources.push(PROFESSION_BONUS[input.profession]);
+  }
+  return {
+    gainPct: sources.reduce((sum, b) => sum + (b.gainPct ?? 0), 0),
+    speedPct: sources.reduce((sum, b) => sum + (b.speedPct ?? 0), 0),
+    lossReductions: sources.flatMap((b) => (b.lossReductionPct ? [b.lossReductionPct] : [])),
+  };
+}
+
+/** Taskın kartta gösterilecek ve sunucuda kullanılacak hâli; tüm bonuslar uygulanmış. */
+export function previewTask(input: TaskInput): TaskPreview {
+  for (const category of input.categories) {
+    if (!isTaskCategoryOpen(input.stage, category)) {
+      throw new RangeError(`${category} taskları çocuklukta kapalı`);
+    }
+  }
+  const difficulty = TASK_DIFFICULTY[input.difficulty];
+  const skills = skillBonuses(input.skills);
+  const life = lifeBonuses(input);
+
+  // Süre: karma taskta kategoriye özel hız, taskın yarısına (kendi kısmına) uygulanır.
+  const n = input.categories.length;
+  const skillSpeedTimesN =
+    n * skills.speedAll + input.categories.reduce((sum, c) => sum + skills.speed[c], 0);
+  const minutes = ceilDiv(
+    difficulty.hours * 60 * (100 * n - skillSpeedTimesN) * (100 - life.speedPct),
+    100 * n * 100,
+  );
+
+  const successPct = Math.min(
+    MAX_SUCCESS_CHANCE * 100,
+    Math.round(difficulty.baseSuccess * 100) +
+      input.categories.reduce((sum, c) => sum + skills.success[c], 0),
+  );
+
+  const rewards: PointAmounts = {};
+  const losses: PointAmounts = {};
+  for (const [key, base] of Object.entries(input.rewards) as [RewardKey, number][]) {
+    if (!Number.isInteger(base) || base <= 0) {
+      throw new RangeError(`Ödül pozitif tam sayı olmalı: ${key}=${base}`);
+    }
+    const baseLoss = ceilDiv(base, 2);
+    if (key === "happiness") {
+      // Mutluluk bonuslardan etkilenmez.
+      rewards.happiness = base;
+      losses.happiness = baseLoss;
+      continue;
+    }
+    rewards[key] = roundHalfUp(
+      base * (100 + skills.gain[key] + skills.gainAll) * (100 + life.gainPct),
+      100 * 100,
+    );
+    const reductions = [...skills.lossReductions[key], ...skills.lossReductionsAll];
+    reductions.push(...life.lossReductions);
+    const kept = reductions.reduce((product, pct) => product * (100 - pct), 1);
+    losses[key] = Math.max(1, ceilDiv(baseLoss * kept, 100 ** reductions.length));
+  }
+
+  return { durationMs: minutes * MINUTE_MS, successPct, rewards, losses };
+}
+
+/** Sunucu zarı: `random` [0, 1) aralığında; %100 şans her zaman, %0 hiçbir zaman başarılı olmaz. */
+export function rollSucceeded(successPct: number, random: number): boolean {
+  if (!(random >= 0 && random < 1)) throw new RangeError("random [0, 1) aralığında olmalı");
+  return random * 100 < successPct;
+}
+
+/** Task bitince puanlara uygulanacak değişim: başarıda artı, başarısızlıkta eksi. */
+export function taskOutcome(preview: TaskPreview, succeeded: boolean): PointAmounts {
+  const source = succeeded ? preview.rewards : preview.losses;
+  const sign = succeeded ? 1 : -1;
+  return Object.fromEntries(
+    Object.entries(source).map(([key, amount]) => [key, sign * amount]),
+  ) as PointAmounts;
+}

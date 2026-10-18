@@ -53,6 +53,24 @@ export const en: Messages = {
       social: { title: "Social", body: "Friends and messages arrive in Phase 6." },
     },
   },
+  lifeStrip: {
+    label: "Life stage",
+    age: "Age {{age}}",
+    day: "Day {{day}}",
+    stage: { childhood: "Childhood", adulthood: "Adulthood", oldAge: "Old age" },
+    bonus: {
+      childhood: "Tasks {{pct}}% faster",
+      adulthood: "Rewards +{{pct}}%",
+      oldAge: "Losses −{{pct}}%",
+    },
+    nextStage: {
+      adulthood: "Adulthood in {{days}} d",
+      oldAge: "Old age in {{days}} d",
+    },
+    lastStage: "Final stage",
+    seasonLeft: "Season ends in {{days}}d {{hours}}h",
+    seasonLeftShort: "Season ends in {{hours}}h {{minutes}}m",
+  },
   character: {
     create: {
       title: "Create your character",

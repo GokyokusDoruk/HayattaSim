@@ -53,6 +53,24 @@ export const tr = {
       social: { title: "Sosyal", body: "Arkadaşlar ve mesajlar Faz 6'da gelecek." },
     },
   },
+  lifeStrip: {
+    label: "Yaşam dönemi",
+    age: "{{age}} yaş",
+    day: "{{day}}. gün",
+    stage: { childhood: "Çocukluk", adulthood: "Yetişkinlik", oldAge: "Yaşlılık" },
+    bonus: {
+      childhood: "Tasklar %{{pct}} hızlı",
+      adulthood: "Ödüller %{{pct}} fazla",
+      oldAge: "Kayıplar %{{pct}} az",
+    },
+    nextStage: {
+      adulthood: "Yetişkinliğe {{days}} gün",
+      oldAge: "Yaşlılığa {{days}} gün",
+    },
+    lastStage: "Son dönem",
+    seasonLeft: "Sezon bitimine {{days}} g {{hours}} sa",
+    seasonLeftShort: "Sezon bitimine {{hours}} sa {{minutes}} dk",
+  },
   character: {
     create: {
       title: "Karakterini oluştur",

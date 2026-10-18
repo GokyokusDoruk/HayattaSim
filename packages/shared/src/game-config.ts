@@ -59,3 +59,118 @@ export const GROUP_TASK_MAX_MEMBERS = 4;
 
 export const AFFILIATION_HAPPINESS_MULTIPLIER = { first: 1.2, middle: 1, last: 0.8 } as const;
 export const PROFESSION_HAPPINESS_MULTIPLIER = 1.2;
+
+// --- Bonuslar (game-rules §5–§7). Yüzdeler tam sayıdır: 10 = %10. ---
+
+/** Prisma `Profession` enum'u ile aynı değerler. */
+export const PROFESSIONS = ["WHITE_COLLAR", "WORKER", "ARTIST"] as const;
+export type Profession = (typeof PROFESSIONS)[number];
+
+/** Bir bonus kaynağının (dönem, meslek) task üzerindeki etkisi. */
+export interface TaskBonus {
+  /** Başarılı task ödülü artışı. */
+  gainPct?: number;
+  /** Süre kısalması. */
+  speedPct?: number;
+  /** Başarısızlık kaybı azalması (diğer azaltmalarla çarpılır). */
+  lossReductionPct?: number;
+}
+
+export const LIFE_STAGE_BONUS: Record<LifeStage, TaskBonus> = {
+  childhood: { speedPct: 10 },
+  adulthood: { gainPct: 50 },
+  oldAge: { lossReductionPct: 50 },
+};
+
+/** Meslek bonusları yalnızca normal tasklarda ve seçimli eventlerde geçerlidir, grup tasklarında değil. */
+export const PROFESSION_BONUS: Record<Profession, TaskBonus> = {
+  WHITE_COLLAR: { gainPct: 50 },
+  ARTIST: { speedPct: 10 },
+  WORKER: { lossReductionPct: 50 },
+};
+
+/** Mesleğin alanı: sezon sonunda bu özellik puanı ×1,2 mutluluk verir. */
+export const PROFESSION_ATTRIBUTE: Record<Profession, AttributeCategory> = {
+  WHITE_COLLAR: "financial",
+  ARTIST: "mental",
+  WORKER: "physical",
+};
+
+/** Çocuklukta kapalı task kategorileri (kimlik tasklarının hepsi). */
+export const CHILDHOOD_LOCKED_CATEGORIES: readonly TaskCategory[] = IDENTITY_CATEGORIES;
+
+// --- Beceri ağaçları (game-rules §6) ---
+
+export const SKILL_BRANCHES = [
+  "strength",
+  "health",
+  "charisma",
+  "educator",
+  "intelligence",
+  "academic",
+  "economy",
+  "investment",
+  "trade",
+  "faith",
+  "fanaticism",
+  "idea",
+] as const;
+export type SkillBranch = (typeof SKILL_BRANCHES)[number];
+
+export type SkillLevel = 1 | 2 | 3 | 4;
+
+/** S2 ve sonrasının ek etkisi; `scope: "category"` yalnızca dalın kendi kategorisinde, `"all"` tüm tasklarda. */
+export interface SkillExtraEffect {
+  kind: "gain" | "speed" | "lossReduction";
+  scope: "category" | "all";
+}
+
+export interface SkillBranchDefinition {
+  category: TaskCategory;
+  /** Sırayla S1, S2, ...; S1'in ek etkisi yoktur. Dizi uzunluğu dalın en yüksek seviyesidir. */
+  extras: readonly (SkillExtraEffect | null)[];
+}
+
+const gain = (scope: SkillExtraEffect["scope"]): SkillExtraEffect => ({ kind: "gain", scope });
+const speed = (scope: SkillExtraEffect["scope"]): SkillExtraEffect => ({ kind: "speed", scope });
+const lossReduction = (scope: SkillExtraEffect["scope"]): SkillExtraEffect => ({
+  kind: "lossReduction",
+  scope,
+});
+
+export const SKILL_TREE: Record<SkillBranch, SkillBranchDefinition> = {
+  strength: { category: "physical", extras: [null, gain("category"), gain("all")] },
+  health: { category: "physical", extras: [null, speed("category"), speed("all")] },
+  charisma: {
+    category: "physical",
+    extras: [null, lossReduction("category"), lossReduction("all")],
+  },
+  educator: { category: "mental", extras: [null, gain("category"), gain("all")] },
+  intelligence: { category: "mental", extras: [null, speed("category"), speed("all")] },
+  academic: { category: "mental", extras: [null, lossReduction("category"), lossReduction("all")] },
+  economy: { category: "financial", extras: [null, gain("category"), gain("all")] },
+  investment: { category: "financial", extras: [null, speed("category"), speed("all")] },
+  trade: { category: "financial", extras: [null, lossReduction("category"), lossReduction("all")] },
+  faith: {
+    category: "religion",
+    extras: [null, speed("category"), lossReduction("category"), gain("all")],
+  },
+  fanaticism: {
+    category: "team",
+    extras: [null, lossReduction("category"), gain("category"), speed("all")],
+  },
+  idea: {
+    category: "ideology",
+    extras: [null, gain("category"), speed("category"), lossReduction("all")],
+  },
+};
+
+/**
+ * Beceri etkilerinin yüzdeleri: normal / geliştirilmiş (game-rules §6).
+ * Kategoriye özel kazanç ve kayıp %25 → %40; kategori süresi ve "tüm tasklar" etkileri %10 → %15.
+ */
+export const SKILL_EFFECT_PCT = {
+  success: { normal: 5, upgraded: 10 },
+  categoryGainOrLoss: { normal: 25, upgraded: 40 },
+  speedOrAll: { normal: 10, upgraded: 15 },
+} as const;

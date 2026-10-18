@@ -108,6 +108,7 @@ apps/
 docker/      servis yapılandırması (PostgreSQL ilk açılış betikleri)
 packages/
   shared/    ortak tipler ve oyun sabitleri (game-config.ts)
+  game-engine/ saf oyun kuralları: yaş/dönem, bonusların birleşimi, task süresi/şansı/kazancı/kaybı
   i18n/      arayüz metinleri: tr.ts (kaynak) ve en.ts; yeni metin önce tr.ts'e eklenir
 docs/        mimari, plan, oyun kuralları, açık kararlar, içerik taslakları
 ```
