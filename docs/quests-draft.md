@@ -1,0 +1,110 @@
+# HayattaSim — Görev (Quest) Şablonları Taslağı
+
+Durum: **taslak, Doruk'un kontrolünü bekliyor.**
+
+## Coin bütçesi
+
+Hedef: **ortalama oyuncu ayda ~1000 coin** (bir ek task slotu).
+
+| Tür | Adet | Ödül | Aylık en fazla |
+|---|---|---|---|
+| Günlük | Her gün 3 rastgele görev (00:00'da yenilenir) | 5 coin | ~450 |
+| Haftalık | Her pazartesi 3 rastgele görev (00:00'da yenilenir) | 20–40 coin | ~390 |
+| Sezonluk | Sezon başında 8 görev | 25–100 coin, toplam 400 | 400 |
+| **Toplam** | | | **~1240** |
+
+Her şeyi eksiksiz yapan oyuncu ~1240, ortalama oyuncu (görevlerin ~%75–80'i) ~1000 coin kazanır.
+
+- `{n}` sayıları oyuncunun dönemine göre ayarlanır (çocuklukta kimlik görevleri gelmez).
+- Görev ilerlemesi sunucuda sayılır; görev bitince coin otomatik eklenir, ekranda bildirim çıkar.
+
+## Günlük görevler (5 coin) — 30 şablon
+
+| # | Görev |
+|---|---|
+| G1 | {n=2} Fiziksel task tamamla |
+| G2 | {n=2} Zihinsel task tamamla |
+| G3 | {n=2} Finansal task tamamla |
+| G4 | 1 Din taskı tamamla |
+| G5 | 1 Takım taskı tamamla |
+| G6 | 1 İdeoloji taskı tamamla |
+| G7 | {n=3} task başarıyla tamamla |
+| G8 | 1 Zor task başlat |
+| G9 | 1 Orta task başarıyla tamamla |
+| G10 | {n=2} Kolay task başarıyla tamamla |
+| G11 | Bugünkü seçimli eventi oyna |
+| G12 | Seçimli eventte riskli seçeneği seç |
+| G13 | 1 karma task tamamla |
+| G14 | 1 saf task tamamla |
+| G15 | Aynı anda 3 task çalıştır |
+| G16 | Toplam {n=100} puan kazan |
+| G17 | Toplam {n=20} mutluluk kazan |
+| G18 | Bir arkadaşına mesaj gönder |
+| G19 | Bir grup taskına katıl |
+| G20 | 1 beceri aç veya geliştir |
+| G21 | Bir gruba kimlik puanı yatır |
+| G22 | Sıralama sayfasına göz at |
+| G23 | Bir arkadaşının profilini ziyaret et |
+| G24 | Bugünkü ortak eventin kategorisinden 1 task tamamla |
+| G25 | Mutluluk eki (★) olan 1 task tamamla |
+| G26 | Arka arkaya 2 taskı başarıyla tamamla |
+| G27 | Gün içinde 3 farklı kategoride task başlat |
+| G28 | 1 takas yap |
+| G29 | Bir task başarısız olsa bile 1 task daha başlat |
+| G30 | Sabah 10:00'dan önce bir task başlat |
+
+## Haftalık görevler (20–40 coin) — 20 şablon
+
+| # | Görev | Coin |
+|---|---|---|
+| H1 | Bu hafta {n=15} task başarıyla tamamla | 30 |
+| H2 | Bu hafta {n=5} Zor task başlat | 30 |
+| H3 | Bu hafta 6 kategorinin hepsinde en az 1 task tamamla | 40 |
+| H4 | 7 günün en az 5'inde seçimli event oyna | 30 |
+| H5 | Bu hafta {n=3} grup taskı tamamla | 40 |
+| H6 | Bu hafta toplam {n=800} puan kazan | 30 |
+| H7 | Bu hafta toplam {n=150} mutluluk kazan | 30 |
+| H8 | Bu hafta 2 beceri aç veya geliştir | 40 |
+| H9 | Bu hafta bir gruba en az {n=500} kimlik puanı yatır | 20 |
+| H10 | Bu hafta {n=10} karma task tamamla | 30 |
+| H11 | Bu hafta {n=10} Fiziksel task tamamla | 20 |
+| H12 | Bu hafta {n=10} Zihinsel task tamamla | 20 |
+| H13 | Bu hafta {n=10} Finansal task tamamla | 20 |
+| H14 | Bu hafta {n=6} Din / Takım / İdeoloji taskı tamamla | 20 |
+| H15 | Bu hafta 2 takas yap | 20 |
+| H16 | Bu hafta yeni bir arkadaş ekle | 20 |
+| H17 | Bu hafta 3 farklı arkadaşınla grup taskı yap | 40 |
+| H18 | Bu hafta haftalık sıralamada ilk %50'ye gir | 30 |
+| H19 | Bu hafta 5 gün boyunca günlük görevlerin hepsini bitir | 40 |
+| H20 | Bu hafta seçimli eventte {n=3} riskli seçeneği başar | 30 |
+
+## Sezonluk görevler (toplam 400 coin) — 24 şablon havuzu
+
+Her sezon başında havuzdan 8 görev seçilir (ör. 4 × 25, 2 × 50, 1 × 75, 1 × 100 = 400).
+
+| # | Görev | Coin |
+|---|---|---|
+| S1 | Bir beceri dalını S3'e çıkar | 75 |
+| S2 | Bir kimlik dalını S4'e çıkar | 100 |
+| S3 | 3 farklı dalda S1 aç | 25 |
+| S4 | Bir beceriyi geliştir (ör. Daha Kaslı) | 25 |
+| S5 | Sezon içinde {n=100} task başarıyla tamamla | 75 |
+| S6 | Sezon içinde {n=20} Zor task başar | 75 |
+| S7 | Yaşlılık dönemine ulaş | 50 |
+| S8 | Yetişkinliğe girerken meslek seç | 25 |
+| S9 | Sezon sonunda baskın dine mensup ol | 50 |
+| S10 | Sezon sonunda baskın takıma mensup ol | 50 |
+| S11 | Sezon sonunda baskın ideolojiye mensup ol | 50 |
+| S12 | Bir pazartesi snapshot'ında ilk 100'e gir | 100 |
+| S13 | Toplam {n=2000} mutluluk biriktir | 75 |
+| S14 | {n=10} grup taskı tamamla | 50 |
+| S15 | Uyumu %75'in üstünde olan bir arkadaşla grup taskı başar | 50 |
+| S16 | {n=20} seçimli event oyna | 50 |
+| S17 | Seçimli eventlerde 10 riskli seçeneği başar | 50 |
+| S18 | 5 takas yap | 25 |
+| S19 | 4 arkadaşa ulaş | 25 |
+| S20 | Bir günde 3 Zor taskı başar | 50 |
+| S21 | 9 karma kombinasyonun hepsinden en az 1 task tamamla | 75 |
+| S22 | Sezonun her haftasında en az 1 haftalık görev bitir | 50 |
+| S23 | Cebinde {n=3000} harcanmamış özellik puanıyla sezonu bitir | 75 |
+| S24 | Hiç task başarısız olmadan 10 task üst üste başar | 100 |

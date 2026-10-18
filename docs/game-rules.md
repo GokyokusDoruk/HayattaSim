@@ -130,7 +130,7 @@ Geliştirme maliyeti: S1+ 2000, S2+ 6000, S3+ 10000, S4+ 12000. Geliştirmelerin
 
 Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik yatırımı ile artar (Doruk, 2026-10-18).
 
-- Oyuncu kategori + zorluk seçer → sunucu uygun şablonlardan **3 rastgele aday** sunar → oyuncu birini başlatır.
+- Oyuncu kategori + zorluk seçer → sunucu **3 rastgele aday** sunar: **1 saf** task + **2 karma** task (çocuklukta 3'ü de saf) (Doruk) → oyuncu birini başlatır.
 - Süre gerçek zamanlıdır; bitişte sonuç sunucuda belirlenir (zar sunucuda, sonuç kaydedilir).
 - Task başlıkları **günlük hayattan olaylar** gibidir ve çeşitlidir (ör. Fiziksel: emeklemek, spor yapmak; Zihinsel: kitap okumak, düşüncelere dalmak; Finansal: tasarruf yapmak, yatırım yapmak).
 - **Her task şablonunun kendi ödül paketi vardır** (Doruk):
@@ -148,20 +148,22 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
 
 ## 9. Eventler
 
-- **Ortak günlük event:** her sunucu günü 00:00'da tüm sunucu için tek event. Katalog 100: 45 küçük, 45 orta, 10 büyük. Seçim ağırlığı ve etkisi [OD-13].
-- **Kişisel seçimli event:** günde bir kez, yaş dönemine ve mesleğe uygun eventlerden. Başarı olasılığı %50'den başlar, beceri/özelliklerle artar, üst sınır %100.
+- **Ortak günlük event:** her sunucu günü 00:00'da tüm sunucu için tek event; o gün herkese uygulanan bir değiştiricidir (ör. "Ekonomik Kriz: finansal tasklarda kayıplar %25 fazla"). Katalog 100: 45 küçük, 45 orta, 10 büyük; boyut etkinin gücünü belirler. Taslak: [daily-events-draft.md](daily-events-draft.md).
+- **Kişisel seçimli event:** günde bir kez, yaş dönemine ve mesleğe uygun. Bir durum ve 2 seçenek; sonuç anında çıkar. Riskli seçeneğin temel şansı %50, seçeneğin kategorisindeki her beceri +%5, üst sınır %100. O gün kullanılmayan hak yanar (Doruk). Taslak: [personal-events-draft.md](personal-events-draft.md).
 
 ## 10. Sosyal
 
-- **Arkadaşlık:** istek / kabul / ret / silme. **Uyum yüzdesi** iki karakterin kimlik ve özellik dağılımlarından hesaplanır [OD-15].
+- **Arkadaşlık:** istek / kabul / ret / silme. Başta en fazla **4 arkadaş**; coin ile 5. (500 coin) ve 6. (1000 coin) yer açılır, kalıcıdır (Doruk).
+- **Uyum yüzdesi** din, takım ve ideoloji mensubiyetlerine göre hesaplanır (Doruk). Grup tasklarında başarı şansına: uyum ≥%25 → +%3, ≥%50 → +%5, ≥%75 → +%8. Hesaplama yöntemi [OD-15].
 - **Grup taskları:** en fazla 4 kişi (arkadaşlar arasında), 24 şablonluk ayrı katalog.
 - **Takas** (Doruk): iki arkadaş harcanmamış puanlarını **karşılıklı** ve **farklı türden** takas eder; her oyuncu **günde en fazla 1** takas yapar. Her iki tarafa ulaşan miktardan %25 vergi (yukarı yuvarlanır) kesilir. Örnek: A 100 Fiziksel, B 100 İdeoloji verir → A 75 İdeoloji, B 75 Fiziksel alır. Bu hesap takas sayfasında oyunculara not olarak gösterilir.
 - **Mesajlaşma:** bire bir ve grup; engelleme ve şikâyet; uygulama içi bildirimler.
 
 ## 11. Coin ve görevler
 
-- Günlük ve haftalık görevler coin verir. Coin **gerçek parayla satın alınamaz**.
-- Coin harcama yerleri: ek task slotu, task süresi kısaltma. Fiyatlar [OD-12].
+- Günlük (her gün değişir), haftalık (pazartesi yenilenir) ve sezonluk görevler coin verir. Coin **gerçek parayla satın alınamaz**.
+- Hedef: ortalama oyuncu ayda **~1000 coin** kazanır, yani ayda bir ek slot alabilir (Doruk). Şablonlar: [quests-draft.md](quests-draft.md).
+- Harcama: 4. ve 5. task slotu 1000'er coin (kalıcı); 5. ve 6. arkadaş yeri 500 / 1000 coin (kalıcı); süre kısaltma kalan her saat için 20 coin (Doruk).
 
 ## 12. Profil puanı ve sıralama
 

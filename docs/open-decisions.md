@@ -29,16 +29,16 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-9 | Bonusların birleşimi | Dönem + meslek toplanır; beceri bonusları toplanıp bununla çarpılır; kayıp azaltmaları çarpılır (Doruk). | ✅ |
 | OD-10 | Task kaybı | Kayıp = ödülün yarısı (Doruk). | ✅ |
 | OD-10a | Task mutluluğu | Yalnızca bazı tasklar mutluluk verir; başarısızlıkta mutluluk düşer (Doruk). | ✅ |
-| OD-11 | Task slotu | 3 slot; coin ile 4. ve 5. slot, çok pahalı (ör. 1000 coin) (Doruk). **Açık:** kalıcı mı, sezonluk mu; 5. slot daha mı pahalı. | 🟡 |
-| OD-12 | Coin ekonomisi | Günlük görev 10–20 coin, haftalık 100. Slot: 300 coin. Süre kısaltma: kalan her saat için 10 coin. | 🟡 |
-| OD-13 | Ortak günlük event seçimi ve etkisi | Ağırlıklı rastgele: küçük %60, orta %35, büyük %5; aynı event sezon içinde tekrar etmez. Etki: o gün belirli kategorilere süre/olasılık/ödül değiştiricisi. | 🟡 |
+| OD-11 | Task slotu | 3 slot; coin ile 4. ve 5. slot 1000'er coin, kalıcı (Doruk). | ✅ |
+| OD-12 | Coin ekonomisi | Ortalama oyuncu ayda ~1000 coin; süre kısaltma 20 coin/saat; arkadaş yeri 500/1000 (Doruk). Görev ödülleri quests-draft.md'de. | ✅ |
+| OD-13 | Ortak günlük event | Günlük değiştirici; boyut gücü belirler (Doruk). Katalog taslağı daily-events-draft.md. | ✅ |
 | OD-14 | Sezon sonunda mesajlar | Mesaj geçmişi korunur (arkadaşlıklar korunduğu için). | 🟡 |
-| OD-15 | Uyum yüzdesi | İki oyuncunun 9 kimlik seçeneği dağılımı ve 3 özellik dağılımı vektörleri arasındaki kosinüs benzerliği (%70 kimlik, %30 özellik). | 🟡 |
+| OD-15 | Uyum yüzdesi | Din/takım/ideoloji mensubiyetine göre; grup taskında ≥%25 +%3, ≥%50 +%5, ≥%75 +%8 (Doruk). **Açık:** hesap yöntemi ve 3–4 kişilik grupta hangi uyum kullanılır. | 🟡 |
 | OD-16 | Takas kuralları | Karşılıklı, farklı türden puan; oyuncu başına günde 1 takas; her iki tarafa %25 vergi (10→7); kural takas sayfasında yazılı (Doruk). | ✅ |
 | OD-17 | "Romantik Döküm" çevirisi | Promptta "Romantik Döküm / Duygu Odaklılar" yazıyor; muhtemelen yazım hatası. Öneri: **Romantik Dram Tutkunları**. | 🟡 |
 | OD-18 | Sezon sonu sıralaması | Pazartesi snapshot'larına ek olarak sezonun son anında "Sezon Finali" snapshot'ı alınır; sezon arşivi bu snapshot'tır. | 🟡 |
-| OD-19 | Kişisel event'i kaçırmak | Kullanılmayan günlük hak birikmez. | 🟡 |
-| OD-20 | Grup taskı kuralları | Kurucu başlatır, davet edilenler kabul eder, herkes 1 slot kullanır; başarı olasılığı üyelerin ortalamasından + üye başına %5; ödül herkese ayrı verilir. | 🟡 |
+| OD-19 | Kişisel event'i kaçırmak | O gün kullanılmayan hak yanar (Doruk). | ✅ |
+| OD-20 | Grup taskı kuralları | En fazla 4 kişi (Doruk). Diğer ayrıntılar varsayılan. | 🟡 |
 | OD-21 | Kimlik yatırımının etkisi | Yatırım başarı şansını etkilemez; yalnızca mensubiyet ve mutluluk (Doruk). | ✅ |
 | OD-22 | Başlangıçtaki 2000 kimlik puanı | Kimlik S1'leri açmak ve gruplara yatırmak için kullanılır; artanı cepte kalır. | 🟡 |
 | OD-23 | Grup sıralaması | Gruba tüm oyuncuların yatırdığı toplam puana göre; yatırılan puan grubun sırasına göre ×1,2 / ×1 / ×0,8 mutluluk (Doruk). | ✅ |
@@ -50,6 +50,7 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-29 | Geç katılan oyuncu | OD-2 ile aynı: kısıtlama yok (Doruk). | ✅ |
 | OD-30 | Meslek dengesi | İşçi simülasyonda ~%25 geride; test aşamasında yeniden bakılacak (Doruk). | ✅ |
 | OD-31 | Mensubiyetin ek etkisi | Yok; mutluluk etkisi yeterli (Doruk). | ✅ |
+| OD-32 | Task adayları | 1 saf + 2 karma (çocuklukta 3 saf); karma ödül iki alana bölünür (Doruk). | ✅ |
 
 ## Uygunluk / App Store
 
