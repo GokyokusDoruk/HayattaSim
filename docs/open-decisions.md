@@ -19,14 +19,14 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | # | Konu | Varsayılan öneri | Durum |
 |---|---|---|---|
 | OD-1 | Yaş ve dönem | Karakter 0 yaşında başlar, her gün +3 yaş. Gün 1–10 Çocukluk (0–29), 11–20 Yetişkinlik (30–59), 21+ Yaşlılık (60–90+). Meslek yetişkinliğe geçerken seçilir (Doruk). | ✅ |
-| OD-2 | Ay ortasında katılan oyuncu | Ek telafi yok; ama sezonun son 3 gününde oluşturulan karakter bir sonraki sezona "erken kayıt" olarak geçebilsin mi? Varsayılan: hayır, MVP'de basit tut. | 🟡 |
+| OD-2 | Geç katılan oyuncu | Kısıtlama yok; geç giren dezavantajlı olur (Doruk). | ✅ |
 | OD-3 | Ad benzersizliği ve Türkçe harfler | Anahtar = NFKC + Türkçe kurallı küçük harf (`İ→i`, `I→ı`) + boşluk kırpma. Böylece "Işık" ve "ışık" aynı sayılır. 3–20 karakter, harf/rakam/boşluk/`_`. | 🟡 |
 | OD-4 | **Mutluluk formülü** (profil puanı) | Doruk tanımladı: Mutluluk Sayısı (event + seçimli event + task) + meslek katsayılı Fiziksel/Zihinsel/Finansal + sezon sonundaki Din/İdeoloji/Takım puanı. Ayrıntı game-rules §12. Kalan varsayım: 1 puan = 1 mutluluk; sezon ortasındaki haftalık snapshot'larda kimlik puanının o anki değeri kullanılır. | ✅ |
 | OD-5 | Puan türleri | Özellik puanları: kazanılır, beceride harcanır, takas edilir; elde kalan sezon sonunda mutluluğa döner. Başlangıç 50 özellik puanı önce beceri açar, artan özellik puanına döner (Doruk). Ayrıntı game-rules §3. | ✅ |
 | OD-6 | Mensubiyet eşitliği | Eşitlikte puana ilk ulaşılan seçenek mensubiyet olur. | 🟡 |
 | OD-7 | Beceri etkileri | Doruk tek tek tanımladı (game-rules §6). | ✅ |
 | OD-8 | Meslek değişimi | Gençlik döneminde bir kez seçilir, sezon boyunca değişmez. Seçmeyen oyuncu Yaşlılığa meslek bonusu olmadan girer. | 🟡 |
-| OD-9 | Bonusların birleşimi | **Toplanır** (Doruk): iki +%50 → ödül ×2. | ✅ |
+| OD-9 | Bonusların birleşimi | Dönem + meslek toplanır; beceri bonusları toplanıp bununla çarpılır; kayıp azaltmaları çarpılır (Doruk). | ✅ |
 | OD-10 | Task kaybı | Kayıp = ödülün yarısı (Doruk). | ✅ |
 | OD-10a | Task mutluluğu | Yalnızca bazı tasklar mutluluk verir; başarısızlıkta mutluluk düşer (Doruk). | ✅ |
 | OD-11 | Task slotu | 3 slot; coin ile 4. ve 5. slot, çok pahalı (ör. 1000 coin) (Doruk). **Açık:** kalıcı mı, sezonluk mu; 5. slot daha mı pahalı. | 🟡 |
@@ -46,8 +46,10 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-25 | Puan dengesi | Maliyetler 4 katı ve tüm sayılar ×10 (Doruk). Simülasyon: özenli Beyaz Yaka 2 dalı ~27. günde bitiriyor, günde 2 giren 1 dalı bitiremiyor. | ✅ |
 | OD-26 | Üst sınırlar | Başarı en fazla %100; kayıp azaltmaları çarpılır, kayıp asla sıfır olmaz (Doruk). | ✅ |
 | OD-27 | Beceri geliştirmeleri | +%5→+%10, %25→%40, %10→%15; maliyet 2000/6000/10000/12000 (Doruk onayladı). | ✅ |
-| OD-28 | Sezon sonunda cepte kalan kimlik puanı | Mutluluğa ×1 ile eklenir (özellik puanlarıyla aynı mantık). | 🟡 |
-| OD-29 | Geç katılan oyuncu | 20. günden sonra katılan yetişkinliğe hiç ulaşmaz ve meslek seçemez. Öneri: sezonun son 7 gününde yeni karakter açılamaz, oyuncu bir sonraki sezonu bekler. | 🟡 |
+| OD-28 | Cepte kalan kimlik puanı | Sezon sonunda ×1 ile mutluluğa eklenir (Doruk). | ✅ |
+| OD-29 | Geç katılan oyuncu | OD-2 ile aynı: kısıtlama yok (Doruk). | ✅ |
+| OD-30 | Meslek dengesi | İşçi simülasyonda ~%25 geride; test aşamasında yeniden bakılacak (Doruk). | ✅ |
+| OD-31 | Mensubiyetin ek etkisi | Yok; mutluluk etkisi yeterli (Doruk). | ✅ |
 
 ## Uygunluk / App Store
 

@@ -63,7 +63,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - Çocuklukta tasklar yalnızca kendi özelliğinin puanını verir (bkz. §8).
 
 Dönem, yaş, bonus ve kalan süre ana ekranın üstünde sabit bir bilgi şeridinde sürekli gösterilir.
-Ay ortasında katılan oyuncu daha kısa yaşar ve Yaşlılığa ulaşamayabilir [OD-2].
+Sezonun herhangi bir gününde karakter açılabilir; geç katılan daha kısa yaşar, yetişkinliğe/yaşlılığa ulaşamayabilir. Bu bilinçli bir dezavantajdır (Doruk).
 
 ## 6. Beceri ağaçları (Doruk, 2026-10-18)
 
@@ -110,7 +110,12 @@ Geliştirme maliyeti: S1+ 2000, S2+ 6000, S3+ 10000, S4+ 12000. Geliştirmelerin
 
 "Normal task" = grup taskı olmayan task. Meslek değiştirilebilir mi [OD-8].
 
-**Bonuslar toplanır** (Doruk): iki tane +%50 ödül bonusu → ödül ×2 (ör. 10 puan → 20). Hız bonusları da toplanır: Çocukluk %10 + Sanatçı %10 → süre %20 kısalır (pratikte çakışmaz, çünkü meslek yetişkinlikte seçilir).
+**Bonusların birleşimi (Doruk, 2026-10-18):**
+- Dönem bonusu ile meslek bonusu **toplanır**: Yetişkin Beyaz Yaka → ödül ×(1 + 0,5 + 0,5) = ×2.
+- Beceri bonusları kendi aralarında toplanır, sonra dönem+meslek çarpanıyla **çarpılır**.
+  Örnek: Kondisyon Yüklenmesi (+%25) olan yetişkin Beyaz Yaka, 80'lik fiziksel task → 80 × 1,25 × 2 = 200.
+- Süre: beceri hızları toplanır, dönem/meslek hızıyla çarpılır. Örnek: Çocuk + Hızlı Rehabilitasyon (−%10) → 8 saat × 0,9 × 0,9 = 6 sa 29 dk.
+- Kayıp azaltmaları her durumda çarpılır (§6).
 
 ## 8. Tasklar
 
@@ -138,6 +143,8 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
   - Task bitince sonuç ekranda yazılır. Örnek: "Task başarısız tamamlandı. Kayıplar: 20 Fiziksel puan, 20 Din puanı."
 - Aktif task slotu: **3**. Coin ile 4. ve 5. slot açılabilir, çok pahalıdır (ör. 1000 coin; coin bu ölçekten bağımsızdır) [OD-11].
 - Hız bonusları süreyi kısaltır (Çocukluk %10, Sanatçı %10). Coin ile süre kısaltma da var [OD-12].
+- **Task kartı (Doruk):** oyuncu seçmeden önce her aday kartta tüm bonuslar uygulanmış hâliyle görür: süre, başarı şansı, başarıda kazançlar, başarısızlıkta kayıplar. Kart arka planı zorluğa göre: **Kolay mavi, Orta sarı, Zor kırmızı**.
+- Task kalıpları ve örnekler: [task-catalog-draft.md](task-catalog-draft.md).
 
 ## 9. Eventler
 
