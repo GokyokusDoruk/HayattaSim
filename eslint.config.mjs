@@ -8,6 +8,7 @@ export default defineConfig(
   {
     ignores: [
       "**/dist/**",
+      "**/dist-worker/**",
       "**/node_modules/**",
       "**/.turbo/**",
       "**/coverage/**",

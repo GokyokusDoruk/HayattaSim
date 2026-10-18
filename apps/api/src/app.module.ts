@@ -6,6 +6,7 @@ import { ClockModule } from "./clock/clock.module.js";
 import type { AppConfig } from "./config.js";
 import { HealthModule } from "./health/health.module.js";
 import { InfraModule } from "./infra/infra.module.js";
+import { JobsModule } from "./jobs/jobs.module.js";
 import { SeasonsModule } from "./seasons/seasons.module.js";
 import { SkillsModule } from "./skills/skills.module.js";
 import { APP_CONFIG } from "./tokens.js";
@@ -21,6 +22,7 @@ export class AppModule {
       imports: [
         ClockModule,
         InfraModule,
+        JobsModule,
         HealthModule,
         AuthModule,
         AccountsModule,

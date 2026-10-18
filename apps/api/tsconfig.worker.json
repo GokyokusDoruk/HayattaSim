@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    // `pnpm dev:web` API ve worker'ı aynı anda izler; ayrı klasör birbirinin çıktısını silmesin diye.
+    "outDir": "dist-worker"
+  }
+}
