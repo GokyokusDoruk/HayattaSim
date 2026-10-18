@@ -84,6 +84,9 @@ export const tr = {
     happiness: "Sezon sonunda {{category}} puanın ×1,2 mutluluk verir",
     note: "Meslek bonusu grup tasklarında geçmez; normal tasklarda ve seçimli eventlerde geçer.",
     submit: "Bu mesleği seç",
+    confirm: "{{name}} mesleğini seçiyorsun. Sezon sonuna kadar değiştiremezsin. Emin misin?",
+    confirmYes: "Evet, seç",
+    confirmNo: "Vazgeç",
     errors: {
       pickOne: "Önce bir meslek seç.",
       PROFESSION_TOO_EARLY: "Meslek yetişkinliğe (11. gün) geçince seçilir.",
