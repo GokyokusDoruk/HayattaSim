@@ -34,6 +34,18 @@ API'yi kontrol etmek için tarayıcıda <http://localhost:3000/health> aç. Her 
 
 PostgreSQL ya da Redis kapalıysa ilgili satır `"down"` olur ve sayfa 503 hatası döner. `gameDate`, oyunun saat dilimine (İstanbul) göre bugünün tarihidir.
 
+### Hesap (kayıt / giriş)
+
+<http://localhost:8081> açıldığında giriş ekranı gelir; "Kayıt ol" ile hesap açılır. Şifreler argon2id ile özetlenir, oturum 30 gün kullanılmazsa kapanır. Yerelde `.env` içindeki `JWT_SECRET` boş bırakılabilir (sabit geliştirme anahtarı kullanılır); production'da en az 32 karakterlik gizli bir değer zorunludur.
+
+| Uç nokta              | Ne yapar                                                            |
+| --------------------- | ------------------------------------------------------------------- |
+| `POST /auth/register` | ad, soyad, e-posta, şifre (en az 8), 13 yaş beyanı → hesap + oturum |
+| `POST /auth/login`    | e-posta + şifre → oturum                                            |
+| `POST /auth/refresh`  | yenileme belirteciyle yeni erişim belirteci (eskisi geçersiz olur)  |
+| `POST /auth/logout`   | bu cihazdaki oturumu kapatır                                        |
+| `GET/PATCH /me`       | kendi hesabını görür / dil tercihini hesaba yazar                   |
+
 | Servis        | Adres            | Not                                                                              |
 | ------------- | ---------------- | -------------------------------------------------------------------------------- |
 | PostgreSQL 17 | `localhost:5432` | kullanıcı/şifre/veritabanı: `hayattasim` (testler için ayrıca `hayattasim_test`) |
@@ -91,7 +103,7 @@ pnpm dev:api        # yalnızca API (http://localhost:3000)
 
 ```
 apps/
-  api/       NestJS sunucusu (/health, clock servisi); prisma/ altında veritabanı şeması ve migration'lar
+  api/       NestJS sunucusu (/health, clock servisi, auth, /me); prisma/ altında veritabanı şeması ve migration'lar
   mobile/    Expo + Expo Router istemcisi (web ve iOS); ekranlar src/app/ altında
 docker/      servis yapılandırması (PostgreSQL ilk açılış betikleri)
 packages/

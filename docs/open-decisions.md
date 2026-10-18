@@ -10,7 +10,7 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | T2 | `pnpm dev:web` ne başlatsın? | Docker servislerini kontrol eder + API + worker + Expo web'i birlikte başlatır (tek komutla oynanabilir uygulama). | 🟡 |
 | T3 | Node sürümü | Mevcut Node 26 ile başla; Expo/NestJS uyumsuzluğu görülürse Node 24 LTS'e geç ve `.nvmrc`/`engines` ile sabitle. | 🟡 |
 | T4 | ORM | Prisma (promptta adı geçen, migration aracı olgun). | 🟡 |
-| T5 | Kimlik doğrulama | E-posta + şifre (argon2), kısa ömürlü erişim JWT'si + yenileme belirteci. E-posta doğrulama ve şifre sıfırlama MVP sonrası (geliştirmede e-posta konsola yazılır). | 🟡 |
+| T5 | Kimlik doğrulama | E-posta + şifre (argon2id), kısa ömürlü erişim JWT'si + yenileme belirteci. E-posta doğrulama ve şifre sıfırlama MVP sonrası (geliştirmede e-posta konsola yazılır). Görev 2.2 varsayılanları: şifre en az 8 karakter (en fazla 128), erişim belirteci 15 dk, oturum 30 gün kullanılmazsa kapanır (her açılışta süre baştan başlar), bir hesapla birden çok cihazda oturum açılabilir. Sayılar `packages/shared/src/auth.ts` içinde. | 🟡 |
 | T6 | Barındırma (production) | MVP yerelde biter; yayın ortamı (ör. Railway/Fly.io/Render + Expo web statik) ayrı bir görevde seçilir. | 🟡 |
 | T7 | Apple Developer üyeliği | iOS derleme görevine gelene kadar gerekmez; o aşamada senin kararın. | 🟡 |
 
