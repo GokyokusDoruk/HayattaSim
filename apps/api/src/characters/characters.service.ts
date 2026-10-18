@@ -104,7 +104,7 @@ export class CharactersService {
    * sonuna kadar değişmez. Koşullu güncelleme, aynı anda gelen iki seçimden yalnızca birini yazar.
    */
   async chooseProfession(accountId: string, profession: Profession): Promise<PublicCharacter> {
-    const { character, season } = await this.ownCharacter(accountId);
+    const { character, season } = await this.own(accountId);
     const now = this.clock.now();
     const blocker = professionChoiceBlocker(
       toPublicCharacter(character, season).birthDate,
@@ -124,18 +124,21 @@ export class CharactersService {
    * Yeni task başlatmadan önce çağrılır (görev 4.2): 11. gün ve sonrasında meslek seçmemiş oyuncu
    * task başlatamaz (OD-34).
    */
-  async characterForTaskStart(accountId: string): Promise<Character> {
-    const { character, season } = await this.ownCharacter(accountId);
+  async characterForTaskStart(
+    accountId: string,
+  ): Promise<{ character: Character; season: Season }> {
+    const { character, season } = await this.own(accountId);
     const blocker = taskStartBlocker(
       toPublicCharacter(character, season).birthDate,
       character.profession,
       this.clock.now(),
     );
     if (blocker) throw conflict(blocker);
-    return character;
+    return { character, season };
   }
 
-  private async ownCharacter(accountId: string): Promise<{ character: Character; season: Season }> {
+  /** Hesabın bu sezondaki karakteri ve sezon; karakter yoksa 404 NO_CHARACTER. */
+  async own(accountId: string): Promise<{ character: Character; season: Season }> {
     const season = await this.seasons.current();
     const character = await this.db.character.findUnique({
       where: { accountId_seasonId: { accountId, seasonId: season.id } },

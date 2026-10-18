@@ -95,6 +95,8 @@ model Character {
   ledger             PointLedger[]
   skills             SkillUnlock[]
   investments        IdentityInvestment[]
+  taskOffers         TaskOffer[]
+  taskRuns           TaskRun[]
 
   @@unique([seasonId, displayNameKey])
   @@unique([accountId, seasonId])
@@ -179,6 +181,8 @@ model TaskTemplate {
   title      Json
   retiredAt  DateTime?      @map("retired_at") @db.Timestamptz(3)
   updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  runs TaskRun[]
 
   @@index([kind, difficulty])
   @@map("task_templates")
@@ -306,4 +310,50 @@ model IdentityInvestment {
   @@id([characterId, groupId])
   @@index([groupId])
   @@map("identity_investments")
+}
+
+/// Oyuncuya bir kategori + zorluk için sunulan 3 aday (game-rules §8). Task başlatılana kadar aynı
+/// adaylar gösterilir (sayfayı yenileyerek yeni aday çekilemez); task başlayınca silinir.
+model TaskOffer {
+  characterId String       @map("character_id") @db.Uuid
+  category    TaskCategory
+  difficulty  Difficulty
+  templateIds String[]     @map("template_ids")
+  createdAt   DateTime     @map("created_at") @db.Timestamptz(3)
+  character   Character    @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, category, difficulty])
+  @@map("task_offers")
+}
+
+enum TaskRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+/// Başlatılan task. Kartta görülen değerler (süre, şans, kazanç, kayıp) başlangıçta kilitlenir.
+model TaskRun {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  characterId String         @map("character_id") @db.Uuid
+  templateId  String         @map("template_id")
+  categories  TaskCategory[]
+  difficulty  Difficulty
+  /// Grup adları doldurulmuş başlık { tr, en }.
+  title       Json
+  successPct  Int            @map("success_pct")
+  /// Başarıda kazanılacaklar, ör. { physical: 60, happiness: 10 }.
+  rewards     Json
+  /// Başarısızlıkta kaybedilecekler (pozitif sayılar).
+  losses      Json
+  status      TaskRunStatus  @default(RUNNING)
+  startedAt   DateTime       @map("started_at") @db.Timestamptz(3)
+  endsAt      DateTime       @map("ends_at") @db.Timestamptz(3)
+  resolvedAt  DateTime?      @map("resolved_at") @db.Timestamptz(3)
+  character   Character      @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  template    TaskTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
+
+  @@index([characterId, status])
+  @@index([status, endsAt])
+  @@map("task_runs")
 }

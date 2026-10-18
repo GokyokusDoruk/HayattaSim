@@ -1,0 +1,305 @@
+import "reflect-metadata";
+import type { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import { loadCatalog } from "@hayattasim/content";
+import { PrismaPg } from "@prisma/adapter-pg";
+import request from "supertest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { AuthModule } from "../auth/auth.module.js";
+import { CharactersModule } from "../characters/characters.module.js";
+import { Clock, FakeClock } from "../clock/clock.js";
+import { loadConfig } from "../config.js";
+import { seedCatalog } from "../content/seed-catalog.js";
+import { Database } from "../infra/infra.module.js";
+import { SkillsModule } from "../skills/skills.module.js";
+import { APP_CONFIG } from "../tokens.js";
+import { TasksModule } from "./tasks.module.js";
+
+// Task adaylarını ve başlatmayı gerçek veritabanı ve gerçek katalogla dener. DATABASE_URL_TEST yoksa atlanır.
+const url = process.env.DATABASE_URL_TEST;
+
+const MIN = 60_000;
+
+describe.skipIf(!url)("task adayları ve başlatma (görev 4.2)", () => {
+  const db = new Database({ adapter: new PrismaPg({ connectionString: url }) });
+  const clock = new FakeClock();
+  let app: INestApplication;
+  const http = () => request(app.getHttpServer());
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        {
+          module: class TestInfraModule {},
+          global: true,
+          providers: [
+            { provide: Database, useValue: db },
+            { provide: Clock, useValue: clock },
+            {
+              provide: APP_CONFIG,
+              useValue: loadConfig({ DATABASE_URL: url, REDIS_URL: "redis://unused" }),
+            },
+          ],
+          exports: [Database, Clock, APP_CONFIG],
+        },
+        AuthModule,
+        CharactersModule,
+        SkillsModule,
+        TasksModule,
+      ],
+    }).compile();
+    app = moduleRef.createNestApplication();
+    await app.init();
+    await db.$executeRaw`TRUNCATE task_templates, daily_events, personal_events, identity_groups CASCADE`;
+    await seedCatalog(db, loadCatalog(), new Date("2026-10-18T00:00:00Z"));
+  });
+
+  beforeEach(async () => {
+    clock.set("2026-10-18T10:00:00Z"); // karakter bugün doğar: 1. gün, çocukluk
+    await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await db.$disconnect();
+  });
+
+  let accounts = 0;
+  /** Hesap, karakter ve başlangıç puanı (hepsi Fiziksel). `distribute` false ise puan dağıtılmaz. */
+  async function player(distribute = true): Promise<{ email: string; token: string }> {
+    accounts += 1;
+    const email = `task${accounts}@example.com`;
+    const res = await http()
+      .post("/auth/register")
+      .send({
+        firstName: "Ada",
+        lastName: "Yılmaz",
+        email,
+        password: "gizli-sifre-123",
+        ageConfirmed: true,
+      })
+      .expect(201);
+    const token = res.body.accessToken as string;
+    await http()
+      .post("/characters")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ name: `Oyuncu ${accounts}`, avatarId: "fox" })
+      .expect(201);
+    if (distribute) {
+      await http()
+        .post("/skills/start")
+        .set("Authorization", `Bearer ${token}`)
+        .send({ physical: 2000, mental: 0, financial: 0 })
+        .expect(200);
+    }
+    return { email, token };
+  }
+
+  /** Saat ilerletilince erişim belirteci (15 dk) geçersizleşir; yeniden giriş yapılır. */
+  async function login(email: string): Promise<string> {
+    const res = await http()
+      .post("/auth/login")
+      .send({ email, password: "gizli-sifre-123" })
+      .expect(200);
+    return res.body.accessToken as string;
+  }
+
+  const candidates = (token: string, category: string, difficulty: string) =>
+    http()
+      .get(`/tasks/candidates?category=${category}&difficulty=${difficulty}`)
+      .set("Authorization", `Bearer ${token}`);
+  const start = (token: string, body: object) =>
+    http().post("/tasks/start").set("Authorization", `Bearer ${token}`).send(body);
+  const active = (token: string) =>
+    http().get("/tasks/active").set("Authorization", `Bearer ${token}`);
+
+  /** Seçimin ilk adayını başlatır ve beklenen durum kodunu doğrular. */
+  async function startFirst(token: string, category: string, difficulty: string, status: number) {
+    const res = await candidates(token, category, difficulty).expect(200);
+    return start(token, {
+      category,
+      difficulty,
+      templateId: res.body.candidates[0].templateId,
+    }).expect(status);
+  }
+
+  type Card = { templateId: string; mixed: boolean; categories: string[]; title: { tr: string } };
+
+  describe("adaylar", () => {
+    it("çocuklukta 3 farklı saf aday; kartta bonuslar uygulanmış", async () => {
+      const { token } = await player();
+      const res = await candidates(token, "physical", "easy").expect(200);
+      const cards = res.body.candidates as (Card & Record<string, unknown>)[];
+      expect(cards).toHaveLength(3);
+      expect(new Set(cards.map((c) => c.templateId)).size).toBe(3);
+      for (const card of cards) {
+        expect(card).toMatchObject({
+          categories: ["physical"],
+          difficulty: "easy",
+          mixed: false,
+          // Kolay 4 saat, çocukluk %10 hızlı → 3 sa 36 dk.
+          durationMs: 216 * MIN,
+          successPct: 75,
+          endsAt: "2026-10-18T13:36:00.000Z",
+          fitsSeason: true,
+        });
+        expect(card.rewards).toMatchObject({ physical: 40 });
+        expect(card.losses).toMatchObject({ physical: 20 });
+      }
+      expect(res.body.slots).toEqual({ used: 0, total: 3 });
+    });
+
+    it("aynı seçim için adaylar task başlatılana kadar değişmez", async () => {
+      const { token } = await player();
+      const ids = async () =>
+        ((await candidates(token, "mental", "medium").expect(200)).body.candidates as Card[]).map(
+          (c) => c.templateId,
+        );
+      const first = await ids();
+      expect(await ids()).toEqual(first);
+      expect(await ids()).toEqual(first);
+    });
+
+    it("yetişkinlikte 1 saf + 2 karma; başlıkta mensup olunan grubun adı yazar", async () => {
+      const { email } = await player();
+      const character = await db.character.findFirstOrThrow();
+      await db.character.update({ where: { id: character.id }, data: { profession: "ARTIST" } });
+      const group = await db.identityGroup.findFirstOrThrow({ where: { category: "religion" } });
+      await db.identityInvestment.create({
+        data: { characterId: character.id, groupId: group.id, amount: 100, reachedAt: clock.now() },
+      });
+      clock.set("2026-10-28T10:00:00Z"); // 11. gün
+      const token = await login(email);
+
+      const cards = (await candidates(token, "religion", "easy").expect(200)).body
+        .candidates as Card[];
+      expect(cards.map((c) => c.mixed)).toEqual([false, true, true]);
+      expect(cards.every((c) => c.categories.includes("religion"))).toBe(true);
+      const pure = cards[0]!;
+      expect(pure.title.tr).toContain((group.name as { tr: string }).tr);
+    });
+
+    it("çocuklukta Din, Takım ve İdeoloji kapalı", async () => {
+      const { token } = await player();
+      for (const category of ["religion", "team", "ideology"]) {
+        const res = await candidates(token, category, "easy").expect(409);
+        expect(res.body.code).toBe("CATEGORY_LOCKED");
+      }
+    });
+
+    it("başlangıç puanı dağıtılmadan ya da 11. günden sonra meslek seçilmeden task yok", async () => {
+      const pending = await player(false);
+      expect((await candidates(pending.token, "physical", "easy").expect(409)).body.code).toBe(
+        "START_PENDING",
+      );
+
+      const { email } = await player();
+      clock.set("2026-10-28T10:00:00Z");
+      const token = await login(email);
+      expect((await candidates(token, "physical", "easy").expect(409)).body.code).toBe(
+        "PROFESSION_REQUIRED",
+      );
+    });
+
+    it("geçersiz kategori ya da zorluk reddedilir", async () => {
+      const { token } = await player();
+      await candidates(token, "cooking", "easy").expect(400);
+      await candidates(token, "physical", "extreme").expect(400);
+    });
+  });
+
+  describe("başlatma", () => {
+    it("aday başlatılır; değerler kilitlenir, adaylar yenilenir", async () => {
+      const { token } = await player();
+      const offered = (await candidates(token, "physical", "easy").expect(200)).body
+        .candidates as Card[];
+      const res = await start(token, {
+        category: "physical",
+        difficulty: "easy",
+        templateId: offered[1]!.templateId,
+      }).expect(201);
+      expect(res.body.run).toMatchObject({
+        templateId: offered[1]!.templateId,
+        status: "RUNNING",
+        successPct: 75,
+        startedAt: "2026-10-18T10:00:00.000Z",
+        endsAt: "2026-10-18T13:36:00.000Z",
+      });
+      expect(res.body.slots).toEqual({ used: 1, total: 3 });
+
+      const list = (await active(token).expect(200)).body;
+      expect(list.runs.map((r: { id: string }) => r.id)).toEqual([res.body.run.id]);
+
+      // Aynı aday ikinci kez başlatılamaz: başlatınca o seçimin adayları silinir.
+      const again = await start(token, {
+        category: "physical",
+        difficulty: "easy",
+        templateId: offered[1]!.templateId,
+      }).expect(409);
+      expect(again.body.code).toBe("NOT_OFFERED");
+    });
+
+    it("sunulmamış şablon başlatılamaz", async () => {
+      const { token } = await player();
+      await candidates(token, "physical", "easy").expect(200);
+      const res = await start(token, {
+        category: "physical",
+        difficulty: "easy",
+        templateId: "task-not-offered",
+      }).expect(409);
+      expect(res.body.code).toBe("NOT_OFFERED");
+    });
+
+    it("3 slot dolunca 4. task başlatılamaz", async () => {
+      const { token } = await player();
+      for (const category of ["physical", "mental", "financial"]) {
+        await startFirst(token, category, "easy", 201);
+      }
+      const res = await startFirst(token, "physical", "hard", 409);
+      expect(res.body.code).toBe("SLOTS_FULL");
+      expect((await active(token).expect(200)).body.slots).toEqual({ used: 3, total: 3 });
+    });
+
+    it("aynı anda gelen iki başlatmadan yalnızca biri son slotu alır", async () => {
+      const { token } = await player();
+      await startFirst(token, "physical", "easy", 201);
+      await startFirst(token, "mental", "easy", 201);
+      const [a, b] = await Promise.all([
+        candidates(token, "financial", "easy").expect(200),
+        candidates(token, "physical", "medium").expect(200),
+      ]);
+      const results = await Promise.all([
+        start(token, {
+          category: "financial",
+          difficulty: "easy",
+          templateId: a.body.candidates[0].templateId,
+        }),
+        start(token, {
+          category: "physical",
+          difficulty: "medium",
+          templateId: b.body.candidates[0].templateId,
+        }),
+      ]);
+      expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+      expect(await db.taskRun.count()).toBe(3);
+    });
+
+    it("sezon bitmeden bitmeyecek task başlatılamaz", async () => {
+      const { email } = await player();
+      const character = await db.character.findFirstOrThrow();
+      await db.character.update({ where: { id: character.id }, data: { profession: "WORKER" } });
+      // İstanbul 31 Ekim 21:00; sezon 1 Kasım 00:00'da biter. Kolay task (4 sa) yetişmez.
+      clock.set("2026-10-31T18:00:00Z");
+      const token = await login(email);
+      const res = await candidates(token, "physical", "easy").expect(200);
+      expect(res.body.candidates.every((c: { fitsSeason: boolean }) => !c.fitsSeason)).toBe(true);
+      const refused = await start(token, {
+        category: "physical",
+        difficulty: "easy",
+        templateId: res.body.candidates[0].templateId,
+      }).expect(409);
+      expect(refused.body.code).toBe("SEASON_ENDING");
+      expect(await db.taskRun.count()).toBe(0);
+    });
+  });
+});

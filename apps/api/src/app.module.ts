@@ -9,6 +9,7 @@ import { InfraModule } from "./infra/infra.module.js";
 import { JobsModule } from "./jobs/jobs.module.js";
 import { SeasonsModule } from "./seasons/seasons.module.js";
 import { SkillsModule } from "./skills/skills.module.js";
+import { TasksModule } from "./tasks/tasks.module.js";
 import { APP_CONFIG } from "./tokens.js";
 
 @Module({})
@@ -29,6 +30,7 @@ export class AppModule {
         SeasonsModule,
         CharactersModule,
         SkillsModule,
+        TasksModule,
       ],
     };
   }
