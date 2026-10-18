@@ -14,7 +14,7 @@
     "categories": ["physical"],
     "difficulty": "easy",
     "stages": ["childhood"],
-    "happiness": false,
+    "happiness": true,
     "title": { "tr": "Oyuncaklarla oynamak", "en": "Playing with toys" }
   },
   {
@@ -59,7 +59,7 @@
     "categories": ["physical"],
     "difficulty": "medium",
     "stages": ["childhood"],
-    "happiness": false,
+    "happiness": true,
     "title": { "tr": "Saklambaç oynamak", "en": "Playing hide-and-seek" }
   },
   {
@@ -86,7 +86,7 @@
     "categories": ["physical"],
     "difficulty": "hard",
     "stages": ["childhood"],
-    "happiness": false,
+    "happiness": true,
     "title": { "tr": "Ağaca tırmanmak", "en": "Climbing a tree" }
   },
   {
@@ -113,7 +113,7 @@
     "categories": ["mental"],
     "difficulty": "easy",
     "stages": ["childhood"],
-    "happiness": false,
+    "happiness": true,
     "title": { "tr": "Masal dinlemek", "en": "Listening to a fairy tale" }
   },
   {
@@ -167,7 +167,7 @@
     "categories": ["mental"],
     "difficulty": "medium",
     "stages": ["childhood"],
-    "happiness": false,
+    "happiness": true,
     "title": { "tr": "Resim yapmak", "en": "Drawing a picture" }
   },
   {
@@ -212,7 +212,7 @@
     "categories": ["mental"],
     "difficulty": "hard",
     "stages": ["childhood"],
-    "happiness": false,
+    "happiness": true,
     "title": { "tr": "Bilim fuarına proje hazırlamak", "en": "Preparing a science fair project" }
   },
   {
@@ -248,7 +248,7 @@
     "categories": ["financial"],
     "difficulty": "easy",
     "stages": ["childhood"],
-    "happiness": false,
+    "happiness": true,
     "title": { "tr": "Çıkartma takası yapmak", "en": "Trading stickers" }
   },
   {
@@ -257,7 +257,7 @@
     "categories": ["financial"],
     "difficulty": "medium",
     "stages": ["childhood"],
-    "happiness": false,
+    "happiness": true,
     "title": { "tr": "Limonata satmak", "en": "Selling lemonade" }
   },
   {
@@ -311,7 +311,7 @@
     "categories": ["financial"],
     "difficulty": "hard",
     "stages": ["childhood"],
-    "happiness": false,
+    "happiness": true,
     "title": { "tr": "Okul kermesinde kurabiye satmak", "en": "Selling cookies at the school fair" }
   },
   {

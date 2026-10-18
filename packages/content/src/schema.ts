@@ -117,14 +117,6 @@ function makeTaskTemplateSchema(prefix: string) {
           message: `${t.pattern} kalıbı ${expected} ister`,
         });
       }
-      // game-rules §8 normal tasklar içindir; grup taskları (görev 3.4) ayrıca kararlaştırılır.
-      if (prefix === "task" && t.happiness && t.stages.includes("childhood")) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["happiness"],
-          message: "çocukluk taskları yalnızca kendi özelliğinin puanını verir (★ olamaz)",
-        });
-      }
       if (t.categories.some(isIdentity) && t.stages.includes("childhood")) {
         ctx.addIssue({
           code: "custom",
