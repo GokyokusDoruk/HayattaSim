@@ -22,12 +22,12 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-2 | Ay ortasında katılan oyuncu | Ek telafi yok; ama sezonun son 3 gününde oluşturulan karakter bir sonraki sezona "erken kayıt" olarak geçebilsin mi? Varsayılan: hayır, MVP'de basit tut. | 🟡 |
 | OD-3 | Ad benzersizliği ve Türkçe harfler | Anahtar = NFKC + Türkçe kurallı küçük harf (`İ→i`, `I→ı`) + boşluk kırpma. Böylece "Işık" ve "ışık" aynı sayılır. 3–20 karakter, harf/rakam/boşluk/`_`. | 🟡 |
 | OD-4 | **Mutluluk formülü** (profil puanı) | Doruk tanımladı: Mutluluk Sayısı (event + seçimli event + task) + meslek katsayılı Fiziksel/Zihinsel/Finansal + sezon sonundaki Din/İdeoloji/Takım puanı. Ayrıntı game-rules §12. Kalan varsayım: 1 puan = 1 mutluluk; sezon ortasındaki haftalık snapshot'larda kimlik puanının o anki değeri kullanılır. | ✅ |
-| OD-5 | Puan türleri ve beceri maliyeti | 6 ayrı harcanabilir puan cüzdanı: Fiziksel, Zihinsel, Finansal, Din, Takım, İdeoloji. Task kategorisi aynı türden puan kazandırır. Beceri seviyesi kendi türünden puanla açılır. Başlangıçtaki 50+50 dağıtım hem özellik değerini belirler hem de o türün cüzdanına harcanabilir puan olarak girer. Özellik değeri = o türde şimdiye kadar kazanılan toplam puan (harcamak özelliği düşürmez). | 🟡 |
+| OD-5 | Puan türleri | Özellik puanları: kazanılır, beceride harcanır, takas edilir; elde kalan sezon sonunda mutluluğa döner. Başlangıç 50 özellik puanı önce beceri açar, artan özellik puanına döner (Doruk). Ayrıntı game-rules §3. | ✅ |
 | OD-6 | Mensubiyet eşitliği | Eşitlikte puana ilk ulaşılan seçenek mensubiyet olur. | 🟡 |
-| OD-7 | Beceri seviyelerinin etkisi | Her açılmış seviye ilgili kategorideki task başarı olasılığına +%5 (S4: +%10), kişisel event olasılığına aynı ölçüde katkı. İçerik görevinde ayrıntılandırılır. | 🟡 |
+| OD-7 | Beceri etkileri | Doruk tek tek tanımladı (game-rules §6). | ✅ |
 | OD-8 | Meslek değişimi | Gençlik döneminde bir kez seçilir, sezon boyunca değişmez. Seçmeyen oyuncu Yaşlılığa meslek bonusu olmadan girer. | 🟡 |
 | OD-9 | Bonusların birleşimi | **Toplanır** (Doruk): iki +%50 → ödül ×2. | ✅ |
-| OD-10 | Task ödülleri | Her şablonun kendi ödül paketi var. Çocukluk: yalnızca kendi özelliği, Kolay 4 / Orta 8 / Zor 12. Sonrası karışık paketler (ör. +4 Fiziksel +4 Din +2 Mutluluk). Başarısızlıkta aynı alanlarda eksi etki (Doruk). **Açık:** eksi etkinin miktarı. | 🟡 |
+| OD-10 | Task ödül/kayıp miktarları | Temel şans %75/%50/%25 (Doruk). Ödüller çocuklukta 4/8/12. **Açık:** kayıp miktarı (öneri: ödülün yarısı) ve genel puan dengesi (OD-25). | 🟡 |
 | OD-10a | Task mutluluğu | Yalnızca bazı tasklar mutluluk verir; başarısızlıkta mutluluk düşer (Doruk). | ✅ |
 | OD-11 | Task slotu | 3 slot; coin ile 4. ve 5. slot, çok pahalı (ör. 1000 coin) (Doruk). **Açık:** kalıcı mı, sezonluk mu; 5. slot daha mı pahalı. | 🟡 |
 | OD-12 | Coin ekonomisi | Günlük görev 10–20 coin, haftalık 100. Slot: 300 coin. Süre kısaltma: kalan her saat için 10 coin. | 🟡 |
@@ -39,6 +39,12 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-18 | Sezon sonu sıralaması | Pazartesi snapshot'larına ek olarak sezonun son anında "Sezon Finali" snapshot'ı alınır; sezon arşivi bu snapshot'tır. | 🟡 |
 | OD-19 | Kişisel event'i kaçırmak | Kullanılmayan günlük hak birikmez. | 🟡 |
 | OD-20 | Grup taskı kuralları | Kurucu başlatır, davet edilenler kabul eder, herkes 1 slot kullanır; başarı olasılığı üyelerin ortalamasından + üye başına %5; ödül herkese ayrı verilir. | 🟡 |
+| OD-21 | Beceri açmadan kimlik yatırımı | Oyuncu elindeki kimlik puanını beceri açmadan da bir seçeneğe yatırabilir; yatırılan puan geri alınamaz. | 🟡 |
+| OD-22 | Başlangıçtaki 50 kimlik puanı | Çocuklukta kimlik taskları kapalı olduğu için bu 50 puan kimlik S1'lerini açmak ve seçeneklere yatırmak için kullanılır; artan kimlik puanı olarak saklanır. | 🟡 |
+| OD-23 | "Sezonun birincisi" nasıl belirlenir | Sunucudaki tüm oyuncuların o seçeneğe yatırdığı toplam puana göre; sezon sonunda belirlenir, sezon boyunca canlı gösterilir. | 🟡 |
+| OD-24 | Kimlik yatırımının başarı şansına katkısı | Seçeneğe yatırılan her 10 puan karma taskta +%1 (en fazla +%20). | 🟡 |
+| OD-25 | Puan dengesi | Simülasyon: mevcut sayılarla özenli oyuncu 2 dalı ~9. günde bitiriyor (hedef: sezon sonuna doğru ve zor). Öneri: maliyetleri 4 katına çıkar (40/400/800/1000, başlangıç 200). | 🟡 |
+| OD-26 | Bonus üst sınırları | Başarı şansı en fazla %95; süre en fazla %50 kısalır; kayıp en fazla %80 azalır; kazanç bonusunda sınır yok. | 🟡 |
 
 ## Uygunluk / App Store
 
