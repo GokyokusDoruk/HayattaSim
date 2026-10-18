@@ -2,7 +2,63 @@
 
 iOS ve web için Türkçe/İngilizce yaşam simülasyonu (React Native + Expo, NestJS, PostgreSQL, Redis).
 
-Proje henüz planlama aşamasında. Belgeler:
+## Gereksinimler
+
+- Node.js 22 veya üstü
+- pnpm (`npm install -g pnpm`) — Windows'ta ayrıntılar için [geliştirme ortamı](docs/dev-environment.md)
+- Docker Desktop (PostgreSQL ve Redis için)
+
+## İlk kurulum
+
+```bash
+pnpm install
+cp .env.example .env          # Windows (cmd): copy .env.example .env
+pnpm services:up              # PostgreSQL + Redis'i başlatır, ikisi de "healthy" olana kadar bekler
+```
+
+| Servis        | Adres            | Not                                                                              |
+| ------------- | ---------------- | -------------------------------------------------------------------------------- |
+| PostgreSQL 17 | `localhost:5432` | kullanıcı/şifre/veritabanı: `hayattasim` (testler için ayrıca `hayattasim_test`) |
+| Redis 7       | `localhost:6379` | BullMQ kuyrukları                                                                |
+
+Servisler yalnızca bu bilgisayardan erişilebilir (`127.0.0.1`). Veriler Docker volume'larında saklanır; `pnpm services:down` silmez. Her şeyi sıfırlamak için: `docker compose down -v`.
+
+Port doluysa (bilgisayarda başka bir PostgreSQL/Redis varsa) `.env` içinde `POSTGRES_PORT` / `REDIS_PORT` ve URL'leri değiştir.
+
+Veritabanına bağlanmak için ayrıca araç gerekmez:
+
+```bash
+docker compose exec db psql -U hayattasim
+docker compose exec redis redis-cli
+```
+
+## Komutlar
+
+```bash
+pnpm install        # bağımlılıkları kur
+pnpm lint           # ESLint
+pnpm typecheck      # TypeScript kontrolü
+pnpm test           # birim testleri
+pnpm build          # paketleri derle
+pnpm format         # Prettier ile biçimlendir
+pnpm services:up    # PostgreSQL + Redis'i başlat
+pnpm services:down  # servisleri durdur (veriler kalır)
+pnpm services:status # servislerin durumu
+```
+
+`pnpm dev:web` komutu web uygulaması eklendiğinde (Görev 1.4) gelecek.
+
+## Yapı
+
+```
+apps/        uygulamalar (mobile, api — sonraki görevlerde)
+docker/      servis yapılandırması (PostgreSQL ilk açılış betikleri)
+packages/
+  shared/    ortak tipler ve oyun sabitleri (game-config.ts)
+docs/        mimari, plan, oyun kuralları, açık kararlar, içerik taslakları
+```
+
+## Belgeler
 
 - [Mimari](docs/architecture.md)
 - [Uygulama planı](docs/implementation-plan.md)
