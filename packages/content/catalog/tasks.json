@@ -1,0 +1,77 @@
+[
+  {
+    "id": "task-crawl",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": { "tr": "Emeklemek", "en": "Crawling around" }
+  },
+  {
+    "id": "task-picture-book",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": { "tr": "Resimli kitap okumak", "en": "Reading a picture book" }
+  },
+  {
+    "id": "task-morning-walk",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "Sabah yürüyüşü", "en": "Morning walk" }
+  },
+  {
+    "id": "task-marathon",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "Maraton koşmak", "en": "Running a marathon" }
+  },
+  {
+    "id": "task-religion-ritual",
+    "pattern": "B",
+    "categories": ["religion"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "{religion} ritüelini yapmak", "en": "Performing the {religion} ritual" }
+  },
+  {
+    "id": "task-team-watch-match",
+    "pattern": "B",
+    "categories": ["team"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "{team} maçını izlemek", "en": "Watching the {team} match" }
+  },
+  {
+    "id": "task-religion-mountains",
+    "pattern": "C",
+    "categories": ["physical", "religion"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "{religion} için dağlara çıkmak",
+      "en": "Climbing the mountains for {religion}"
+    }
+  },
+  {
+    "id": "task-ideology-screenplay",
+    "pattern": "C",
+    "categories": ["mental", "ideology"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "{ideology} senaryosu yazmak", "en": "Writing a {ideology} screenplay" }
+  }
+]

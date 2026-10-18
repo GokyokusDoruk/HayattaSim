@@ -1,0 +1,47 @@
+[
+  {
+    "id": "identity-mesopotamian-root",
+    "category": "religion",
+    "name": { "tr": "Mezopotamya Kökü", "en": "Mesopotamian Root" }
+  },
+  {
+    "id": "identity-anunnaki-path",
+    "category": "religion",
+    "name": { "tr": "Anunnaki Yolu", "en": "Anunnaki Path" }
+  },
+  {
+    "id": "identity-solar-mysticism",
+    "category": "religion",
+    "name": { "tr": "Güneş Gizenciliği", "en": "Solar Mysticism" }
+  },
+  {
+    "id": "identity-galactic-athletic",
+    "category": "team",
+    "name": { "tr": "Galaktik İdman Yurdu", "en": "Galaktik İdman Yurdu" }
+  },
+  {
+    "id": "identity-anatolia-demirspor",
+    "category": "team",
+    "name": { "tr": "Anadolu Demirspor", "en": "Anadolu Demirspor" }
+  },
+  {
+    "id": "identity-metropol-united",
+    "category": "team",
+    "name": { "tr": "Metropol United", "en": "Metropol United" }
+  },
+  {
+    "id": "identity-romantic-drama",
+    "category": "ideology",
+    "name": { "tr": "Romantik Dram Tutkunları", "en": "Romantic Drama Enthusiasts" }
+  },
+  {
+    "id": "identity-scifi-dystopia",
+    "category": "ideology",
+    "name": { "tr": "Bilimkurgu & Distopya Yandaşları", "en": "Sci-Fi & Cyberpunk Legion" }
+  },
+  {
+    "id": "identity-horror-thriller",
+    "category": "ideology",
+    "name": { "tr": "Korku & Gerilim Sendikası", "en": "Horror & Thriller Syndicate" }
+  }
+]

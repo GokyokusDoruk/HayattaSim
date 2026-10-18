@@ -20,7 +20,9 @@
     "services:status": "docker compose ps",
     "db:migrate": "pnpm --filter @hayattasim/api db:migrate",
     "db:migrate:deploy": "pnpm --filter @hayattasim/api db:migrate:deploy",
-    "db:reset": "pnpm --filter @hayattasim/api db:reset"
+    "db:reset": "pnpm --filter @hayattasim/api db:reset",
+    "db:seed": "turbo run build --filter=@hayattasim/api && pnpm --filter @hayattasim/api db:seed",
+    "content:validate": "turbo run build --filter=@hayattasim/content && pnpm --filter @hayattasim/content validate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "personal-park-race",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Parkta senden büyük çocuklar seni yarışa çağırıyor.",
+      "en": "Older kids at the park challenge you to a race."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Yarışa katıl", "en": "Join the race" },
+        "success": [{ "target": "physical", "amount": 120 }],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kenardan izle", "en": "Watch from the side" },
+        "always": [{ "target": "mental", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-derby-tickets",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "{team} derbiye çıkıyor, bilet karaborsada.",
+      "en": "{team} plays the derby and tickets are only on the black market."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Pahalı bilete gir", "en": "Buy the pricey ticket" },
+        "success": [{ "target": "team", "amount": 160 }],
+        "failure": [{ "target": "team", "amount": -80 }],
+        "always": [{ "target": "financial", "amount": -40 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kafede izle", "en": "Watch at a café" },
+        "always": [
+          { "target": "team", "amount": 40 },
+          { "target": "happiness", "amount": 10 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "personal-company-merger",
+    "stages": ["adulthood"],
+    "professions": ["WHITE_COLLAR"],
+    "situation": {
+      "tr": "Şirket birleşmesi var, departmanın riskte.",
+      "en": "The company is merging and your department is at risk."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Yeni projeye gönüllü ol", "en": "Volunteer for the new project" },
+        "success": [{ "target": "financial", "amount": 200 }],
+        "failure": [{ "target": "financial", "amount": -100 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Sessiz kal", "en": "Keep quiet" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  }
+]

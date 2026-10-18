@@ -16,6 +16,7 @@ cp .env.example .env          # Windows (cmd): copy .env.example .env
 pnpm services:up              # PostgreSQL + Redis'i başlatır, ikisi de "healthy" olana kadar bekler
 pnpm build                    # paketleri derler (API ortak paketi kullanır)
 pnpm db:migrate               # veritabanı tablolarını oluşturur / günceller
+pnpm db:seed                  # içerik kataloglarını (task, event, grup adları) veritabanına yazar
 pnpm dev:web                  # servisleri, API'yi ve web uygulamasını birlikte başlatır
 ```
 
@@ -80,6 +81,17 @@ docker compose exec db psql -U hayattasim
 docker compose exec redis redis-cli
 ```
 
+## İçerik katalogları
+
+Tasklar, eventler ve din/takım/ideoloji grupları `packages/content/catalog/` altındaki JSON dosyalarındadır: `tasks.json`, `group-tasks.json`, `daily-events.json`, `personal-events.json`, `identity-groups.json`. Her metin Türkçe (`tr`) ve İngilizce (`en`) yazılır; oyuncunun grubunun adı `{religion}`, `{team}`, `{ideology}` yer tutucularıyla geçer. Bir dosyayı değiştirdikten sonra:
+
+```bash
+pnpm content:validate   # şema, eksik çeviri, yinelenen kimlik/metin, hedef sayılar
+pnpm db:seed            # veritabanına yazar
+```
+
+Doğrulama hatası varsa seed hiçbir şey yazmaz. Katalogdan silinen bir öğe veritabanından silinmez, "kullanımdan kaldırıldı" olarak işaretlenir. Hedef sayılara (150 task, 100 + 100 event, 24 grup task, her alanda 3 grup) ulaşılmadığı sürece doğrulayıcı yalnızca uyarı verir; katalog tamamlandığında bu kontrol zorunlu hâle getirilir.
+
 ## Komutlar
 
 ```bash
@@ -94,7 +106,9 @@ pnpm services:down  # servisleri durdur (veriler kalır)
 pnpm services:status # servislerin durumu
 pnpm db:migrate     # şema değiştiyse yeni migration üretir ve uygular (geliştirme)
 pnpm db:migrate:deploy # var olan migration'ları uygular (CI / sunucu)
-pnpm db:reset       # yerel veritabanını silip tüm migration'ları baştan uygular
+pnpm db:reset       # yerel veritabanını silip tüm migration'ları baştan uygular (sonunda seed de çalışır)
+pnpm db:seed        # katalogları doğrular ve veritabanına yazar; tekrar çalıştırmak güvenli
+pnpm content:validate # katalogları doğrular (hata varsa çıkış kodu 1)
 pnpm dev:web        # PostgreSQL + Redis + API + web uygulaması (http://localhost:8081)
 pnpm dev:api        # yalnızca API (http://localhost:3000)
 ```
@@ -107,6 +121,7 @@ apps/
   mobile/    Expo + Expo Router istemcisi (web ve iOS); ekranlar src/app/ altında
 docker/      servis yapılandırması (PostgreSQL ilk açılış betikleri)
 packages/
+  content/   içerik katalogları: catalog/*.json (tr + en), şemaları ve doğrulayıcısı
   shared/    ortak tipler ve oyun sabitleri (game-config.ts)
   game-engine/ saf oyun kuralları: yaş/dönem, bonusların birleşimi, task süresi/şansı/kazancı/kaybı
   i18n/      arayüz metinleri: tr.ts (kaynak) ve en.ts; yeni metin önce tr.ts'e eklenir
