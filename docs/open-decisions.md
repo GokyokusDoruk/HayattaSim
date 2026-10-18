@@ -40,12 +40,14 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-19 | Kişisel event'i kaçırmak | Kullanılmayan günlük hak birikmez. | 🟡 |
 | OD-20 | Grup taskı kuralları | Kurucu başlatır, davet edilenler kabul eder, herkes 1 slot kullanır; başarı olasılığı üyelerin ortalamasından + üye başına %5; ödül herkese ayrı verilir. | 🟡 |
 | OD-21 | Kimlik yatırımının etkisi | Yatırım başarı şansını etkilemez; yalnızca mensubiyet ve mutluluk (Doruk). | ✅ |
-| OD-22 | Başlangıçtaki 50 kimlik puanı | Çocuklukta kimlik taskları kapalı olduğu için bu 50 puan kimlik S1'lerini açmak ve seçeneklere yatırmak için kullanılır; artan kimlik puanı olarak saklanır. | 🟡 |
-| OD-23 | Din/takım/ideoloji sıralaması | Doruk: "toplam mutluluk sayısı en yüksek". **Netleştirilecek:** o seçeneğe mensup oyuncuların toplam mutluluğu mu? | 🟡 |
+| OD-22 | Başlangıçtaki 2000 kimlik puanı | Kimlik S1'leri açmak ve gruplara yatırmak için kullanılır; artanı cepte kalır. | 🟡 |
+| OD-23 | Grup sıralaması | Gruba tüm oyuncuların yatırdığı toplam puana göre; yatırılan puan grubun sırasına göre ×1,2 / ×1 / ×0,8 mutluluk (Doruk). | ✅ |
 | OD-24 | Karma task bonusları | Her bonus yalnızca kendi kategorisinin kısmına uygulanır (Doruk). | ✅ |
-| OD-25 | Puan dengesi | Maliyetler 4 katı (Doruk). **Açık:** küsüratsız sayı ölçeği. | 🟡 |
-| OD-26 | Üst sınırlar | Başarı en fazla %100 (Doruk). Kayıp her zaman >0 olmalı. **Açık:** kayıp azaltmaların birleşimi. | 🟡 |
-| OD-27 | Beceri geliştirmeleri | Her beceri bir kez güçlendirilebilir (Daha Kaslı vb.). **Açık:** etki ve maliyetler. | 🟡 |
+| OD-25 | Puan dengesi | Maliyetler 4 katı ve tüm sayılar ×10 (Doruk). Simülasyon: özenli Beyaz Yaka 2 dalı ~27. günde bitiriyor, günde 2 giren 1 dalı bitiremiyor. | ✅ |
+| OD-26 | Üst sınırlar | Başarı en fazla %100; kayıp azaltmaları çarpılır, kayıp asla sıfır olmaz (Doruk). | ✅ |
+| OD-27 | Beceri geliştirmeleri | +%5→+%10, %25→%40, %10→%15; maliyet 2000/6000/10000/12000 (Doruk onayladı). | ✅ |
+| OD-28 | Sezon sonunda cepte kalan kimlik puanı | Mutluluğa ×1 ile eklenir (özellik puanlarıyla aynı mantık). | 🟡 |
+| OD-29 | Geç katılan oyuncu | 20. günden sonra katılan yetişkinliğe hiç ulaşmaz ve meslek seçemez. Öneri: sezonun son 7 gününde yeni karakter açılamaz, oyuncu bir sonraki sezonu bekler. | 🟡 |
 
 ## Uygunluk / App Store
 

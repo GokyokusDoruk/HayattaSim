@@ -1,5 +1,7 @@
 # HayattaSim — Oyun Kuralları
 
+> **Puan ölçeği (Doruk, 2026-10-18):** tüm puanlar 10 ile çarpılmış ölçektedir, bu sayede bonuslar hiç küsürat üretmez. Tek istisna kayıp azaltmalarının çarpımıdır; orada kayıp **yukarı** yuvarlanır.
+
 Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[OD-x]** işaretli yerler henüz netleşmemiş kurallardır; uygulamada `open-decisions.md`'deki varsayılan değer kullanılır ve tüm sayısal değerler `packages/shared/src/game-config.ts` içinde tek yerde tutulur.
 
 ## 1. Dil ve saat
@@ -26,11 +28,13 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - Beceri açmak için harcanan özellik puanı **kaybolur**, mutluluğa dönüşmez. Sezon sonunda yalnızca **cepte kalan** (harcanmamış) puan mutluluğa dönüşür: 1 puan = 1 mutluluk, mesleğin alanında ×1,2.
   Yani beceri açmak ile puan biriktirmek arasında bilinçli bir seçim vardır.
 
-**Kimlik puanları:** Din, Takım, İdeoloji. Kimlik becerilerini açmak için harcanır. Harcanan her puan, o alanın 3 kurgusal seçeneğinden birine **yatırılır** (oyuncu seçer). Kimlik yatırımı başarı şansını doğrudan etkilemez (Doruk); mensubiyeti ve mutluluğu belirler.
+**Kimlik puanları:** Din, Takım, İdeoloji (Doruk, 2026-10-18). Tasklardan kazanılır ve iki yerde harcanır:
+- **Beceri açmak:** harcanan puan kaybolur, mutluluğa dönüşmez.
+- **Gruba yatırmak:** her alanın 3 grubu vardır (3 din, 3 takım, 3 ideoloji). Oyuncu elindeki puanı gruplara istediği oranda dağıtır. Örnek: 1000 Din puanının 750'si 1. dine, 250'si 2. dine. Yatırılan puan cepten çıkar ve geri alınmaz. Yatırım başarı şansını etkilemez.
 
 **Başlangıç (bir kez):**
-- **50 özellik puanı:** ilk anda yalnızca Fiziksel / Zihinsel / Finansal beceri açmak için kullanılır (ör. Güç S1 + Sağlık S1 = 20). Artan puanlar oyuncunun seçtiği özellik puanına dönüşür (ör. kalan 30 → Fiziksel puan).
-- **50 kimlik puanı:** kullanımı [OD-22].
+- **2000 özellik puanı:** ilk anda yalnızca Fiziksel / Zihinsel / Finansal beceri açmak için kullanılır (ör. Güç S1 + Sağlık S1 = 800). Artan puanlar oyuncunun seçtiği özellik puanına dönüşür (ör. kalan 1200 → Fiziksel puan).
+- **2000 kimlik puanı:** kullanımı [OD-22].
 
 ## 4. Kimlik seçenekleri ve mensubiyet
 
@@ -40,8 +44,9 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 | İdeoloji (film temalı) | Romantic Drama Enthusiasts / Romantik Dram Tutkunları [OD-17] | Sci-Fi & Cyberpunk Legion / Bilimkurgu & Distopya Yandaşları | Horror & Thriller Syndicate / Korku & Gerilim Sendikası |
 | Takım | Galaktik İdman Yurdu | Anadolu Demirspor | Metropol United |
 
-- **Mensubiyet** = oyuncunun o alanda en çok puan yatırdığı seçenek. Eşitlik [OD-6].
-- **Mutluluğa etkisi** (Doruk): mensup olunan seçenek o sezon **birinciyse** o alana harcanan puanlar ×1,2 mutluluk, **sonuncuysa** ×0,8, ortadaysa ×1 sayılır. Sıralamanın neye göre yapıldığı [OD-23].
+- **Mensubiyet** = oyuncunun o alanda en çok puan yatırdığı grup. Eşitlik [OD-6].
+- **Grup sıralaması:** sezonda tüm oyuncuların bir gruba yatırdığı **toplam puana** göre. En çok puan alan grup **baskın grup** (1.), en az alan sonuncudur.
+- **Mutluluğa etkisi** (Doruk): oyuncunun her gruba yatırdığı puan, o grubun sırasına göre mutluluğa eklenir: 1. grup ×1,2, 2. grup ×1, 3. grup ×0,8. Örnek: 750 puan baskın dinde → 900 mutluluk; 250 puan sonuncu dinde → 200 mutluluk.
 - **Karma tasklar:** ör. "Mezopotamya Kökü için dağlara çık" (Din + Fiziksel, Orta, temel %50). Nihai başarı = temel şans + Din becerilerinin bonusu + Fiziksel becerilerin bonusu. Kazanç/kayıp/süre bonusları yalnızca kendi kısmına uygulanır: Güç'ün fiziksel kazanç bonusu yalnızca Fiziksel ödüle, Din bonusları yalnızca Din ödülüne (Doruk).
 
 ## 5. Yaşam dönemleri
@@ -62,7 +67,7 @@ Ay ortasında katılan oyuncu daha kısa yaşar ve Yaşlılığa ulaşamayabilir
 
 ## 6. Beceri ağaçları (Doruk, 2026-10-18)
 
-Maliyet: **S1 = 10, S2 = 100, S3 = 200, S4 = 250** puan (maliyet dengesi [OD-25]). Her dal kendi yolunda sırayla açılır: Güç S1'i açan Güç S2'ye geçebilir; dilerse önce Sağlık S1 veya Karizma S1'i açabilir. Dallar birbirinden bağımsızdır. Beceriler unvan değildir, oyuncuya kalıcı (sezonluk) bir etki verir.
+Maliyet: **S1 = 400, S2 = 4000, S3 = 8000, S4 = 10000** puan (Doruk: 4 katı, ×10 ölçek). Her dal kendi yolunda sırayla açılır: Güç S1'i açan Güç S2'ye geçebilir; dilerse önce Sağlık S1 veya Karizma S1'i açabilir. Dallar birbirinden bağımsızdır. Beceriler unvan değildir, oyuncuya kalıcı (sezonluk) bir etki verir.
 
 Her seviye kendi kategorisinde **+%5 başarı şansı** verir; S2 ve sonrası buna ek bir etki ekler. "Tüm tasklar" etkileri her kategoride geçerlidir.
 
@@ -83,9 +88,17 @@ Her seviye kendi kategorisinde **+%5 başarı şansı** verir; S2 ve sonrası bu
 
 (+%5 = o kategorideki tasklarda başarı şansı.)
 
-**Geliştirme (Doruk, 2026-10-18):** her beceri ek puanla bir kez güçlendirilebilir (ör. Kaslı +%5 → **Daha Kaslı** +%10). Geliştirme değerleri ve maliyetleri [OD-27].
+**Geliştirme (Doruk, 2026-10-18):** her beceri ek puanla bir kez güçlendirilebilir (ör. Kaslı +%5 → **Daha Kaslı** +%10). Geliştirme, becerinin değerlerini aşağıdaki gibi yükseltir (eskisinin yerine geçer, üstüne eklenmez):
 
-**Birleşme:** kazanç, süre ve başarı bonusları toplanır (dönem, meslek, beceri). Başarı şansı en fazla **%100**'dür (%100 = kesin başarı). Başarısızlıkta **her zaman bir miktar kayıp olur**; kayıp azaltmanın nasıl birleşeceği [OD-26].
+| Etki | Normal | Geliştirilmiş |
+|---|---|---|
+| Kategori başarı şansı | +%5 | +%10 |
+| Kategoriye özel kazanç / kayıp | %25 | %40 |
+| Kategori süresi ve "tüm tasklar" etkileri | %10 | %15 |
+
+Geliştirme maliyeti: S1+ 2000, S2+ 6000, S3+ 10000, S4+ 12000. Geliştirmelerin adları içerik görevinde yazılacak (Daha Kaslı gibi).
+
+**Birleşme:** kazanç, süre ve başarı bonusları toplanır (dönem, meslek, beceri). Başarı şansı en fazla **%100**'dür (%100 = kesin başarı). Başarısızlıkta **her zaman bir miktar kayıp olur**: kayıp azaltmaları toplanmaz, **çarpılır** (Doruk). Örnek: %50 ve %50 azaltma → kayıp %25'e iner. Kayıp sonucu yukarı yuvarlanır, en az 1'dir.
 
 ## 7. Meslekler (Yetişkinliğe geçerken seçilir)
 
@@ -116,14 +129,14 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
 - Süre gerçek zamanlıdır; bitişte sonuç sunucuda belirlenir (zar sunucuda, sonuç kaydedilir).
 - Task başlıkları **günlük hayattan olaylar** gibidir ve çeşitlidir (ör. Fiziksel: emeklemek, spor yapmak; Zihinsel: kitap okumak, düşüncelere dalmak; Finansal: tasarruf yapmak, yatırım yapmak).
 - **Her task şablonunun kendi ödül paketi vardır** (Doruk):
-  - **Çocukluk taskları** yalnızca kendi özelliğinin puanını verir. Örnek: *Emeklemek* (Kolay) +4 Fiziksel, *Evde dolaşmak* (Orta) +8 Fiziksel, *Dışarıda koşmak* (Zor) +12 Fiziksel.
-  - **Çocukluk sonrası tasklar** karışık ödül verebilir. Örnek: *Aynı dinden arkadaşlarınla spor yapmak* (Kolay) +4 Fiziksel, +4 Din, +2 Mutluluk.
+  - **Çocukluk taskları** yalnızca kendi özelliğinin puanını verir. Örnek: *Emeklemek* (Kolay) +40 Fiziksel, *Evde dolaşmak* (Orta) +80 Fiziksel, *Dışarıda koşmak* (Zor) +120 Fiziksel.
+  - **Çocukluk sonrası tasklar** karışık ödül verebilir. Örnek: *Aynı dinden arkadaşlarınla spor yapmak* (Kolay) +40 Fiziksel, +40 Din, +20 Mutluluk.
   - Mutluluk her taskta yoktur; yalnızca bazı tasklar ekstra mutluluk verir.
-  - **Başarısızlıkta** task, ödül verdiği alanlarda **eksi** etki yapar: kayıp = ödülün **yarısı** (ör. 4 kazandıran task başarısızlıkta 2 kaybettirir) (Doruk).
+  - **Başarısızlıkta** task, ödül verdiği alanlarda **eksi** etki yapar: kayıp = ödülün **yarısı** (ör. 40 kazandıran task başarısızlıkta 20 kaybettirir) (Doruk).
   - **Çocuklukta Dini, Fanatizm ve İdeolojik tasklar tamamen kapalıdır.**
   - **Karma tasklar** (çocukluk sonrası, rastgele üretilir): iki kategoriyi birleştirir (ör. Din + Fiziksel); ödül ve kayıp iki alanı da etkiler.
-  - Task bitince sonuç ekranda yazılır. Örnek: "Task başarısız tamamlandı. Kayıplar: 4 Fiziksel puan, 4 Din puanı."
-- Aktif task slotu: **3**. Coin ile 4. ve 5. slot açılabilir, çok pahalıdır (ör. 1000 coin) [OD-11].
+  - Task bitince sonuç ekranda yazılır. Örnek: "Task başarısız tamamlandı. Kayıplar: 20 Fiziksel puan, 20 Din puanı."
+- Aktif task slotu: **3**. Coin ile 4. ve 5. slot açılabilir, çok pahalıdır (ör. 1000 coin; coin bu ölçekten bağımsızdır) [OD-11].
 - Hız bonusları süreyi kısaltır (Çocukluk %10, Sanatçı %10). Coin ile süre kısaltma da var [OD-12].
 
 ## 9. Eventler
@@ -135,7 +148,7 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
 
 - **Arkadaşlık:** istek / kabul / ret / silme. **Uyum yüzdesi** iki karakterin kimlik ve özellik dağılımlarından hesaplanır [OD-15].
 - **Grup taskları:** en fazla 4 kişi (arkadaşlar arasında), 24 şablonluk ayrı katalog.
-- **Takas** (Doruk): iki arkadaş harcanmamış puanlarını **karşılıklı** ve **farklı türden** takas eder; her oyuncu **günde en fazla 1** takas yapar. Her iki tarafa ulaşan miktardan %25 vergi (yukarı yuvarlanır) kesilir. Örnek: A 10 Fiziksel, B 10 İdeoloji verir → A 7 İdeoloji, B 7 Fiziksel alır. Bu hesap takas sayfasında oyunculara not olarak gösterilir.
+- **Takas** (Doruk): iki arkadaş harcanmamış puanlarını **karşılıklı** ve **farklı türden** takas eder; her oyuncu **günde en fazla 1** takas yapar. Her iki tarafa ulaşan miktardan %25 vergi (yukarı yuvarlanır) kesilir. Örnek: A 100 Fiziksel, B 100 İdeoloji verir → A 75 İdeoloji, B 75 Fiziksel alır. Bu hesap takas sayfasında oyunculara not olarak gösterilir.
 - **Mesajlaşma:** bire bir ve grup; engelleme ve şikâyet; uygulama içi bildirimler.
 
 ## 11. Coin ve görevler
@@ -153,8 +166,8 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
   Mutluluk Sayısı = ortak eventlerden + seçimli eventlerden + tasklardan kazanılan mutluluk toplamı
   Özellik Puanı   = sezon sonunda ELDE KALAN Fiziksel × kF + Zihinsel × kZ + Finansal × kFin
                     (mesleğin alanı için k = 1,2; diğerleri 1)
-  Kimlik Puanı    = her alan (Din, Takım, İdeoloji) için o alana harcanan puan × mensubiyet çarpanı
-                    (mensup olunan seçenek sezonun birincisi ×1,2, sonuncusu ×0,8, diğer ×1)
+  Kimlik Puanı    = gruplara yatırılan her puan × o grubun sezon sırası çarpanı
+                    (baskın grup ×1,2, ortadaki ×1, sonuncu ×0,8; becerilere harcanan kimlik puanı sayılmaz)
   ```
 
   - Her event ve task şablonunun kataloğunda kendi **mutluluk** değeri olur (başarıda artı, başarısızlıkta eksi olabilir).
