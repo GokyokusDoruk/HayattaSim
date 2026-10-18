@@ -4,9 +4,147 @@
     "pattern": "A",
     "categories": ["physical"],
     "difficulty": "easy",
-    "stages": ["childhood", "adulthood", "oldAge"],
+    "stages": ["childhood"],
     "happiness": true,
     "title": { "tr": "Arkadaşlarla piknik yapmak", "en": "Having a picnic with friends" }
+  },
+  {
+    "id": "group-street-football",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Mahalle futbol turnuvasında oynamak",
+      "en": "Playing in the neighbourhood football tournament"
+    }
+  },
+  {
+    "id": "group-jigsaw",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Birlikte büyük bir yapboz yapmak",
+      "en": "Doing a big jigsaw puzzle together"
+    }
+  },
+  {
+    "id": "group-school-project",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Okul projesine birlikte hazırlanmak",
+      "en": "Preparing a school project together"
+    }
+  },
+  {
+    "id": "group-toy-market",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Mahallede oyuncak pazarı kurmak",
+      "en": "Setting up a toy market in the neighbourhood"
+    }
+  },
+  {
+    "id": "group-paper-round",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": { "tr": "Birlikte gazete dağıtmak", "en": "Doing a paper round together" }
+  },
+  {
+    "id": "group-morning-run",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "Birlikte sabah koşusuna çıkmak", "en": "Going for a morning run together" }
+  },
+  {
+    "id": "group-summit-climb",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "Birlikte zirveye tırmanmak", "en": "Climbing to the summit together" }
+  },
+  {
+    "id": "group-board-game-night",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "Kutu oyunu gecesi yapmak", "en": "Having a board game night" }
+  },
+  {
+    "id": "group-escape-room",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "Kaçış odasını çözmek", "en": "Solving an escape room" }
+  },
+  {
+    "id": "group-yard-sale",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "Eski eşyaları birlikte satmak", "en": "Selling old things together" }
+  },
+  {
+    "id": "group-joint-venture",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "Ortak bir girişim kurmak", "en": "Starting a joint venture" }
+  },
+  {
+    "id": "group-worship-together",
+    "pattern": "B",
+    "categories": ["religion"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "Birlikte ibadete gitmek", "en": "Going to worship together" }
+  },
+  {
+    "id": "group-long-pilgrimage",
+    "pattern": "B",
+    "categories": ["religion"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "Uzun bir hac yolculuğuna çıkmak", "en": "Setting out on a long pilgrimage" }
+  },
+  {
+    "id": "group-watch-match",
+    "pattern": "B",
+    "categories": ["team"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "Maçı birlikte izlemek", "en": "Watching the match together" }
   },
   {
     "id": "group-away-match",
@@ -16,8 +154,80 @@
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
     "title": {
-      "tr": "{team} deplasmanına birlikte gitmek",
-      "en": "Travelling together to the {team} away game"
+      "tr": "Birlikte deplasman maçına gitmek",
+      "en": "Travelling together to an away game"
     }
+  },
+  {
+    "id": "group-documentary-debate",
+    "pattern": "B",
+    "categories": ["ideology"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "Belgesel izleyip tartışmak", "en": "Watching a documentary and debating it" }
+  },
+  {
+    "id": "group-found-association",
+    "pattern": "B",
+    "categories": ["ideology"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "Birlikte bir dernek kurmak", "en": "Founding an association together" }
+  },
+  {
+    "id": "group-fan-choreography",
+    "pattern": "C",
+    "categories": ["physical", "team"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "Tribün koreografisi hazırlamak", "en": "Preparing a stand choreography" }
+  },
+  {
+    "id": "group-charity-walk",
+    "pattern": "C",
+    "categories": ["physical", "religion"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "Hayır yürüyüşüne katılmak", "en": "Joining a charity walk" }
+  },
+  {
+    "id": "group-write-manifesto",
+    "pattern": "C",
+    "categories": ["mental", "ideology"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "Birlikte manifesto yazmak", "en": "Writing a manifesto together" }
+  },
+  {
+    "id": "group-fanzine",
+    "pattern": "C",
+    "categories": ["mental", "team"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "Taraftar dergisi çıkarmak", "en": "Publishing a fanzine" }
+  },
+  {
+    "id": "group-charity-bazaar",
+    "pattern": "C",
+    "categories": ["financial", "religion"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "Hayır çarşısı düzenlemek", "en": "Organising a charity bazaar" }
+  },
+  {
+    "id": "group-fundraiser",
+    "pattern": "C",
+    "categories": ["financial", "ideology"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": { "tr": "Dava için bağış toplamak", "en": "Raising funds for the cause" }
   }
 ]

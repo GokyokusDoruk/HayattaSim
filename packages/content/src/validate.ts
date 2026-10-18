@@ -20,7 +20,13 @@ import {
   parseCatalog,
   readCatalogFiles,
 } from "./catalog.js";
-import { EVENT_SIZES, type EventSize, type PersonalEvent, type TaskTemplate } from "./schema.js";
+import {
+  EVENT_SIZES,
+  type EventSize,
+  type GroupTaskTemplate,
+  type PersonalEvent,
+  type TaskTemplate,
+} from "./schema.js";
 
 /**
  * Hedef sayılar. `enforced: false` iken eksik/fazla sayı yalnızca uyarıdır; katalog tamamlandığı
@@ -28,7 +34,7 @@ import { EVENT_SIZES, type EventSize, type PersonalEvent, type TaskTemplate } fr
  */
 export const CATALOG_TARGETS = {
   tasks: { count: 150, enforced: true },
-  groupTasks: { count: 24, enforced: false },
+  groupTasks: { count: 24, enforced: true },
   dailyEvents: {
     count: 100,
     bySize: { small: 45, medium: 45, large: 10 } satisfies Record<EventSize, number>,
@@ -93,6 +99,20 @@ function personalCoverageIssues(events: PersonalEvent[], enforced: boolean): Cat
     where: stage,
     message: "bu dönemde herkese açık seçimli event yok",
   }));
+}
+
+/** Davet eden oyuncu her zorlukta grup taskı seçebilmeli: her dönem × zorlukta en az bir şablon. */
+function groupCoverageIssues(tasks: GroupTaskTemplate[], enforced: boolean): CatalogIssue[] {
+  return LIFE_STAGES.flatMap((stage) =>
+    DIFFICULTIES.filter(
+      (difficulty) => !tasks.some((t) => t.stages.includes(stage) && t.difficulty === difficulty),
+    ).map((difficulty) => ({
+      level: enforced ? "error" : "warning",
+      file: CATALOG_FILES.groupTasks.file,
+      where: `${stage}/${difficulty}`,
+      message: "bu dönem ve zorlukta grup taskı yok",
+    })),
+  );
 }
 
 export interface ValidationResult {
@@ -180,6 +200,7 @@ export function validateCatalog(raw: Partial<RawCatalog>): ValidationResult {
       t.groupTasks.count,
       "grup task sayısı",
     ),
+    ...groupCoverageIssues(catalog.groupTasks, t.groupTasks.enforced),
     ...countIssue(
       "personalEvents",
       t.personalEvents.enforced,

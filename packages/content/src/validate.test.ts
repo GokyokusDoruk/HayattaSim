@@ -78,17 +78,35 @@ describe("paketle gelen katalog", () => {
 });
 
 describe("paketle gelen event ve grup katalogları", () => {
-  it("hepsi zorunlu; yalnızca grup taskları (3.4) eksik", () => {
+  it("hepsi zorunlu ve hiç sorun yok", () => {
     restoreTargets();
     expect(ENFORCED).toEqual({
       tasks: true,
-      groupTasks: false,
+      groupTasks: true,
       dailyEvents: true,
       personalEvents: true,
       identityGroups: true,
     });
-    const result = validateCatalogDir();
-    expect(result.issues.filter((i) => i.file !== "group-tasks.json")).toEqual([]);
+    expect(validateCatalogDir().issues).toEqual([]);
+  });
+
+  it("grup taskları: çocukluk 6, sonrası 18 (her kategoride kolay, orta karma, zor)", () => {
+    const { groupTasks } = validateCatalogDir().catalog;
+    const child = groupTasks.filter((t) => t.stages.includes("childhood"));
+    const later = groupTasks.filter((t) => t.stages.includes("adulthood"));
+    expect([child.length, later.length]).toEqual([6, 18]);
+    expect(later.every((t) => t.stages.includes("oldAge"))).toBe(true);
+    for (const category of ["physical", "mental", "financial", "religion", "team", "ideology"]) {
+      const own = later.filter((t) => t.categories.includes(category as never));
+      expect(own.filter((t) => t.pattern !== "C").map((t) => t.difficulty)).toEqual([
+        "easy",
+        "hard",
+      ]);
+      expect(own.filter((t) => t.pattern === "C").map((t) => t.difficulty)).toEqual([
+        "medium",
+        "medium",
+      ]);
+    }
   });
 
   it("ortak eventler 45 küçük, 45 orta, 10 büyük", () => {
@@ -188,6 +206,18 @@ describe("task şablonu", () => {
   });
 });
 
+describe("grup taskı", () => {
+  it("her dönem ve zorlukta en az bir grup taskı olmalı", () => {
+    CATALOG_TARGETS.groupTasks.enforced = true;
+    const picnic = task({ id: "group-picnic", stages: ["childhood", "adulthood", "oldAge"] });
+    expect(errorsOf({ groupTasks: [picnic] }).filter((m) => !m.startsWith(":"))).toEqual(
+      ["childhood", "adulthood", "oldAge"].flatMap((stage) =>
+        ["medium", "hard"].map((d) => `${stage}/${d}: bu dönem ve zorlukta grup taskı yok`),
+      ),
+    );
+  });
+});
+
 describe("katalog geneli", () => {
   it("aynı kimlik iki dosyada kullanılamaz", () => {
     const group = { id: "identity-x", category: "team", name: { tr: "X", en: "X" } };
@@ -227,7 +257,9 @@ describe("katalog geneli", () => {
       });
       const where = (level: string) =>
         validateCatalog({ tasks: [pure, mixed] })
-          .issues.filter((i) => i.level === level && i.where.startsWith("adulthood/"))
+          .issues.filter(
+            (i) => i.level === level && i.file === "tasks.json" && i.where.startsWith("adulthood/"),
+          )
           .map((i) => `${i.where}: ${i.message}`);
       const warnings = where("warning");
       // Fiziksel kolay: 1 saf var ama karma 1; Takım kolay: karma var, saf yok.
