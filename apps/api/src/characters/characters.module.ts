@@ -8,5 +8,6 @@ import { CharactersService } from "./characters.service.js";
   imports: [AuthModule, SeasonsModule],
   controllers: [CharactersController],
   providers: [CharactersService],
+  exports: [CharactersService],
 })
 export class CharactersModule {}

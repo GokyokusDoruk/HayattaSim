@@ -1,3 +1,4 @@
+export * from "./candidates.js";
 export * from "./life.js";
 export * from "./points.js";
 export * from "./profession.js";

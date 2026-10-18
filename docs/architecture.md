@@ -81,7 +81,7 @@ hayattasim/
 - `SkillUnlock` (açılan seviye + geliştirme), `IdentityInvestment` (gruba yatırılan toplam + o toplama ulaşılan an; mensubiyette eşitliği bozar).
 - `PointWallet` (harcanmamış puanlar, türe göre; bakiye eksiye düşemez) — her değişiklik `PointLedger` satırıyla (benzersiz `idempotencyKey`).
 - `CoinLedger` (hesaba bağlı, sezonlar arası korunur).
-- `TaskOffer`, `TaskRun` (durum: `RUNNING → RESOLVED`), `GroupTaskRun`, `GroupTaskMember`.
+- `TaskOffer` (kategori + zorluk başına 3 aday; task başlayınca silinir), `TaskRun` (durum: `RUNNING → SUCCEEDED | FAILED`; süre, şans, kazanç ve kayıp başlangıçta kilitlenir), `GroupTaskRun`, `GroupTaskMember`.
 - `DailyEvent` (unique(date)), `PersonalEventChoice` (unique(characterId, date)).
 - `Friendship`, `Block`, `Report`, `Conversation`, `Message`, `Notification`, `Trade`.
 - `QuestProgress`, `LeaderboardSnapshot` + `LeaderboardSnapshotEntry` (değişmez arşiv).
@@ -107,7 +107,7 @@ hayattasim/
 
 **"Aynı ödül iki kez verilmez" garantisi üç katmandır:**
 1. **BullMQ `jobId`** deterministik: aynı iş kuyruğa iki kez girmez. BullMQ kimlikte `:` kabul etmediği için kuyruktaki kimlik `ad_anahtar` biçimindedir (ör. `task-resolve_42`); ledger anahtarları `:` ile kalır. Biten işler 7 gün, başarısızlar 30 gün saklanır; geçici hatada iş 5 kez yeniden denenir (1, 2, 4, 8, 16 sn).
-2. **Koşullu durum geçişi** tek transaction içinde: `UPDATE task_run SET status='RESOLVED' ... WHERE id=$1 AND status='RUNNING'`; etkilenen satır 0 ise işçi hiçbir şey yapmadan çıkar.
+2. **Koşullu durum geçişi** tek transaction içinde: `UPDATE task_runs SET status='SUCCEEDED'|'FAILED' ... WHERE id=$1 AND status='RUNNING'`; etkilenen satır 0 ise işçi hiçbir şey yapmadan çıkar.
 3. **Ledger'da benzersiz `idempotencyKey`** (ör. `task-reward:{taskRunId}`): ödül satırı ikinci kez yazılamaz (unique constraint).
 
 Zar (rastgelelik) sunucuda `crypto.randomInt` ile atılır ve sonuçla birlikte saklanır; yeniden deneme yeni zar atmaz, kayıtlı sonucu kullanır.
