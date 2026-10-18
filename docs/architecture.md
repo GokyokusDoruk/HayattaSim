@@ -90,7 +90,7 @@ hayattasim/
 
 - Tüm iş kuralları `Europe/Istanbul` takvimine göre; veritabanında zaman damgaları UTC (`timestamptz`) saklanır.
 - **Sunucu günü:** İstanbul'da 00:00–24:00. **Sezon:** İstanbul takvim ayı.
-- **Yaş:** karakterin oluşturulmasından sonra tamamlanan *tam* sunucu günü sayısı × 2 yıl (bkz. game-rules, open-decisions).
+- **Yaş:** karakterin oluşturulmasından sonra tamamlanan *tam* sunucu günü sayısı × 3 yıl (bkz. game-rules, open-decisions).
 - `clock` servisi enjekte edilir; testlerde zaman ileri sarılabilir.
 
 ## 7. Zamanlanmış işler (BullMQ) ve tekrar güvenliği

@@ -1,4 +1,5 @@
 export * from "./auth.js";
 export * from "./game-config.js";
+export * from "./season.js";
 export * from "./time.js";
 export * from "./trade.js";
