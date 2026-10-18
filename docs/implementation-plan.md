@@ -29,7 +29,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 2.2 | Kayıt / giriş / çıkış (API + ekranlar), dil tercihinin hesaba yazılması | Uçtan uca kayıt-giriş akışı | ✅ |
 | 2.3 | Sezon servisi: aktif sezonu bul/oluştur, İstanbul ay sınırları | Birim testleri (ay sınırı, saat dilimi) | ✅ |
 | 2.4 | Karakter oluşturma: ad benzersizliği (NFKC + Türkçe küçük harf), hazır avatar, sezonda tek karakter (başlangıç 2000 puanı 3.5'te) | Testler: "Işık"/"ışık" çakışması, aynı anda aynı ad, yeni sezonda ad yeniden alınabilir | ✅ |
-| 2.5 | `game-engine` + `game-config.ts`: ×10 ölçek, yaş (günde +3), dönemler, bonus birleşimi (dönem+meslek toplanır, beceriyle çarpılır, kayıp azaltmaları çarpılır), %100 şans sınırı + üst bilgi şeridi | Kural testleri (game-rules örnekleri birebir); şerit ekranda | ⏳ |
+| 2.5 | `game-engine` + `game-config.ts`: ×10 ölçek, yaş (günde +3), dönemler, bonus birleşimi (dönem+meslek toplanır, beceriyle çarpılır, kayıp azaltmaları çarpılır), %100 şans sınırı + üst bilgi şeridi | Kural testleri (game-rules örnekleri birebir); şerit ekranda | ✅ |
 
 ## Faz 3 — İçerik ve beceriler
 
@@ -110,3 +110,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 2.4 PR olarak açıldı (ad kuralları `packages/shared/src/character.ts`, `POST /characters` ve `GET /characters/me`, karakteri olmayan oyuncuya oluşturma ekranı, 8 hazır avatar; eski "50+50 puan dağıtımı" maddesi kurallardaki 2000 başlangıç puanıyla değişti ve 3.5'e kaldı), onay bekleniyor.
 - 2026-10-18 — Görev 2.4 (PR #9) main'e birleştirildi.
 - 2026-10-18 — Görev 2.5 PR olarak açıldı (`packages/game-engine`: yaş/dönem, beceri bonusları, task süresi/şansı/kazancı/kaybı, zar; beceri ağacı ve dönem/meslek bonusları `game-config.ts`'te; ana ekranın üstünde sabit yaşam dönemi şeridi; yuvarlama ve karma task süresi varsayılanları OD-35'te), onay bekleniyor.
+- 2026-10-18 — Görev 2.5 (PR #10) main'e birleştirildi; OD-35 yuvarlama ve karma task süresi kuralları Doruk tarafından onaylandı.

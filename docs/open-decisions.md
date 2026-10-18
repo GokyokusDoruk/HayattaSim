@@ -54,7 +54,7 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-32 | Task adayları | 1 saf + 2 karma (çocuklukta 3 saf); karma ödül iki alana bölünür (Doruk). | ✅ |
 | OD-33 | Şikâyet, bildirim, avatar, ad | 3 şikâyette otomatik gizleme; yalnız uygulama içi bildirim; hazır avatarlar; ad sezon içinde sabit (Doruk). | ✅ |
 | OD-34 | Sezon sonu ve meslek zorunluluğu | Sezon bitimine yetişmeyen task başlatılamaz; meslek seçilmeden task başlatılamaz (Doruk). | ✅ |
-| OD-35 | Motorun küçük hesap kuralları (görev 2.5) | (a) Kazanç küsüratlıysa en yakın tama yuvarlanır, tam yarı yukarı: 20 × 1,55 × 1,5 = 46,5 → 47. (b) Süre dakikaya yukarı yuvarlanır: 8 sa × 0,9 × 0,9 = 388,8 dk → 6 sa 29 dk. (c) Karma taskta kategoriye özel hız taskın yarısına uygulanır: Din+Fiziksel 8 saatlik taskta Hızlı Rehabilitasyon (−%10) → −%5 → 7 sa 36 dk; "tüm tasklarda" hız tamamına uygulanır. (d) Mutluluk ödülü bonuslardan etkilenmez; başarısızlıkta yarısı (yukarı yuvarlanarak) düşer: +20 mutluluk → −10. (e) Kayıp ödülün yarısıdır, tek sayıda yukarı yuvarlanır (5 → 3). | 🟡 |
+| OD-35 | Motorun küçük hesap kuralları (görev 2.5) | (a) Kazanç küsüratlıysa en yakın tama yuvarlanır, tam yarı yukarı: 20 × 1,55 × 1,5 = 46,5 → 47. (b) Süre dakikaya yukarı yuvarlanır: 8 sa × 0,9 × 0,9 = 388,8 dk → 6 sa 29 dk. (c) Karma taskta kategoriye özel hız taskın yarısına uygulanır: Din+Fiziksel 8 saatlik taskta Hızlı Rehabilitasyon (−%10) → −%5 → 7 sa 36 dk; "tüm tasklarda" hız tamamına uygulanır. (d) Mutluluk ödülü bonuslardan etkilenmez; başarısızlıkta yarısı (yukarı yuvarlanarak) düşer: +20 mutluluk → −10. (e) Kayıp ödülün yarısıdır, tek sayıda yukarı yuvarlanır (5 → 3). (Doruk onayladı). | ✅ |
 
 ## Uygunluk / App Store
 
