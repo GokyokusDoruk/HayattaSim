@@ -20,10 +20,10 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 |---|---|---|---|
 | OD-1 | Yaş ve dönem | Karakter 0 yaşında başlar, her gün +3 yaş. Gün 1–10 Çocukluk (0–29), 11–20 Yetişkinlik (30–59), 21+ Yaşlılık (60–90+). Meslek yetişkinliğe geçerken seçilir (Doruk). | ✅ |
 | OD-2 | Geç katılan oyuncu | Kısıtlama yok; geç giren dezavantajlı olur (Doruk). | ✅ |
-| OD-3 | Ad benzersizliği ve Türkçe harfler | Anahtar = NFKC + Türkçe kurallı küçük harf (`İ→i`, `I→ı`) + boşluk kırpma. Böylece "Işık" ve "ışık" aynı sayılır. 3–20 karakter, harf/rakam/boşluk/`_`. | 🟡 |
+| OD-3 | Ad benzersizliği | NFKC + Türkçe küçük harf; "Işık" = "ışık" (Doruk). | ✅ |
 | OD-4 | **Mutluluk formülü** (profil puanı) | Doruk tanımladı: Mutluluk Sayısı (event + seçimli event + task) + meslek katsayılı Fiziksel/Zihinsel/Finansal + sezon sonundaki Din/İdeoloji/Takım puanı. Ayrıntı game-rules §12. Kalan varsayım: 1 puan = 1 mutluluk; sezon ortasındaki haftalık snapshot'larda kimlik puanının o anki değeri kullanılır. | ✅ |
 | OD-5 | Puan türleri | Özellik puanları: kazanılır, beceride harcanır, takas edilir; elde kalan sezon sonunda mutluluğa döner. Başlangıç 50 özellik puanı önce beceri açar, artan özellik puanına döner (Doruk). Ayrıntı game-rules §3. | ✅ |
-| OD-6 | Mensubiyet eşitliği | Eşitlikte puana ilk ulaşılan seçenek mensubiyet olur. | 🟡 |
+| OD-6 | Mensubiyet eşitliği | Puana ilk ulaşılan grup; din, takım, ideoloji için aynı (Doruk). | ✅ |
 | OD-7 | Beceri etkileri | Doruk tek tek tanımladı (game-rules §6). | ✅ |
 | OD-8 | Meslek kapsamı | Yetişkinliğe girerken seçilir, sezon boyunca değişmez; grup tasklarında geçerli değil, seçimli eventlerde geçerli (Doruk). | ✅ |
 | OD-9 | Bonusların birleşimi | Dönem + meslek toplanır; beceri bonusları toplanıp bununla çarpılır; kayıp azaltmaları çarpılır (Doruk). | ✅ |
@@ -32,10 +32,10 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-11 | Task slotu | 3 slot; coin ile 4. ve 5. slot 1000'er coin, kalıcı (Doruk). | ✅ |
 | OD-12 | Coin ekonomisi | Ortalama oyuncu ayda ~1000 coin; süre kısaltma 20 coin/saat; arkadaş yeri 500/1000 (Doruk). Görev ödülleri quests-draft.md'de. | ✅ |
 | OD-13 | Ortak günlük event | Günlük değiştirici; boyut gücü belirler (Doruk). Katalog taslağı daily-events-draft.md. | ✅ |
-| OD-14 | Sezon sonunda mesajlar | Mesaj geçmişi korunur (arkadaşlıklar korunduğu için). | 🟡 |
+| OD-14 | Sezon sonunda mesajlar | Korunur (Doruk). | ✅ |
 | OD-15 | Uyum yüzdesi | Ortak mensubiyet sayısı (%33/%67/%100); grupta ikililerin ortalaması (Doruk). | ✅ |
 | OD-16 | Takas kuralları | Karşılıklı, farklı türden puan; oyuncu başına günde 1 takas; her iki tarafa %25 vergi (10→7); kural takas sayfasında yazılı (Doruk). | ✅ |
-| OD-17 | "Romantik Döküm" çevirisi | Promptta "Romantik Döküm / Duygu Odaklılar" yazıyor; muhtemelen yazım hatası. Öneri: **Romantik Dram Tutkunları**. | 🟡 |
+| OD-17 | Grup adları | "Romantik Dram Tutkunları"; ad havuzu name-pool-draft.md'de, Doruk seçecek. | ✅ |
 | OD-18 | Sıralama ödülleri | Coin yok, profilde rozet; sezon finali snapshot'ı arşiv (Doruk). | ✅ |
 | OD-19 | Kişisel event'i kaçırmak | O gün kullanılmayan hak yanar (Doruk). | ✅ |
 | OD-20 | Grup taskı kuralları | Davet, herkes 1 slot, tek zar, ortalama beceri bonusu + uyum, ödül kişiye özel bonuslarla (Doruk). | ✅ |
@@ -52,11 +52,12 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-31 | Mensubiyetin ek etkisi | Yok; mutluluk etkisi yeterli (Doruk). | ✅ |
 | OD-32 | Task adayları | 1 saf + 2 karma (çocuklukta 3 saf); karma ödül iki alana bölünür (Doruk). | ✅ |
 | OD-33 | Şikâyet, bildirim, avatar, ad | 3 şikâyette otomatik gizleme; yalnız uygulama içi bildirim; hazır avatarlar; ad sezon içinde sabit (Doruk). | ✅ |
+| OD-34 | Sezon sonu ve meslek zorunluluğu | Sezon bitimine yetişmeyen task başlatılamaz; meslek seçilmeden task başlatılamaz (Doruk). | ✅ |
 
 ## Uygunluk / App Store
 
 | # | Konu | Varsayılan öneri | Durum |
 |---|---|---|---|
-| C1 | Hesap silme | Uygulama içinden hesap silme (App Store zorunluluğu). | 🟡 |
-| C2 | Yaş sınırı | 13+ (mesajlaşma var). Kayıtta yaş beyanı onay kutusu. | 🟡 |
-| C3 | Gerçek din/takım benzerliği | Adlar kurgusal kalır; içerik kataloğunda gerçek dinlere/takımlara atıf yapılmaz. | 🟡 |
+| C1 | Hesap silme | Uygulama içinden (Doruk). | ✅ |
+| C2 | Yaş sınırı | 13+ (Doruk). | ✅ |
+| C3 | Gerçek din/takım benzerliği | Adlar kurgusal (Doruk). | ✅ |

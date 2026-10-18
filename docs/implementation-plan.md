@@ -7,8 +7,9 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
-| 0.1 | Ortam/araç raporu + `architecture`, `implementation-plan`, `game-rules`, `open-decisions` belgeleri | Belgeler okundu, onaylandı | ⏳ |
-| 0.2 | (Senin tarafında) pnpm kurulumu, PowerShell yürütme ilkesi; repo kararı (T1) | `pnpm --version` | ⬜ |
+| 0.1 | Ortam/araç raporu + `architecture`, `implementation-plan`, `game-rules`, `open-decisions` belgeleri | Belgeler okundu, onaylandı | ✅ |
+| 0.3 | Oyun kurallarının Doruk ile netleştirilmesi; task, event, görev ve ad havuzu taslakları | open-decisions'ta oyun maddeleri ✅ | ✅ |
+| 0.2 | (Doruk) pnpm kurulumu, PowerShell yürütme ilkesi; repo: GokyokusDoruk/HayattaSim ✅ | `pnpm --version` | ⬜ |
 
 ## Faz 1 — İskelet
 
@@ -28,27 +29,27 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 2.2 | Kayıt / giriş / çıkış (API + ekranlar), dil tercihinin hesaba yazılması | Uçtan uca kayıt-giriş akışı | ⬜ |
 | 2.3 | Sezon servisi: aktif sezonu bul/oluştur, İstanbul ay sınırları | Birim testleri (ay sınırı, saat dilimi) | ⬜ |
 | 2.4 | Karakter oluşturma: ad benzersizliği (NFKC + Türkçe küçük harf), 50+50 puan dağıtımı | Testler: "Işık"/"ışık" çakışması, puan toplamı | ⬜ |
-| 2.5 | `game-engine`: yaş, kişisel gün, dönem, bonuslar + üst bilgi şeridi | Sahte saatle birim testleri; şerit ekranda | ⬜ |
+| 2.5 | `game-engine` + `game-config.ts`: ×10 ölçek, yaş (günde +3), dönemler, bonus birleşimi (dönem+meslek toplanır, beceriyle çarpılır, kayıp azaltmaları çarpılır), %100 şans sınırı + üst bilgi şeridi | Kural testleri (game-rules örnekleri birebir); şerit ekranda | ⬜ |
 
 ## Faz 3 — İçerik ve beceriler
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
 | 3.1 | `packages/content`: katalog şemaları, doğrulayıcı, seed betiği (boş/örnek verilerle) | `pnpm content:validate`, `pnpm db:seed` iki kez | ⬜ |
-| 3.2 | Task şablonları kataloğu (150) — dosyaya üretilir, sohbete yazılmaz | Doğrulayıcı: sayı, kategori/zorluk dağılımı, tr/en | ⬜ |
-| 3.3 | Ortak event (100: 45/45/10) ve seçimli event (100) katalogları | Doğrulayıcı | ⬜ |
+| 3.2 | Task kataloğu (150): task-catalog-draft.md'den, kalıplar A/B/C + ★, tr/en | Doğrulayıcı: sayı, kalıp, dağılım, tr/en | ⬜ |
+| 3.3 | Ortak event (100: 45/45/10, taslak hazır) ve seçimli event (100, 50'si taslakta) katalogları; ad havuzu | Doğrulayıcı | ⬜ |
 | 3.4 | Grup task kataloğu (24) | Doğrulayıcı | ⬜ |
-| 3.5 | Puan cüzdanları + ledger, beceri ağaçları (API + ekran), kimlik dağıtımı, mensubiyet | Testler: maliyet, sıra, yetersiz puan | ⬜ |
-| 3.6 | Meslek seçimi (yalnızca Gençlik döneminde) | Test: dönem dışı ret | ⬜ |
+| 3.5 | Puan cüzdanları + ledger, beceri ağaçları + geliştirmeler (API + ekran), başlangıç 2000 puan akışı, gruplara kimlik yatırımı, mensubiyet | Testler: maliyet, sıra, yetersiz puan, eşitlik kuralı | ⬜ |
+| 3.6 | Zorunlu meslek seçimi (11. gün ve sonrası ilk girişte) | Test: meslek yokken task başlatma reddi | ⬜ |
 
 ## Faz 4 — Task motoru ve worker
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
 | 4.1 | BullMQ altyapısı, `worker` süreci, kurtarma taraması | Worker log'ları, yeniden başlatma testi | ⬜ |
-| 4.2 | Task adayı üretme (3 rastgele) + başlatma + slot kontrolü | API testleri | ⬜ |
+| 4.2 | Task adayı üretme (1 saf + 2 karma) + başlatma + 3 slot + sezon bitimi kontrolü | API testleri | ⬜ |
 | 4.3 | Task bitişi: sunucu zarı, bonuslar, ödül/kayıp, **idempotency** | Aynı işi 2 kez çalıştır → tek ödül testi | ⬜ |
-| 4.4 | Task ekranları: seçim, aday kartları, geri sayım, sonuç | Web'de uçtan uca task | ⬜ |
+| 4.4 | Task ekranları: renkli aday kartları (mavi/sarı/kırmızı, tüm bonuslar hesaplı), geri sayım, sonuç ekranı (kazanç/kayıp dökümü) | Web'de uçtan uca task | ⬜ |
 | 4.5 | Socket.IO gateway + uygulama içi bildirimler (task bitti) | Bildirim canlı geliyor | ⬜ |
 
 ## Faz 5 — Eventler
@@ -62,17 +63,17 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
-| 6.1 | Arkadaşlık + uyum yüzdesi + engelleme | API testleri, ekran | ⬜ |
+| 6.1 | Arkadaşlık (4 limit, coinle 6'ya kadar) + uyum yüzdesi + engelleme | API testleri, ekran | ⬜ |
 | 6.2 | Bire bir mesajlaşma (WS + kayıt) + şikâyet | İki tarayıcı penceresiyle canlı test | ⬜ |
 | 6.3 | Grup mesajlaşma | Aynı | ⬜ |
-| 6.4 | Puan takası (%25 yukarı yuvarlanan vergi, kilitli transaction) | Vergi ve eşzamanlılık testleri | ⬜ |
+| 6.4 | Karşılıklı farklı türden puan takası (günde 1, %25 vergi, sayfada not) | Vergi ve eşzamanlılık testleri | ⬜ |
 | 6.5 | Grup taskları (≤4 kişi) | Uçtan uca | ⬜ |
 
 ## Faz 7 — Görevler, coin, sıralama, sezon
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
-| 7.1 | Coin ledger, günlük/haftalık görevler, slot satın alma, süre kısaltma | Testler | ⬜ |
+| 7.1 | Coin ledger, günlük/haftalık/sezonluk görevler (quests-draft.md), slot ve arkadaş yeri satın alma, süre kısaltma | Testler | ⬜ |
 | 7.2 | Mutluluk / profil puanı + canlı sıralama | Testler (formül OD-4'e bağlı) | ⬜ |
 | 7.3 | Pazartesi 00:00 Leaderboard Snapshot + arşiv ekranı | Sahte saatle snapshot testi, tekrar çalıştırma güvenli | ⬜ |
 | 7.4 | Sezon kapanışı/açılışı: sıfırlama + korunanlar | Uçtan uca sezon geçişi testi | ⬜ |
@@ -88,4 +89,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 
 ## Değişiklik günlüğü
 
-- 2026-10-17 — Görev 0.1 tamamlandı, onay bekleniyor.
+- 2026-10-17 — Görev 0.1 tamamlandı.
+- 2026-10-18 — Oyun kuralları Doruk ile netleştirildi (0.3); sıradaki görev 1.1.

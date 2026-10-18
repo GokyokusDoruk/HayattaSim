@@ -12,13 +12,14 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 
 ## 2. Hesap, karakter, sezon
 
-- Kayıt: ad, soyad, e-posta. Bunlar **özeldir**, başka oyunculara asla gösterilmez.
+- Kayıt: ad, soyad, e-posta; **13 yaş ve üstü** beyanı. Hesap uygulama içinden silinebilir (Doruk).
+- Kayıt verileri: Bunlar **özeldir**, başka oyunculara asla gösterilmez.
 - Her hesabın sezon başına **bir aktif karakteri** vardır. Görünen oyuncu adı karakter adıdır.
 - Oyuncu birkaç hazır avatardan birini seçer. Ad sezon içinde değiştirilemez; yeni sezonda boşsa aynı ad tekrar alınabilir (Doruk).
 - Karakter adı aynı sezonda benzersizdir: Unicode NFKC normalizasyonu + büyük/küçük harf duyarsız karşılaştırma (Türkçe İ/ı kuralı için [OD-3]).
 - **Sezon** = İstanbul takviminde bir ay. Her **tam sunucu günü** karakteri **3 yıl** yaşlandırır (Doruk, 2026-10-17; önceki 2 yıl kuralının yerine).
 - Sezon sonunda sıfırlanan: karakter, özellikler, beceriler, kimlik puanları, meslek, aktif tasklar, harcanmamış puanlar.
-  Korunan: hesap, coin bakiyesi, arkadaşlıklar, sezon sıralama arşivi (ve mesaj geçmişi [OD-14]).
+  Korunan: hesap, coin bakiyesi, coinle alınan kalıcı haklar (slot, arkadaş yeri), arkadaşlıklar, mesaj geçmişi, sezon sıralama arşivi ve rozetler.
 
 ## 3. Puan türleri ve başlangıç
 
@@ -42,10 +43,11 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 | Alan | Seçenek 1 | Seçenek 2 | Seçenek 3 |
 |---|---|---|---|
 | Din | Mesopotamian Root / Mezopotamya Kökü | Anunnaki Path / Anunnaki Yolu | Solar Mysticism / Güneş Gizenciliği |
-| İdeoloji (film temalı) | Romantic Drama Enthusiasts / Romantik Dram Tutkunları [OD-17] | Sci-Fi & Cyberpunk Legion / Bilimkurgu & Distopya Yandaşları | Horror & Thriller Syndicate / Korku & Gerilim Sendikası |
+| İdeoloji (film temalı) | Romantic Drama Enthusiasts / Romantik Dram Tutkunları | Sci-Fi & Cyberpunk Legion / Bilimkurgu & Distopya Yandaşları | Horror & Thriller Syndicate / Korku & Gerilim Sendikası |
 | Takım | Galaktik İdman Yurdu | Anadolu Demirspor | Metropol United |
 
-- **Mensubiyet** = oyuncunun o alanda en çok puan yatırdığı grup. Eşitlik [OD-6].
+- **Mensubiyet** = oyuncunun o alanda en çok puan yatırdığı grup. Eşitlikte o puana **ilk ulaşılan** grup (din, takım ve ideoloji için aynı) (Doruk).
+- Grup adları için havuz: [name-pool-draft.md](name-pool-draft.md).
 - **Grup sıralaması:** sezonda tüm oyuncuların bir gruba yatırdığı **toplam puana** göre. En çok puan alan grup **baskın grup** (1.), en az alan sonuncudur.
 - **Mutluluğa etkisi** (Doruk): oyuncunun her gruba yatırdığı puan, o grubun sırasına göre mutluluğa eklenir: 1. grup ×1,2, 2. grup ×1, 3. grup ×0,8. Örnek: 750 puan baskın dinde → 900 mutluluk; 250 puan sonuncu dinde → 200 mutluluk.
 - **Karma tasklar:** ör. "Mezopotamya Kökü için dağlara çık" (Din + Fiziksel, Orta, temel %50). Nihai başarı = temel şans + Din becerilerinin bonusu + Fiziksel becerilerin bonusu. Kazanç/kayıp/süre bonusları yalnızca kendi kısmına uygulanır: Güç'ün fiziksel kazanç bonusu yalnızca Fiziksel ödüle, Din bonusları yalnızca Din ödülüne (Doruk).
@@ -60,7 +62,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 | Yetişkinlik | 11–20 | 30–59 | Başarılı task ödülleri %50 artar |
 | Yaşlılık | 21+ | 60–90+ | Task kayıpları %50 azalır |
 
-- Yetişkinliğe geçerken oyuncudan **meslek seçmesi istenir** (Beyaz Yaka / İşçi / Sanatçı).
+- Yetişkinliğe geçerken oyuncudan **meslek seçmesi istenir** (Beyaz Yaka / İşçi / Sanatçı). Seçim **zorunludur**: oyuncu 11. gün veya sonra ne zaman bağlanırsa bağlansın, meslek seçmeden yeni task başlatamaz (Doruk).
 - Çocuklukta tasklar yalnızca kendi özelliğinin puanını verir (bkz. §8).
 
 Dönem, yaş, bonus ve kalan süre ana ekranın üstünde sabit bir bilgi şeridinde sürekli gösterilir.
@@ -133,6 +135,7 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
 
 - Oyuncu kategori + zorluk seçer → sunucu **3 rastgele aday** sunar: **1 saf** task + **2 karma** task (çocuklukta 3'ü de saf) (Doruk) → oyuncu birini başlatır.
 - Süre gerçek zamanlıdır; bitişte sonuç sunucuda belirlenir (zar sunucuda, sonuç kaydedilir).
+- Sezon bitmeden bitmeyecek task başlatılamaz; kartta "sezon bitimine yetişmez" yazar (Doruk).
 - Task başlıkları **günlük hayattan olaylar** gibidir ve çeşitlidir (ör. Fiziksel: emeklemek, spor yapmak; Zihinsel: kitap okumak, düşüncelere dalmak; Finansal: tasarruf yapmak, yatırım yapmak).
 - **Her task şablonunun kendi ödül paketi vardır** (Doruk):
   - **Çocukluk taskları** yalnızca kendi özelliğinin puanını verir. Örnek: *Emeklemek* (Kolay) +40 Fiziksel, *Evde dolaşmak* (Orta) +80 Fiziksel, *Dışarıda koşmak* (Zor) +120 Fiziksel.
