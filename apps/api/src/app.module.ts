@@ -1,0 +1,19 @@
+import { type DynamicModule, Module } from "@nestjs/common";
+import { ClockModule } from "./clock/clock.module.js";
+import type { AppConfig } from "./config.js";
+import { HealthModule } from "./health/health.module.js";
+import { InfraModule } from "./infra/infra.module.js";
+import { APP_CONFIG } from "./tokens.js";
+
+@Module({})
+export class AppModule {
+  static forRoot(config: AppConfig): DynamicModule {
+    return {
+      module: AppModule,
+      global: true,
+      providers: [{ provide: APP_CONFIG, useValue: config }],
+      exports: [APP_CONFIG],
+      imports: [ClockModule, InfraModule, HealthModule],
+    };
+  }
+}

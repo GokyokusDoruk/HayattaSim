@@ -30,5 +30,17 @@ jobs:
       - run: docker compose up -d --wait
       - run: docker compose exec -T db psql -U hayattasim -d hayattasim_test -c "select 1"
       - run: docker compose exec -T redis redis-cli ping
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: API /health
+        run: |
+          node apps/api/dist/main.js &
+          for i in $(seq 1 20); do curl -fsS localhost:3000/health && exit 0; sleep 1; done
+          exit 1
       - if: always()
         run: docker compose down -v

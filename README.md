@@ -14,7 +14,22 @@ iOS ve web için Türkçe/İngilizce yaşam simülasyonu (React Native + Expo, N
 pnpm install
 cp .env.example .env          # Windows (cmd): copy .env.example .env
 pnpm services:up              # PostgreSQL + Redis'i başlatır, ikisi de "healthy" olana kadar bekler
+pnpm build                    # paketleri derler (API ortak paketi kullanır)
+pnpm dev:api                  # API'yi başlatır; değişiklikte kendini yeniden başlatır
 ```
+
+API çalışırken tarayıcıda <http://localhost:3000/health> aç. Her şey yolundaysa şunu görürsün:
+
+```json
+{
+  "status": "ok",
+  "checks": { "database": "up", "redis": "up" },
+  "time": "...",
+  "gameDate": "2026-10-18"
+}
+```
+
+PostgreSQL ya da Redis kapalıysa ilgili satır `"down"` olur ve sayfa 503 hatası döner. `gameDate`, oyunun saat dilimine (İstanbul) göre bugünün tarihidir.
 
 | Servis        | Adres            | Not                                                                              |
 | ------------- | ---------------- | -------------------------------------------------------------------------------- |
@@ -44,6 +59,7 @@ pnpm format         # Prettier ile biçimlendir
 pnpm services:up    # PostgreSQL + Redis'i başlat
 pnpm services:down  # servisleri durdur (veriler kalır)
 pnpm services:status # servislerin durumu
+pnpm dev:api        # API'yi geliştirme modunda başlat (http://localhost:3000)
 ```
 
 `pnpm dev:web` komutu web uygulaması eklendiğinde (Görev 1.4) gelecek.
@@ -51,7 +67,8 @@ pnpm services:status # servislerin durumu
 ## Yapı
 
 ```
-apps/        uygulamalar (mobile, api — sonraki görevlerde)
+apps/
+  api/       NestJS sunucusu (/health, clock servisi)
 docker/      servis yapılandırması (PostgreSQL ilk açılış betikleri)
 packages/
   shared/    ortak tipler ve oyun sabitleri (game-config.ts)
