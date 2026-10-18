@@ -36,7 +36,7 @@ hayattasim/
 │  ├─ shared/            Ortak TS tipleri, zod şemaları (API sözleşmesi), oyun sabitleri, saat yardımcıları
 │  ├─ game-engine/       Saf (yan etkisiz) oyun kuralları: bonus hesapları, olasılık, mutluluk, vergi
 │  ├─ content/           Katalog JSON dosyaları + şema doğrulayıcı + seed betiği
-│  └─ i18n/              tr.json / en.json, anahtar tipleri
+│  └─ i18n/              tr.ts / en.ts (eksik anahtar derleme hatası), dil listesi, dil seçme yardımcıları
 ├─ docker-compose.yml    postgres + redis
 ├─ docs/
 └─ package.json          "dev:web", "dev", "test", "lint", "db:migrate", "db:seed", "content:validate"
@@ -49,7 +49,7 @@ hayattasim/
 - TypeScript, React Native, Expo (güncel SDK), Expo Router (dosya tabanlı rota; web'de gerçek URL'ler).
 - Duyarlı yerleşim: telefon / tablet / masaüstü kırılım noktaları; ortak bileşenler.
 - Veri: TanStack Query (REST önbellek) + Socket.IO istemcisi (canlı event, bildirim, mesaj).
-- i18n: `i18next` + `react-i18next`, `expo-localization`. Dil tercihi giriş öncesi cihazda (web: localStorage, iOS: SecureStore/AsyncStorage), girişten sonra hesapta saklanır; hesaptaki değer önceliklidir.
+- i18n: `i18next` + `react-i18next`, `expo-localization`. Dil tercihi giriş öncesi cihazda (AsyncStorage: web'de localStorage, iOS'ta cihaz deposu), girişten sonra hesapta saklanır; hesaptaki değer önceliklidir.
 - Kimlik doğrulama belirteci: iOS'ta SecureStore, web'de httpOnly cookie (bkz. open-decisions).
 - Ana ekranın üstünde sabit **Yaşam Dönemi Şeridi**: yaş, dönem, dönem bonusu, kalan kişisel gün, sezon bitişine kalan süre.
 

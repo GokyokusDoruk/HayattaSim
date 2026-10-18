@@ -1,34 +1,34 @@
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 
 // Geçici giriş ekranı: yalnızca iskeletin ve duyarlı düzenin çalıştığını gösterir.
-const PLACEHOLDER_CARDS = [
-  { title: "Karakter", body: "Karakter oluşturma Faz 2'de gelecek." },
-  { title: "Tasklar", body: "Task motoru Faz 4'te gelecek." },
-  { title: "Sosyal", body: "Arkadaşlar ve mesajlar Faz 6'da gelecek." },
-];
-
-const BREAKPOINT_LABELS = { phone: "telefon", tablet: "tablet", desktop: "masaüstü" } as const;
+const PLACEHOLDER_CARDS = ["character", "tasks", "social"] as const;
 
 export default function HomeScreen() {
+  const { t } = useTranslation();
   const { width, breakpoint, columns, gutter } = useLayout();
   const cardWidth = `${100 / columns}%` as const;
 
   return (
     <Screen>
-      <Text style={styles.title}>HayattaSim</Text>
-      <Text style={styles.subtitle}>Uygulama iskeleti hazır.</Text>
+      <Text style={styles.title}>{t("common.appName")}</Text>
+      <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
       <Text testID="layout-info" style={styles.meta}>
-        Ekran: {Math.round(width)} px · {BREAKPOINT_LABELS[breakpoint]} düzeni · {columns} sütun
+        {t("home.layoutInfo", {
+          width: Math.round(width),
+          breakpoint: t(`layout.breakpoint.${breakpoint}`),
+          columns,
+        })}
       </Text>
       <View style={[styles.grid, { marginHorizontal: -gutter / 2 }]}>
         {PLACEHOLDER_CARDS.map((card) => (
-          <View key={card.title} style={{ width: cardWidth, padding: gutter / 2 }}>
+          <View key={card} style={{ width: cardWidth, padding: gutter / 2 }}>
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>{card.title}</Text>
-              <Text style={styles.cardBody}>{card.body}</Text>
+              <Text style={styles.cardTitle}>{t(`home.cards.${card}.title`)}</Text>
+              <Text style={styles.cardBody}>{t(`home.cards.${card}.body`)}</Text>
             </View>
           </View>
         ))}

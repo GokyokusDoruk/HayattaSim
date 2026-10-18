@@ -18,8 +18,8 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 1.1 | Monorepo iskeleti: pnpm workspaces, Turborepo, TS/ESLint/Prettier, `packages/shared`, CI | `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` | ✅ |
 | 1.2 | `docker-compose.yml` (Postgres 17 + Redis 7, test veritabanı), `.env.example`, README kurulum bölümü, CI servis kontrolü | `pnpm services:up` (`docker compose up -d --wait`), sağlık kontrolleri yeşil | ✅ |
 | 1.3 | `apps/api` NestJS iskeleti + `/health` (DB + Redis) + `clock` servisi | `curl localhost:3000/health` | ✅ |
-| 1.4 | `apps/mobile` Expo + Expo Router iskeleti, duyarlı düzen, `pnpm dev:web` | Tarayıcıda `localhost:8081` açılıyor | ⏳ |
-| 1.5 | i18n altyapısı (tr/en), dil değiştirici, cihazda kalıcı tercih | Dil anında değişiyor, yenilemede korunuyor | ⬜ |
+| 1.4 | `apps/mobile` Expo + Expo Router iskeleti, duyarlı düzen, `pnpm dev:web` | Tarayıcıda `localhost:8081` açılıyor | ✅ |
+| 1.5 | i18n altyapısı (tr/en), dil değiştirici, cihazda kalıcı tercih | Dil anında değişiyor, yenilemede korunuyor | ⏳ |
 
 ## Faz 2 — Hesap, sezon, karakter
 
@@ -98,3 +98,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 1.3 PR olarak açıldı (NestJS 12, `/health`, `clock`), onay bekleniyor.
 - 2026-10-18 — Görev 1.3 (PR #3) main'e birleştirildi.
 - 2026-10-18 — Görev 1.4 PR olarak açıldı (Expo SDK 58 + Expo Router, telefon/tablet/masaüstü düzeni, `pnpm dev:web` = servisler + API + web), onay bekleniyor.
+- 2026-10-18 — Görev 1.4 (PR #4) main'e birleştirildi.
+- 2026-10-18 — Görev 1.5 PR olarak açıldı (`packages/i18n` tr/en metinleri, i18next, başlıkta TR/EN seçici, tercih cihazda saklanıyor), onay bekleniyor.
