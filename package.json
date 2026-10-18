@@ -17,7 +17,10 @@
     "format:check": "prettier --check .",
     "services:up": "docker compose up -d --wait",
     "services:down": "docker compose down",
-    "services:status": "docker compose ps"
+    "services:status": "docker compose ps",
+    "db:migrate": "pnpm --filter @hayattasim/api db:migrate",
+    "db:migrate:deploy": "pnpm --filter @hayattasim/api db:migrate:deploy",
+    "db:reset": "pnpm --filter @hayattasim/api db:reset"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

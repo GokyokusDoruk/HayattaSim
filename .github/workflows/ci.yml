@@ -37,6 +37,17 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Migration'lar (geliştirme ve test veritabanı)
+        run: |
+          pnpm db:migrate:deploy
+          DATABASE_URL="$DATABASE_URL_TEST" pnpm db:migrate:deploy
+        env:
+          DATABASE_URL: postgresql://hayattasim:hayattasim@localhost:5432/hayattasim?schema=public
+          DATABASE_URL_TEST: postgresql://hayattasim:hayattasim@localhost:5432/hayattasim_test?schema=public
+      - name: Veritabanı testleri
+        run: pnpm --filter @hayattasim/api test
+        env:
+          DATABASE_URL_TEST: postgresql://hayattasim:hayattasim@localhost:5432/hayattasim_test?schema=public
       - name: API /health
         run: |
           node apps/api/dist/main.js &

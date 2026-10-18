@@ -13,6 +13,7 @@ export default defineConfig(
       "**/coverage/**",
       "**/.expo/**",
       "**/expo-env.d.ts",
+      "apps/api/src/generated/**",
     ],
   },
   js.configs.recommended,

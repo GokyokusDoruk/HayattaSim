@@ -40,7 +40,7 @@ export class HealthController {
   @Get()
   async health(): Promise<HealthReport> {
     const [database, redis] = await Promise.all([
-      check(() => this.db.query("select 1")),
+      check(() => this.db.$queryRaw`select 1`),
       check(() => this.redis.ping()),
     ]);
     const ok = database === "up" && redis === "up";

@@ -1,11 +1,12 @@
 import { Global, Inject, Logger, Module, type OnApplicationShutdown } from "@nestjs/common";
 import { Redis } from "ioredis";
-import pg from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { APP_CONFIG } from "../tokens.js";
 import type { AppConfig } from "../config.js";
+import { PrismaClient } from "../generated/prisma/client.js";
 
-/** PostgreSQL bağlantı havuzu. Görev 2.1'de Prisma istemcisi bunun yerini alacak. */
-export class Database extends pg.Pool {}
+/** PostgreSQL erişimi (Prisma istemcisi). Şema: prisma/schema.prisma. */
+export class Database extends PrismaClient {}
 
 export { Redis };
 
@@ -18,12 +19,11 @@ const logger = new Logger("Infra");
       provide: Database,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) => {
-        const pool = new Database({
-          connectionString: config.databaseUrl,
-          connectionTimeoutMillis: 2000,
-        });
-        pool.on("error", (err) => logger.warn(`PostgreSQL: ${err.message}`));
-        return pool;
+        const adapter = new PrismaPg(
+          { connectionString: config.databaseUrl, connectionTimeoutMillis: 2000 },
+          { onPoolError: (err) => logger.warn(`PostgreSQL: ${err.message}`) },
+        );
+        return new Database({ adapter });
       },
     },
     {
@@ -51,6 +51,6 @@ export class InfraModule implements OnApplicationShutdown {
   ) {}
 
   async onApplicationShutdown(): Promise<void> {
-    await Promise.allSettled([this.db.end(), this.redis.quit()]);
+    await Promise.allSettled([this.db.$disconnect(), this.redis.quit()]);
   }
 }

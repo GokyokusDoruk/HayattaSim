@@ -13,7 +13,7 @@ async function createApp(opts: { dbUp: boolean; redisUp: boolean }): Promise<INe
     controllers: [HealthController],
     providers: [
       { provide: Clock, useValue: new FakeClock("2026-10-18T21:30:00Z") },
-      { provide: Database, useValue: { query: opts.dbUp ? () => Promise.resolve() : fail } },
+      { provide: Database, useValue: { $queryRaw: opts.dbUp ? () => Promise.resolve() : fail } },
       { provide: Redis, useValue: { ping: opts.redisUp ? () => Promise.resolve("PONG") : fail } },
     ],
   }).compile();
