@@ -25,6 +25,8 @@ import { CharactersService } from "../characters/characters.service.js";
 import { Clock } from "../clock/clock.js";
 import type { Character, Season, TaskRun, TaskTemplate } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
+import { JobsService } from "../jobs/jobs.module.js";
+import { taskResolveJob } from "./task-resolve.handler.js";
 
 /** Kartta görülen aday: tüm bonuslar uygulanmış (game-rules §8 "Task kartı"). */
 export interface TaskCard {
@@ -98,7 +100,7 @@ interface PlayerState {
 /**
  * Task adayları ve başlatma (game-rules §8). Oyuncu kategori + zorluk seçer, 3 aday görür (1 saf +
  * 2 karma; çocuklukta 3 saf), birini başlatır. Aynı seçim için adaylar task başlatılana kadar değişmez.
- * Başlatılan taskın değerleri o anki bonuslarla kilitlenir; sonucu görev 4.3'teki worker belirler.
+ * Başlatılan taskın değerleri o anki bonuslarla kilitlenir; sonucu worker'daki TaskResolveHandler belirler.
  */
 @Injectable()
 export class TasksService {
@@ -106,6 +108,7 @@ export class TasksService {
     @Inject(Database) private readonly db: Database,
     @Inject(Clock) private readonly clock: Clock,
     @Inject(CharactersService) private readonly characters: CharactersService,
+    @Inject(JobsService) private readonly jobs: JobsService,
   ) {}
 
   async candidates(
@@ -163,6 +166,9 @@ export class TasksService {
       await tx.taskOffer.delete({
         where: { characterId_category_difficulty: { characterId, category, difficulty } },
       });
+      // Bitiş işi transaction içinde eklenir: kuyruğa eklenemezse task da başlamaz. Transaction
+      // sonradan geri alınırsa iş task'ı bulamaz ve hiçbir şey yapmaz.
+      await this.jobs.schedule(taskResolveJob(created));
       return created;
     });
     return { run: toPublicRun(run), slots: await this.slots(characterId) };

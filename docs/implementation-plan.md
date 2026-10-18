@@ -47,8 +47,8 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
 | 4.1 | BullMQ altyapısı, `worker` süreci, kurtarma taraması | Worker log'ları, yeniden başlatma testi | ✅ |
-| 4.2 | Task adayı üretme (1 saf + 2 karma) + başlatma + 3 slot + sezon bitimi kontrolü | API testleri | ⏳ |
-| 4.3 | Task bitişi: sunucu zarı, bonuslar, ödül/kayıp, **idempotency** | Aynı işi 2 kez çalıştır → tek ödül testi | ⬜ |
+| 4.2 | Task adayı üretme (1 saf + 2 karma) + başlatma + 3 slot + sezon bitimi kontrolü | API testleri | ✅ |
+| 4.3 | Task bitişi: sunucu zarı, bonuslar, ödül/kayıp, **idempotency** | Aynı işi 2 kez çalıştır → tek ödül testi | ⏳ |
 | 4.4 | Task ekranları: renkli aday kartları (mavi/sarı/kırmızı, tüm bonuslar hesaplı), geri sayım, sonuç ekranı (kazanç/kayıp dökümü) | Web'de uçtan uca task | ⬜ |
 | 4.5 | Socket.IO gateway + uygulama içi bildirimler (task bitti) | Bildirim canlı geliyor | ⬜ |
 
@@ -127,3 +127,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 4.1 PR olarak açıldı (BullMQ 6, tek `game` kuyruğu, `src/worker.ts` süreci, açılışta kurtarma taraması, her gün 00:00 İstanbul `season-tick` işi; `pnpm dev:web` artık worker'ı da başlatır), onay bekleniyor.
 - 2026-10-18 — Görev 4.1 tamamlandı (PR #26 birleşti).
 - 2026-10-18 — Görev 4.2 PR olarak açıldı (`GET /tasks/candidates`, `POST /tasks/start`, `GET /tasks/active`; adaylar `packages/game-engine/src/candidates.ts`, başlıktaki grup adı `packages/content/src/titles.ts`; tablolar `task_offers`, `task_runs`; task bitişi işi 4.3'te; varsayılanlar open-decisions T15'te), onay bekleniyor.
+- 2026-10-18 — Görev 4.2 PR #27 ile main'e girdi ✅. Doruk kararı: kimlik yatırımı başarı şansını etkilemez; game-rules §8 düzeltildi.
+- 2026-10-18 — Görev 4.3 PR olarak açıldı (`TaskResolveHandler`: sunucu zarı, kazanç/kayıp, tekrar korumalı; task başlatılınca bitiş işi kuyruğa girer; kurtarma taraması geciken taskları bitirir; varsayılanlar open-decisions T16'da), onay bekleniyor.

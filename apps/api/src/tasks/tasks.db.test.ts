@@ -11,8 +11,11 @@ import { Clock, FakeClock } from "../clock/clock.js";
 import { loadConfig } from "../config.js";
 import { seedCatalog } from "../content/seed-catalog.js";
 import { Database } from "../infra/infra.module.js";
+import { JobsService } from "../jobs/jobs.module.js";
+import type { ScheduledJob } from "../jobs/jobs.js";
 import { SkillsModule } from "../skills/skills.module.js";
 import { APP_CONFIG } from "../tokens.js";
+import { TaskResolveHandler } from "./task-resolve.handler.js";
 import { TasksModule } from "./tasks.module.js";
 
 // Task adaylarını ve başlatmayı gerçek veritabanı ve gerçek katalogla dener. DATABASE_URL_TEST yoksa atlanır.
@@ -20,9 +23,19 @@ const url = process.env.DATABASE_URL_TEST;
 
 const MIN = 60_000;
 
-describe.skipIf(!url)("task adayları ve başlatma (görev 4.2)", () => {
+describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", () => {
   const db = new Database({ adapter: new PrismaPg({ connectionString: url }) });
   const clock = new FakeClock();
+  // Kuyruk yerine eklenen işleri kaydeden sahte; `queueDown` iken Redis yokmuş gibi hata verir.
+  const scheduled: ScheduledJob[] = [];
+  let queueDown = false;
+  const jobs = {
+    schedule: async (job: ScheduledJob) => {
+      if (queueDown) throw new Error("Redis yok");
+      scheduled.push(job);
+    },
+  };
+  const resolver = new TaskResolveHandler(db, clock);
   let app: INestApplication;
   const http = () => request(app.getHttpServer());
 
@@ -35,12 +48,13 @@ describe.skipIf(!url)("task adayları ve başlatma (görev 4.2)", () => {
           providers: [
             { provide: Database, useValue: db },
             { provide: Clock, useValue: clock },
+            { provide: JobsService, useValue: jobs },
             {
               provide: APP_CONFIG,
               useValue: loadConfig({ DATABASE_URL: url, REDIS_URL: "redis://unused" }),
             },
           ],
-          exports: [Database, Clock, APP_CONFIG],
+          exports: [Database, Clock, JobsService, APP_CONFIG],
         },
         AuthModule,
         CharactersModule,
@@ -56,6 +70,8 @@ describe.skipIf(!url)("task adayları ve başlatma (görev 4.2)", () => {
 
   beforeEach(async () => {
     clock.set("2026-10-18T10:00:00Z"); // karakter bugün doğar: 1. gün, çocukluk
+    scheduled.length = 0;
+    queueDown = false;
     await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
 
@@ -300,6 +316,101 @@ describe.skipIf(!url)("task adayları ve başlatma (görev 4.2)", () => {
       }).expect(409);
       expect(refused.body.code).toBe("SEASON_ENDING");
       expect(await db.taskRun.count()).toBe(0);
+    });
+  });
+
+  describe("bitiş", () => {
+    /** Başlangıç puanı dağıtılmış oyuncu için bir task başlatır ve şansını sabitler (100 → hep başarı). */
+    async function running(successPct: number) {
+      const { token } = await player();
+      const res = await startFirst(token, "physical", "easy", 201);
+      const run = await db.taskRun.update({ where: { id: res.body.run.id }, data: { successPct } });
+      return { token, run };
+    }
+    const wallet = async (characterId: string, kind: "physical" | "happiness") =>
+      (await db.pointWallet.findUnique({ where: { characterId_kind: { characterId, kind } } }))
+        ?.balance ?? 0;
+
+    it("başlatınca bitiş işi bitiş anına kuyruğa eklenir", async () => {
+      const { run } = await running(75);
+      expect(scheduled).toEqual([
+        { name: "task-resolve", key: run.id, data: { runId: run.id }, runAt: run.endsAt },
+      ]);
+    });
+
+    it("kuyruğa eklenemezse task başlamaz, adaylar kalır", async () => {
+      const { token } = await player();
+      const offered = (await candidates(token, "physical", "easy").expect(200)).body.candidates;
+      queueDown = true;
+      await start(token, {
+        category: "physical",
+        difficulty: "easy",
+        templateId: offered[0].templateId,
+      }).expect(500);
+      expect(await db.taskRun.count()).toBe(0);
+      queueDown = false;
+      const again = (await candidates(token, "physical", "easy").expect(200)).body.candidates;
+      expect(again).toEqual(offered);
+    });
+
+    it("başarıda kazanç bir kez eklenir: aynı iş iki kez ve aynı anda çalışsa da", async () => {
+      const { run } = await running(100);
+      const rewards = run.rewards as Record<string, number>;
+      clock.set(run.endsAt.toISOString());
+      await Promise.all([resolver.process({ runId: run.id }), resolver.process({ runId: run.id })]);
+      await resolver.process({ runId: run.id });
+
+      const done = await db.taskRun.findUniqueOrThrow({ where: { id: run.id } });
+      expect(done).toMatchObject({ status: "SUCCEEDED", outcome: rewards, resolvedAt: run.endsAt });
+      expect(done.roll).toBeGreaterThanOrEqual(0);
+      expect(await wallet(run.characterId, "physical")).toBe(2000 + rewards.physical!);
+      expect(await wallet(run.characterId, "happiness")).toBe(rewards.happiness ?? 0);
+      const ledger = await db.pointLedger.findMany({ where: { reason: "task_reward" } });
+      expect(ledger.map((l) => [l.kind, l.delta]).sort()).toEqual(Object.entries(rewards).sort());
+      expect(ledger.map((l) => l.idempotencyKey)).toContain(`task-reward:${run.id}:physical`);
+    });
+
+    it("başarısızlıkta kayıp düşülür; bakiye yetmezse bakiye kadar", async () => {
+      const { run } = await running(0);
+      await db.pointWallet.update({
+        where: { characterId_kind: { characterId: run.characterId, kind: "physical" } },
+        data: { balance: 15 },
+      });
+      clock.set("2026-10-18T20:00:00Z");
+      await resolver.process({ runId: run.id });
+
+      const done = await db.taskRun.findUniqueOrThrow({ where: { id: run.id } });
+      // Kart kaybı 20 Fiziksel; cepte 15 var, 15 düşülür. Mutluluk 0'ın altına inmez.
+      expect(done).toMatchObject({ status: "FAILED", outcome: { physical: -15 } });
+      expect(await wallet(run.characterId, "physical")).toBe(0);
+      const ledger = await db.pointLedger.findMany({ where: { reason: "task_loss" } });
+      expect(ledger.map((l) => [l.kind, l.delta, l.idempotencyKey])).toEqual([
+        ["physical", -15, `task-loss:${run.id}:physical`],
+      ]);
+    });
+
+    it("bitiş anından önce gelen iş hata verir, task sürer", async () => {
+      const { run } = await running(100);
+      await expect(resolver.process({ runId: run.id })).rejects.toThrow(/henüz bitmedi/);
+      expect((await db.taskRun.findUniqueOrThrow({ where: { id: run.id } })).status).toBe(
+        "RUNNING",
+      );
+    });
+
+    it("kurtarma: yalnızca zamanı geçmiş ve bitmemiş tasklar döner", async () => {
+      const { token, run } = await running(100);
+      const later = await startFirst(token, "physical", "medium", 201);
+      clock.set(run.endsAt.toISOString());
+      expect((await resolver.overdue(clock.now())).map((j) => j.key)).toEqual([run.id]);
+      await resolver.process({ runId: run.id });
+      expect(await resolver.overdue(clock.now())).toEqual([]);
+      expect(later.body.run.id).not.toBe(run.id);
+    });
+
+    it("silinmiş task için iş hiçbir şey yapmaz", async () => {
+      await expect(
+        resolver.process({ runId: "00000000-0000-7000-8000-000000000000" }),
+      ).resolves.toBeUndefined();
     });
   });
 });

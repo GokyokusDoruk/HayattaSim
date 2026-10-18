@@ -143,3 +143,16 @@ export function taskOutcome(preview: TaskPreview, succeeded: boolean): PointAmou
     Object.entries(source).map(([key, amount]) => [key, sign * amount]),
   ) as PointAmounts;
 }
+
+/**
+ * Değişimi oyuncunun bakiyelerine göre gerçekleşen değişime çevirir: kayıp bakiyeden fazlaysa
+ * bakiye kadar düşülür (bakiye eksiye düşmez), ör. 20 kayıp ve 15 bakiye → -15. Sıfır değişim atılır.
+ */
+export function settleOutcome(change: PointAmounts, balances: PointAmounts): PointAmounts {
+  const settled: PointAmounts = {};
+  for (const [key, delta] of Object.entries(change) as [RewardKey, number][]) {
+    const applied = delta < 0 ? -Math.min(-delta, balances[key] ?? 0) : delta;
+    if (applied !== 0) settled[key] = applied;
+  }
+  return settled;
+}

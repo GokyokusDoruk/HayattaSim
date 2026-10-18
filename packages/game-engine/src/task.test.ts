@@ -4,6 +4,7 @@ import {
   isTaskCategoryOpen,
   previewTask,
   rollSucceeded,
+  settleOutcome,
   type TaskInput,
   taskOutcome,
 } from "./task.js";
@@ -174,5 +175,18 @@ describe("zar ve sonuç", () => {
     );
     expect(taskOutcome(p, false)).toEqual({ physical: -20, religion: -20 });
     expect(taskOutcome(p, true)).toEqual({ physical: 60, religion: 60 });
+  });
+
+  it("kayıp bakiyeden fazlaysa bakiye kadar düşülür, kazanç olduğu gibi eklenir", () => {
+    expect(
+      settleOutcome(
+        { physical: -20, religion: -20, happiness: -5 },
+        { physical: 15, religion: 40 },
+      ),
+    ).toEqual({ physical: -15, religion: -20 });
+    expect(settleOutcome({ physical: 60, happiness: 10 }, {})).toEqual({
+      physical: 60,
+      happiness: 10,
+    });
   });
 });

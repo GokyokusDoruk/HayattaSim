@@ -244,6 +244,8 @@ enum PointKind {
   religion
   team
   ideology
+  /// Mutluluk Sayısı (game-rules §12): tasklardan ve eventlerden gelir, harcanmaz.
+  happiness
 }
 
 enum PointReason {
@@ -254,6 +256,8 @@ enum PointReason {
   identity_investment
   /// Task ödülü (görev 4.3).
   task_reward
+  /// Başarısız taskın kaybı (görev 4.3).
+  task_loss
 }
 
 model PointWallet {
@@ -350,6 +354,11 @@ model TaskRun {
   startedAt   DateTime       @map("started_at") @db.Timestamptz(3)
   endsAt      DateTime       @map("ends_at") @db.Timestamptz(3)
   resolvedAt  DateTime?      @map("resolved_at") @db.Timestamptz(3)
+  /// Sunucu zarı, 0–9999: `roll / 100 < successPct` ise başarılı. Bitince yazılır.
+  roll        Int?
+  /// Bakiyelere gerçekten uygulanan değişim, ör. { physical: -15, happiness: -5 }. Bakiye eksiye
+  /// düşmediği için kayıp, karttaki kayıptan küçük olabilir.
+  outcome     Json?
   character   Character      @relation(fields: [characterId], references: [id], onDelete: Cascade)
   template    TaskTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
 
