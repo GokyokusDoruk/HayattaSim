@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "HayattaSim",
+    "slug": "hayattasim",
+    "version": "0.0.0",
+    "orientation": "default",
+    "icon": "./assets/images/icon.png",
+    "scheme": "hayattasim",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gokyokusdoruk.hayattasim"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

@@ -3,3 +3,5 @@ coverage
 .turbo
 pnpm-lock.yaml
 docs
+.expo
+expo-env.d.ts

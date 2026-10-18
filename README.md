@@ -15,10 +15,12 @@ pnpm install
 cp .env.example .env          # Windows (cmd): copy .env.example .env
 pnpm services:up              # PostgreSQL + Redis'i başlatır, ikisi de "healthy" olana kadar bekler
 pnpm build                    # paketleri derler (API ortak paketi kullanır)
-pnpm dev:api                  # API'yi başlatır; değişiklikte kendini yeniden başlatır
+pnpm dev:web                  # servisleri, API'yi ve web uygulamasını birlikte başlatır
 ```
 
-API çalışırken tarayıcıda <http://localhost:3000/health> aç. Her şey yolundaysa şunu görürsün:
+Web uygulaması <http://localhost:8081> adresinde açılır (ilk açılışta derleme birkaç saniye sürebilir). Durdurmak için terminalde `Ctrl+C`.
+
+API'yi kontrol etmek için tarayıcıda <http://localhost:3000/health> aç. Her şey yolundaysa şunu görürsün:
 
 ```json
 {
@@ -59,16 +61,16 @@ pnpm format         # Prettier ile biçimlendir
 pnpm services:up    # PostgreSQL + Redis'i başlat
 pnpm services:down  # servisleri durdur (veriler kalır)
 pnpm services:status # servislerin durumu
-pnpm dev:api        # API'yi geliştirme modunda başlat (http://localhost:3000)
+pnpm dev:web        # PostgreSQL + Redis + API + web uygulaması (http://localhost:8081)
+pnpm dev:api        # yalnızca API (http://localhost:3000)
 ```
-
-`pnpm dev:web` komutu web uygulaması eklendiğinde (Görev 1.4) gelecek.
 
 ## Yapı
 
 ```
 apps/
   api/       NestJS sunucusu (/health, clock servisi)
+  mobile/    Expo + Expo Router istemcisi (web ve iOS); ekranlar src/app/ altında
 docker/      servis yapılandırması (PostgreSQL ilk açılış betikleri)
 packages/
   shared/    ortak tipler ve oyun sabitleri (game-config.ts)

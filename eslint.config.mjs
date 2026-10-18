@@ -5,7 +5,16 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["**/dist/**", "**/node_modules/**", "**/.turbo/**", "**/coverage/**"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/node_modules/**",
+      "**/.turbo/**",
+      "**/coverage/**",
+      "**/.expo/**",
+      "**/expo-env.d.ts",
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -13,6 +22,10 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },
+  },
+  {
+    files: ["apps/mobile/**/*.{ts,tsx}"],
+    languageOptions: { globals: { ...globals.browser } },
   },
   prettier,
 );
