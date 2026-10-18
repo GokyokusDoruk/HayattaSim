@@ -2,6 +2,7 @@
 export const tr = {
   common: {
     appName: "HayattaSim",
+    retry: "Tekrar dene",
   },
   language: {
     label: "Dil",
@@ -44,12 +45,44 @@ export const tr = {
   },
   home: {
     greeting: "Merhaba, {{name}}!",
-    subtitle: "Giriş yaptın. Karakter oluşturma sıradaki adımda gelecek.",
+    subtitle: "Karakterin hazır. Oyunun geri kalanı sonraki adımlarda gelecek.",
     layoutInfo: "Ekran: {{width}} px · {{breakpoint}} düzeni · {{columns}} sütun",
     cards: {
-      character: { title: "Karakter", body: "Karakter oluşturma Faz 2'de gelecek." },
+      character: { title: "Karakterin", body: "{{name}} · sezon {{season}}" },
       tasks: { title: "Tasklar", body: "Task motoru Faz 4'te gelecek." },
       social: { title: "Sosyal", body: "Arkadaşlar ve mesajlar Faz 6'da gelecek." },
+    },
+  },
+  character: {
+    create: {
+      title: "Karakterini oluştur",
+      intro:
+        "Diğer oyuncular seni bu adla ve avatarla görecek. Ad bu sezon boyunca değiştirilemez.",
+      name: "Karakter adı",
+      nameHint: "{{min}}–{{max}} karakter; harf, rakam ve boşluk",
+      avatar: "Avatar",
+      submit: "Karakteri oluştur",
+    },
+    avatars: {
+      fox: "Tilki",
+      panda: "Panda",
+      lion: "Aslan",
+      frog: "Kurbağa",
+      octopus: "Ahtapot",
+      owl: "Baykuş",
+      turtle: "Kaplumbağa",
+      bee: "Arı",
+    },
+    errors: {
+      required: "Bir ad yaz.",
+      tooShort: "Ad en az {{min}} karakter olmalı.",
+      tooLong: "Ad en fazla {{max}} karakter olabilir.",
+      invalidCharacters: "Yalnızca harf, rakam ve kelimeler arasında tek boşluk kullanabilirsin.",
+      avatarRequired: "Bir avatar seç.",
+      nameTaken: "Bu ad bu sezon başka bir oyuncuda. Başka bir ad dene.",
+      characterExists: "Bu sezon için zaten bir karakterin var.",
+      network: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+      unknown: "Bir şeyler ters gitti, tekrar dene.",
     },
   },
   layout: {

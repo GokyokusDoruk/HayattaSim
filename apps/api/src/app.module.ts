@@ -1,6 +1,7 @@
 import { type DynamicModule, Module } from "@nestjs/common";
 import { AccountsModule } from "./accounts/accounts.module.js";
 import { AuthModule } from "./auth/auth.module.js";
+import { CharactersModule } from "./characters/characters.module.js";
 import { ClockModule } from "./clock/clock.module.js";
 import type { AppConfig } from "./config.js";
 import { HealthModule } from "./health/health.module.js";
@@ -16,7 +17,15 @@ export class AppModule {
       global: true,
       providers: [{ provide: APP_CONFIG, useValue: config }],
       exports: [APP_CONFIG],
-      imports: [ClockModule, InfraModule, HealthModule, AuthModule, AccountsModule, SeasonsModule],
+      imports: [
+        ClockModule,
+        InfraModule,
+        HealthModule,
+        AuthModule,
+        AccountsModule,
+        SeasonsModule,
+        CharactersModule,
+      ],
     };
   }
 }

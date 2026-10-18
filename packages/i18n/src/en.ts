@@ -3,6 +3,7 @@ import type { Messages } from "./tr.js";
 export const en: Messages = {
   common: {
     appName: "HayattaSim",
+    retry: "Try again",
   },
   language: {
     label: "Language",
@@ -44,12 +45,44 @@ export const en: Messages = {
   },
   home: {
     greeting: "Hello, {{name}}!",
-    subtitle: "You are signed in. Character creation comes in the next step.",
+    subtitle: "Your character is ready. The rest of the game comes in the next steps.",
     layoutInfo: "Screen: {{width}} px · {{breakpoint}} layout · {{columns}} columns",
     cards: {
-      character: { title: "Character", body: "Character creation arrives in Phase 2." },
+      character: { title: "Your character", body: "{{name}} · season {{season}}" },
       tasks: { title: "Tasks", body: "The task engine arrives in Phase 4." },
       social: { title: "Social", body: "Friends and messages arrive in Phase 6." },
+    },
+  },
+  character: {
+    create: {
+      title: "Create your character",
+      intro:
+        "Other players will see you by this name and avatar. The name can't be changed this season.",
+      name: "Character name",
+      nameHint: "{{min}}–{{max}} characters; letters, digits and spaces",
+      avatar: "Avatar",
+      submit: "Create character",
+    },
+    avatars: {
+      fox: "Fox",
+      panda: "Panda",
+      lion: "Lion",
+      frog: "Frog",
+      octopus: "Octopus",
+      owl: "Owl",
+      turtle: "Turtle",
+      bee: "Bee",
+    },
+    errors: {
+      required: "Enter a name.",
+      tooShort: "The name must be at least {{min}} characters.",
+      tooLong: "The name can be at most {{max}} characters.",
+      invalidCharacters: "Use only letters, digits and single spaces between words.",
+      avatarRequired: "Pick an avatar.",
+      nameTaken: "Another player has this name this season. Try a different one.",
+      characterExists: "You already have a character this season.",
+      network: "Couldn't reach the server. Check your connection and try again.",
+      unknown: "Something went wrong, please try again.",
     },
   },
   layout: {
