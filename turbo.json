@@ -10,9 +10,14 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "passThroughEnv": ["DATABASE_URL_TEST"]
+      "passThroughEnv": ["DATABASE_URL_TEST", "REDIS_URL_TEST"]
     },
     "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "dev:worker": {
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true

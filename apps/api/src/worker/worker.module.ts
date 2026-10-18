@@ -1,0 +1,33 @@
+import { type DynamicModule, Module } from "@nestjs/common";
+import { ClockModule } from "../clock/clock.module.js";
+import type { AppConfig } from "../config.js";
+import { InfraModule } from "../infra/infra.module.js";
+import { JobsModule } from "../jobs/jobs.module.js";
+import { JOB_HANDLERS } from "../jobs/jobs.js";
+import { SeasonsModule } from "../seasons/seasons.module.js";
+import { APP_CONFIG } from "../tokens.js";
+import { SeasonTickHandler } from "./season-tick.handler.js";
+import { WorkerService } from "./worker.service.js";
+
+/** Worker süreci: HTTP yok; yalnızca kuyruk işleyicileri ve zamanlayıcılar. */
+@Module({})
+export class WorkerModule {
+  static forRoot(config: AppConfig): DynamicModule {
+    return {
+      module: WorkerModule,
+      global: true,
+      imports: [ClockModule, InfraModule, JobsModule, SeasonsModule],
+      providers: [
+        { provide: APP_CONFIG, useValue: config },
+        SeasonTickHandler,
+        {
+          provide: JOB_HANDLERS,
+          inject: [SeasonTickHandler],
+          useFactory: (...handlers: unknown[]) => handlers,
+        },
+        WorkerService,
+      ],
+      exports: [APP_CONFIG],
+    };
+  }
+}

@@ -2,6 +2,8 @@ export interface AppConfig {
   port: number;
   databaseUrl: string;
   redisUrl: string;
+  /** BullMQ anahtarlarının Redis'teki ön eki; testler kendi ön ekini kullanır. */
+  queuePrefix: string;
   /** Erişim belirteçlerini (JWT) imzalayan gizli anahtar. */
   jwtSecret: string;
   /** API'yi tarayıcıdan çağırabilecek adresler (Expo web). */
@@ -47,6 +49,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port,
     databaseUrl: env.DATABASE_URL!,
     redisUrl: env.REDIS_URL!,
+    queuePrefix: env.QUEUE_PREFIX || "hayattasim",
     jwtSecret,
     corsOrigins,
   };

@@ -7,7 +7,9 @@
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "dev": "nest start --watch",
+    "dev:worker": "nest start --watch --path tsconfig.worker.json --entryFile worker",
     "start": "node dist/main.js",
+    "start:worker": "node dist/worker.js",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
     "test": "prisma generate && vitest run",
     "db:generate": "prisma generate",
@@ -26,6 +28,7 @@
     "@node-rs/argon2": "^2.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "bullmq": "6.3.10",
     "ioredis": "^6.0.0",
     "jose": "^6.2.12",
     "reflect-metadata": "^0.2.2",

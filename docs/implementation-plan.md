@@ -40,13 +40,13 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 3.3 | Ortak event (100: 45/45/10, taslak hazır) ve seçimli event (100, 50'si taslakta) katalogları; ad havuzu | Doğrulayıcı | ✅ |
 | 3.4 | Grup task kataloğu (24) | Doğrulayıcı | ✅ |
 | 3.5 | Puan cüzdanları + ledger, beceri ağaçları + geliştirmeler (API + ekran), başlangıç 2000 puan akışı, gruplara kimlik yatırımı, mensubiyet | Testler: maliyet, sıra, yetersiz puan, eşitlik kuralı | ✅ |
-| 3.6 | Zorunlu meslek seçimi (11. gün ve sonrası ilk girişte) | Test: meslek yokken task başlatma reddi | ⏳ |
+| 3.6 | Zorunlu meslek seçimi (11. gün ve sonrası ilk girişte) | Test: meslek yokken task başlatma reddi | ✅ |
 
 ## Faz 4 — Task motoru ve worker
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
-| 4.1 | BullMQ altyapısı, `worker` süreci, kurtarma taraması | Worker log'ları, yeniden başlatma testi | ⬜ |
+| 4.1 | BullMQ altyapısı, `worker` süreci, kurtarma taraması | Worker log'ları, yeniden başlatma testi | ⏳ |
 | 4.2 | Task adayı üretme (1 saf + 2 karma) + başlatma + 3 slot + sezon bitimi kontrolü | API testleri | ⬜ |
 | 4.3 | Task bitişi: sunucu zarı, bonuslar, ödül/kayıp, **idempotency** | Aynı işi 2 kez çalıştır → tek ödül testi | ⬜ |
 | 4.4 | Task ekranları: renkli aday kartları (mavi/sarı/kırmızı, tüm bonuslar hesaplı), geri sayım, sonuç ekranı (kazanç/kayıp dökümü) | Web'de uçtan uca task | ⬜ |
@@ -123,3 +123,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — T13 Doruk onayıyla değişti: başlangıç 2000 puanı üç özelliğe serbestçe bölünüyor, sonra oyuncu becerileri inceleyip isterse açıyor ve "Oyuna başla" diyor (PR #22 güncellendi).
 - 2026-10-18 — Görev 3.5 tamamlandı (PR #22 ve #23 birleşti).
 - 2026-10-18 — Görev 3.6 PR olarak açıldı (kurallar `packages/game-engine/src/profession.ts`, `POST /characters/me/profession`, task başlatmadan önce çağrılacak `characterForTaskStart` meslek yoksa `PROFESSION_REQUIRED` ile reddeder, meslek seçme ekranı; varsayılanlar open-decisions T14'te), onay bekleniyor.
+- 2026-10-18 — Görev 3.6 tamamlandı (PR #24 ve #25 birleşti; T14 ✅).
+- 2026-10-18 — Görev 4.1 PR olarak açıldı (BullMQ 6, tek `game` kuyruğu, `src/worker.ts` süreci, açılışta kurtarma taraması, her gün 00:00 İstanbul `season-tick` işi; `pnpm dev:web` artık worker'ı da başlatır), onay bekleniyor.

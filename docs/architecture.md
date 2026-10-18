@@ -106,12 +106,12 @@ hayattasim/
 | Günlük/haftalık görev sıfırlama | 00:00 / pazartesi 00:00 | tarih/hafta anahtarı |
 
 **"Aynı ödül iki kez verilmez" garantisi üç katmandır:**
-1. **BullMQ `jobId`** deterministik: aynı iş kuyruğa iki kez girmez.
+1. **BullMQ `jobId`** deterministik: aynı iş kuyruğa iki kez girmez. BullMQ kimlikte `:` kabul etmediği için kuyruktaki kimlik `ad_anahtar` biçimindedir (ör. `task-resolve_42`); ledger anahtarları `:` ile kalır. Biten işler 7 gün, başarısızlar 30 gün saklanır; geçici hatada iş 5 kez yeniden denenir (1, 2, 4, 8, 16 sn).
 2. **Koşullu durum geçişi** tek transaction içinde: `UPDATE task_run SET status='RESOLVED' ... WHERE id=$1 AND status='RUNNING'`; etkilenen satır 0 ise işçi hiçbir şey yapmadan çıkar.
 3. **Ledger'da benzersiz `idempotencyKey`** (ör. `task-reward:{taskRunId}`): ödül satırı ikinci kez yazılamaz (unique constraint).
 
 Zar (rastgelelik) sunucuda `crypto.randomInt` ile atılır ve sonuçla birlikte saklanır; yeniden deneme yeni zar atmaz, kayıtlı sonucu kullanır.
-**Kurtarma:** worker çökerse açılışta `status='RUNNING' AND endsAt < now()` kayıtları taranıp yeniden kuyruğa alınır (yine aynı anahtarlarla).
+**Kurtarma:** worker çökerse açılışta `status='RUNNING' AND endsAt < now()` kayıtları taranıp yeniden kuyruğa alınır (yine aynı anahtarlarla). Kuyrukta bekleyen iş çoğaltılmaz; kuyrukta bitmiş görünen ama veritabanında bitmemiş iş silinip yeniden eklenir. Kod: `apps/api/src/worker/worker.service.ts`; her iş türü bir `JobHandler`dır (`process`, isteğe bağlı `overdue` ve `repeat`). Tüm işler tek `game` kuyruğundadır.
 
 ## 8. Gerçek zamanlı (Socket.IO)
 

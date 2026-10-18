@@ -51,14 +51,21 @@ jobs:
           pnpm --filter @hayattasim/api db:seed
         env:
           DATABASE_URL: postgresql://hayattasim:hayattasim@localhost:5432/hayattasim?schema=public
-      - name: Veritabanı testleri
+      - name: Veritabanı ve worker testleri
         run: pnpm --filter @hayattasim/api test
         env:
           DATABASE_URL_TEST: postgresql://hayattasim:hayattasim@localhost:5432/hayattasim_test?schema=public
+          REDIS_URL_TEST: redis://localhost:6379
       - name: API /health
         run: |
           node apps/api/dist/main.js &
           for i in $(seq 1 20); do curl -fsS localhost:3000/health && exit 0; sleep 1; done
+          exit 1
+      - name: Worker açılıyor
+        run: |
+          node apps/api/dist/worker.js > worker.log 2>&1 &
+          for i in $(seq 1 20); do grep -q "Worker hazır" worker.log && cat worker.log && exit 0; sleep 1; done
+          cat worker.log
           exit 1
       - if: always()
         run: docker compose down -v
