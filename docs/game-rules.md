@@ -12,8 +12,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 
 ## 2. Hesap, karakter, sezon
 
-- Kayıt: ad, soyad, e-posta; **13 yaş ve üstü** beyanı. Hesap uygulama içinden silinebilir (Doruk).
-- Kayıt verileri: Bunlar **özeldir**, başka oyunculara asla gösterilmez.
+- Kayıt: ad, soyad, e-posta ve **13 yaş ve üstü** beyanı. Ad, soyad ve e-posta **özeldir**, başka oyunculara asla gösterilmez. Hesap uygulama içinden silinebilir (Doruk).
 - Her hesabın sezon başına **bir aktif karakteri** vardır. Görünen oyuncu adı karakter adıdır.
 - Oyuncu birkaç hazır avatardan birini seçer. Ad sezon içinde değiştirilemez; yeni sezonda boşsa aynı ad tekrar alınabilir (Doruk).
 - Karakter adı aynı sezonda benzersizdir: Unicode NFKC normalizasyonu + büyük/küçük harf duyarsız karşılaştırma (Türkçe İ/ı kuralı için [OD-3]).
