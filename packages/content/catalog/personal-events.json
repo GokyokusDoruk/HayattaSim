@@ -21,6 +21,742 @@
     ]
   },
   {
+    "id": "personal-shop-change",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Annen seni markete gönderiyor, para üstü sende kalabilir.",
+      "en": "Mum sends you to the shop and says you can keep the change."
+    },
+    "options": [
+      {
+        "kind": "safe",
+        "label": { "tr": "Para üstünü kumbaraya at", "en": "Put the change in your piggy bank" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Şeker al", "en": "Buy some sweets" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-hard-question",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Sınıfta öğretmen zor bir soru soruyor.",
+      "en": "The teacher asks the class a hard question."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Parmak kaldır", "en": "Raise your hand" },
+        "success": [{ "target": "mental", "amount": 120 }],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": {
+          "tr": "Arkadaşından fısıltıyla öğren",
+          "en": "Get the answer whispered by a friend"
+        },
+        "always": [{ "target": "mental", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-cat-in-tree",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Bahçedeki ağacın tepesinde bir kedi mahsur kalmış.",
+      "en": "A cat is stuck at the top of the tree in the garden."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Tırman ve kurtar", "en": "Climb up and rescue it" },
+        "success": [
+          { "target": "physical", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Bir büyüğe haber ver", "en": "Tell a grown-up" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-water-garden",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Komşunun yaşlı amcası bahçesini sulayana harçlık veriyor.",
+      "en": "The old man next door pays pocket money to whoever waters his garden."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Her gün sula", "en": "Water it every day" },
+        "success": [{ "target": "financial", "amount": 120 }],
+        "failure": [{ "target": "financial", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Bir kere yardım et", "en": "Help out once" },
+        "always": [{ "target": "financial", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-chess-club",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Satranç kulübü yeni üye arıyor.",
+      "en": "The chess club is looking for new members."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Turnuvaya yazıl", "en": "Sign up for the tournament" },
+        "success": [{ "target": "mental", "amount": 120 }],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Sadece izle", "en": "Just watch" },
+        "always": [{ "target": "mental", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-museum-map",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Okul gezisinde müzede kayboldun ve bir harita buldun.",
+      "en": "You got lost in the museum on a school trip and found a map."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Haritayla yolu bul", "en": "Find your way with the map" },
+        "success": [{ "target": "mental", "amount": 120 }],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Görevliye sor", "en": "Ask a guard" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-toy-swap",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Mahallede eski oyuncak takası var.",
+      "en": "There's an old toy swap in the neighbourhood."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "En nadir oyuncağı pazarlıkla al", "en": "Haggle for the rarest toy" },
+        "success": [{ "target": "financial", "amount": 120 }],
+        "failure": [{ "target": "financial", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Adil bir takas yap", "en": "Make a fair swap" },
+        "always": [{ "target": "financial", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-rope-climb",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Beden dersinde ip tırmanışı sırası sende.",
+      "en": "It's your turn on the climbing rope in PE."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Sonuna kadar tırman", "en": "Climb all the way up" },
+        "success": [{ "target": "physical", "amount": 120 }],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Yarısında in", "en": "Come down halfway" },
+        "always": [{ "target": "physical", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-holiday-money",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Bayramda büyükler harçlık dağıtıyor.",
+      "en": "The grown-ups hand out holiday money."
+    },
+    "options": [
+      {
+        "kind": "safe",
+        "label": { "tr": "Hepsini biriktir", "en": "Save it all" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      },
+      {
+        "kind": "safe",
+        "label": {
+          "tr": "Arkadaşlarına dondurma ısmarla",
+          "en": "Treat your friends to ice cream"
+        },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-science-project",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Bilim fuarı için proje seçmen gerekiyor.",
+      "en": "You need to pick a project for the science fair."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Volkan maketi yap", "en": "Build a model volcano" },
+        "success": [
+          { "target": "mental", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Hazır bir deneyi kopyala", "en": "Copy a ready-made experiment" },
+        "always": [{ "target": "mental", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-bike-chain",
+    "stages": ["childhood"],
+    "situation": { "tr": "Bisikletinin zinciri koptu.", "en": "Your bike chain snapped." },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kendin tamir et", "en": "Fix it yourself" },
+        "success": [
+          { "target": "mental", "amount": 80 },
+          { "target": "physical", "amount": 40 }
+        ],
+        "failure": [
+          { "target": "mental", "amount": -40 },
+          { "target": "physical", "amount": -20 }
+        ]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Babana götür", "en": "Take it to dad" },
+        "always": [{ "target": "happiness", "amount": 10 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-lemonade-rival",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Limonata standının yanına rakip bir stand açıldı.",
+      "en": "A rival lemonade stand opened next to yours."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Fiyatı düşür", "en": "Cut your price" },
+        "success": [{ "target": "financial", "amount": 120 }],
+        "failure": [{ "target": "financial", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Rakiple ortak ol", "en": "Team up with the rival" },
+        "always": [
+          { "target": "financial", "amount": 30 },
+          { "target": "happiness", "amount": 10 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "personal-deep-pool",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Yüzme kursunda derin havuza geçme günü.",
+      "en": "It's the day to move to the deep pool at swimming lessons."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Atla", "en": "Jump in" },
+        "success": [{ "target": "physical", "amount": 120 }],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Bir hafta daha sığda kal", "en": "Stay in the shallow end another week" },
+        "always": [{ "target": "physical", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-library-nook",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Kütüphanede gizli bir köşe keşfettin.",
+      "en": "You discovered a hidden corner in the library."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Bütün gün orada oku", "en": "Read there all day" },
+        "success": [{ "target": "mental", "amount": 120 }],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Bir kitap ödünç al", "en": "Borrow a book" },
+        "always": [{ "target": "mental", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-snow-day",
+    "stages": ["childhood"],
+    "situation": { "tr": "Kar yağdı, okullar tatil.", "en": "It snowed and school is closed." },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kartopu savaşına katıl", "en": "Join the snowball fight" },
+        "success": [
+          { "target": "physical", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Evde kardan adam resmi çiz", "en": "Draw a snowman at home" },
+        "always": [{ "target": "mental", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-lost-homework",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Ödevin kayboldu ve teslim günü bugün.",
+      "en": "Your homework went missing and it's due today."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Teneffüste baştan yaz", "en": "Rewrite it at break time" },
+        "success": [{ "target": "mental", "amount": 120 }],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Öğretmene doğruyu söyle", "en": "Tell the teacher the truth" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-bike-race",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Mahallede bisiklet yarışı var.",
+      "en": "There's a bike race in the neighbourhood."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Yokuştan hızla in", "en": "Speed down the hill" },
+        "success": [{ "target": "physical", "amount": 120 }],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Düz yolda pedal çevir", "en": "Pedal along the flat road" },
+        "always": [{ "target": "physical", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-stamp-collection",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Dedenin eski pul koleksiyonunu buldun.",
+      "en": "You found grandpa's old stamp collection."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Pulları satmaya çalış", "en": "Try to sell the stamps" },
+        "success": [{ "target": "financial", "amount": 120 }],
+        "failure": [{ "target": "financial", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Dedenle birlikte incele", "en": "Look through them with grandpa" },
+        "always": [
+          { "target": "mental", "amount": 30 },
+          { "target": "happiness", "amount": 10 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "personal-school-play",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Okul tiyatrosunda baş rol seçmesi var.",
+      "en": "There are auditions for the lead in the school play."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Seçmeye katıl", "en": "Audition" },
+        "success": [
+          { "target": "mental", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Dekor ekibine yazıl", "en": "Join the set crew" },
+        "always": [{ "target": "physical", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-ball-on-roof",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Teneffüste kaybolan topu çatıda gördün.",
+      "en": "You spot the lost ball on the roof at break time."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Çatıya tırman", "en": "Climb onto the roof" },
+        "success": [{ "target": "physical", "amount": 120 }],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Hademeye söyle", "en": "Tell the caretaker" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-piggy-bank-plan",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Kumbaranda epey para birikti.",
+      "en": "Your piggy bank is getting full."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Oyuncakçıda pazarlık et", "en": "Haggle at the toy shop" },
+        "success": [{ "target": "financial", "amount": 120 }],
+        "failure": [{ "target": "financial", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Biriktirmeye devam et", "en": "Keep saving" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-maths-olympiad",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Matematik olimpiyatına davet edildin.",
+      "en": "You're invited to the maths olympiad."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Yarışmaya katıl", "en": "Enter the contest" },
+        "success": [{ "target": "mental", "amount": 120 }],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Sınıfta pratik yap", "en": "Practise in class" },
+        "always": [{ "target": "mental", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-broken-toy",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Arkadaşın bozulan oyuncağını tamir etmeni istiyor.",
+      "en": "Your friend asks you to fix their broken toy."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Söküp tamir et", "en": "Take it apart and fix it" },
+        "success": [
+          { "target": "mental", "amount": 80 },
+          { "target": "physical", "amount": 40 }
+        ],
+        "failure": [
+          { "target": "mental", "amount": -40 },
+          { "target": "physical", "amount": -20 }
+        ]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Birlikte yenisini iste", "en": "Ask for a new one together" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-night-hike",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Yaz kampında gece yürüyüşü yapılacak.",
+      "en": "The summer camp is going on a night hike."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "En öne geç", "en": "Lead the way" },
+        "success": [
+          { "target": "physical", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Grubun ortasında yürü", "en": "Walk in the middle of the group" },
+        "always": [{ "target": "physical", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-canteen-cakes",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Okul kantininde kek satma fırsatı çıktı.",
+      "en": "You get a chance to sell cakes at the school canteen."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kendi kekini yapıp sat", "en": "Bake and sell your own cake" },
+        "success": [{ "target": "financial", "amount": 120 }],
+        "failure": [{ "target": "financial", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Annenin kekini sat", "en": "Sell mum's cake" },
+        "always": [{ "target": "financial", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-space-documentary",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Uzay belgeseli izledin, kafan sorularla dolu.",
+      "en": "You watched a space documentary and your head is full of questions."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Teleskop yapmayı dene", "en": "Try to build a telescope" },
+        "success": [
+          { "target": "mental", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Ansiklopediye bak", "en": "Look it up in the encyclopedia" },
+        "always": [{ "target": "mental", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-heavy-bags",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Ağır market torbalarını eve taşıman gerekiyor.",
+      "en": "You need to carry the heavy shopping bags home."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Tek seferde taşı", "en": "Carry them all in one go" },
+        "success": [{ "target": "physical", "amount": 120 }],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "İki seferde taşı", "en": "Make two trips" },
+        "always": [{ "target": "physical", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-console-partnership",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Kuzeninle harçlıkları birleştirip oyun konsolu almak istiyorsunuz.",
+      "en": "You and your cousin want to pool your pocket money for a games console."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Ortaklık kur", "en": "Go into partnership" },
+        "success": [
+          { "target": "financial", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "financial", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kendi payını sakla", "en": "Keep your share" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-song-contest",
+    "stages": ["childhood"],
+    "situation": {
+      "tr": "Okulda yabancı dilde şarkı yarışması var.",
+      "en": "There's a foreign-language song contest at school."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Sahnede söyle", "en": "Sing on stage" },
+        "success": [
+          { "target": "mental", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Sözleri ezberle", "en": "Learn the lyrics" },
+        "always": [{ "target": "mental", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-business-partner",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Bir arkadaşın iş ortaklığı teklif ediyor.",
+      "en": "A friend offers you a business partnership."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kabul et", "en": "Accept" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Nazikçe reddet", "en": "Politely decline" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-city-marathon",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Şehirde bir maraton düzenleniyor.",
+      "en": "The city is holding a marathon."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Tam maratona yazıl", "en": "Sign up for the full marathon" },
+        "success": [
+          { "target": "physical", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "physical", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Eğlence koşusuna katıl", "en": "Join the fun run" },
+        "always": [{ "target": "physical", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-rent-increase",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Ev sahibi kirayı artırmak istiyor.",
+      "en": "Your landlord wants to raise the rent."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Pazarlık et", "en": "Negotiate" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kabul et", "en": "Accept it" },
+        "always": [{ "target": "happiness", "amount": -10 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-religion-ceremony",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "{religion} cemaati büyük bir tören hazırlıyor.",
+      "en": "The {religion} congregation is preparing a big ceremony."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Töreni sen yönet", "en": "Lead the ceremony" },
+        "success": [{ "target": "religion", "amount": 160 }],
+        "failure": [{ "target": "religion", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Gönüllü ol", "en": "Volunteer" },
+        "always": [{ "target": "religion", "amount": 40 }]
+      }
+    ]
+  },
+  {
     "id": "personal-derby-tickets",
     "stages": ["adulthood"],
     "situation": {
@@ -46,6 +782,459 @@
     ]
   },
   {
+    "id": "personal-ideology-talk",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "{ideology} film kulübü senden bir konuşma istiyor.",
+      "en": "The {ideology} film club asks you to give a talk."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Sahneye çık", "en": "Take the stage" },
+        "success": [{ "target": "ideology", "amount": 160 }],
+        "failure": [{ "target": "ideology", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Yazılı bir metin gönder", "en": "Send a written piece" },
+        "always": [{ "target": "ideology", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-promotion-pitch",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "İş yerinde terfi için sunum fırsatı var.",
+      "en": "There's a chance to pitch for a promotion at work."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Gece boyu hazırlan", "en": "Prepare all night" },
+        "success": [{ "target": "mental", "amount": 160 }],
+        "failure": [{ "target": "mental", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Standart bir sunum yap", "en": "Give a standard presentation" },
+        "always": [{ "target": "mental", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-crypto-hype",
+    "stages": ["adulthood"],
+    "situation": { "tr": "Kripto para haberi her yerde.", "en": "Crypto news is everywhere." },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Birikimini yatır", "en": "Invest your savings" },
+        "success": [{ "target": "financial", "amount": 200 }],
+        "failure": [{ "target": "financial", "amount": -100 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Hiç bulaşma", "en": "Stay out of it" },
+        "always": [{ "target": "happiness", "amount": 10 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-mountain-camp",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Arkadaşların seni dağ kampına çağırıyor.",
+      "en": "Your friends invite you on a mountain camp."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Zirveye tırman", "en": "Climb to the summit" },
+        "success": [
+          { "target": "physical", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "physical", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kampta kal", "en": "Stay at the camp" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-professor-seminar",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Ünlü bir profesör seminer veriyor, kontenjan az.",
+      "en": "A famous professor is giving a seminar with few seats."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Soru sorarak dikkat çek", "en": "Ask questions to stand out" },
+        "success": [{ "target": "mental", "amount": 160 }],
+        "failure": [{ "target": "mental", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Sadece not al", "en": "Just take notes" },
+        "always": [{ "target": "mental", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-faith-film-debate",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "{religion} ile {ideology} çevresi arasında tartışma çıktı.",
+      "en": "A dispute broke out between {religion} and the {ideology} crowd."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Arabulucu ol", "en": "Act as a mediator" },
+        "success": [
+          { "target": "religion", "amount": 80 },
+          { "target": "ideology", "amount": 80 }
+        ],
+        "failure": [
+          { "target": "religion", "amount": -40 },
+          { "target": "ideology", "amount": -40 }
+        ]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Tarafını savun", "en": "Defend your side" },
+        "always": [{ "target": "religion", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-team-chant",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "{team} taraftar grubu yeni bir tezahürat arıyor.",
+      "en": "The {team} supporters' group wants a new chant."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Besteyi sen yap", "en": "Write it yourself" },
+        "success": [
+          { "target": "team", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "team", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Ezberle ve söyle", "en": "Learn it and sing along" },
+        "always": [{ "target": "team", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-personal-record",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Spor salonunda kişisel rekor denemesi yapacaksın.",
+      "en": "You're going for a personal record at the gym."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Ağırlığı artır", "en": "Add more weight" },
+        "success": [{ "target": "physical", "amount": 160 }],
+        "failure": [{ "target": "physical", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Formunu koru", "en": "Keep your form" },
+        "always": [{ "target": "physical", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-friend-loan",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Eski bir dostun borç istiyor.",
+      "en": "An old friend asks to borrow money."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Borç ver", "en": "Lend the money" },
+        "success": [{ "target": "financial", "amount": 120 }],
+        "failure": [{ "target": "financial", "amount": -120 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Veremeyeceğini söyle", "en": "Say you can't" },
+        "always": [{ "target": "happiness", "amount": -10 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-game-show",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Bir yarışma programına katılım daveti aldın.",
+      "en": "You've been invited onto a game show."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Katıl", "en": "Take part" },
+        "success": [
+          { "target": "mental", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Evden izle", "en": "Watch from home" },
+        "always": [{ "target": "mental", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-cheap-loan",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Banka uygun faizli kredi teklif ediyor.",
+      "en": "The bank offers you a low-interest loan."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kredi alıp yatırım yap", "en": "Borrow and invest" },
+        "success": [{ "target": "financial", "amount": 200 }],
+        "failure": [{ "target": "financial", "amount": -100 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Teklifi geri çevir", "en": "Turn it down" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-religion-charity",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "{religion} topluluğu yardım kampanyası başlatıyor.",
+      "en": "The {religion} community is launching a charity drive."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kampanyayı yönet", "en": "Run the campaign" },
+        "success": [{ "target": "religion", "amount": 160 }],
+        "failure": [{ "target": "religion", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Bağış yap", "en": "Make a donation" },
+        "always": [
+          { "target": "religion", "amount": 40 },
+          { "target": "financial", "amount": -20 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "personal-team-trials",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "{team} kulübü amatör takım için seçme yapıyor.",
+      "en": "The {team} club is holding trials for its amateur squad."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Seçmelere katıl", "en": "Try out" },
+        "success": [
+          { "target": "team", "amount": 80 },
+          { "target": "physical", "amount": 80 }
+        ],
+        "failure": [
+          { "target": "team", "amount": -40 },
+          { "target": "physical", "amount": -40 }
+        ]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Tribünden izle", "en": "Watch from the stands" },
+        "always": [{ "target": "team", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-ideology-short-film",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "{ideology} topluluğu kısa film yarışması düzenliyor.",
+      "en": "The {ideology} community is running a short film contest."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Film çekip yarış", "en": "Shoot a film and compete" },
+        "success": [
+          { "target": "ideology", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "ideology", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Jüriye gönüllü ol", "en": "Volunteer for the jury" },
+        "always": [{ "target": "ideology", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-neighbour-flat",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Komşun evini cazip bir fiyata satıyor.",
+      "en": "Your neighbour is selling their flat at a tempting price."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Hemen satın al", "en": "Buy it straight away" },
+        "success": [{ "target": "financial", "amount": 200 }],
+        "failure": [{ "target": "financial", "amount": -100 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Emlakçıya yönlendir", "en": "Refer them to an estate agent" },
+        "always": [{ "target": "financial", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-midnight-gym",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Gece yarısı karnın acıktı ama spor salonu hâlâ açık.",
+      "en": "You're hungry at midnight but the gym is still open."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Antrenmana git", "en": "Go and work out" },
+        "success": [{ "target": "physical", "amount": 160 }],
+        "failure": [{ "target": "physical", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Hafif bir şey ye", "en": "Have a light snack" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-language-scholarship",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Bir dil okulu sana burs veriyor.",
+      "en": "A language school offers you a scholarship."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Yoğun programa katıl", "en": "Join the intensive course" },
+        "success": [{ "target": "mental", "amount": 160 }],
+        "failure": [{ "target": "mental", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Hafta sonu dersi al", "en": "Take weekend classes" },
+        "always": [{ "target": "mental", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-team-or-faith",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "{team} maçı ile {religion} etkinliği aynı güne denk geldi.",
+      "en": "The {team} match and the {religion} gathering fall on the same day."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "İkisine de yetiş", "en": "Make it to both" },
+        "success": [
+          { "target": "team", "amount": 80 },
+          { "target": "religion", "amount": 80 }
+        ],
+        "failure": [
+          { "target": "team", "amount": -40 },
+          { "target": "religion", "amount": -40 }
+        ]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Maça git", "en": "Go to the match" },
+        "always": [{ "target": "team", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-cycling-tour",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "Arkadaşların seni bisiklet turuna çağırıyor.",
+      "en": "Your friends invite you on a cycling tour."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "100 km'lik turu tamamla", "en": "Finish the 100 km route" },
+        "success": [
+          { "target": "physical", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "physical", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kısa parkuru seç", "en": "Take the short route" },
+        "always": [{ "target": "physical", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-resale-deal",
+    "stages": ["adulthood"],
+    "situation": {
+      "tr": "İkinci el sitesinde toplu eşya fırsatı gördün.",
+      "en": "You spot a bulk deal on a second-hand site."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Toplu alıp yeniden sat", "en": "Buy in bulk and resell" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Sadece ihtiyacını al", "en": "Buy only what you need" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
     "id": "personal-company-merger",
     "stages": ["adulthood"],
     "professions": ["WHITE_COLLAR"],
@@ -64,6 +1253,1012 @@
         "kind": "safe",
         "label": { "tr": "Sessiz kal", "en": "Keep quiet" },
         "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-weekend-overtime",
+    "stages": ["adulthood"],
+    "professions": ["WHITE_COLLAR"],
+    "situation": {
+      "tr": "Patron hafta sonu mesai istiyor.",
+      "en": "Your boss wants you to work the weekend."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kabul et", "en": "Agree to it" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }],
+        "always": [{ "target": "happiness", "amount": -10 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Aileyle vakit geçir", "en": "Spend time with family" },
+        "always": [{ "target": "happiness", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-key-client",
+    "stages": ["adulthood"],
+    "professions": ["WHITE_COLLAR"],
+    "situation": {
+      "tr": "Önemli bir müşteri toplantısı sana verildi.",
+      "en": "You've been handed an important client meeting."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kendi stratejini sun", "en": "Pitch your own strategy" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Hazır sunumu kullan", "en": "Use the standard deck" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-rival-offer",
+    "stages": ["adulthood"],
+    "professions": ["WHITE_COLLAR"],
+    "situation": {
+      "tr": "Rakip şirketten iş teklifi geldi.",
+      "en": "A rival company offers you a job."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Teklifi kabul et", "en": "Take the offer" },
+        "success": [{ "target": "financial", "amount": 200 }],
+        "failure": [{ "target": "financial", "amount": -100 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Mevcut işinde zam iste", "en": "Ask for a raise where you are" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-performance-review",
+    "stages": ["adulthood"],
+    "professions": ["WHITE_COLLAR"],
+    "situation": {
+      "tr": "Yıl sonu performans değerlendirmesi yaklaşıyor.",
+      "en": "Your year-end performance review is coming up."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Yüksek hedef koy", "en": "Set an ambitious target" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Gerçekçi hedef koy", "en": "Set a realistic target" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-gallery-show",
+    "stages": ["adulthood"],
+    "professions": ["ARTIST"],
+    "situation": {
+      "tr": "Bir galeri sergi açmanı teklif ediyor.",
+      "en": "A gallery offers you an exhibition."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Tüm eserlerini sergile", "en": "Show all your work" },
+        "success": [
+          { "target": "mental", "amount": 200 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -100 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Tek eserle katıl", "en": "Show a single piece" },
+        "always": [{ "target": "mental", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-lost-muse",
+    "stages": ["adulthood"],
+    "professions": ["ARTIST"],
+    "situation": { "tr": "İlham perin kaçtı.", "en": "Your muse has deserted you." },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Uzun bir yolculuğa çık", "en": "Go on a long journey" },
+        "success": [{ "target": "mental", "amount": 160 }],
+        "failure": [{ "target": "mental", "amount": -80 }],
+        "always": [{ "target": "financial", "amount": -40 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Evde denemeye devam et", "en": "Keep trying at home" },
+        "always": [{ "target": "mental", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-book-cover",
+    "stages": ["adulthood"],
+    "professions": ["ARTIST"],
+    "situation": {
+      "tr": "Bir yayınevi kitap kapağı tasarlamanı istiyor.",
+      "en": "A publisher asks you to design a book cover."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Cesur bir tasarım yap", "en": "Go for a bold design" },
+        "success": [{ "target": "mental", "amount": 160 }],
+        "failure": [{ "target": "mental", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Klasik bir tasarım yap", "en": "Play it safe with a classic design" },
+        "always": [{ "target": "mental", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-street-festival",
+    "stages": ["adulthood"],
+    "professions": ["ARTIST"],
+    "situation": {
+      "tr": "Sokak festivalinde sahne alma fırsatı çıktı.",
+      "en": "You get a chance to perform at a street festival."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kalabalığın önünde sahne al", "en": "Perform in front of the crowd" },
+        "success": [
+          { "target": "mental", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Arka planda çal", "en": "Play in the background" },
+        "always": [{ "target": "mental", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-collector-offer",
+    "stages": ["adulthood"],
+    "professions": ["ARTIST"],
+    "situation": {
+      "tr": "Ünlü bir koleksiyoncu eserini satın almak istiyor.",
+      "en": "A famous collector wants to buy your work."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Yüksek fiyat iste", "en": "Ask a high price" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "İlk teklifi kabul et", "en": "Accept the first offer" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-double-shift",
+    "stages": ["adulthood"],
+    "professions": ["WORKER"],
+    "situation": {
+      "tr": "Fabrikada fazla mesai fırsatı var.",
+      "en": "There's overtime available at the factory."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "İki vardiya çalış", "en": "Work a double shift" },
+        "success": [{ "target": "physical", "amount": 160 }],
+        "failure": [{ "target": "physical", "amount": -80 }],
+        "always": [{ "target": "financial", "amount": 40 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Normal vardiyada kal", "en": "Stick to your normal shift" },
+        "always": [{ "target": "physical", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-union-election",
+    "stages": ["adulthood"],
+    "professions": ["WORKER"],
+    "situation": {
+      "tr": "Sendika seçimlerinde aday olman isteniyor.",
+      "en": "You're asked to stand in the union election."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Aday ol", "en": "Stand for election" },
+        "success": [{ "target": "ideology", "amount": 160 }],
+        "failure": [{ "target": "ideology", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Oy vermekle yetin", "en": "Just cast your vote" },
+        "always": [{ "target": "ideology", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-heavy-lift",
+    "stages": ["adulthood"],
+    "professions": ["WORKER"],
+    "situation": {
+      "tr": "Şantiyede ağır bir yük kaldırılacak.",
+      "en": "A heavy load needs lifting on the building site."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Gönüllü ol", "en": "Volunteer for it" },
+        "success": [{ "target": "physical", "amount": 160 }],
+        "failure": [{ "target": "physical", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Ekiple birlikte kaldır", "en": "Lift it with the team" },
+        "always": [{ "target": "physical", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-new-machine",
+    "stages": ["adulthood"],
+    "professions": ["WORKER"],
+    "situation": {
+      "tr": "Usta sana yeni bir makine kullanmayı öğretmek istiyor.",
+      "en": "The foreman wants to teach you a new machine."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Hemen dene", "en": "Try it right away" },
+        "success": [{ "target": "mental", "amount": 160 }],
+        "failure": [{ "target": "mental", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "İzleyerek öğren", "en": "Learn by watching" },
+        "always": [{ "target": "mental", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-weekend-renovation",
+    "stages": ["adulthood"],
+    "professions": ["WORKER"],
+    "situation": {
+      "tr": "Hafta sonu için bir tadilat işi teklif edildi.",
+      "en": "You're offered a renovation job for the weekend."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "İşi tek başına üstlen", "en": "Take it on alone" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }],
+        "always": [{ "target": "physical", "amount": -20 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Arkadaşına yönlendir", "en": "Pass it to a friend" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-grandchild-bike",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Torunun bisiklet öğrenirken seni istiyor.",
+      "en": "Your grandchild wants you there while learning to ride a bike."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Bisiklete sen de bin", "en": "Ride a bike yourself" },
+        "success": [
+          { "target": "physical", "amount": 120 },
+          { "target": "happiness", "amount": 30 }
+        ],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kenardan destek ol", "en": "Cheer from the side" },
+        "always": [{ "target": "happiness", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-retirement-bonus",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Emeklilik ikramiyen hesabına yattı.",
+      "en": "Your retirement bonus has landed in your account."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Gayrimenkule yatır", "en": "Invest in property" },
+        "success": [{ "target": "financial", "amount": 200 }],
+        "failure": [{ "target": "financial", "amount": -100 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Bankada tut", "en": "Keep it in the bank" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-backgammon-cup",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Mahalle kahvesinde tavla turnuvası var.",
+      "en": "There's a backgammon tournament at the local café."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Şampiyonluğa oyna", "en": "Play for the title" },
+        "success": [
+          { "target": "mental", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Dostluk maçı yap", "en": "Play a friendly" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-religion-teaching",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Gençler senden {religion} geleneklerini öğrenmek istiyor.",
+      "en": "Young people want to learn the traditions of {religion} from you."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Ders ver", "en": "Teach a class" },
+        "success": [{ "target": "religion", "amount": 160 }],
+        "failure": [{ "target": "religion", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Bir hikâye anlat", "en": "Tell them a story" },
+        "always": [{ "target": "religion", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-team-legends",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "{team} eski efsanelerini anıyor, sen de davetlisin.",
+      "en": "{team} is honouring its old legends and you're invited."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Konuşma yap", "en": "Give a speech" },
+        "success": [
+          { "target": "team", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "team", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Tribünden alkışla", "en": "Applaud from the stands" },
+        "always": [{ "target": "team", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-memoir",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Anılarını kitap yapma fikri aklına geldi.",
+      "en": "You're thinking of turning your memories into a book."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Yaz ve yayımla", "en": "Write and publish it" },
+        "success": [
+          { "target": "mental", "amount": 160 },
+          { "target": "financial", "amount": 40 }
+        ],
+        "failure": [
+          { "target": "mental", "amount": -80 },
+          { "target": "financial", "amount": -20 }
+        ]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Defterde tut", "en": "Keep it in a notebook" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-morning-walks",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Doktor her sabah yürüyüş öneriyor.",
+      "en": "The doctor recommends a walk every morning."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "10 km'ye çıkar", "en": "Build up to 10 km" },
+        "success": [{ "target": "physical", "amount": 160 }],
+        "failure": [{ "target": "physical", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kısa bir tur at", "en": "Take a short stroll" },
+        "always": [{ "target": "physical", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-consulting-offer",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Eski iş yerinden danışmanlık teklifi geldi.",
+      "en": "Your old workplace offers you a consulting role."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kabul et", "en": "Accept" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Emekliliğin tadını çıkar", "en": "Enjoy your retirement" },
+        "always": [{ "target": "happiness", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-ideology-honour",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "{ideology} sinema derneği sana onur ödülü vermek istiyor.",
+      "en": "The {ideology} cinema society wants to give you a lifetime award."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kabul konuşması yap", "en": "Give an acceptance speech" },
+        "success": [
+          { "target": "ideology", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "ideology", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Ödülü postayla iste", "en": "Ask for it by post" },
+        "always": [{ "target": "ideology", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-giant-pumpkin",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Bahçende dev bir kabak yetişti, yakında fuar var.",
+      "en": "A giant pumpkin grew in your garden and there's a fair soon."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Fuara katıl", "en": "Enter it in the fair" },
+        "success": [
+          { "target": "financial", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "financial", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Komşulara dağıt", "en": "Share it with the neighbours" },
+        "always": [{ "target": "happiness", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-video-games",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Torunların sana bilgisayar oyunu öğretmek istiyor.",
+      "en": "Your grandchildren want to teach you a video game."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Onları yenmeye çalış", "en": "Try to beat them" },
+        "success": [
+          { "target": "mental", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "İzle", "en": "Watch them play" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-love-letter",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Yıllar sonra eski bir aşk mektubu buldun.",
+      "en": "Years later, you find an old love letter."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Sahibini ara", "en": "Track down its writer" },
+        "success": [{ "target": "happiness", "amount": 60 }],
+        "failure": [{ "target": "happiness", "amount": -30 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kutusuna geri koy", "en": "Put it back in its box" },
+        "always": [{ "target": "happiness", "amount": 10 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-religion-pilgrimage",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "{religion} hac kafilesi için son çağrı yapıldı.",
+      "en": "The last call has gone out for the {religion} pilgrimage."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kafileye katıl", "en": "Join the pilgrimage" },
+        "success": [{ "target": "religion", "amount": 200 }],
+        "failure": [{ "target": "religion", "amount": -100 }],
+        "always": [{ "target": "physical", "amount": -40 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Evden dua et", "en": "Pray from home" },
+        "always": [{ "target": "religion", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-newspaper-interview",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Yerel gazete seninle röportaj yapmak istiyor.",
+      "en": "The local paper wants to interview you."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Hayat dersleri ver", "en": "Share your life lessons" },
+        "success": [
+          { "target": "mental", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kısa tut", "en": "Keep it brief" },
+        "always": [{ "target": "happiness", "amount": 10 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-building-manager",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Komşular apartman yöneticiliğini sana teklif ediyor.",
+      "en": "The neighbours want you to manage the building."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Yöneticiliği üstlen", "en": "Take on the role" },
+        "success": [
+          { "target": "financial", "amount": 120 },
+          { "target": "ideology", "amount": 40 }
+        ],
+        "failure": [
+          { "target": "financial", "amount": -60 },
+          { "target": "ideology", "amount": -20 }
+        ]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Teşekkür edip reddet", "en": "Thank them and decline" },
+        "always": [{ "target": "happiness", "amount": 10 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-school-talk",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Torununun okulu eski meslekler hakkında sunum yapmanı istiyor.",
+      "en": "Your grandchild's school asks you to talk about old jobs."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Sahneye çık", "en": "Take the stage" },
+        "success": [
+          { "target": "mental", "amount": 120 },
+          { "target": "happiness", "amount": 30 }
+        ],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Fotoğraf gönder", "en": "Send some photos" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-retiree-coop",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Emekli arkadaşların bir kooperatif kurmak istiyor.",
+      "en": "Your retired friends want to set up a co-operative."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Ortak ol", "en": "Become a partner" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Danışman ol", "en": "Be an adviser" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-morning-yoga",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Mahallede sabah yogası kursu açıldı.",
+      "en": "A morning yoga class has opened nearby."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Her sabah katıl", "en": "Go every morning" },
+        "success": [{ "target": "physical", "amount": 160 }],
+        "failure": [{ "target": "physical", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Evde esneme yap", "en": "Stretch at home" },
+        "always": [{ "target": "physical", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-religion-temple-repair",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "{religion} tapınağı onarım için bağış topluyor.",
+      "en": "The {religion} temple is raising money for repairs."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Onarımı sen organize et", "en": "Organise the repairs" },
+        "success": [{ "target": "religion", "amount": 160 }],
+        "failure": [{ "target": "religion", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Bağış yap", "en": "Make a donation" },
+        "always": [
+          { "target": "religion", "amount": 40 },
+          { "target": "financial", "amount": -20 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "personal-team-veterans-stand",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "{team} kulübü yaşlı taraftarlar için özel tribün açıyor.",
+      "en": "The {team} club opens a special stand for older fans."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Tezahüratı sen başlat", "en": "Lead the chants" },
+        "success": [
+          { "target": "team", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "team", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Sessizce izle", "en": "Watch quietly" },
+        "always": [{ "target": "team", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-ideology-classic-night",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "{ideology} topluluğu klasik film gecesi düzenliyor.",
+      "en": "The {ideology} community is hosting a classic film night."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Filmi sen tanıt", "en": "Introduce the film" },
+        "success": [{ "target": "ideology", "amount": 160 }],
+        "failure": [{ "target": "ideology", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Seyirci ol", "en": "Be in the audience" },
+        "always": [
+          { "target": "ideology", "amount": 40 },
+          { "target": "happiness", "amount": 10 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "personal-old-shares",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Yıllar önce aldığın hisselerin değeri birden arttı.",
+      "en": "Shares you bought years ago have suddenly shot up."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Satmadan bekle", "en": "Hold on to them" },
+        "success": [{ "target": "financial", "amount": 200 }],
+        "failure": [{ "target": "financial", "amount": -100 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Hemen sat", "en": "Sell right away" },
+        "always": [{ "target": "financial", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-chess-challenge",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Mahallenin satranç ustasısın, biri sana meydan okuyor.",
+      "en": "You're the local chess master and someone challenges you."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Meydan okumayı kabul et", "en": "Accept the challenge" },
+        "success": [
+          { "target": "mental", "amount": 160 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Ders vermeyi teklif et", "en": "Offer to teach them" },
+        "always": [{ "target": "mental", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-cholesterol",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Doktor kolesterolünün yüksek olduğunu söyledi.",
+      "en": "The doctor says your cholesterol is high."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Sıkı diyete başla", "en": "Start a strict diet" },
+        "success": [{ "target": "physical", "amount": 160 }],
+        "failure": [{ "target": "physical", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Biraz daha dikkat et", "en": "Be a little more careful" },
+        "always": [{ "target": "physical", "amount": 40 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-grandchild-allowance",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Torunun senden harçlık istiyor.",
+      "en": "Your grandchild asks you for pocket money."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Ona yatırımı öğret", "en": "Teach them to invest" },
+        "success": [
+          { "target": "financial", "amount": 120 },
+          { "target": "happiness", "amount": 30 }
+        ],
+        "failure": [{ "target": "financial", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Harçlığı ver", "en": "Give them the money" },
+        "always": [
+          { "target": "happiness", "amount": 20 },
+          { "target": "financial", "amount": -20 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "personal-class-reunion",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Eski okul arkadaşların buluşma düzenliyor.",
+      "en": "Your old classmates are organising a reunion."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Bir konuşma yap", "en": "Give a speech" },
+        "success": [
+          { "target": "mental", "amount": 120 },
+          { "target": "happiness", "amount": 30 }
+        ],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Sadece katıl", "en": "Just attend" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-balcony-birds",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Balkonunda kuşlar yuva yaptı.",
+      "en": "Birds have nested on your balcony."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Kuş evi inşa et", "en": "Build a birdhouse" },
+        "success": [
+          { "target": "physical", "amount": 120 },
+          { "target": "happiness", "amount": 30 }
+        ],
+        "failure": [{ "target": "physical", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Yem bırak", "en": "Leave out some seed" },
+        "always": [{ "target": "happiness", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-seniors-quiz",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Bir televizyon yarışmasının emekliler bölümüne davet edildin.",
+      "en": "You're invited onto the seniors' round of a TV quiz."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Yarışmaya katıl", "en": "Compete" },
+        "success": [{ "target": "mental", "amount": 160 }],
+        "failure": [{ "target": "mental", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Evden izle", "en": "Watch from home" },
+        "always": [{ "target": "mental", "amount": 20 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-pension-raise",
+    "stages": ["oldAge"],
+    "situation": { "tr": "Emekli maaşına zam geldi.", "en": "Your pension has gone up." },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Borsada değerlendir", "en": "Put it in the stock market" },
+        "success": [{ "target": "financial", "amount": 160 }],
+        "failure": [{ "target": "financial", "amount": -80 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Tatile çık", "en": "Go on holiday" },
+        "always": [{ "target": "happiness", "amount": 30 }]
+      }
+    ]
+  },
+  {
+    "id": "personal-homework-help",
+    "stages": ["oldAge"],
+    "situation": {
+      "tr": "Komşunun çocuğu ödevinde yardım istiyor.",
+      "en": "The neighbour's child asks for help with homework."
+    },
+    "options": [
+      {
+        "kind": "risky",
+        "label": { "tr": "Bütün akşam birlikte çalış", "en": "Work with them all evening" },
+        "success": [
+          { "target": "mental", "amount": 120 },
+          { "target": "happiness", "amount": 20 }
+        ],
+        "failure": [{ "target": "mental", "amount": -60 }]
+      },
+      {
+        "kind": "safe",
+        "label": { "tr": "Kısa bir ipucu ver", "en": "Give a quick hint" },
+        "always": [{ "target": "mental", "amount": 30 }]
       }
     ]
   }

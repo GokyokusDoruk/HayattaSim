@@ -6,6 +6,279 @@
     "effects": [{ "scope": "physical", "stat": "chance", "pct": 5 }]
   },
   {
+    "id": "daily-downpour",
+    "size": "small",
+    "name": { "tr": "Sağanak Yağmur", "en": "Downpour" },
+    "effects": [{ "scope": "physical", "stat": "duration", "pct": 10 }]
+  },
+  {
+    "id": "daily-library-week",
+    "size": "small",
+    "name": { "tr": "Kütüphane Haftası", "en": "Library Week" },
+    "effects": [{ "scope": "mental", "stat": "chance", "pct": 5 }]
+  },
+  {
+    "id": "daily-power-cut",
+    "size": "small",
+    "name": { "tr": "Elektrik Kesintisi", "en": "Power Cut" },
+    "effects": [{ "scope": "mental", "stat": "duration", "pct": 10 }]
+  },
+  {
+    "id": "daily-payday",
+    "size": "small",
+    "name": { "tr": "Maaş Günü", "en": "Payday" },
+    "effects": [{ "scope": "financial", "stat": "gain", "pct": 10 }]
+  },
+  {
+    "id": "daily-currency-swing",
+    "size": "small",
+    "name": { "tr": "Kur Dalgalanması", "en": "Currency Swing" },
+    "effects": [{ "scope": "financial", "stat": "loss", "pct": 10 }]
+  },
+  {
+    "id": "daily-holy-night",
+    "size": "small",
+    "name": { "tr": "Kandil Gecesi", "en": "Holy Night" },
+    "effects": [{ "scope": "religion", "stat": "chance", "pct": 5 }]
+  },
+  {
+    "id": "daily-transfer-rumour",
+    "size": "small",
+    "name": { "tr": "Transfer Dedikodusu", "en": "Transfer Rumour" },
+    "effects": [{ "scope": "team", "stat": "chance", "pct": 5 }]
+  },
+  {
+    "id": "daily-film-screening",
+    "size": "small",
+    "name": { "tr": "Film Gösterimi", "en": "Film Screening" },
+    "effects": [{ "scope": "ideology", "stat": "chance", "pct": 5 }]
+  },
+  {
+    "id": "daily-pollen-season",
+    "size": "small",
+    "name": { "tr": "Polen Mevsimi", "en": "Pollen Season" },
+    "effects": [{ "scope": "physical", "stat": "chance", "pct": -5 }]
+  },
+  {
+    "id": "daily-exam-week",
+    "size": "small",
+    "name": { "tr": "Sınav Haftası", "en": "Exam Week" },
+    "effects": [{ "scope": "mental", "stat": "loss", "pct": 10 }]
+  },
+  {
+    "id": "daily-discount-coupon",
+    "size": "small",
+    "name": { "tr": "İndirim Kuponu", "en": "Discount Coupon" },
+    "effects": [{ "scope": "financial", "stat": "chance", "pct": 5 }]
+  },
+  {
+    "id": "daily-spring-cleaning",
+    "size": "small",
+    "name": { "tr": "Bahar Temizliği", "en": "Spring Cleaning" },
+    "effects": [{ "scope": "physical", "stat": "gain", "pct": 10 }]
+  },
+  {
+    "id": "daily-puzzle-day",
+    "size": "small",
+    "name": { "tr": "Bulmaca Günü", "en": "Puzzle Day" },
+    "effects": [{ "scope": "mental", "stat": "gain", "pct": 10 }]
+  },
+  {
+    "id": "daily-market-day",
+    "size": "small",
+    "name": { "tr": "Pazar Yeri", "en": "Market Day" },
+    "effects": [{ "scope": "financial", "stat": "duration", "pct": -10 }]
+  },
+  {
+    "id": "daily-temple-maintenance",
+    "size": "small",
+    "name": { "tr": "Tapınak Bakımı", "en": "Temple Maintenance" },
+    "effects": [{ "scope": "religion", "stat": "duration", "pct": 10 }]
+  },
+  {
+    "id": "daily-referee-scandal",
+    "size": "small",
+    "name": { "tr": "Hakem Skandalı", "en": "Referee Scandal" },
+    "effects": [{ "scope": "team", "stat": "loss", "pct": 10 }]
+  },
+  {
+    "id": "daily-critics-storm",
+    "size": "small",
+    "name": { "tr": "Eleştirmen Fırtınası", "en": "Critics' Storm" },
+    "effects": [{ "scope": "ideology", "stat": "loss", "pct": 10 }]
+  },
+  {
+    "id": "daily-bike-day",
+    "size": "small",
+    "name": { "tr": "Bisiklet Günü", "en": "Bike Day" },
+    "effects": [{ "scope": "physical", "stat": "duration", "pct": -10 }]
+  },
+  {
+    "id": "daily-podcast-boom",
+    "size": "small",
+    "name": { "tr": "Podcast Patlaması", "en": "Podcast Boom" },
+    "effects": [{ "scope": "mental", "stat": "duration", "pct": -10 }]
+  },
+  {
+    "id": "daily-tax-return",
+    "size": "small",
+    "name": { "tr": "Vergi Beyannamesi", "en": "Tax Return" },
+    "effects": [{ "scope": "financial", "stat": "duration", "pct": 10 }]
+  },
+  {
+    "id": "daily-charity-bazaar",
+    "size": "small",
+    "name": { "tr": "Hayır Çarşısı", "en": "Charity Bazaar" },
+    "effects": [{ "scope": "religion", "stat": "gain", "pct": 10 }]
+  },
+  {
+    "id": "daily-open-training",
+    "size": "small",
+    "name": { "tr": "Antrenman Açık", "en": "Open Training" },
+    "effects": [{ "scope": "team", "stat": "gain", "pct": 10 }]
+  },
+  {
+    "id": "daily-festival-poster",
+    "size": "small",
+    "name": { "tr": "Festival Afişi", "en": "Festival Poster" },
+    "effects": [{ "scope": "ideology", "stat": "gain", "pct": 10 }]
+  },
+  {
+    "id": "daily-foggy-morning",
+    "size": "small",
+    "name": { "tr": "Sisli Sabah", "en": "Foggy Morning" },
+    "effects": [{ "scope": "physical", "stat": "loss", "pct": 10 }]
+  },
+  {
+    "id": "daily-sleepless-night",
+    "size": "small",
+    "name": { "tr": "Uykusuz Gece", "en": "Sleepless Night" },
+    "effects": [{ "scope": "mental", "stat": "chance", "pct": -5 }]
+  },
+  {
+    "id": "daily-broken-atm",
+    "size": "small",
+    "name": { "tr": "Bozuk ATM", "en": "Broken ATM" },
+    "effects": [{ "scope": "financial", "stat": "chance", "pct": -5 }]
+  },
+  {
+    "id": "daily-silent-service",
+    "size": "small",
+    "name": { "tr": "Sessiz Ayin", "en": "Silent Service" },
+    "effects": [{ "scope": "religion", "stat": "loss", "pct": -10 }]
+  },
+  {
+    "id": "daily-away-fan-ban",
+    "size": "small",
+    "name": { "tr": "Deplasman Yasağı", "en": "Away Fan Ban" },
+    "effects": [{ "scope": "team", "stat": "duration", "pct": 10 }]
+  },
+  {
+    "id": "daily-censorship-debate",
+    "size": "small",
+    "name": { "tr": "Sansür Tartışması", "en": "Censorship Debate" },
+    "effects": [{ "scope": "ideology", "stat": "duration", "pct": 10 }]
+  },
+  {
+    "id": "daily-sportswear-sale",
+    "size": "small",
+    "name": { "tr": "Spor Kıyafeti İndirimi", "en": "Sportswear Sale" },
+    "effects": [{ "scope": "physical", "stat": "loss", "pct": -10 }]
+  },
+  {
+    "id": "daily-exam-results",
+    "size": "small",
+    "name": { "tr": "Sınav Sonuçları", "en": "Exam Results" },
+    "effects": [{ "scope": "mental", "stat": "loss", "pct": -10 }]
+  },
+  {
+    "id": "daily-rate-cut",
+    "size": "small",
+    "name": { "tr": "Faiz İndirimi", "en": "Interest Rate Cut" },
+    "effects": [{ "scope": "financial", "stat": "loss", "pct": -10 }]
+  },
+  {
+    "id": "daily-pilgrims-return",
+    "size": "small",
+    "name": { "tr": "Hacı Kafilesi Dönüşü", "en": "Pilgrims Return" },
+    "effects": [{ "scope": "religion", "stat": "duration", "pct": -10 }]
+  },
+  {
+    "id": "daily-fan-march",
+    "size": "small",
+    "name": { "tr": "Taraftar Yürüyüşü", "en": "Fan March" },
+    "effects": [{ "scope": "team", "stat": "duration", "pct": -10 }]
+  },
+  {
+    "id": "daily-trailer-released",
+    "size": "small",
+    "name": { "tr": "Fragman Yayınlandı", "en": "Trailer Released" },
+    "effects": [{ "scope": "ideology", "stat": "duration", "pct": -10 }]
+  },
+  {
+    "id": "daily-neighbour-quarrel",
+    "size": "small",
+    "name": { "tr": "Komşu Kavgası", "en": "Neighbours' Quarrel" },
+    "effects": [{ "scope": "happinessTasks", "stat": "happiness", "pct": -10 }]
+  },
+  {
+    "id": "daily-good-news",
+    "size": "small",
+    "name": { "tr": "Güzel Haber", "en": "Good News" },
+    "effects": [{ "scope": "happinessTasks", "stat": "happiness", "pct": 10 }]
+  },
+  {
+    "id": "daily-windy-day",
+    "size": "small",
+    "name": { "tr": "Rüzgârlı Gün", "en": "Windy Day" },
+    "effects": [{ "scope": "physical", "stat": "gain", "pct": -10 }]
+  },
+  {
+    "id": "daily-quiz-show",
+    "size": "small",
+    "name": { "tr": "Bilgi Yarışması", "en": "Quiz Show" },
+    "effects": [
+      { "scope": "mental", "stat": "chance", "pct": 5 },
+      { "scope": "mental", "stat": "duration", "pct": 10 }
+    ]
+  },
+  {
+    "id": "daily-tradesmen-day",
+    "size": "small",
+    "name": { "tr": "Esnaf Bayramı", "en": "Tradesmen's Day" },
+    "effects": [
+      { "scope": "financial", "stat": "gain", "pct": 10 },
+      { "scope": "financial", "stat": "duration", "pct": 10 }
+    ]
+  },
+  {
+    "id": "daily-mystic-dream",
+    "size": "small",
+    "name": { "tr": "Mistik Rüya", "en": "Mystic Dream" },
+    "effects": [
+      { "scope": "religion", "stat": "chance", "pct": 5 },
+      { "scope": "physical", "stat": "chance", "pct": -5 }
+    ]
+  },
+  {
+    "id": "daily-cup-draw",
+    "size": "small",
+    "name": { "tr": "Kupa Kurası", "en": "Cup Draw" },
+    "effects": [
+      { "scope": "team", "stat": "chance", "pct": 5 },
+      { "scope": "mental", "stat": "chance", "pct": -5 }
+    ]
+  },
+  {
+    "id": "daily-midnight-showing",
+    "size": "small",
+    "name": { "tr": "Gece Yarısı Seansı", "en": "Midnight Showing" },
+    "effects": [
+      { "scope": "ideology", "stat": "chance", "pct": 5 },
+      { "scope": "physical", "stat": "duration", "pct": 10 }
+    ]
+  },
+  {
     "id": "daily-quiet-day",
     "size": "small",
     "name": { "tr": "Sakin Gün", "en": "Quiet Day" },
@@ -19,10 +292,363 @@
     "effects": [{ "scope": "financial", "stat": "loss", "pct": 25 }]
   },
   {
+    "id": "daily-stock-rally",
+    "size": "medium",
+    "name": { "tr": "Borsa Rallisi", "en": "Stock Market Rally" },
+    "effects": [{ "scope": "financial", "stat": "gain", "pct": 25 }]
+  },
+  {
+    "id": "daily-olympic-fever",
+    "size": "medium",
+    "name": { "tr": "Olimpiyat Ateşi", "en": "Olympic Fever" },
+    "effects": [{ "scope": "physical", "stat": "chance", "pct": 10 }]
+  },
+  {
+    "id": "daily-flu-outbreak",
+    "size": "medium",
+    "name": { "tr": "Grip Salgını", "en": "Flu Outbreak" },
+    "effects": [{ "scope": "physical", "stat": "chance", "pct": -10 }]
+  },
+  {
+    "id": "daily-science-prize",
+    "size": "medium",
+    "name": { "tr": "Bilim Ödülü", "en": "Science Prize" },
+    "effects": [{ "scope": "mental", "stat": "gain", "pct": 25 }]
+  },
+  {
+    "id": "daily-internet-down",
+    "size": "medium",
+    "name": { "tr": "İnternet Çöktü", "en": "Internet Down" },
+    "effects": [{ "scope": "mental", "stat": "duration", "pct": 15 }]
+  },
+  {
+    "id": "daily-holy-festival",
+    "size": "medium",
+    "name": { "tr": "Kutsal Bayram", "en": "Holy Festival" },
+    "effects": [{ "scope": "religion", "stat": "gain", "pct": 25 }]
+  },
+  {
+    "id": "daily-title-decider",
+    "size": "medium",
+    "name": { "tr": "Şampiyonluk Maçı", "en": "Title Decider" },
+    "effects": [{ "scope": "team", "stat": "gain", "pct": 25 }]
+  },
+  {
+    "id": "daily-film-festival",
+    "size": "medium",
+    "name": { "tr": "Film Festivali", "en": "Film Festival" },
+    "effects": [{ "scope": "ideology", "stat": "gain", "pct": 25 }]
+  },
+  {
+    "id": "daily-heatwave",
+    "size": "medium",
+    "name": { "tr": "Sıcak Hava Dalgası", "en": "Heatwave" },
+    "effects": [
+      { "scope": "physical", "stat": "duration", "pct": 15 },
+      { "scope": "physical", "stat": "loss", "pct": 10 }
+    ]
+  },
+  {
+    "id": "daily-book-fair",
+    "size": "medium",
+    "name": { "tr": "Kitap Fuarı", "en": "Book Fair" },
+    "effects": [{ "scope": "mental", "stat": "chance", "pct": 10 }]
+  },
+  {
+    "id": "daily-gold-rise",
+    "size": "medium",
+    "name": { "tr": "Altın Yükselişi", "en": "Gold Price Surge" },
+    "effects": [{ "scope": "financial", "stat": "chance", "pct": 10 }]
+  },
+  {
+    "id": "daily-temple-fire",
+    "size": "medium",
+    "name": { "tr": "Tapınak Yangını", "en": "Temple Fire" },
+    "effects": [{ "scope": "religion", "stat": "loss", "pct": 25 }]
+  },
+  {
+    "id": "daily-relegation-zone",
+    "size": "medium",
+    "name": { "tr": "Küme Düşme Hattı", "en": "Relegation Zone" },
+    "effects": [{ "scope": "team", "stat": "loss", "pct": 25 }]
+  },
+  {
+    "id": "daily-box-office-flop",
+    "size": "medium",
+    "name": { "tr": "Gişe Fiyaskosu", "en": "Box Office Flop" },
+    "effects": [{ "scope": "ideology", "stat": "loss", "pct": 25 }]
+  },
+  {
+    "id": "daily-national-sports-day",
+    "size": "medium",
+    "name": { "tr": "Ulusal Spor Günü", "en": "National Sports Day" },
+    "effects": [{ "scope": "physical", "stat": "gain", "pct": 25 }]
+  },
+  {
+    "id": "daily-hackathon",
+    "size": "medium",
+    "name": { "tr": "Hackathon", "en": "Hackathon" },
+    "effects": [{ "scope": "mental", "stat": "duration", "pct": -15 }]
+  },
+  {
+    "id": "daily-holiday-bonus",
+    "size": "medium",
+    "name": { "tr": "Bayram İkramiyesi", "en": "Holiday Bonus" },
+    "effects": [{ "scope": "financial", "stat": "duration", "pct": -15 }]
+  },
+  {
+    "id": "daily-mass-prayer",
+    "size": "medium",
+    "name": { "tr": "Toplu Dua", "en": "Mass Prayer" },
+    "effects": [{ "scope": "religion", "stat": "chance", "pct": 10 }]
+  },
+  {
+    "id": "daily-derby-week",
+    "size": "medium",
+    "name": { "tr": "Derbi Haftası", "en": "Derby Week" },
+    "effects": [{ "scope": "team", "stat": "chance", "pct": 10 }]
+  },
+  {
+    "id": "daily-awards-ceremony",
+    "size": "medium",
+    "name": { "tr": "Ödül Töreni", "en": "Awards Ceremony" },
+    "effects": [{ "scope": "ideology", "stat": "chance", "pct": 10 }]
+  },
+  {
+    "id": "daily-earthquake-drill",
+    "size": "medium",
+    "name": { "tr": "Deprem Tatbikatı", "en": "Earthquake Drill" },
+    "effects": [{ "scope": "all", "stat": "duration", "pct": 10 }]
+  },
+  {
+    "id": "daily-national-holiday",
+    "size": "medium",
+    "name": { "tr": "Ulusal Tatil", "en": "National Holiday" },
+    "effects": [{ "scope": "all", "stat": "duration", "pct": -10 }]
+  },
+  {
+    "id": "daily-inflation-report",
+    "size": "medium",
+    "name": { "tr": "Enflasyon Raporu", "en": "Inflation Report" },
+    "effects": [{ "scope": "financial", "stat": "chance", "pct": -10 }]
+  },
+  {
+    "id": "daily-nightlife",
+    "size": "medium",
+    "name": { "tr": "Gece Hayatı", "en": "Nightlife" },
+    "effects": [
+      { "scope": "ideology", "stat": "gain", "pct": 25 },
+      { "scope": "mental", "stat": "chance", "pct": -5 }
+    ]
+  },
+  {
+    "id": "daily-marathon-morning",
+    "size": "medium",
+    "name": { "tr": "Maraton Sabahı", "en": "Marathon Morning" },
+    "effects": [
+      { "scope": "physical", "stat": "chance", "pct": 10 },
+      { "scope": "physical", "stat": "duration", "pct": 15 }
+    ]
+  },
+  {
+    "id": "daily-ai-revolution",
+    "size": "medium",
+    "name": { "tr": "Yapay Zekâ Devrimi", "en": "AI Revolution" },
+    "effects": [
+      { "scope": "mental", "stat": "gain", "pct": 25 },
+      { "scope": "financial", "stat": "loss", "pct": 10 }
+    ]
+  },
+  {
+    "id": "daily-harvest-festival",
+    "size": "medium",
+    "name": { "tr": "Hasat Bayramı", "en": "Harvest Festival" },
+    "effects": [
+      { "scope": "financial", "stat": "gain", "pct": 10 },
+      { "scope": "physical", "stat": "gain", "pct": 10 }
+    ]
+  },
+  {
+    "id": "daily-doctrinal-dispute",
+    "size": "medium",
+    "name": { "tr": "Mezhep Tartışması", "en": "Doctrinal Dispute" },
+    "effects": [
+      { "scope": "religion", "stat": "chance", "pct": -10 },
+      { "scope": "ideology", "stat": "chance", "pct": 5 }
+    ]
+  },
+  {
+    "id": "daily-fan-riots",
+    "size": "medium",
+    "name": { "tr": "Taraftar Olayları", "en": "Fan Riots" },
+    "effects": [{ "scope": "team", "stat": "chance", "pct": -10 }]
+  },
+  {
+    "id": "daily-censorship-law",
+    "size": "medium",
+    "name": { "tr": "Sansür Yasası", "en": "Censorship Law" },
+    "effects": [{ "scope": "ideology", "stat": "chance", "pct": -10 }]
+  },
+  {
+    "id": "daily-school-holiday",
+    "size": "medium",
+    "name": { "tr": "Okul Tatili", "en": "School Holiday" },
+    "effects": [{ "scope": "mental", "stat": "loss", "pct": -25 }]
+  },
+  {
+    "id": "daily-sports-insurance",
+    "size": "medium",
+    "name": { "tr": "Spor Sigortası", "en": "Sports Insurance" },
+    "effects": [{ "scope": "physical", "stat": "loss", "pct": -25 }]
+  },
+  {
+    "id": "daily-state-incentive",
+    "size": "medium",
+    "name": { "tr": "Devlet Teşviki", "en": "State Incentive" },
+    "effects": [{ "scope": "financial", "stat": "loss", "pct": -25 }]
+  },
+  {
+    "id": "daily-pilgrimage-departure",
+    "size": "medium",
+    "name": { "tr": "Hacca Gidiş", "en": "Pilgrimage Departure" },
+    "effects": [{ "scope": "religion", "stat": "duration", "pct": -15 }]
+  },
+  {
+    "id": "daily-cup-final",
+    "size": "medium",
+    "name": { "tr": "Kupa Finali", "en": "Cup Final" },
+    "effects": [{ "scope": "team", "stat": "duration", "pct": -15 }]
+  },
+  {
+    "id": "daily-star-visit",
+    "size": "medium",
+    "name": { "tr": "Yıldız Oyuncu Ziyareti", "en": "Star Actor Visit" },
+    "effects": [{ "scope": "ideology", "stat": "duration", "pct": -15 }]
+  },
+  {
+    "id": "daily-happiness-day",
+    "size": "medium",
+    "name": { "tr": "Mutluluk Günü", "en": "Happiness Day" },
+    "effects": [{ "scope": "happinessTasks", "stat": "happiness", "pct": 25 }]
+  },
+  {
+    "id": "daily-dark-clouds",
+    "size": "medium",
+    "name": { "tr": "Kara Bulutlar", "en": "Dark Clouds" },
+    "effects": [{ "scope": "happinessTasks", "stat": "happiness", "pct": -25 }]
+  },
+  {
+    "id": "daily-friendship-day",
+    "size": "medium",
+    "name": { "tr": "Arkadaşlık Günü", "en": "Friendship Day" },
+    "effects": [{ "scope": "group", "stat": "chance", "pct": 10 }]
+  },
+  {
+    "id": "daily-gossip-storm",
+    "size": "medium",
+    "name": { "tr": "Dedikodu Fırtınası", "en": "Gossip Storm" },
+    "effects": [{ "scope": "group", "stat": "chance", "pct": -10 }]
+  },
+  {
+    "id": "daily-identity-week",
+    "size": "medium",
+    "name": { "tr": "Kimlik Haftası", "en": "Identity Week" },
+    "effects": [
+      { "scope": "religion", "stat": "gain", "pct": 10 },
+      { "scope": "team", "stat": "gain", "pct": 10 },
+      { "scope": "ideology", "stat": "gain", "pct": 10 }
+    ]
+  },
+  {
+    "id": "daily-brainstorm",
+    "size": "medium",
+    "name": { "tr": "Beyin Fırtınası", "en": "Brainstorm" },
+    "effects": [
+      { "scope": "mental", "stat": "chance", "pct": 5 },
+      { "scope": "financial", "stat": "chance", "pct": 5 }
+    ]
+  },
+  {
+    "id": "daily-fitness-craze",
+    "size": "medium",
+    "name": { "tr": "Fitness Çılgınlığı", "en": "Fitness Craze" },
+    "effects": [
+      { "scope": "physical", "stat": "chance", "pct": 5 },
+      { "scope": "team", "stat": "chance", "pct": 5 }
+    ]
+  },
+  {
+    "id": "daily-spiritual-awakening",
+    "size": "medium",
+    "name": { "tr": "Ruhani Uyanış", "en": "Spiritual Awakening" },
+    "effects": [
+      { "scope": "religion", "stat": "chance", "pct": 5 },
+      { "scope": "ideology", "stat": "chance", "pct": 5 }
+    ]
+  },
+  {
+    "id": "daily-golden-age",
+    "size": "large",
+    "name": { "tr": "Altın Çağ", "en": "Golden Age" },
+    "effects": [{ "scope": "all", "stat": "gain", "pct": 25 }]
+  },
+  {
+    "id": "daily-great-depression",
+    "size": "large",
+    "name": { "tr": "Büyük Buhran", "en": "Great Depression" },
+    "effects": [{ "scope": "all", "stat": "loss", "pct": 25 }]
+  },
+  {
+    "id": "daily-time-warp",
+    "size": "large",
+    "name": { "tr": "Zaman Bükülmesi", "en": "Time Warp" },
+    "effects": [{ "scope": "all", "stat": "duration", "pct": -20 }]
+  },
+  {
+    "id": "daily-doomsday-rehearsal",
+    "size": "large",
+    "name": { "tr": "Kıyamet Provası", "en": "Doomsday Rehearsal" },
+    "effects": [{ "scope": "all", "stat": "chance", "pct": -10 }]
+  },
+  {
+    "id": "daily-lucky-star",
+    "size": "large",
+    "name": { "tr": "Şans Yıldızı", "en": "Lucky Star" },
+    "effects": [{ "scope": "all", "stat": "chance", "pct": 10 }]
+  },
+  {
     "id": "daily-big-derby",
     "size": "large",
     "name": { "tr": "Büyük Derbi Günü", "en": "Big Derby Day" },
     "effects": [{ "scope": "team", "stat": "gain", "pct": 50 }],
     "specials": [{ "type": "dominantGroupHappiness", "category": "team", "amount": 50 }]
+  },
+  {
+    "id": "daily-holy-eclipse",
+    "size": "large",
+    "name": { "tr": "Kutsal Tutulma", "en": "Holy Eclipse" },
+    "effects": [{ "scope": "religion", "stat": "gain", "pct": 50 }],
+    "specials": [{ "type": "dominantGroupHappiness", "category": "religion", "amount": 50 }]
+  },
+  {
+    "id": "daily-world-premiere",
+    "size": "large",
+    "name": { "tr": "Dünya Prömiyeri", "en": "World Premiere" },
+    "effects": [{ "scope": "ideology", "stat": "gain", "pct": 50 }],
+    "specials": [{ "type": "dominantGroupHappiness", "category": "ideology", "amount": 50 }]
+  },
+  {
+    "id": "daily-generous-donor",
+    "size": "large",
+    "name": { "tr": "Cömert Bağışçı", "en": "Generous Donor" },
+    "effects": [],
+    "specials": [{ "type": "successCoins", "amount": 5 }]
+  },
+  {
+    "id": "daily-festival-month",
+    "size": "large",
+    "name": { "tr": "Festival Ayı Açılışı", "en": "Festival Month Opening" },
+    "effects": [],
+    "specials": [{ "type": "riskyOptionChance", "pct": 25 }]
   }
 ]
