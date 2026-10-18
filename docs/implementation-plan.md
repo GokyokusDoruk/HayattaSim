@@ -26,8 +26,8 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
 | 2.1 | Prisma şeması v1 (Account, Season, Character) + ilk migration | `pnpm db:migrate` | ✅ |
-| 2.2 | Kayıt / giriş / çıkış (API + ekranlar), dil tercihinin hesaba yazılması | Uçtan uca kayıt-giriş akışı | ⏳ |
-| 2.3 | Sezon servisi: aktif sezonu bul/oluştur, İstanbul ay sınırları | Birim testleri (ay sınırı, saat dilimi) | ⬜ |
+| 2.2 | Kayıt / giriş / çıkış (API + ekranlar), dil tercihinin hesaba yazılması | Uçtan uca kayıt-giriş akışı | ✅ |
+| 2.3 | Sezon servisi: aktif sezonu bul/oluştur, İstanbul ay sınırları | Birim testleri (ay sınırı, saat dilimi) | ⏳ |
 | 2.4 | Karakter oluşturma: ad benzersizliği (NFKC + Türkçe küçük harf), 50+50 puan dağıtımı | Testler: "Işık"/"ışık" çakışması, puan toplamı | ⬜ |
 | 2.5 | `game-engine` + `game-config.ts`: ×10 ölçek, yaş (günde +3), dönemler, bonus birleşimi (dönem+meslek toplanır, beceriyle çarpılır, kayıp azaltmaları çarpılır), %100 şans sınırı + üst bilgi şeridi | Kural testleri (game-rules örnekleri birebir); şerit ekranda | ⬜ |
 
@@ -104,3 +104,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 2.1 PR olarak açıldı (Prisma 7: `accounts`, `seasons`, `characters` tabloları, ilk migration, `pnpm db:migrate`; `/health` artık Prisma ile), onay bekleniyor.
 - 2026-10-18 — Görev 2.1 (PR #6) main'e birleştirildi.
 - 2026-10-18 — Görev 2.2 PR olarak açıldı (e-posta + şifre ile kayıt/giriş/çıkış, argon2id, 15 dk erişim JWT'si + 30 gün yenileme belirteci, giriş/kayıt ekranları, dil tercihi hesaba yazılıyor), onay bekleniyor.
+- 2026-10-18 — Görev 2.2 (PR #7) main'e birleştirildi.
+- 2026-10-18 — Görev 2.3 PR olarak açıldı (sezon sınırları `packages/shared/src/season.ts`, `SeasonsService.current()` ayın ilk isteğinde sezonu açar ve süresi dolanı kapatır, `GET /seasons/current`), onay bekleniyor.

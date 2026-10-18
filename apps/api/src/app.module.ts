@@ -5,6 +5,7 @@ import { ClockModule } from "./clock/clock.module.js";
 import type { AppConfig } from "./config.js";
 import { HealthModule } from "./health/health.module.js";
 import { InfraModule } from "./infra/infra.module.js";
+import { SeasonsModule } from "./seasons/seasons.module.js";
 import { APP_CONFIG } from "./tokens.js";
 
 @Module({})
@@ -15,7 +16,7 @@ export class AppModule {
       global: true,
       providers: [{ provide: APP_CONFIG, useValue: config }],
       exports: [APP_CONFIG],
-      imports: [ClockModule, InfraModule, HealthModule, AuthModule, AccountsModule],
+      imports: [ClockModule, InfraModule, HealthModule, AuthModule, AccountsModule, SeasonsModule],
     };
   }
 }

@@ -1,0 +1,93 @@
+// Sezon takvimi: bir sezon, İstanbul takviminde bir aydır (docs/game-rules.md §2).
+// Sezon ayın 1'i 00:00 İstanbul'da başlar (dahil), sonraki ayın 1'i 00:00 İstanbul'da biter (hariç).
+
+import { GAME_TIME_ZONE } from "./game-config.js";
+import { toGameDate } from "./time.js";
+
+const SEASON_KEY_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
+
+const zonedPartsFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: GAME_TIME_ZONE,
+  hourCycle: "h23",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "numeric",
+  minute: "numeric",
+  second: "numeric",
+});
+
+/** Verilen anda İstanbul saatinin UTC'den farkı (ms). Türkiye 2016'dan beri sabit +03:00. */
+function gameTimeZoneOffsetMs(instant: Date): number {
+  const parts: Record<string, number> = {};
+  for (const { type, value } of zonedPartsFormat.formatToParts(instant)) {
+    if (type !== "literal") parts[type] = Number(value);
+  }
+  const asUtc = Date.UTC(
+    parts.year!,
+    parts.month! - 1,
+    parts.day!,
+    parts.hour!,
+    parts.minute!,
+    parts.second!,
+  );
+  return asUtc - Math.floor(instant.getTime() / 1000) * 1000;
+}
+
+/** İstanbul'da verilen günün 00:00 anı (UTC olarak). */
+function gameMidnight(year: number, month: number, day: number): Date {
+  const wallClock = Date.UTC(year, month - 1, day);
+  // Fark, aranan anın kendisinde ölçülmeli; ilk tahminle bulup bir kez düzeltmek yeter.
+  const guess = wallClock - gameTimeZoneOffsetMs(new Date(wallClock));
+  return new Date(wallClock - gameTimeZoneOffsetMs(new Date(guess)));
+}
+
+export interface SeasonBounds {
+  /** İstanbul takvimine göre ay, ör. "2026-10". */
+  key: string;
+  /** Ayın 1'i 00:00 İstanbul (dahil). */
+  startsAt: Date;
+  /** Sonraki ayın 1'i 00:00 İstanbul (hariç). */
+  endsAt: Date;
+}
+
+export function isSeasonKey(key: string): boolean {
+  return SEASON_KEY_PATTERN.test(key);
+}
+
+/** Verilen anın düştüğü sezonun anahtarı. Ör. 2026-10-31T21:00Z (İstanbul 1 Kasım 00:00) → "2026-11". */
+export function toSeasonKey(instant: Date): string {
+  return toGameDate(instant).slice(0, 7);
+}
+
+/** Sezon anahtarının başlangıç ve bitiş anları. */
+export function seasonBounds(key: string): SeasonBounds {
+  const match = SEASON_KEY_PATTERN.exec(key);
+  if (!match) throw new RangeError(`Geçersiz sezon anahtarı: ${key}`);
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const next = month === 12 ? { year: year + 1, month: 1 } : { year, month: month + 1 };
+  return {
+    key,
+    startsAt: gameMidnight(year, month, 1),
+    endsAt: gameMidnight(next.year, next.month, 1),
+  };
+}
+
+/** Verilen anın düştüğü sezonun sınırları. */
+export function seasonAt(instant: Date): SeasonBounds {
+  return seasonBounds(toSeasonKey(instant));
+}
+
+/** Sezonun bitmesine kalan süre (ms); sezon bittiyse 0. Üst bilgi şeridindeki geri sayım için. */
+export function msUntilSeasonEnd(season: Pick<SeasonBounds, "endsAt">, now: Date): number {
+  return Math.max(0, season.endsAt.getTime() - now.getTime());
+}
+
+/** Verilen anda biten bir iş (ör. task) sezon bitmeden tamamlanıyor mu? Bitiş anı tam sınırdaysa yetişmez. */
+export function finishesWithinSeason(
+  season: Pick<SeasonBounds, "endsAt">,
+  finishAt: Date,
+): boolean {
+  return finishAt.getTime() < season.endsAt.getTime();
+}
