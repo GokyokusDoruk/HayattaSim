@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Post, UseGuards } from "@nestjs/common";
-import { AVATAR_IDS, validateCharacterName } from "@hayattasim/shared";
+import { AVATAR_IDS, PROFESSIONS, validateCharacterName } from "@hayattasim/shared";
 import { z } from "zod";
 import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
@@ -13,6 +13,8 @@ const createSchema = z.object({
   }),
   avatarId: z.enum(AVATAR_IDS),
 });
+
+const professionSchema = z.object({ profession: z.enum(PROFESSIONS) });
 
 /** Giriş yapmış oyuncunun bu sezondaki karakteri. */
 @Controller("characters")
@@ -33,5 +35,16 @@ export class CharactersController {
   ): Promise<PublicCharacter> {
     const { name, avatarId } = parseBody(createSchema, body);
     return this.characters.create(accountId, name, avatarId);
+  }
+
+  /** Yetişkinliğe geçen oyuncunun mesleği (bir kez, sezon sonuna kadar). */
+  @Post("me/profession")
+  @HttpCode(200)
+  async chooseProfession(
+    @CurrentAccountId() accountId: string,
+    @Body() body: unknown,
+  ): Promise<PublicCharacter> {
+    const { profession } = parseBody(professionSchema, body);
+    return this.characters.chooseProfession(accountId, profession);
   }
 }

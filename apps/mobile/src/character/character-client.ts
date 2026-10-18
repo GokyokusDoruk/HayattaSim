@@ -1,4 +1,4 @@
-import type { AvatarId } from "@hayattasim/shared";
+import type { AvatarId, Profession } from "@hayattasim/shared";
 
 import { ApiError, type AuthClient } from "../auth/auth-client";
 
@@ -10,7 +10,7 @@ export interface Character {
   seasonKey: string;
   /** 1. kişisel gün, `YYYY-MM-DD` (İstanbul takvimi). */
   birthDate: string;
-  profession: "WHITE_COLLAR" | "WORKER" | "ARTIST" | null;
+  profession: Profession | null;
   /** Başlangıç 2000 puanı henüz dağıtılmadıysa true; oyuncu önce bu adımı tamamlar. */
   startingPointsPending: boolean;
 }
@@ -26,6 +26,26 @@ export function createCharacter(
   input: { name: string; avatarId: AvatarId },
 ): Promise<Character> {
   return client.request("POST", "/characters", input);
+}
+
+/** Yetişkinliğe geçen oyuncunun mesleğini seçer (bir kez, sezon sonuna kadar). */
+export function chooseProfession(client: AuthClient, profession: Profession): Promise<Character> {
+  return client.request("POST", "/characters/me/profession", { profession });
+}
+
+/** Meslek seçme hatasının metin anahtarı: `profession.errors.<anahtar>`. */
+export type ProfessionErrorKey = "PROFESSION_TOO_EARLY" | "NETWORK" | "UNKNOWN";
+
+export function professionErrorKey(err: unknown): ProfessionErrorKey | "PROFESSION_ALREADY_CHOSEN" {
+  if (!(err instanceof ApiError)) return "UNKNOWN";
+  if (
+    err.code === "PROFESSION_TOO_EARLY" ||
+    err.code === "PROFESSION_ALREADY_CHOSEN" ||
+    err.code === "NETWORK"
+  ) {
+    return err.code;
+  }
+  return "UNKNOWN";
 }
 
 /** Karakter oluşturma hatasının metin anahtarı: `character.errors.<anahtar>`. */

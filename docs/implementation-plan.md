@@ -39,8 +39,8 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 3.2 | Task kataloğu (150): task-catalog-draft.md'den, kalıplar A/B/C + ★, tr/en | Doğrulayıcı: sayı, kalıp, dağılım, tr/en | ✅ |
 | 3.3 | Ortak event (100: 45/45/10, taslak hazır) ve seçimli event (100, 50'si taslakta) katalogları; ad havuzu | Doğrulayıcı | ✅ |
 | 3.4 | Grup task kataloğu (24) | Doğrulayıcı | ✅ |
-| 3.5 | Puan cüzdanları + ledger, beceri ağaçları + geliştirmeler (API + ekran), başlangıç 2000 puan akışı, gruplara kimlik yatırımı, mensubiyet | Testler: maliyet, sıra, yetersiz puan, eşitlik kuralı | ⏳ |
-| 3.6 | Zorunlu meslek seçimi (11. gün ve sonrası ilk girişte) | Test: meslek yokken task başlatma reddi | ⬜ |
+| 3.5 | Puan cüzdanları + ledger, beceri ağaçları + geliştirmeler (API + ekran), başlangıç 2000 puan akışı, gruplara kimlik yatırımı, mensubiyet | Testler: maliyet, sıra, yetersiz puan, eşitlik kuralı | ✅ |
+| 3.6 | Zorunlu meslek seçimi (11. gün ve sonrası ilk girişte) | Test: meslek yokken task başlatma reddi | ⏳ |
 
 ## Faz 4 — Task motoru ve worker
 
@@ -121,3 +121,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 3.4 (PR #20) main'e birleştirildi; T12 Doruk tarafından onaylandı.
 - 2026-10-18 — Görev 3.5 PR olarak açıldı (puan cüzdanı + defter, `GET /skills/me`, `POST /skills/start|unlock|upgrade|invest`, başlangıç 2000 puan ekranı, beceri ekranı, gruplara kimlik yatırımı ve mensubiyet; kurallar `packages/game-engine/src/points.ts`; varsayılanlar open-decisions T13'te), onay bekleniyor.
 - 2026-10-18 — T13 Doruk onayıyla değişti: başlangıç 2000 puanı üç özelliğe serbestçe bölünüyor, sonra oyuncu becerileri inceleyip isterse açıyor ve "Oyuna başla" diyor (PR #22 güncellendi).
+- 2026-10-18 — Görev 3.5 tamamlandı (PR #22 ve #23 birleşti).
+- 2026-10-18 — Görev 3.6 PR olarak açıldı (kurallar `packages/game-engine/src/profession.ts`, `POST /characters/me/profession`, task başlatmadan önce çağrılacak `characterForTaskStart` meslek yoksa `PROFESSION_REQUIRED` ile reddeder, meslek seçme ekranı; varsayılanlar open-decisions T14'te), onay bekleniyor.

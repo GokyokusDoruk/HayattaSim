@@ -71,6 +71,26 @@ export const tr = {
     seasonLeft: "Sezon bitimine {{days}} g {{hours}} sa",
     seasonLeftShort: "Sezon bitimine {{hours}} sa {{minutes}} dk",
   },
+  profession: {
+    names: { WHITE_COLLAR: "Beyaz Yaka", WORKER: "İşçi", ARTIST: "Sanatçı" },
+    title: "Mesleğini seç",
+    intro:
+      "Yetişkinliğe geçtin. Sezon sonuna kadar değişmeyecek bir meslek seç; seçmeden yeni task başlatamazsın.",
+    bonus: {
+      WHITE_COLLAR: "Başarılı normal task ödülü %50 fazla",
+      ARTIST: "Normal tasklar %10 hızlı",
+      WORKER: "Normal task kayıpları %50 az",
+    },
+    happiness: "Sezon sonunda {{category}} puanın ×1,2 mutluluk verir",
+    note: "Meslek bonusu grup tasklarında geçmez; normal tasklarda ve seçimli eventlerde geçer.",
+    submit: "Bu mesleği seç",
+    errors: {
+      pickOne: "Önce bir meslek seç.",
+      PROFESSION_TOO_EARLY: "Meslek yetişkinliğe (11. gün) geçince seçilir.",
+      NETWORK: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+      UNKNOWN: "Bir şeyler ters gitti, tekrar dene.",
+    },
+  },
   character: {
     create: {
       title: "Karakterini oluştur",
