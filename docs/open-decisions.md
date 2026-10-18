@@ -33,14 +33,14 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-12 | Coin ekonomisi | Ortalama oyuncu ayda ~1000 coin; süre kısaltma 20 coin/saat; arkadaş yeri 500/1000 (Doruk). Görev ödülleri quests-draft.md'de. | ✅ |
 | OD-13 | Ortak günlük event | Günlük değiştirici; boyut gücü belirler (Doruk). Katalog taslağı daily-events-draft.md. | ✅ |
 | OD-14 | Sezon sonunda mesajlar | Mesaj geçmişi korunur (arkadaşlıklar korunduğu için). | 🟡 |
-| OD-15 | Uyum yüzdesi | Din/takım/ideoloji mensubiyetine göre; grup taskında ≥%25 +%3, ≥%50 +%5, ≥%75 +%8 (Doruk). **Açık:** hesap yöntemi ve 3–4 kişilik grupta hangi uyum kullanılır. | 🟡 |
+| OD-15 | Uyum yüzdesi | Ortak mensubiyet sayısı (%33/%67/%100); grupta ikililerin ortalaması (Doruk). | ✅ |
 | OD-16 | Takas kuralları | Karşılıklı, farklı türden puan; oyuncu başına günde 1 takas; her iki tarafa %25 vergi (10→7); kural takas sayfasında yazılı (Doruk). | ✅ |
 | OD-17 | "Romantik Döküm" çevirisi | Promptta "Romantik Döküm / Duygu Odaklılar" yazıyor; muhtemelen yazım hatası. Öneri: **Romantik Dram Tutkunları**. | 🟡 |
-| OD-18 | Sezon sonu sıralaması | Pazartesi snapshot'larına ek olarak sezonun son anında "Sezon Finali" snapshot'ı alınır; sezon arşivi bu snapshot'tır. | 🟡 |
+| OD-18 | Sıralama ödülleri | Coin yok, profilde rozet; sezon finali snapshot'ı arşiv (Doruk). | ✅ |
 | OD-19 | Kişisel event'i kaçırmak | O gün kullanılmayan hak yanar (Doruk). | ✅ |
-| OD-20 | Grup taskı kuralları | En fazla 4 kişi (Doruk). Diğer ayrıntılar varsayılan. | 🟡 |
+| OD-20 | Grup taskı kuralları | Davet, herkes 1 slot, tek zar, ortalama beceri bonusu + uyum, ödül kişiye özel bonuslarla (Doruk). | ✅ |
 | OD-21 | Kimlik yatırımının etkisi | Yatırım başarı şansını etkilemez; yalnızca mensubiyet ve mutluluk (Doruk). | ✅ |
-| OD-22 | Başlangıçtaki 2000 kimlik puanı | Kimlik S1'leri açmak ve gruplara yatırmak için kullanılır; artanı cepte kalır. | 🟡 |
+| OD-22 | Başlangıç kimlik puanı | Başlangıçta kimlik puanı verilmez (Doruk). | ✅ |
 | OD-23 | Grup sıralaması | Gruba tüm oyuncuların yatırdığı toplam puana göre; yatırılan puan grubun sırasına göre ×1,2 / ×1 / ×0,8 mutluluk (Doruk). | ✅ |
 | OD-24 | Karma task bonusları | Her bonus yalnızca kendi kategorisinin kısmına uygulanır (Doruk). | ✅ |
 | OD-25 | Puan dengesi | Maliyetler 4 katı ve tüm sayılar ×10 (Doruk). Simülasyon: özenli Beyaz Yaka 2 dalı ~27. günde bitiriyor, günde 2 giren 1 dalı bitiremiyor. | ✅ |
@@ -51,6 +51,7 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-30 | Meslek dengesi | İşçi simülasyonda ~%25 geride; test aşamasında yeniden bakılacak (Doruk). | ✅ |
 | OD-31 | Mensubiyetin ek etkisi | Yok; mutluluk etkisi yeterli (Doruk). | ✅ |
 | OD-32 | Task adayları | 1 saf + 2 karma (çocuklukta 3 saf); karma ödül iki alana bölünür (Doruk). | ✅ |
+| OD-33 | Şikâyet, bildirim, avatar, ad | 3 şikâyette otomatik gizleme; yalnız uygulama içi bildirim; hazır avatarlar; ad sezon içinde sabit (Doruk). | ✅ |
 
 ## Uygunluk / App Store
 

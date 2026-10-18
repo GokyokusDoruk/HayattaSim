@@ -14,6 +14,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 
 - Kayıt: ad, soyad, e-posta. Bunlar **özeldir**, başka oyunculara asla gösterilmez.
 - Her hesabın sezon başına **bir aktif karakteri** vardır. Görünen oyuncu adı karakter adıdır.
+- Oyuncu birkaç hazır avatardan birini seçer. Ad sezon içinde değiştirilemez; yeni sezonda boşsa aynı ad tekrar alınabilir (Doruk).
 - Karakter adı aynı sezonda benzersizdir: Unicode NFKC normalizasyonu + büyük/küçük harf duyarsız karşılaştırma (Türkçe İ/ı kuralı için [OD-3]).
 - **Sezon** = İstanbul takviminde bir ay. Her **tam sunucu günü** karakteri **3 yıl** yaşlandırır (Doruk, 2026-10-17; önceki 2 yıl kuralının yerine).
 - Sezon sonunda sıfırlanan: karakter, özellikler, beceriler, kimlik puanları, meslek, aktif tasklar, harcanmamış puanlar.
@@ -34,7 +35,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 
 **Başlangıç (bir kez):**
 - **2000 özellik puanı:** ilk anda yalnızca Fiziksel / Zihinsel / Finansal beceri açmak için kullanılır (ör. Güç S1 + Sağlık S1 = 800). Artan puanlar oyuncunun seçtiği özellik puanına dönüşür (ör. kalan 1200 → Fiziksel puan).
-- **2000 kimlik puanı:** kullanımı [OD-22].
+- **Başlangıçta kimlik puanı verilmez** (Doruk). Kimlik puanları yalnızca yetişkinlikten itibaren tasklardan kazanılır.
 
 ## 4. Kimlik seçenekleri ve mensubiyet
 
@@ -154,8 +155,10 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
 ## 10. Sosyal
 
 - **Arkadaşlık:** istek / kabul / ret / silme. Başta en fazla **4 arkadaş**; coin ile 5. (500 coin) ve 6. (1000 coin) yer açılır, kalıcıdır (Doruk).
-- **Uyum yüzdesi** din, takım ve ideoloji mensubiyetlerine göre hesaplanır (Doruk). Grup tasklarında başarı şansına: uyum ≥%25 → +%3, ≥%50 → +%5, ≥%75 → +%8. Hesaplama yöntemi [OD-15].
-- **Grup taskları:** en fazla 4 kişi (arkadaşlar arasında), 24 şablonluk ayrı katalog.
+- **Uyum yüzdesi** = din, takım ve ideolojiden kaçında aynı gruba mensup olunduğu: 1 ortak %33, 2 ortak %67, 3 ortak %100. Grup tasklarında başarı şansına: ≥%25 → +%3, ≥%50 → +%5, ≥%75 → +%8. 3–4 kişilik grupta tüm ikililerin ortalaması (Doruk).
+- **Grup taskları:** en fazla 4 kişi (arkadaşlar arasında), 24 şablonluk ayrı katalog. Biri şablonu seçip davet eder, katılan herkes bir slot kullanır. Zar tek atılır (hep birlikte başarı/başarısızlık). Şans = temel şans + üyelerin beceri bonuslarının ortalaması + uyum bonusu. Ödülü herkes kendi bonuslarıyla alır. Süreler 4/8/12 saat (Doruk).
+- **Şikâyet:** 3 farklı oyuncudan şikâyet alan mesaj otomatik gizlenir; yönetici sayfası sonra (Doruk).
+- **Bildirimler:** ilk sürümde yalnızca uygulama içi; iPhone push bildirimleri iOS aşamasında (Doruk).
 - **Takas** (Doruk): iki arkadaş harcanmamış puanlarını **karşılıklı** ve **farklı türden** takas eder; her oyuncu **günde en fazla 1** takas yapar. Her iki tarafa ulaşan miktardan %25 vergi (yukarı yuvarlanır) kesilir. Örnek: A 100 Fiziksel, B 100 İdeoloji verir → A 75 İdeoloji, B 75 Fiziksel alır. Bu hesap takas sayfasında oyunculara not olarak gösterilir.
 - **Mesajlaşma:** bire bir ve grup; engelleme ve şikâyet; uygulama içi bildirimler.
 
@@ -182,5 +185,5 @@ Başarı şansı; taskın kategorisine uyan beceriler, karma tasklarda kimlik ya
   - Her event ve task şablonunun kataloğunda kendi **mutluluk** değeri olur (başarıda artı, başarısızlıkta eksi olabilir).
   - Meslek seçilmemişse tüm k değerleri 1'dir.
   - Haftalık snapshot'larda Kimlik Puanı o anki değerlerle hesaplanır; sezon finali snapshot'ında sezon sonundaki değerler kullanılır [OD-4].
-- Canlı sıralama sezon içinde güncellenir.
+- Canlı sıralama sezon içinde güncellenir. Snapshot'larda coin ödülü yoktur; üst sıralara profilde görünen **rozet** verilir (Doruk).
 - **Resmî Leaderboard Snapshot:** her pazartesi 00:00 `Europe/Istanbul` anında alınır ve değiştirilemez şekilde arşivlenir. Sezon sonunda ayrıca son snapshot alınır [OD-18].
