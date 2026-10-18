@@ -27,8 +27,8 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 |---|---|---|---|
 | 2.1 | Prisma şeması v1 (Account, Season, Character) + ilk migration | `pnpm db:migrate` | ✅ |
 | 2.2 | Kayıt / giriş / çıkış (API + ekranlar), dil tercihinin hesaba yazılması | Uçtan uca kayıt-giriş akışı | ✅ |
-| 2.3 | Sezon servisi: aktif sezonu bul/oluştur, İstanbul ay sınırları | Birim testleri (ay sınırı, saat dilimi) | ⏳ |
-| 2.4 | Karakter oluşturma: ad benzersizliği (NFKC + Türkçe küçük harf), 50+50 puan dağıtımı | Testler: "Işık"/"ışık" çakışması, puan toplamı | ⬜ |
+| 2.3 | Sezon servisi: aktif sezonu bul/oluştur, İstanbul ay sınırları | Birim testleri (ay sınırı, saat dilimi) | ✅ |
+| 2.4 | Karakter oluşturma: ad benzersizliği (NFKC + Türkçe küçük harf), hazır avatar, sezonda tek karakter (başlangıç 2000 puanı 3.5'te) | Testler: "Işık"/"ışık" çakışması, aynı anda aynı ad, yeni sezonda ad yeniden alınabilir | ⏳ |
 | 2.5 | `game-engine` + `game-config.ts`: ×10 ölçek, yaş (günde +3), dönemler, bonus birleşimi (dönem+meslek toplanır, beceriyle çarpılır, kayıp azaltmaları çarpılır), %100 şans sınırı + üst bilgi şeridi | Kural testleri (game-rules örnekleri birebir); şerit ekranda | ⬜ |
 
 ## Faz 3 — İçerik ve beceriler
@@ -106,3 +106,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 2.2 PR olarak açıldı (e-posta + şifre ile kayıt/giriş/çıkış, argon2id, 15 dk erişim JWT'si + 30 gün yenileme belirteci, giriş/kayıt ekranları, dil tercihi hesaba yazılıyor), onay bekleniyor.
 - 2026-10-18 — Görev 2.2 (PR #7) main'e birleştirildi.
 - 2026-10-18 — Görev 2.3 PR olarak açıldı (sezon sınırları `packages/shared/src/season.ts`, `SeasonsService.current()` ayın ilk isteğinde sezonu açar ve süresi dolanı kapatır, `GET /seasons/current`), onay bekleniyor.
+- 2026-10-18 — Görev 2.3 (PR #8) main'e birleştirildi.
+- 2026-10-18 — Görev 2.4 PR olarak açıldı (ad kuralları `packages/shared/src/character.ts`, `POST /characters` ve `GET /characters/me`, karakteri olmayan oyuncuya oluşturma ekranı, 8 hazır avatar; eski "50+50 puan dağıtımı" maddesi kurallardaki 2000 başlangıç puanıyla değişti ve 3.5'e kaldı), onay bekleniyor.

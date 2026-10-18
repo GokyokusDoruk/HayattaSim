@@ -13,6 +13,7 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | T5 | Kimlik doğrulama | E-posta + şifre (argon2id), kısa ömürlü erişim JWT'si + yenileme belirteci. E-posta doğrulama ve şifre sıfırlama MVP sonrası (geliştirmede e-posta konsola yazılır). Görev 2.2 varsayılanları: şifre en az 8 karakter (en fazla 128), erişim belirteci 15 dk, oturum 30 gün kullanılmazsa kapanır (her açılışta süre baştan başlar), bir hesapla birden çok cihazda oturum açılabilir. Sayılar `packages/shared/src/auth.ts` içinde. | 🟡 |
 | T6 | Barındırma (production) | MVP yerelde biter; yayın ortamı (ör. Railway/Fly.io/Render + Expo web statik) ayrı bir görevde seçilir. | 🟡 |
 | T7 | Apple Developer üyeliği | iOS derleme görevine gelene kadar gerekmez; o aşamada senin kararın. | 🟡 |
+| T8 | Karakter adı ve avatar | Görev 2.4 varsayılanları: ad 3–20 karakter; yalnızca harf (Türkçe harfler dahil), rakam ve kelimeler arasında tek boşluk (ör. "Işık 34" olur, "Ada_34" ve "Ada!" olmaz); büyük/küçük harf yazıldığı gibi görünür. 8 hazır avatar (tilki, panda, aslan, kurbağa, ahtapot, baykuş, kaplumbağa, arı), çizimler gelene kadar emoji. Küfür/yasaklı ad listesi yok (şikâyet sistemiyle 6.2'de bakılır). Sayılar `packages/shared/src/character.ts` içinde. | 🟡 |
 
 ## Oyun kuralları
 

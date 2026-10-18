@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
+import { AVATAR_EMOJI } from "@/character/avatars";
+import { useCharacter } from "@/character/character-context";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { Button } from "@/ui/form";
@@ -14,13 +16,18 @@ export default function HomeScreen() {
   const { state, logout } = useAuth();
   const { width, breakpoint, columns, gutter } = useLayout();
   const cardWidth = `${100 / columns}%` as const;
+  const { state: characterState } = useCharacter();
   const firstName = state.status === "signedIn" ? state.account.firstName : "";
+  const character = characterState.status === "ready" ? characterState.character : null;
 
   return (
     <Screen>
-      <Text testID="greeting" style={styles.title}>
-        {t("home.greeting", { name: firstName })}
-      </Text>
+      <View style={styles.header}>
+        {character ? <Text style={styles.avatar}>{AVATAR_EMOJI[character.avatarId]}</Text> : null}
+        <Text testID="greeting" style={styles.title}>
+          {t("home.greeting", { name: character?.name ?? firstName })}
+        </Text>
+      </View>
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
       <Text testID="layout-info" style={styles.meta}>
         {t("home.layoutInfo", {
@@ -34,7 +41,12 @@ export default function HomeScreen() {
           <View key={card} style={{ width: cardWidth, padding: gutter / 2 }}>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{t(`home.cards.${card}.title`)}</Text>
-              <Text style={styles.cardBody}>{t(`home.cards.${card}.body`)}</Text>
+              <Text style={styles.cardBody}>
+                {t(`home.cards.${card}.body`, {
+                  name: character?.name ?? "",
+                  season: character?.seasonKey ?? "",
+                })}
+              </Text>
             </View>
           </View>
         ))}
@@ -52,7 +64,9 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 32, fontWeight: "700", color: "#11181c" },
+  header: { flexDirection: "row", alignItems: "center", gap: 12 },
+  avatar: { fontSize: 40 },
+  title: { flexShrink: 1, fontSize: 32, fontWeight: "700", color: "#11181c" },
   subtitle: { fontSize: 18, color: "#11181c" },
   meta: { fontSize: 14, color: "#60646c" },
   grid: { flexDirection: "row", flexWrap: "wrap" },

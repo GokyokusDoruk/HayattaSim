@@ -5,8 +5,11 @@ import { useTranslation } from "react-i18next";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, useAuth } from "@/auth/auth-context";
+import { CharacterProvider, useCharacter } from "@/character/character-context";
 import { initI18n } from "@/i18n";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
+import { Screen } from "@/layout/screen";
+import { Button, FormError } from "@/ui/form";
 
 export default function RootLayout() {
   const [i18nReady, setI18nReady] = useState(false);
@@ -22,7 +25,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <AuthProvider>
-        <AppStack />
+        <CharacterProvider>
+          <AppStack />
+        </CharacterProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );
@@ -31,16 +36,31 @@ export default function RootLayout() {
 function AppStack() {
   const { t } = useTranslation();
   const { state } = useAuth();
+  const { state: character, reload } = useCharacter();
 
-  // Kayıtlı oturum sunucuya sorulurken boş ekran: giriş ekranı bir anlığına görünmesin.
+  // Kayıtlı oturum ya da karakter sunucuya sorulurken boş ekran: yanlış ekran bir anlığına görünmesin.
   if (state.status === "loading") return null;
   const signedIn = state.status === "signedIn";
+  if (signedIn && character.status === "loading") return null;
+  if (signedIn && character.status === "error") {
+    return (
+      <Screen>
+        <FormError>{t("character.errors.network")}</FormError>
+        <Button testID="character-retry" title={t("common.retry")} onPress={reload} />
+      </Screen>
+    );
+  }
+  const hasCharacter = character.status === "ready";
 
   // Giriş yapmamış oyuncu yalnızca giriş/kayıt ekranlarını görür; yapmışsa bunlara dönemez.
+  // Bu sezon karakteri olmayan oyuncu önce karakterini oluşturur.
   return (
     <Stack screenOptions={{ headerTitleAlign: "center", headerRight: () => <LanguageSwitcher /> }}>
-      <Stack.Protected guard={signedIn}>
+      <Stack.Protected guard={signedIn && hasCharacter}>
         <Stack.Screen name="index" options={{ title: t("common.appName") }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !hasCharacter}>
+        <Stack.Screen name="create-character" options={{ title: t("character.create.title") }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ title: t("auth.login.title") }} />
