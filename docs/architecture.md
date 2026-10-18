@@ -144,5 +144,5 @@ Zar (rastgelelik) sunucuda `crypto.randomInt` ile atılır ve sonuçla birlikte 
 ## 12. Test
 
 - `packages/game-engine`: Vitest birim testleri (bonuslar, vergi, olasılık sınırları, yaş/dönem).
-- `apps/api`: Jest + Testcontainers yerine Docker Compose'daki test veritabanı ile entegrasyon testleri; worker idempotency testleri (aynı işi iki kez çalıştır → tek ödül).
+- `apps/api`: Vitest (NestJS decorator'ları için SWC ile derlenir); Testcontainers yerine Docker Compose'daki test veritabanı ile entegrasyon testleri; worker idempotency testleri (aynı işi iki kez çalıştır → tek ödül). API, NestJS 12 kullandığı için ESM'dir (`"type": "module"`).
 - `apps/mobile`: kritik akışlar için Playwright ile web uçtan uca smoke testi.

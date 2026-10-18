@@ -15,9 +15,9 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
-| 1.1 | Monorepo iskeleti: pnpm workspaces, Turborepo, TS/ESLint/Prettier, `packages/shared`, CI | `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` | ⏳ |
-| 1.2 | `docker-compose.yml` (Postgres 17 + Redis 7, test veritabanı), `.env.example`, README kurulum bölümü, CI servis kontrolü | `pnpm services:up` (`docker compose up -d --wait`), sağlık kontrolleri yeşil | ⏳ |
-| 1.3 | `apps/api` NestJS iskeleti + `/health` (DB + Redis) + `clock` servisi | `curl localhost:3000/health` | ⬜ |
+| 1.1 | Monorepo iskeleti: pnpm workspaces, Turborepo, TS/ESLint/Prettier, `packages/shared`, CI | `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` | ✅ |
+| 1.2 | `docker-compose.yml` (Postgres 17 + Redis 7, test veritabanı), `.env.example`, README kurulum bölümü, CI servis kontrolü | `pnpm services:up` (`docker compose up -d --wait`), sağlık kontrolleri yeşil | ✅ |
+| 1.3 | `apps/api` NestJS iskeleti + `/health` (DB + Redis) + `clock` servisi | `curl localhost:3000/health` | ⏳ |
 | 1.4 | `apps/mobile` Expo + Expo Router iskeleti, duyarlı düzen, `pnpm dev:web` | Tarayıcıda `localhost:8081` açılıyor | ⬜ |
 | 1.5 | i18n altyapısı (tr/en), dil değiştirici, cihazda kalıcı tercih | Dil anında değişiyor, yenilemede korunuyor | ⬜ |
 
@@ -93,3 +93,6 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Oyun kuralları Doruk ile netleştirildi (0.3); sıradaki görev 1.1.
 - 2026-10-18 — Görev 1.1 PR olarak açıldı, onay bekleniyor.
 - 2026-10-18 — Görev 1.2 PR olarak açıldı (1.1 PR'ının üzerine), onay bekleniyor.
+- 2026-10-18 — Görev 1.1 (PR #1) main'e birleştirildi.
+- 2026-10-18 — Görev 1.2 (PR #2) main'e girdi.
+- 2026-10-18 — Görev 1.3 PR olarak açıldı (NestJS 12, `/health`, `clock`), onay bekleniyor.
