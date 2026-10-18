@@ -1,0 +1,28 @@
+[
+  {
+    "id": "daily-sunny-sunday",
+    "size": "small",
+    "name": { "tr": "Güneşli Pazar", "en": "Sunny Sunday" },
+    "effects": [{ "scope": "physical", "stat": "chance", "pct": 5 }]
+  },
+  {
+    "id": "daily-quiet-day",
+    "size": "small",
+    "name": { "tr": "Sakin Gün", "en": "Quiet Day" },
+    "effects": [],
+    "specials": [{ "type": "safeOptionHappiness", "amount": 10 }]
+  },
+  {
+    "id": "daily-economic-crisis",
+    "size": "medium",
+    "name": { "tr": "Ekonomik Kriz", "en": "Economic Crisis" },
+    "effects": [{ "scope": "financial", "stat": "loss", "pct": 25 }]
+  },
+  {
+    "id": "daily-big-derby",
+    "size": "large",
+    "name": { "tr": "Büyük Derbi Günü", "en": "Big Derby Day" },
+    "effects": [{ "scope": "team", "stat": "gain", "pct": 50 }],
+    "specials": [{ "type": "dominantGroupHappiness", "category": "team", "amount": 50 }]
+  }
+]

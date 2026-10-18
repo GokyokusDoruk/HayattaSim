@@ -1,0 +1,23 @@
+[
+  {
+    "id": "group-picnic",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "easy",
+    "stages": ["childhood", "adulthood", "oldAge"],
+    "happiness": true,
+    "title": { "tr": "Arkadaşlarla piknik yapmak", "en": "Having a picnic with friends" }
+  },
+  {
+    "id": "group-away-match",
+    "pattern": "B",
+    "categories": ["team"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "{team} deplasmanına birlikte gitmek",
+      "en": "Travelling together to the {team} away game"
+    }
+  }
+]

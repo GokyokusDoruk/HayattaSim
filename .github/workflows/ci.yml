@@ -21,6 +21,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm content:validate
 
   services:
     runs-on: ubuntu-latest
@@ -44,6 +45,12 @@ jobs:
         env:
           DATABASE_URL: postgresql://hayattasim:hayattasim@localhost:5432/hayattasim?schema=public
           DATABASE_URL_TEST: postgresql://hayattasim:hayattasim@localhost:5432/hayattasim_test?schema=public
+      - name: Katalog seed'i (iki kez, tekrar çalıştırma güvenli olmalı)
+        run: |
+          pnpm --filter @hayattasim/api db:seed
+          pnpm --filter @hayattasim/api db:seed
+        env:
+          DATABASE_URL: postgresql://hayattasim:hayattasim@localhost:5432/hayattasim?schema=public
       - name: Veritabanı testleri
         run: pnpm --filter @hayattasim/api test
         env:

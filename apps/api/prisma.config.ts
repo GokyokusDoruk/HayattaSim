@@ -7,7 +7,8 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
-  migrations: { path: "prisma/migrations" },
+  // `prisma migrate reset` sonunda katalogları yeniden yazar (önce `pnpm build` gerekir).
+  migrations: { path: "prisma/migrations", seed: "node dist/seed.js" },
   // `prisma generate` veritabanına bağlanmaz; adres yalnızca migrate komutlarında gerekir.
   datasource: { url: process.env.DATABASE_URL ?? "" },
 });

@@ -109,3 +109,113 @@ model Session {
   @@index([accountId])
   @@map("sessions")
 }
+
+// --- İçerik katalogları (packages/content/catalog, `pnpm db:seed` ile yazılır) ---
+// Kimlik (id) katalogdaki sabit kimliktir. Katalogdan çıkarılan öğe silinmez, `retiredAt` alır;
+// böylece geçmiş task ve event kayıtları bağlı kalır. Metinler { tr, en } JSON'udur.
+
+enum Difficulty {
+  easy
+  medium
+  hard
+}
+
+enum LifeStage {
+  childhood
+  adulthood
+  oldAge
+}
+
+enum TaskCategory {
+  physical
+  mental
+  financial
+  religion
+  team
+  ideology
+}
+
+enum IdentityCategory {
+  religion
+  team
+  ideology
+}
+
+/// A saf özellik, B saf kimlik, C özellik + kimlik (task-catalog-draft).
+enum TaskPattern {
+  A
+  B
+  C
+}
+
+enum EventSize {
+  small
+  medium
+  large
+}
+
+enum TaskKind {
+  normal
+  group
+}
+
+/// Normal ve grup task şablonları (grup taskları `kind = group`).
+model TaskTemplate {
+  id         String         @id
+  kind       TaskKind
+  pattern    TaskPattern
+  /// Saf taskta tek, karma taskta iki kategori (önce özellik, sonra kimlik).
+  categories TaskCategory[]
+  difficulty Difficulty
+  stages     LifeStage[]
+  /// ★ Mutluluk eki.
+  happiness  Boolean
+  title      Json
+  retiredAt  DateTime?      @map("retired_at") @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([kind, difficulty])
+  @@map("task_templates")
+}
+
+/// Tüm sunucuya her gün 00:00'da (İstanbul) uygulanan ortak event.
+model DailyEvent {
+  id        String    @id
+  size      EventSize
+  name      Json
+  /// [{ scope, stat, pct }]
+  effects   Json
+  /// Yüzdeyle anlatılamayan kurallar, ör. [{ type: "successCoins", amount: 5 }].
+  specials  Json
+  retiredAt DateTime? @map("retired_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("daily_events")
+}
+
+/// Günde bir kez oyuncuya gelen, iki seçenekli kişisel event.
+model PersonalEvent {
+  id          String       @id
+  stages      LifeStage[]
+  /// Boşsa her meslek (ve mesleksiz oyuncu) için çıkabilir.
+  professions Profession[]
+  situation   Json
+  /// İki seçenek: [{ kind, label, success?, failure?, always? }]
+  options     Json
+  retiredAt   DateTime?    @map("retired_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("personal_events")
+}
+
+/// Din, takım ve ideoloji grupları (her alanda 3).
+model IdentityGroup {
+  id        String           @id
+  category  IdentityCategory
+  name      Json
+  retiredAt DateTime?        @map("retired_at") @db.Timestamptz(3)
+  updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([category])
+  @@map("identity_groups")
+}
