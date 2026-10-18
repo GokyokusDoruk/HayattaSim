@@ -25,7 +25,7 @@ Her madde için önerilen **varsayılan** yazılıdır. Sen aksini söylemedikç
 | OD-5 | Puan türleri | Özellik puanları: kazanılır, beceride harcanır, takas edilir; elde kalan sezon sonunda mutluluğa döner. Başlangıç 50 özellik puanı önce beceri açar, artan özellik puanına döner (Doruk). Ayrıntı game-rules §3. | ✅ |
 | OD-6 | Mensubiyet eşitliği | Eşitlikte puana ilk ulaşılan seçenek mensubiyet olur. | 🟡 |
 | OD-7 | Beceri etkileri | Doruk tek tek tanımladı (game-rules §6). | ✅ |
-| OD-8 | Meslek değişimi | Gençlik döneminde bir kez seçilir, sezon boyunca değişmez. Seçmeyen oyuncu Yaşlılığa meslek bonusu olmadan girer. | 🟡 |
+| OD-8 | Meslek kapsamı | Yetişkinliğe girerken seçilir, sezon boyunca değişmez; grup tasklarında geçerli değil, seçimli eventlerde geçerli (Doruk). | ✅ |
 | OD-9 | Bonusların birleşimi | Dönem + meslek toplanır; beceri bonusları toplanıp bununla çarpılır; kayıp azaltmaları çarpılır (Doruk). | ✅ |
 | OD-10 | Task kaybı | Kayıp = ödülün yarısı (Doruk). | ✅ |
 | OD-10a | Task mutluluğu | Yalnızca bazı tasklar mutluluk verir; başarısızlıkta mutluluk düşer (Doruk). | ✅ |

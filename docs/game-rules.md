@@ -109,7 +109,7 @@ Geliştirme maliyeti: S1+ 2000, S2+ 6000, S3+ 10000, S4+ 12000. Geliştirmelerin
 | Sanatçı | **Normal** tasklar %10 hızlı | Zihinsel × 1,2 |
 | İşçi | **Normal** task kayıpları −%50 | Fiziksel × 1,2 |
 
-"Normal task" = grup taskı olmayan task. Meslek değiştirilebilir mi [OD-8].
+Meslek bonusları grup tasklarında **geçerli değildir**; normal tasklarda ve seçimli eventlerde **geçerlidir** (Doruk). Meslek sezon sonuna kadar değişmez.
 
 **Bonusların birleşimi (Doruk, 2026-10-18):**
 - Dönem bonusu ile meslek bonusu **toplanır**: Yetişkin Beyaz Yaka → ödül ×(1 + 0,5 + 0,5) = ×2.
