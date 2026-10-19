@@ -1,6 +1,6 @@
 import {
   DAILY_QUESTS,
-  SEASONAL_QUEST_COINS,
+  SEASONAL_QUEST_COUNT,
   SEASONAL_QUESTS,
   WEEKLY_QUESTS,
   type QuestDefinition,
@@ -8,13 +8,7 @@ import {
   questTitle,
 } from "@hayattasim/shared";
 import { describe, expect, it } from "vitest";
-import {
-  advanceQuest,
-  pickQuests,
-  pickSeasonalQuests,
-  type QuestEvent,
-  type QuestProgress,
-} from "./quests.js";
+import { advanceQuest, pickQuests, type QuestEvent, type QuestProgress } from "./quests.js";
 
 const quest = (id: string) => questDefinition(`daily-${id}`) as QuestDefinition;
 const weekly = (id: string) => questDefinition(`weekly-${id}`) as QuestDefinition;
@@ -143,20 +137,19 @@ describe("advanceQuest", () => {
 });
 
 describe("haftalık ve sezonluk görev havuzları", () => {
-  it("18 haftalık görev (20–40 coin), 18 sezonluk görev; seçilen 8 sezonluk görev 400 coin", () => {
+  it("18 haftalık görev (25, 50 ya da 75 coin), 18 sezonluk görev; sezona rastgele 5 görev", () => {
     expect(WEEKLY_QUESTS).toHaveLength(18);
     expect(
-      WEEKLY_QUESTS.every((q) => q.period === "weekly" && q.coins >= 20 && q.coins <= 40),
+      WEEKLY_QUESTS.every((q) => q.period === "weekly" && [25, 50, 75].includes(q.coins)),
     ).toBe(true);
     expect(SEASONAL_QUESTS).toHaveLength(18);
     const ids = [...WEEKLY_QUESTS, ...SEASONAL_QUESTS].map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
     const all = (n: number) => n - 1;
     for (const random of [() => 0, all]) {
-      const picked = pickSeasonalQuests(SEASONAL_QUESTS, SEASONAL_QUEST_COINS, random);
-      expect(picked).toHaveLength(8);
-      expect(picked.reduce((sum, q) => sum + q.coins, 0)).toBe(400);
-      expect(new Set(picked.map((q) => q.id)).size).toBe(8);
+      // Çocuklukta da bütün sezonluk görevler açık: karakter sezonda büyür.
+      const picked = pickQuests(SEASONAL_QUESTS, "childhood", SEASONAL_QUEST_COUNT, random);
+      expect(new Set(picked.map((q) => q.id)).size).toBe(5);
     }
     const child = pickQuests(WEEKLY_QUESTS, "childhood", 30, () => 0);
     expect(child.map((q) => q.id)).not.toContain("weekly-all-categories");
@@ -213,12 +206,10 @@ describe("haftalık ve sezonluk görev havuzları", () => {
     const old = seasonal("old-age");
     expect(run(old, { kind: "stageReached", stage: "adulthood" }).progress).toBe(0);
     expect(run(old, { kind: "stageReached", stage: "oldAge" }).progress).toBe(1);
-    const friends = (n: number) => ({ kind: "friendAdded", friends: n }) as const;
-    expect(run(seasonal("friends"), friends(2), friends(4)).progress).toBe(4);
-    const now = { kind: "friendsNow", friends: 4 } as const;
-    expect(run(seasonal("friends"), now).progress).toBe(4);
-    expect(run(weekly("friend"), now).progress).toBe(0);
-    expect(run(weekly("friend"), friends(1)).progress).toBe(1);
+    // Yalnızca yeni arkadaşlıklar sayılır (Doruk, T29).
+    const friend = { kind: "friendAdded" } as const;
+    expect(run(seasonal("friends"), friend, friend, friend).progress).toBe(3);
+    expect(run(weekly("friend"), friend).progress).toBe(1);
     const done = { kind: "dailyQuestsDone" } as const;
     expect(run(weekly("daily-all"), done, done).progress).toBe(2);
     expect(run(weekly("points"), { kind: "pointsCollected", points: 900, happiness: 0 })).toEqual({

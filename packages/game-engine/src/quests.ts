@@ -43,10 +43,8 @@ export type QuestEvent =
   | { kind: "professionChosen" }
   /** Oyuncunun şu anki yaşam dönemi (görevlere her bakışta gönderilir). */
   | { kind: "stageReached"; stage: LifeStage }
-  /** Yeni arkadaş eklendi; `friends` eklendikten sonraki arkadaş sayısı. */
-  | { kind: "friendAdded"; friends: number }
-  /** Şu anki arkadaş sayısı (görevlere her bakışta gönderilir). */
-  | { kind: "friendsNow"; friends: number }
+  /** Yeni arkadaşlık kabul edildi (iki taraf için de). */
+  | { kind: "friendAdded" }
   /** Günün günlük görevlerinin sonuncusu bitti. */
   | { kind: "dailyQuestsDone" };
 
@@ -168,9 +166,6 @@ function step(def: QuestDefinition, current: QuestProgress, event: QuestEvent): 
       return LIFE_STAGES.indexOf(event.stage) >= LIFE_STAGES.indexOf(metric.stage)
         ? add(1)
         : current;
-    case "friendCount":
-      if (event.kind !== "friendAdded" && event.kind !== "friendsNow") return current;
-      return { progress: Math.max(progress, event.friends), state };
     case "chatMessage":
     case "groupTaskJoined":
     case "skillChanged":
@@ -202,27 +197,6 @@ export function pickQuests(
   const picked: QuestDefinition[] = [];
   while (picked.length < count && open.length > 0) {
     picked.push(...open.splice(randomInt(open.length), 1));
-  }
-  return picked;
-}
-
-/**
- * Sezonun görevlerini seçer: her coin değeri için o değerdeki görevlerden, daha önce seçilmemiş biri.
- * O değerde görev kalmazsa o sıra boş geçer.
- */
-export function pickSeasonalQuests(
-  pool: readonly QuestDefinition[],
-  coins: readonly number[],
-  randomInt: (n: number) => number,
-): QuestDefinition[] {
-  const left = [...pool];
-  const picked: QuestDefinition[] = [];
-  for (const value of coins) {
-    const options = left.filter((q) => q.coins === value);
-    if (options.length === 0) continue;
-    const choice = options[randomInt(options.length)]!;
-    left.splice(left.indexOf(choice), 1);
-    picked.push(choice);
   }
   return picked;
 }

@@ -3,7 +3,6 @@ import {
   advanceQuest,
   lifeStatus,
   pickQuests,
-  pickSeasonalQuests,
   type QuestEvent,
   type QuestState,
 } from "@hayattasim/game-engine";
@@ -14,7 +13,7 @@ import {
   gameWeekAt,
   questDefinition,
   type QuestDefinition,
-  SEASONAL_QUEST_COINS,
+  SEASONAL_QUEST_COUNT,
   SEASONAL_QUESTS,
   toSeasonKey,
   WEEKLY_QUEST_COUNT,
@@ -100,7 +99,7 @@ export async function currentQuests(tx: Tx, characterId: string, now: Date): Pro
   const pick: Record<QuestPeriod, () => QuestDefinition[]> = {
     daily: () => pickQuests(DAILY_QUESTS, stage, DAILY_QUEST_COUNT, randomInt),
     weekly: () => pickQuests(WEEKLY_QUESTS, stage, WEEKLY_QUEST_COUNT, randomInt),
-    seasonal: () => pickSeasonalQuests(SEASONAL_QUESTS, SEASONAL_QUEST_COINS, randomInt),
+    seasonal: () => pickQuests(SEASONAL_QUESTS, stage, SEASONAL_QUEST_COUNT, randomInt),
   };
   await tx.quest.createMany({
     data: missing.flatMap((period) =>

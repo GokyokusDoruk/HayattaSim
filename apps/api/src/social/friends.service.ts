@@ -188,8 +188,7 @@ export class FriendsService {
         data: { status: "ACCEPTED", acceptedAt: this.clock.now() },
       });
       for (const id of ids) {
-        const friends = await this.friendCount(tx, id);
-        await recordAccountQuestEvent(tx, id, { kind: "friendAdded", friends }, this.clock.now());
+        await recordAccountQuestEvent(tx, id, { kind: "friendAdded" }, this.clock.now());
       }
     });
     return this.overview(accountId);

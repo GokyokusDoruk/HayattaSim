@@ -106,13 +106,9 @@ export class QuestsService {
         const still = await tx.quest.findMany({ where: leftoverWhere, select: { id: true } });
         for (const { id } of still) await collectQuest(tx, accountId, id, now);
       }
-      // Zamanla değişen durumlar (yaşam dönemi, arkadaş sayısı) her bakışta işlenir.
+      // Zamanla değişen yaşam dönemi her bakışta işlenir.
       const stage = lifeStatus(character.birthDate.toISOString().slice(0, 10), now).stage;
       await recordQuestEvent(tx, character.id, { kind: "stageReached", stage }, now);
-      const friends = await tx.friendship.count({
-        where: { status: "ACCEPTED", OR: [{ requesterId: accountId }, { addresseeId: accountId }] },
-      });
-      await recordQuestEvent(tx, character.id, { kind: "friendsNow", friends }, now);
       const quests = (await currentQuests(tx, character.id, now)).map((q) => ({
         period: q.period,
         view: toPublic(q),

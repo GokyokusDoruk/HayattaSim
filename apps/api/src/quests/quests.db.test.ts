@@ -234,7 +234,7 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
     const p = await player(0);
     const both = await Promise.all([quests(p), quests(p)]);
     expect(both.map((o) => o.loginReward.new).sort()).toEqual([false, true]);
-    expect(await db.quest.count()).toBe(3 + 3 + 8);
+    expect(await db.quest.count()).toBe(3 + 3 + 5);
     expect((await db.account.findUniqueOrThrow({ where: { id: p.id } })).coins).toBe(5);
   });
 
@@ -329,12 +329,12 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
     ]);
   });
 
-  it("haftalık 3 ve sezonluk 8 görev (toplam 400 coin) ilk bakışta seçilir", async () => {
+  it("haftalık 3 ve sezonluk 5 rastgele görev ilk bakışta seçilir", async () => {
     const p = await player(0);
     const view = await quests(p);
     expect(view.weekly).toHaveLength(3);
-    expect(view.seasonal).toHaveLength(8);
-    expect(view.seasonal.reduce((sum, q) => sum + q.coins, 0)).toBe(400);
+    expect(view.seasonal).toHaveLength(5);
+    expect(view.weekly.every((q) => [25, 50, 75].includes(q.coins))).toBe(true);
     // 2026-10-18 pazar: hafta 2026-10-19 pazartesi 00:00 İstanbul'da biter.
     expect(view.weekEndsAt).toBe("2026-10-18T21:00:00.000Z");
     const again = await quests(p);

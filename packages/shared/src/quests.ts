@@ -15,11 +15,10 @@ export const DAILY_POINTS_QUEST_TARGET = 200;
 export const WEEKLY_POINTS_QUEST_TARGET = 1400;
 /** Her pazartesi verilen haftalık görev sayısı. */
 export const WEEKLY_QUEST_COUNT = 3;
-/**
- * Sezonluk görevlerin coinleri: 1 × 100, 2 × 75, 1 × 50, 4 × 25 = 400 (taslaktaki örnek
- * 1 × 100 + 1 × 75 + 2 × 50 + 4 × 25 aslında 375 ediyordu).
- */
-export const SEASONAL_QUEST_COINS = [100, 75, 75, 50, 25, 25, 25, 25] as const;
+/** Haftalık görev ödülleri zorluğa göre: kolay 25, orta 50, zor 75 coin (Doruk, T29). */
+export const WEEKLY_QUEST_COINS = { easy: 25, medium: 50, hard: 75 } as const;
+/** Sezon başında havuzdan rastgele seçilen sezonluk görev sayısı (Doruk, T29). */
+export const SEASONAL_QUEST_COUNT = 5;
 
 export type QuestPeriod = "daily" | "weekly" | "seasonal";
 
@@ -83,8 +82,6 @@ export type QuestMetric =
   | { kind: "stageReached"; stage: LifeStage }
   /** Yeni bir arkadaş eklemek (isteği kabul eden de gönderen de sayılır). */
   | { kind: "friendAdded" }
-  /** Arkadaş sayısı hedefe ulaşınca biter. */
-  | { kind: "friendCount" }
   /** Bir günün günlük görevlerinin hepsini bitirmek (her gün 1 sayılır). */
   | { kind: "dailyQuestsDone" };
 
@@ -304,7 +301,8 @@ const weekly = (
 });
 
 /**
- * Haftalık görev havuzu (quests-draft.md H1–H20); her pazartesi 3 görev. "3 farklı arkadaşla grup
+ * Haftalık görev havuzu (quests-draft.md H1–H20); her pazartesi rastgele 3 görev. Ödül zorluğa göre
+ * 25, 50 ya da 75 coin (taslaktaki 20 / 30 / 40). "3 farklı arkadaşla grup
  * taskı" (H17) ve haftalık sıralama (H18) o özellikler gelince eklenecek.
  */
 export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
@@ -313,14 +311,14 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
     { tr: "Bu hafta {n} task başarıyla tamamla", en: "Complete {n} tasks successfully this week" },
     { kind: "taskCollected" },
     15,
-    30,
+    WEEKLY_QUEST_COINS.medium,
   ),
   weekly(
     "start-hard",
     { tr: "Bu hafta {n} Zor task başlat", en: "Start {n} Hard tasks this week" },
     { kind: "taskStarted", difficulty: "hard" },
     5,
-    30,
+    WEEKLY_QUEST_COINS.medium,
   ),
   weekly(
     "all-categories",
@@ -330,7 +328,7 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
     },
     { kind: "distinctCollectedCategories" },
     6,
-    40,
+    WEEKLY_QUEST_COINS.hard,
     GROWN,
   ),
   weekly(
@@ -341,35 +339,35 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
     },
     { kind: "personalEvent" },
     5,
-    30,
+    WEEKLY_QUEST_COINS.medium,
   ),
   weekly(
     "group",
     { tr: "Bu hafta {n} grup taskı tamamla", en: "Complete {n} group tasks this week" },
     { kind: "taskCollected", type: "group" },
     3,
-    40,
+    WEEKLY_QUEST_COINS.hard,
   ),
   weekly(
     "points",
     { tr: "Bu hafta toplam {n} puan kazan", en: "Earn {n} points in total this week" },
     { kind: "pointsGained" },
     WEEKLY_POINTS_QUEST_TARGET,
-    30,
+    WEEKLY_QUEST_COINS.medium,
   ),
   weekly(
     "happiness",
     { tr: "Bu hafta toplam {n} mutluluk kazan", en: "Earn {n} happiness in total this week" },
     { kind: "happinessGained" },
     150,
-    30,
+    WEEKLY_QUEST_COINS.medium,
   ),
   weekly(
     "skills",
     { tr: "Bu hafta {n} beceri aç veya geliştir", en: "Unlock or upgrade {n} skills this week" },
     { kind: "skillChanged" },
     2,
-    40,
+    WEEKLY_QUEST_COINS.hard,
   ),
   weekly(
     "invest",
@@ -379,7 +377,7 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
     },
     { kind: "identityPoints" },
     500,
-    20,
+    WEEKLY_QUEST_COINS.easy,
     GROWN,
   ),
   weekly(
@@ -387,28 +385,28 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
     { tr: "Bu hafta {n} karma task tamamla", en: "Complete {n} mixed tasks this week" },
     { kind: "taskCollected", type: "mixed" },
     10,
-    30,
+    WEEKLY_QUEST_COINS.medium,
   ),
   weekly(
     "physical",
     { tr: "Bu hafta {n} Fiziksel task tamamla", en: "Complete {n} Physical tasks this week" },
     { kind: "taskCollected", categories: ["physical"] },
     10,
-    20,
+    WEEKLY_QUEST_COINS.easy,
   ),
   weekly(
     "mental",
     { tr: "Bu hafta {n} Zihinsel task tamamla", en: "Complete {n} Mental tasks this week" },
     { kind: "taskCollected", categories: ["mental"] },
     10,
-    20,
+    WEEKLY_QUEST_COINS.easy,
   ),
   weekly(
     "financial",
     { tr: "Bu hafta {n} Finansal task tamamla", en: "Complete {n} Financial tasks this week" },
     { kind: "taskCollected", categories: ["financial"] },
     10,
-    20,
+    WEEKLY_QUEST_COINS.easy,
   ),
   weekly(
     "identity",
@@ -418,7 +416,7 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
     },
     { kind: "taskCollected", categories: ["religion", "team", "ideology"] },
     6,
-    20,
+    WEEKLY_QUEST_COINS.easy,
     GROWN,
   ),
   weekly(
@@ -426,14 +424,14 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
     { tr: "Bu hafta {n} takas yap", en: "Make {n} trades this week" },
     { kind: "tradeCompleted" },
     2,
-    20,
+    WEEKLY_QUEST_COINS.easy,
   ),
   weekly(
     "friend",
     { tr: "Bu hafta yeni bir arkadaş ekle", en: "Add a new friend this week" },
     { kind: "friendAdded" },
     1,
-    20,
+    WEEKLY_QUEST_COINS.easy,
   ),
   weekly(
     "daily-all",
@@ -443,7 +441,7 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
     },
     { kind: "dailyQuestsDone" },
     5,
-    40,
+    WEEKLY_QUEST_COINS.hard,
   ),
   weekly(
     "risky",
@@ -453,7 +451,7 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
     },
     { kind: "personalEvent", risky: true, succeeded: true },
     3,
-    30,
+    WEEKLY_QUEST_COINS.medium,
   ),
 ];
 
@@ -466,8 +464,8 @@ const seasonal = (
 ): QuestDefinition => ({ id: `seasonal-${id}`, period: "seasonal", title, metric, target, coins });
 
 /**
- * Sezonluk görev havuzu (quests-draft.md S1–S24); sezonda karakterin ilk görev açılışında coinlere
- * göre 8 görev seçilir. Sezon sonuna bağlı (S9–S11, S23), sıralama (S12) ve her hafta haftalık görev
+ * Sezonluk görev havuzu (quests-draft.md S1–S24); sezonda karakterin ilk görev açılışında rastgele
+ * 5 görev seçilir (Doruk, T29). Sezon sonuna bağlı (S9–S11, S23), sıralama (S12) ve her hafta haftalık görev
  * (S22) görevleri o özellikler gelince eklenecek. Karakter sezonda büyüdüğü için döneme göre süzülmez.
  */
 export const SEASONAL_QUESTS: readonly QuestDefinition[] = [
@@ -577,8 +575,8 @@ export const SEASONAL_QUESTS: readonly QuestDefinition[] = [
   ),
   seasonal(
     "friends",
-    { tr: "{n} arkadaşa ulaş", en: "Reach {n} friends" },
-    { kind: "friendCount" },
+    { tr: "Bu sezon {n} yeni arkadaş edin", en: "Make {n} new friends this season" },
+    { kind: "friendAdded" },
     4,
     25,
   ),

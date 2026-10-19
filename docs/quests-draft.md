@@ -10,11 +10,11 @@ Hedef: **ortalama oyuncu ayda ~1000 coin** (bir ek task slotu).
 |---|---|---|---|
 | Giriş ödülü | Her gün oyuna ilk girişte (Doruk, T26) | 5 coin | ~150 |
 | Günlük | Her gün 3 rastgele görev (00:00'da yenilenir) | 5 coin | ~450 |
-| Haftalık | Her pazartesi 3 rastgele görev (00:00'da yenilenir) | 20–40 coin | ~390 |
-| Sezonluk | Sezon başında 8 görev | 25–100 coin, toplam 400 | 400 |
-| **Toplam** | | | **~1390** |
+| Haftalık | Her pazartesi 3 rastgele görev (00:00'da yenilenir) | 25 / 50 / 75 coin (zorluğa göre, T29) | ~600 |
+| Sezonluk | Sezon başında rastgele 5 görev (T29) | 25–100 coin | ~250–350 |
+| **Toplam** | | | **~1500** |
 
-Her şeyi eksiksiz yapan oyuncu ~1390, ortalama oyuncu (görevlerin ~%75–80'i) ~1100 coin kazanır.
+Her şeyi eksiksiz yapan oyuncu ~1500 coin kazanır (T29 ile haftalık ödüller arttı, sezonluk görev sayısı 5'e indi).
 
 - `{n}` sayıları her dönemde aynıdır; çocuklukta kimlik görevleri gelmez (Doruk, T27).
 - Görev ilerlemesi sunucuda sayılır; görev bitince "Görev tamamlandı" ve Topla düğmesi çıkar, coin Topla ile alınır (toplanmayan ertesi gün kendiliğinden eklenir). Task görevlerini yalnızca başarılı task ilerletir (Doruk, T27).
@@ -54,7 +54,9 @@ Her şeyi eksiksiz yapan oyuncu ~1390, ortalama oyuncu (görevlerin ~%75–80'i)
 | G29 | Bir task başarısız olsa bile 1 task daha başlat |
 | G30 | Sabah 10:00'dan önce bir task başlat |
 
-## Haftalık görevler (20–40 coin) — 20 şablon
+## Haftalık görevler (25 / 50 / 75 coin) — 20 şablon
+
+Coin sütunundaki taslak değerleri oyunda zorluğa göre değişti (Doruk, T29): 20 → 25, 30 → 50, 40 → 75.
 
 | # | Görev | Coin |
 |---|---|---|
@@ -79,9 +81,9 @@ Her şeyi eksiksiz yapan oyuncu ~1390, ortalama oyuncu (görevlerin ~%75–80'i)
 | H19 | Bu hafta 5 gün boyunca günlük görevlerin hepsini bitir | 40 |
 | H20 | Bu hafta seçimli eventte {n=3} riskli seçeneği başar | 30 |
 
-## Sezonluk görevler (toplam 400 coin) — 24 şablon havuzu
+## Sezonluk görevler (rastgele 5) — 24 şablon havuzu
 
-Her sezon başında havuzdan 8 görev seçilir: 1 × 100, 2 × 75, 1 × 50, 4 × 25 = 400 (T29; eski örnek 4 × 25 + 2 × 50 + 1 × 75 + 1 × 100 aslında 375 ediyordu).
+Her sezon başında havuzdan rastgele 5 görev seçilir; her görev kendi coinini verir (Doruk, T29).
 
 | # | Görev | Coin |
 |---|---|---|
@@ -103,7 +105,7 @@ Her sezon başında havuzdan 8 görev seçilir: 1 × 100, 2 × 75, 1 × 50, 4 ×
 | S16 | {n=20} seçimli event oyna | 50 |
 | S17 | Seçimli eventlerde 10 riskli seçeneği başar | 50 |
 | S18 | 5 takas yap | 25 |
-| S19 | 4 arkadaşa ulaş | 25 |
+| S19 | Bu sezon 4 yeni arkadaş edin (önceki sezondan kalan arkadaşlar sayılmaz; T29) | 25 |
 | S20 | Bir günde 3 Zor taskı başar | 50 |
 | S21 | 9 karma kombinasyonun hepsinden en az 1 task tamamla | 75 |
 | S22 | Sezonun her haftasında en az 1 haftalık görev bitir | 50 |
