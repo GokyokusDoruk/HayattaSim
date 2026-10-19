@@ -88,6 +88,12 @@ export default function HomeScreen() {
           onPress={() => router.push("/coins")}
         />
         <Button
+          testID="open-leaderboard"
+          title={t("leaderboard.open")}
+          variant="secondary"
+          onPress={() => router.push("/leaderboard")}
+        />
+        <Button
           testID="open-messages"
           title={unread > 0 ? t("chat.openUnread", { count: unread }) : t("chat.open")}
           variant="secondary"

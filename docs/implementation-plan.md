@@ -76,7 +76,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 7.1 | Coin ledger, slot ve arkadaş yeri satın alma, süre kısaltma | Testler | ✅ |
 | 7.1b | Günlük giriş ödülü (5 coin) ve günlük görevler (quests-draft.md) | Testler | ✅ |
 | 7.1c | Haftalık ve sezonluk görevler (quests-draft.md) | Testler | ✅ |
-| 7.2 | Mutluluk / profil puanı + canlı sıralama | Testler (formül OD-4'e bağlı) | ⬜ |
+| 7.2 | Mutluluk / profil puanı + canlı sıralama | Testler (formül OD-4'e bağlı) | ✅ |
 | 7.3 | Pazartesi 00:00 Leaderboard Snapshot + arşiv ekranı | Sahte saatle snapshot testi, tekrar çalıştırma güvenli | ⬜ |
 | 7.4 | Sezon kapanışı/açılışı: sıfırlama + korunanlar | Uçtan uca sezon geçişi testi | ⬜ |
 
@@ -155,3 +155,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — Doruk T28'e cevap verdi: 1 saatten az kalan taskta "Hemen bitir" yok (API `SPEED_UP_UNDER_HOUR`), slot 2000 coin kalır. T28 ✅.
 - 2026-10-19 — Görev 7.1c PR olarak açıldı: `WEEKLY_QUESTS` (18) ve `SEASONAL_QUESTS` (18) `@hayattasim/shared` içinde; hafta pazartesi 00:00 İstanbul (`gameWeekAt`), sezonluk görevler ay anahtarıyla; `GET /quests` artık günlük, haftalık ve sezonluk görevleri, hafta ve sezon bitişini döner, dönemi geçmiş toplanmamış görevleri toplar, yaşam dönemini ve arkadaş sayısını görevlere işler; yeni olaylar: beceri açma/geliştirme (dal, seviye), kimlik puanı miktarı, meslek seçimi, arkadaş ekleme, günün günlük görevlerinin hepsi; mobilde ana ekranda "Haftalık ve sezonluk görevler" düğmesi ve `/quests` sayfası. Yeni tablo yok. Varsayılanlar open-decisions T29'da, onay bekleniyor.
 - 2026-10-19 — Doruk T29'a cevap verdi: haftalık 3 görev rastgele, ödülü zorluğa göre 25 / 50 / 75 coin; sezonda rastgele 5 sezonluk görev (coin karışımı yok); "4 arkadaş" görevi yalnızca bu sezon eklenen yeni arkadaşları sayar; çocuklukta haftalık kimlik görevi gelmez. T29 ✅, görev 7.1c ✅.
+- 2026-10-19 — Görev 7.2 PR olarak açıldı: oyun motorunda `profileScore` (Mutluluk Sayısı + Özellik Puanı, mesleğin alanı ×1,2 + Kimlik Puanı × grup sırası çarpanı; özellik ve kimlik ayrı yarım yukarı yuvarlanır), `groupStandings` (alan başına en çok ×1,2, en az ×0,8, arası ×1; eşitler aynı; hepsi eşitse ×1), `rankScores` (1, 2, 2, 4); API `GET /leaderboard?scope=all|friends` her istekte bu sezon oyuna başlamış karakterlerden hesaplar (ilk 100 + oyuncunun kendi sırası ve ayrıntısı + grup sıraları); mobilde ana ekranda "Sıralama" düğmesi ve `/leaderboard` sayfası. Yeni tablo yok. Varsayılanlar open-decisions T30'da.
+- 2026-10-19 — T30 ✅: Doruk formülü (mutluluk + elde kalan fizik/zihin/finans, mesleğin alanı ×1,2 + kimlik yatırımı × grup sırası ×1,2/×1/×0,8) ve diğer varsayılanları (eşit sıra, ilk 100, yuvarlama) aynen onayladı. Görev 7.2 ✅; sıradaki 7.3.

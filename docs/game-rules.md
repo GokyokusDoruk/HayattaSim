@@ -195,5 +195,5 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
   - Her event ve task şablonunun kataloğunda kendi **mutluluk** değeri olur (başarıda artı, başarısızlıkta eksi olabilir).
   - Meslek seçilmemişse tüm k değerleri 1'dir.
   - Haftalık snapshot'larda Kimlik Puanı o anki değerlerle hesaplanır; sezon finali snapshot'ında sezon sonundaki değerler kullanılır [OD-4].
-- Canlı sıralama sezon içinde güncellenir. Snapshot'larda coin ödülü yoktur; üst sıralara profilde görünen **rozet** verilir (Doruk).
+- Canlı sıralama sezon içinde güncellenir: ana ekrandaki "Sıralama" düğmesi oyuncunun puan ayrıntısını, herkesin ya da yalnızca arkadaşların sıralamasını (ilk 100) ve grupların sezon sırasını gösterir. Sezon ortasında grup çarpanı o anki sıraya göredir; eşit puanlılar aynı sırayı alır [T30]. Snapshot'larda coin ödülü yoktur; üst sıralara profilde görünen **rozet** verilir (Doruk).
 - **Resmî Leaderboard Snapshot:** her pazartesi 00:00 `Europe/Istanbul` anında alınır ve değiştirilemez şekilde arşivlenir. Sezon sonunda ayrıca son snapshot alınır [OD-18].

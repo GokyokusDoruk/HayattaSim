@@ -1,6 +1,7 @@
 export * from "./candidates.js";
 export * from "./daily-event.js";
 export * from "./group.js";
+export * from "./leaderboard.js";
 export * from "./life.js";
 export * from "./personal-event.js";
 export * from "./points.js";
