@@ -1,6 +1,6 @@
 import { ApiError, type AuthClient } from "@/auth/auth-client";
 
-export type CoinReason = "quest" | "task_slot" | "friend_slot" | "speed_up";
+export type CoinReason = "quest" | "login_reward" | "task_slot" | "friend_slot" | "speed_up";
 
 /** `GET /coins`: bakiye, kalıcı haklar ve bir sonrakinin fiyatı (alınamıyorsa null), son hareketler. */
 export interface CoinsOverview {

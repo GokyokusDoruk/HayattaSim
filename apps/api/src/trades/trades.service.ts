@@ -16,6 +16,7 @@ import {
 } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { applyChange } from "../points/apply-change.js";
+import { recordQuestEvent } from "../quests/quest-progress.js";
 import { Notifier } from "../realtime/realtime.js";
 import { FriendsService, type PlayerView } from "../social/friends.service.js";
 
@@ -282,6 +283,9 @@ export class TradesService {
         },
         data: { status: "CANCELLED", decidedAt: now },
       });
+      for (const id of [...both].sort()) {
+        await recordQuestEvent(tx, id, { kind: "tradeCompleted" }, now);
+      }
     });
     return this.overview(accountId);
   }

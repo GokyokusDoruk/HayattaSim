@@ -26,6 +26,7 @@ import { DailyEventsService, eventEffects } from "../events/daily-events.service
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
 import { changeCoins } from "../coins/coin-wallet.js";
+import { collectedEvents, gameHour, recordQuestEvent } from "../quests/quest-progress.js";
 import { applyChange } from "../points/apply-change.js";
 import { type Slots, slots, slotsFull } from "./slots.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
@@ -210,6 +211,19 @@ export class TasksService {
       await tx.taskOffer.delete({
         where: { characterId_category_difficulty: { characterId, category, difficulty } },
       });
+      const running = await tx.taskRun.count({ where: { characterId, collectedAt: null } });
+      await recordQuestEvent(
+        tx,
+        characterId,
+        {
+          kind: "taskStarted",
+          categories: card.categories,
+          difficulty,
+          running,
+          hour: gameHour(now),
+        },
+        now,
+      );
       return created;
     });
     // Kuyruğa eklenemese de (ör. Redis bir anlığına yok) task başlar: worker her dakika bitiş anı
@@ -295,6 +309,9 @@ export class TasksService {
         reason: succeeded ? "task_reward" : "task_loss",
         keyPrefix: `${succeeded ? "task-reward" : "task-loss"}:${runId}`,
       });
+      for (const event of collectedEvents(found, outcome)) {
+        await recordQuestEvent(tx, characterId, event, this.clock.now());
+      }
       return tx.taskRun.update({
         where: { id: runId },
         data: { collectedAt: this.clock.now(), outcome },

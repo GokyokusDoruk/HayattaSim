@@ -34,10 +34,13 @@ const WAITING_POLL_MS = 5000;
 export function TaskSlots({
   coins,
   onCoins,
+  onActivity,
 }: {
   /** Coin bakiyesi (hızlandırma onayında gösterilir). */
   coins: number | null;
   onCoins(coins: number): void;
+  /** Task toplanınca (görevler yenilensin). */
+  onActivity?: () => void;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -91,6 +94,7 @@ export function TaskSlots({
       const res = await collectTask(authClient, run.id);
       setRuns((list) => list?.filter((r) => r.id !== run.id) ?? null);
       setSlots(res.slots);
+      onActivity?.();
     } catch (err) {
       setError(taskErrorKey(err));
       void load();

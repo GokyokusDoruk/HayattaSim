@@ -53,6 +53,7 @@ model Account {
   /// Coin bakiyesi (CHECK ile eksiye inmez); her değişim `coin_ledger`'da. Sezonlar arasında korunur.
   coins            Int                  @default(0)
   coinLedger       CoinLedger[]
+  dailyLogins      DailyLogin[]
   characters       Character[]
   sessions         Session[]
   sentRequests     Friendship[]         @relation("FriendshipRequester")
@@ -118,6 +119,7 @@ model Character {
   tradesReceived     TradeOffer[]         @relation("TradeReceiver")
   groupTasksCreated  GroupTask[]
   groupTaskMembers   GroupTaskMember[]
+  quests             Quest[]
 
   @@unique([seasonId, displayNameKey])
   @@unique([accountId, seasonId])
@@ -660,8 +662,10 @@ model GroupTaskMember {
 }
 
 enum CoinReason {
-  /// Görev ödülü (görev 7.1, ikinci adım).
+  /// Görev ödülü.
   quest
+  /// Her gün oyuna ilk girişte verilen ödül.
+  login_reward
   /// 4. ya da 5. task slotu.
   task_slot
   /// 5. ya da 6. arkadaş yeri.
@@ -686,4 +690,48 @@ model CoinLedger {
 
   @@index([accountId, createdAt])
   @@map("coin_ledger")
+}
+
+/// Günlük giriş ödülü: hesap başına günde bir kez (Doruk, T26).
+model DailyLogin {
+  accountId String   @map("account_id") @db.Uuid
+  /// Oyun günü (İstanbul).
+  day       DateTime @db.Date
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, day])
+  @@map("daily_logins")
+}
+
+enum QuestPeriod {
+  daily
+  weekly
+  seasonal
+}
+
+/// Oyuncuya verilen görev (quests-draft.md). Tanım `@hayattasim/shared` DAILY_QUESTS'te; hedef ve
+/// ödül verildiği andaki değerle saklanır. Hedefe ulaşınca coin kendiliğinden eklenir.
+model Quest {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  characterId String      @map("character_id") @db.Uuid
+  period      QuestPeriod
+  /// Günlük görevde oyun günü (YYYY-MM-DD).
+  periodKey   String      @map("period_key")
+  /// Dönemdeki sırası (0, 1, 2).
+  slot        Int
+  templateId  String      @map("template_id")
+  target      Int
+  coins       Int
+  progress    Int         @default(0)
+  /// İlerlemeye ek bilgi (ör. görülen kategoriler).
+  state       Json        @default("{}")
+  completedAt DateTime?   @map("completed_at") @db.Timestamptz(3)
+  /// Coini "Topla" ile alındığında (Doruk, T27).
+  collectedAt DateTime?   @map("collected_at") @db.Timestamptz(3)
+  createdAt   DateTime    @map("created_at") @db.Timestamptz(3)
+  character   Character   @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([characterId, period, periodKey, slot])
+  @@map("quests")
 }

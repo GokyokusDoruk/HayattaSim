@@ -24,6 +24,7 @@ import {
 import { Clock } from "../clock/clock.js";
 import { type Character, type PointReason, Prisma } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
+import { recordQuestEvent } from "../quests/quest-progress.js";
 import { SeasonsService } from "../seasons/seasons.service.js";
 
 type Tx = Prisma.TransactionClient;
@@ -162,6 +163,7 @@ export class SkillsService {
       await tx.skillUnlock.create({
         data: { characterId: character.id, branch, level, unlockedAt: this.clock.now() },
       });
+      await recordQuestEvent(tx, character.id, { kind: "skillChanged" }, this.clock.now());
     }, "SKILL_ALREADY_UNLOCKED");
     return this.overview(accountId);
   }
@@ -184,6 +186,7 @@ export class SkillsService {
         where: { characterId_branch_level: { characterId: character.id, branch, level } },
         data: { upgradedAt: this.clock.now() },
       });
+      await recordQuestEvent(tx, character.id, { kind: "skillChanged" }, this.clock.now());
     }, "SKILL_ALREADY_UPGRADED");
     return this.overview(accountId);
   }
@@ -210,6 +213,7 @@ export class SkillsService {
         create: { characterId: character.id, groupId, amount, reachedAt: now },
         update: { amount: { increment: amount }, reachedAt: now },
       });
+      await recordQuestEvent(tx, character.id, { kind: "identityInvested" }, now);
     });
     return this.overview(accountId);
   }

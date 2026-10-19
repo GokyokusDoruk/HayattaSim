@@ -29,6 +29,7 @@ import type {
 } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
+import { gameHour, recordQuestEvent } from "../quests/quest-progress.js";
 import { Notifier } from "../realtime/realtime.js";
 import { FriendsService } from "../social/friends.service.js";
 import { type Slots, slots, slotsFull } from "./slots.js";
@@ -351,6 +352,23 @@ export class GroupTasksService {
           successPct: plan.successPct,
         },
       });
+      for (const state of states) {
+        const characterId = state.character.id;
+        const running = await tx.taskRun.count({ where: { characterId, collectedAt: null } });
+        await recordQuestEvent(
+          tx,
+          characterId,
+          {
+            kind: "taskStarted",
+            categories: categoriesOf(group.template),
+            difficulty: group.template.difficulty,
+            running,
+            hour: gameHour(now),
+          },
+          now,
+        );
+        await recordQuestEvent(tx, characterId, { kind: "groupTaskJoined" }, now);
+      }
       return {
         runId: creatorRun,
         endsAt,

@@ -16,6 +16,7 @@ import {
 import { Clock } from "../clock/clock.js";
 import type { Conversation, Message } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
+import { recordAccountQuestEvent } from "../quests/quest-progress.js";
 import { Notifier } from "../realtime/realtime.js";
 import { FriendsService, pairKey, type PlayerView } from "../social/friends.service.js";
 
@@ -212,6 +213,7 @@ export class ChatService {
         where: { conversationId_accountId: { conversationId, accountId } },
         data: { lastReadAt: now },
       });
+      await recordAccountQuestEvent(tx, accountId, { kind: "chatMessage" }, now);
       return created;
     });
     const [view] = await this.messageViews(accountId, [{ ...message, reports: [] }]);

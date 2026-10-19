@@ -575,6 +575,7 @@ export const en: Messages = {
       task_slot: "Task slot",
       friend_slot: "Friend slot",
       speed_up: "Task speed-up",
+      login_reward: "Login reward",
     },
     errors: {
       NOT_ENOUGH_COINS: "You don't have enough coins.",
@@ -583,6 +584,16 @@ export const en: Messages = {
       NETWORK: "Couldn't reach the server. Check your connection and try again.",
       UNKNOWN: "Something went wrong, try again.",
     },
+  },
+  quests: {
+    daily: "Daily quests",
+    loginReward: "You logged in today: +{{coins}} coins",
+    completed: "Quest complete",
+    collect: "Collect",
+    collected: "Collected",
+    progress: "{{progress}}/{{target}}",
+    reward: "+{{coins}} coins",
+    hint: "Quests reset every night at 00:00. Tap Collect to get a finished quest's coins; if you forget, they are added the next day.",
   },
   layout: {
     breakpoint: {

@@ -25,7 +25,9 @@ import {
  * hemen çıkar, puanlar "Topla" ile hesaba geçer; o gün seçilmezse hak gece yarısı yanar.
  * Gece yarısından sonraki ilk açılışta yeni günün eventi bir pencerede karşılar (T20).
  */
-export function PersonalEventCard() {
+export function PersonalEventCard({
+  onActivity,
+}: { /** Seçim ya da Topla sonrası (görevler yenilensin). */ onActivity?: () => void } = {}) {
   const { t } = useTranslation();
   const title = useTitle();
   const now = useNow(30_000);
@@ -68,6 +70,7 @@ export function PersonalEventCard() {
     setError(null);
     try {
       show(await call());
+      onActivity?.();
     } catch (err) {
       setError(personalErrorKey(err));
       void load();
