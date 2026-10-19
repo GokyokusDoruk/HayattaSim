@@ -19,6 +19,8 @@ export interface AppConfig {
   mailFrom: string;
   /** Oyunun adresi; e-postadaki bağlantılar buna göre kurulur (ör. şifre sıfırlama). */
   appUrl: string;
+  /** Geçici deneme: task süreleri 10/20/30 saniye (`FAST_TASKS=1`); production'da kapalı. */
+  fastTasks: boolean;
 }
 
 export class AppConfigError extends Error {}
@@ -55,6 +57,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new AppConfigError("JWT_SECRET production'da geliştirme anahtarı olamaz.");
   }
 
+  const fastTasks = env.FAST_TASKS === "1";
+  if (production && fastTasks) {
+    throw new AppConfigError("FAST_TASKS production'da açılamaz.");
+  }
+
   const corsOrigins = (env.CORS_ORIGINS ?? "http://localhost:8081")
     .split(",")
     .map((origin) => origin.trim())
@@ -71,5 +78,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     smtpUrl: env.SMTP_URL || null,
     mailFrom: env.MAIL_FROM || "HayattaSim <noreply@hayattasim.local>",
     appUrl: (env.APP_URL || "http://localhost:8081").replace(/\/+$/, ""),
+    fastTasks,
   };
 }

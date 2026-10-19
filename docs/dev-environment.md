@@ -47,6 +47,12 @@ pnpm --version
 aç. Gerçek e-posta için bir SMTP hesabının adresini `SMTP_URL` olarak yaz (ör.
 `smtps://kullanici:sifre@smtp.ornek.com:465`).
 
+### Hızlı tasklar (geçici deneme)
+
+`.env` içine `FAST_TASKS=1` yazıp `pnpm dev:web`'i yeniden başlatınca task süreleri kolay 10, orta 20,
+zor 30 saniye olur (grup taskları dahil). Yalnızca yeni başlatılan tasklar etkilenir. Kaldırmak için
+satırı sil ve yeniden başlat. Production'da bu ayar açılamaz.
+
 ### Web smoke testleri (`pnpm test:e2e`)
 
 Oyunun ana yollarını gerçek tarayıcıda baştan sona dener (kayıt, giriş, task, arkadaşlık ve mesaj,
