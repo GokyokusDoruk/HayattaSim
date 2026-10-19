@@ -26,3 +26,12 @@ export interface ChatMessageEvent {
     createdAt: string;
   };
 }
+
+/** Yeni takas teklifi: teklifi alan oyuncuya kart çıkar, takas sayfası açıksa yenilenir. */
+export const TRADE_OFFER = "trade.offer";
+
+export interface TradeOfferEvent {
+  tradeId: string;
+  /** Teklifi verenin karakter adı. */
+  fromName: string;
+}

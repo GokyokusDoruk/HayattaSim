@@ -109,6 +109,8 @@ model Character {
   taskOffers         TaskOffer[]
   taskRuns           TaskRun[]
   personalEventDays  PersonalEventDay[]
+  tradesProposed     TradeOffer[]         @relation("TradeProposer")
+  tradesReceived     TradeOffer[]         @relation("TradeReceiver")
 
   @@unique([seasonId, displayNameKey])
   @@unique([accountId, seasonId])
@@ -321,6 +323,8 @@ enum PointReason {
   task_loss
   /// Kişisel seçimli eventin sonucu (görev 5.2).
   personal_event
+  /// Takasta verilen (eksi) ya da alınan (artı, vergi kesilmiş) puan (görev 6.4).
+  trade
 }
 
 model PointWallet {
@@ -548,4 +552,38 @@ model MessageReport {
 
   @@id([messageId, reporterId])
   @@map("message_reports")
+}
+
+enum TradeStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  /// Teklifi veren geri aldı ya da iki taraftan biri o gün başka bir takas yaptı.
+  CANCELLED
+}
+
+/// Puan takası teklifi (game-rules §10, OD-16). Karakterler arasındadır: puanlar sezonluk cüzdandan
+/// çıkar. Teklif yalnızca verildiği oyun gününde kabul edilebilir; ertesi gün bekleyen teklif geçersiz
+/// sayılır. Oyuncunun aynı gün yalnızca bir bekleyen teklifi olur (kısmi benzersiz indeks).
+model TradeOffer {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  proposerId String      @map("proposer_id") @db.Uuid
+  receiverId String      @map("receiver_id") @db.Uuid
+  /// Teklifin verildiği İstanbul günü.
+  day        DateTime    @db.Date
+  /// Teklifi verenin verdiği puan; karşı tarafa vergi kesilmiş hâli ulaşır.
+  giveKind   PointKind   @map("give_kind")
+  giveAmount Int         @map("give_amount")
+  /// Teklifi verenin karşılığında istediği puan.
+  wantKind   PointKind   @map("want_kind")
+  wantAmount Int         @map("want_amount")
+  status     TradeStatus @default(PENDING)
+  createdAt  DateTime    @map("created_at") @db.Timestamptz(3)
+  decidedAt  DateTime?   @map("decided_at") @db.Timestamptz(3)
+  proposer   Character   @relation("TradeProposer", fields: [proposerId], references: [id], onDelete: Cascade)
+  receiver   Character   @relation("TradeReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([proposerId, day])
+  @@index([receiverId, day])
+  @@map("trade_offers")
 }

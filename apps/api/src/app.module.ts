@@ -15,6 +15,7 @@ import { SeasonsModule } from "./seasons/seasons.module.js";
 import { SkillsModule } from "./skills/skills.module.js";
 import { SocialModule } from "./social/social.module.js";
 import { TasksModule } from "./tasks/tasks.module.js";
+import { TradesModule } from "./trades/trades.module.js";
 import { APP_CONFIG } from "./tokens.js";
 
 @Module({})
@@ -40,6 +41,7 @@ export class AppModule {
         TasksModule,
         SocialModule,
         ChatModule,
+        TradesModule,
         RealtimeModule,
       ],
     };
