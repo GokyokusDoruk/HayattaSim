@@ -1,5 +1,5 @@
 import type { AvatarId } from "@hayattasim/shared";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
@@ -24,11 +24,13 @@ import {
 } from "./friends-client";
 
 /**
- * Arkadaşlar (game-rules §10): adla istek gönderme, gelen istekler, arkadaşlar ve uyum yüzdesi,
- * gönderilen istekler, engellenenler. Çıkarma ve engelleme ikinci dokunuşla onaylanır.
+ * Arkadaşlar (game-rules §10). `friends`: adla istek gönderme, "Arkadaşlık istekleri" düğmesi,
+ * arkadaşlar ve uyum yüzdesi, gönderilen istekler, engellenenler. `requests`: gelen istekleri
+ * kabul, ret ya da engelleme (Doruk, T21). Çıkarma ve engelleme ikinci dokunuşla onaylanır.
  */
-export function FriendsPanel() {
+export function FriendsPanel({ view = "friends" }: { view?: "friends" | "requests" }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const [friends, setFriends] = useState<FriendsOverview | null>(null);
   const [blocked, setBlocked] = useState<Player[]>([]);
   const [name, setName] = useState("");
@@ -37,12 +39,13 @@ export function FriendsPanel() {
   /** İkinci dokunuşu bekleyen işlem, ör. "block:<oyuncu>" ya da "remove:<arkadaşlık>". */
   const [confirming, setConfirming] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  /** Listeyi yeniler; bir işlem hatasından sonra çağrılınca (`keepError`) hata ekranda kalır. */
+  const load = useCallback(async (keepError = false) => {
     try {
       const [f, b] = await Promise.all([fetchFriends(authClient), fetchBlocks(authClient)]);
       setFriends(f);
       setBlocked(b.blocked);
-      setError(null);
+      if (!keepError) setError(null);
     } catch (err) {
       setError(socialErrorKey(err));
     }
@@ -62,7 +65,7 @@ export function FriendsPanel() {
       await action();
     } catch (err) {
       setError(socialErrorKey(err));
-      void load();
+      void load(true);
     } finally {
       setBusy(false);
     }
@@ -87,34 +90,16 @@ export function FriendsPanel() {
     return <Screen>{error ? <FormError>{t(`friends.errors.${error}`)}</FormError> : null}</Screen>;
   }
   const full = friends.friends.length >= friends.slots;
+  const errorText = error ? <FormError>{t(`friends.errors.${error}`)}</FormError> : null;
 
-  return (
-    <Screen>
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>{t("friends.add")}</Text>
-        <TextField
-          testID="friend-name"
-          label={t("friends.nameLabel")}
-          hint={t("friends.nameHint")}
-          value={name}
-          onChangeText={setName}
-          autoCapitalize="words"
-          onSubmitEditing={() => void send()}
-        />
-        <View style={styles.action}>
-          <Button
-            testID="friend-send"
-            title={t("friends.send")}
-            busy={busy}
-            onPress={() => void send()}
-          />
-        </View>
-        {error ? <FormError>{t(`friends.errors.${error}`)}</FormError> : null}
-      </View>
-
-      {friends.incoming.length > 0 ? (
+  if (view === "requests") {
+    return (
+      <Screen>
         <View testID="friend-incoming" style={styles.card}>
           <Text style={styles.cardTitle}>{t("friends.incoming")}</Text>
+          {friends.incoming.length === 0 ? (
+            <Text style={styles.muted}>{t("friends.noRequests")}</Text>
+          ) : null}
           {friends.incoming.map((r) => (
             <Row key={r.id} player={r.player}>
               <Button
@@ -147,7 +132,42 @@ export function FriendsPanel() {
             </Row>
           ))}
         </View>
-      ) : null}
+        {errorText}
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>{t("friends.add")}</Text>
+        <TextField
+          testID="friend-name"
+          label={t("friends.nameLabel")}
+          hint={t("friends.nameHint")}
+          value={name}
+          onChangeText={setName}
+          autoCapitalize="words"
+          onSubmitEditing={() => void send()}
+        />
+        <View style={styles.action}>
+          <Button
+            testID="friend-send"
+            title={t("friends.send")}
+            busy={busy}
+            onPress={() => void send()}
+          />
+        </View>
+        {errorText}
+        <View style={styles.action}>
+          <Button
+            testID="open-friend-requests"
+            title={t("friends.requests", { count: friends.incoming.length })}
+            variant="secondary"
+            onPress={() => router.push("/friend-requests")}
+          />
+        </View>
+      </View>
 
       <View testID="friend-list" style={styles.card}>
         <Text style={styles.cardTitle}>
@@ -202,22 +222,21 @@ export function FriendsPanel() {
         </View>
       ) : null}
 
-      {blocked.length > 0 ? (
-        <View testID="friend-blocked" style={styles.card}>
-          <Text style={styles.cardTitle}>{t("friends.blocked")}</Text>
-          {blocked.map((p) => (
-            <Row key={p.playerId} player={p}>
-              <Button
-                testID={`friend-unblock-${p.name}`}
-                title={t("friends.unblock")}
-                variant="secondary"
-                busy={busy}
-                onPress={() => void updateBlocks(unblockPlayer(authClient, p.playerId))}
-              />
-            </Row>
-          ))}
-        </View>
-      ) : null}
+      <View testID="friend-blocked" style={styles.card}>
+        <Text style={styles.cardTitle}>{t("friends.blocked")}</Text>
+        {blocked.length === 0 ? <Text style={styles.muted}>{t("friends.noBlocked")}</Text> : null}
+        {blocked.map((p) => (
+          <Row key={p.playerId} player={p}>
+            <Button
+              testID={`friend-unblock-${p.name}`}
+              title={t("friends.unblock")}
+              variant="secondary"
+              busy={busy}
+              onPress={() => void updateBlocks(unblockPlayer(authClient, p.playerId))}
+            />
+          </Row>
+        ))}
+      </View>
     </Screen>
   );
 }
