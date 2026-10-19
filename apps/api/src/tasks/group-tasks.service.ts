@@ -510,13 +510,20 @@ export class GroupTasksService {
       categories: categoriesOf(group.template),
       difficulty: group.template.difficulty,
       creatorName: creator.character.displayName,
-      members: group.members.map((m) => ({
-        playerId: m.character.accountId,
-        name: m.character.displayName,
-        avatarId: m.character.avatarId,
-        status: m.status,
-        isCreator: m.characterId === group.creatorId,
-      })),
+      // Davetler aynı anda yazıldığı için sıra: önce kuran, sonra ada göre.
+      members: [...group.members]
+        .sort(
+          (a, b) =>
+            Number(b.characterId === group.creatorId) - Number(a.characterId === group.creatorId) ||
+            a.character.displayName.localeCompare(b.character.displayName),
+        )
+        .map((m) => ({
+          playerId: m.character.accountId,
+          name: m.character.displayName,
+          avatarId: m.character.avatarId,
+          status: m.status,
+          isCreator: m.characterId === group.creatorId,
+        })),
       preview: {
         durationMs: plan.durationMs,
         successPct: plan.successPct,

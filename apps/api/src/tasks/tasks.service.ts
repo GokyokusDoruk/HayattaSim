@@ -234,7 +234,8 @@ export class TasksService {
         members: {
           where: { status: "JOINED" },
           include: { character: { select: { displayName: true } } },
-          orderBy: { invitedAt: "asc" },
+          // Katılma sırası; aynı anda katılanlar ada göre.
+          orderBy: [{ respondedAt: "asc" }, { character: { displayName: "asc" } }],
         },
       },
     });
