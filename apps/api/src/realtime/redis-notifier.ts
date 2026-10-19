@@ -11,6 +11,8 @@ import {
   realtimeKey,
   TASK_FINISHED,
   type TaskFinishedEvent,
+  TRADE_OFFER,
+  type TradeOfferEvent,
 } from "./realtime.js";
 
 /** Worker'dan bildirim: olay Redis'e yazılır, API'deki Socket.IO sunucusu oyuncuya iletir. */
@@ -31,6 +33,10 @@ export class RedisNotifier extends Notifier implements OnApplicationShutdown {
 
   async chatMessage(accountIds: readonly string[], event: ChatMessageEvent): Promise<void> {
     this.emitter.to(accountIds.map(accountRoom)).emit(CHAT_MESSAGE, event);
+  }
+
+  async tradeOffer(accountId: string, event: TradeOfferEvent): Promise<void> {
+    this.emitter.to(accountRoom(accountId)).emit(TRADE_OFFER, event);
   }
 
   async onApplicationShutdown(): Promise<void> {

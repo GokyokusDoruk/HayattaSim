@@ -190,6 +190,15 @@ export function FriendsPanel({ view = "friends" }: { view?: "friends" | "request
                 })
               }
             />
+            {f.activeThisSeason ? (
+              <Button
+                testID={`friend-trade-${f.name}`}
+                title={t("friends.trade")}
+                variant="secondary"
+                busy={busy}
+                onPress={() => router.push({ pathname: "/trades", params: { to: f.playerId } })}
+              />
+            ) : null}
             <Button
               testID={`friend-remove-${f.name}`}
               title={

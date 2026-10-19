@@ -3,6 +3,8 @@ import {
   type ChatMessageEvent,
   TASK_FINISHED,
   type TaskFinishedEvent,
+  TRADE_OFFER,
+  type TradeOfferEvent,
 } from "@hayattasim/shared";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,16 +15,20 @@ import { API_URL, authClient, useAuth } from "@/auth/auth-context";
 
 type Listener = (event: TaskFinishedEvent) => void;
 type ChatListener = (event: ChatMessageEvent) => void;
+type TradeListener = (event: TradeOfferEvent) => void;
 
 interface Realtime {
   tasks: Set<Listener>;
   chat: Set<ChatListener>;
+  trades: Set<TradeListener>;
   /** Açık sohbet ekranı; o sohbetin mesajları için kart çıkmaz. */
   activeConversation: { current: string | null };
 }
 
 type NoticeState =
-  { kind: "task"; event: TaskFinishedEvent } | { kind: "chat"; event: ChatMessageEvent };
+  | { kind: "task"; event: TaskFinishedEvent }
+  | { kind: "chat"; event: ChatMessageEvent }
+  | { kind: "trade"; event: TradeOfferEvent };
 
 /** Bildirim kartı ekranda bu kadar kalır (dokununca hemen kapanır). */
 const NOTICE_MS = 6000;
@@ -31,7 +37,7 @@ const RealtimeContext = createContext<Realtime | null>(null);
 
 /**
  * Uygulama içi anlık bildirimler (architecture §8): giriş yapan oyuncu Socket.IO ile bağlanır.
- * Task bitince ya da mesaj gelince ekranın üstünde kısa bir kart çıkar; dinleyen ekranlar (ör. task
+ * Task bitince, mesaj ya da takas teklifi gelince ekranın üstünde kısa bir kart çıkar; dinleyen ekranlar (ör. task
  * slotları, sohbet) yenilenir. Açık sohbetin kendi mesajları ve oyuncunun kendi mesajları kart çıkarmaz.
  * Bağlantı belirtecin süresi dolduğu için reddedilirse belirteç yenilenip yeniden bağlanılır.
  */
@@ -40,6 +46,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const realtime = useRef<Realtime>({
     tasks: new Set(),
     chat: new Set(),
+    trades: new Set(),
     activeConversation: { current: null },
   }).current;
   const [notice, setNotice] = useState<NoticeState | null>(null);
@@ -67,6 +74,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       }
       for (const listener of realtime.chat) listener(event);
     });
+    socket.on(TRADE_OFFER, (event: TradeOfferEvent) => {
+      setNotice({ kind: "trade", event });
+      for (const listener of realtime.trades) listener(event);
+    });
     return () => {
       socket.disconnect();
     };
@@ -86,6 +97,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
           <Notice event={notice.event} onClose={() => setNotice(null)} />
         ) : notice?.kind === "chat" ? (
           <ChatNotice event={notice.event} onClose={() => setNotice(null)} />
+        ) : notice?.kind === "trade" ? (
+          <TradeNotice event={notice.event} onClose={() => setNotice(null)} />
         ) : null}
       </View>
     </RealtimeContext.Provider>
@@ -122,6 +135,21 @@ export function useChatMessage(listener: ChatListener): void {
   }, [realtime]);
 }
 
+/** Takas teklifi gelince çağrılır (ör. takas sayfasını yenilemek için). */
+export function useTradeOffer(listener: TradeListener): void {
+  const realtime = useContext(RealtimeContext);
+  const latest = useRef(listener);
+  latest.current = listener;
+  useEffect(() => {
+    if (!realtime) return;
+    const call: TradeListener = (event) => latest.current(event);
+    realtime.trades.add(call);
+    return () => {
+      realtime.trades.delete(call);
+    };
+  }, [realtime]);
+}
+
 /** Sohbet ekranı açıkken o sohbetin mesajları için kart çıkmaz. */
 export function useActiveConversation(conversationId: string | null): void {
   const realtime = useContext(RealtimeContext);
@@ -153,6 +181,21 @@ function ChatNotice({ event, onClose }: { event: ChatMessageEvent; onClose(): vo
       <Text style={styles.noticeBody} numberOfLines={2}>
         {event.message.body}
       </Text>
+    </Pressable>
+  );
+}
+
+function TradeNotice({ event, onClose }: { event: TradeOfferEvent; onClose(): void }) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      testID="trade-notice"
+      accessibilityRole="alert"
+      onPress={onClose}
+      style={[styles.notice, styles.trade]}
+    >
+      <Text style={styles.noticeTitle}>{t("notices.tradeOffer", { name: event.fromName })}</Text>
+      <Text style={styles.noticeBody}>{t("notices.tradeOpen")}</Text>
     </Pressable>
   );
 }
@@ -199,6 +242,7 @@ const styles = StyleSheet.create({
   success: { backgroundColor: "#e5f6ea", borderColor: "#2f9e57" },
   failure: { backgroundColor: "#fdeaea", borderColor: "#e5484d" },
   chat: { backgroundColor: "#eaf2fe", borderColor: "#3e63dd" },
+  trade: { backgroundColor: "#fff8e6", borderColor: "#f0c45a" },
   noticeTitle: { fontSize: 16, fontWeight: "700", color: "#11181c" },
   noticeBody: { fontSize: 14, color: "#3c3f45" },
 });

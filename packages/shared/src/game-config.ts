@@ -54,6 +54,8 @@ export const SPEED_UP_COIN_COST_PER_HOUR = 20;
 
 export const TRADE_TAX_RATE = 0.25;
 export const TRADES_PER_DAY = 1;
+/** Takasta verilen ve istenen en az puan (Doruk, T24): 4 verene vergiden sonra 3 ulaşır. */
+export const TRADE_MIN_AMOUNT = 4;
 
 export const GROUP_TASK_MAX_MEMBERS = 4;
 

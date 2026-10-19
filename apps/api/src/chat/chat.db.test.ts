@@ -45,6 +45,7 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
     chatMessage: async (accountIds: readonly string[], event: ChatMessageEvent) => {
       sent.push({ accountIds, event });
     },
+    tradeOffer: async () => {},
   };
   let app: INestApplication;
   const http = () => request(app.getHttpServer());
