@@ -13,6 +13,7 @@ import { seedCatalog } from "../content/seed-catalog.js";
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
 import type { ScheduledJob } from "../jobs/jobs.js";
+import type { TaskFinishedEvent } from "../realtime/realtime.js";
 import { SkillsModule } from "../skills/skills.module.js";
 import { APP_CONFIG } from "../tokens.js";
 import { TaskResolveHandler } from "./task-resolve.handler.js";
@@ -35,7 +36,14 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       scheduled.push(job);
     },
   };
-  const resolver = new TaskResolveHandler(db, clock);
+  // Worker'ın bildirimlerini kaydeden sahte.
+  const notified: { accountId: string; event: TaskFinishedEvent }[] = [];
+  const notifier = {
+    taskFinished: async (accountId: string, event: TaskFinishedEvent) => {
+      notified.push({ accountId, event });
+    },
+  };
+  const resolver = new TaskResolveHandler(db, clock, notifier);
   let app: INestApplication;
   const http = () => request(app.getHttpServer());
 
@@ -71,6 +79,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
   beforeEach(async () => {
     clock.set("2026-10-18T10:00:00Z"); // karakter bugün doğar: 1. gün, çocukluk
     scheduled.length = 0;
+    notified.length = 0;
     queueDown = false;
     await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
@@ -376,10 +385,16 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
     it("Topla: kazanç bir kez eklenir; aynı anda iki istekten biri reddedilir", async () => {
       const { email, run } = await running(100);
       const token = await finish(email, run);
-      // İş tekrar çalışsa da zar yeniden atılmaz.
+      // İş tekrar çalışsa da zar yeniden atılmaz, bildirim bir kez gider.
       const { roll } = await db.taskRun.findUniqueOrThrow({ where: { id: run.id } });
       await resolver.process({ runId: run.id });
       expect((await db.taskRun.findUniqueOrThrow({ where: { id: run.id } })).roll).toBe(roll);
+      const { accountId } = await db.character.findUniqueOrThrow({
+        where: { id: run.characterId },
+      });
+      expect(notified).toEqual([
+        { accountId, event: { runId: run.id, status: "SUCCEEDED", title: run.title } },
+      ]);
 
       const rewards = run.rewards as Record<string, number>;
       const results = await Promise.all([collect(token, run.id), collect(token, run.id)]);

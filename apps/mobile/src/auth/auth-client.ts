@@ -108,6 +108,18 @@ export class AuthClient {
     }
   }
 
+  /** Anlık bildirim bağlantısı için bellekteki erişim belirteci. */
+  currentAccessToken(): string | null {
+    return this.accessToken;
+  }
+
+  /** Bildirim bağlantısı belirteç süresi dolduğu için reddedildiyse belirteci yeniler. */
+  async refreshAccess(): Promise<boolean> {
+    const ok = await this.refreshOnce();
+    if (!ok) this.onSignedOut?.();
+    return ok;
+  }
+
   /** Aynı anda birden çok istek 401 alırsa yenileme yalnızca bir kez yapılır. */
   private refreshOnce(): Promise<boolean> {
     this.refreshing ??= (async () => {

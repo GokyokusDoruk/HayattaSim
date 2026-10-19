@@ -7,6 +7,7 @@ import type { AppConfig } from "./config.js";
 import { HealthModule } from "./health/health.module.js";
 import { InfraModule } from "./infra/infra.module.js";
 import { JobsModule } from "./jobs/jobs.module.js";
+import { RealtimeModule } from "./realtime/realtime.module.js";
 import { SeasonsModule } from "./seasons/seasons.module.js";
 import { SkillsModule } from "./skills/skills.module.js";
 import { TasksModule } from "./tasks/tasks.module.js";
@@ -31,6 +32,7 @@ export class AppModule {
         CharactersModule,
         SkillsModule,
         TasksModule,
+        RealtimeModule,
       ],
     };
   }
