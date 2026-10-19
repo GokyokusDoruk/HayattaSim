@@ -2,15 +2,11 @@ import { randomInt } from "node:crypto";
 import { ConflictException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { fillTitle, type Localized, templateRewards } from "@hayattasim/content";
 import {
-  affiliation,
   type DailyEffect,
-  lifeStatus,
   type OwnedSkill,
   pickCandidates,
   type PointAmounts,
   previewTask,
-  type RewardKey,
-  settleOutcome,
   TaskRuleViolation,
   taskOutcome,
 } from "@hayattasim/game-engine";
@@ -18,26 +14,18 @@ import {
   BASE_TASK_SLOTS,
   type Difficulty,
   finishesWithinSeason,
-  IDENTITY_CATEGORIES,
   type IdentityCategory,
   type LifeStage,
-  type SkillBranch,
-  type SkillLevel,
   type TaskCategory,
 } from "@hayattasim/shared";
 import { CharactersService } from "../characters/characters.service.js";
+import { playerState } from "../characters/player-state.js";
 import { Clock } from "../clock/clock.js";
-import type {
-  Character,
-  PointKind,
-  Prisma,
-  Season,
-  TaskRun,
-  TaskTemplate,
-} from "../generated/prisma/client.js";
+import type { Character, Season, TaskRun, TaskTemplate } from "../generated/prisma/client.js";
 import { DailyEventsService, eventEffects } from "../events/daily-events.service.js";
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
+import { applyChange } from "../points/apply-change.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
 /** Kartta görülen aday: tüm bonuslar ve günün eventi uygulanmış (game-rules §8 "Task kartı"). */
@@ -267,30 +255,15 @@ export class TasksService {
   private async player(accountId: string): Promise<PlayerState> {
     const { character, season } = await this.characters.characterForTaskStart(accountId);
     if (!character.startingPointsAt) throw conflict("START_PENDING");
-    const [skills, investments, today] = await Promise.all([
-      this.db.skillUnlock.findMany({ where: { characterId: character.id } }),
-      this.db.identityInvestment.findMany({
-        where: { characterId: character.id },
-        include: { group: true },
-      }),
+    const [{ stage, skills, groups }, today] = await Promise.all([
+      playerState(this.db, character, this.clock.now()),
       this.dailyEvents.today(),
     ]);
-    const groups: Partial<Record<IdentityCategory, Localized>> = {};
-    for (const category of IDENTITY_CATEGORIES) {
-      const own = investments.filter((i) => i.group.category === category);
-      const id = affiliation(own);
-      const group = own.find((i) => i.groupId === id)?.group;
-      if (group) groups[category] = group.name as Localized;
-    }
     return {
       character,
       season,
-      stage: lifeStatus(character.birthDate.toISOString().slice(0, 10), this.clock.now()).stage,
-      skills: skills.map((s) => ({
-        branch: s.branch as SkillBranch,
-        level: s.level as SkillLevel,
-        upgraded: s.upgradedAt !== null,
-      })),
+      stage,
+      skills,
       groups,
       dailyEvent: { id: today.event.id, effects: eventEffects(today.event) },
     };
@@ -364,43 +337,4 @@ export class TasksService {
     const used = await this.db.taskRun.count({ where: { characterId, collectedAt: null } });
     return { used, total: BASE_TASK_SLOTS };
   }
-}
-
-/**
- * Değişimi bakiyelere uygular ve deftere yazar; uygulanan değişimi döner. Bakiyeler kilitlenir ki
- * aynı anda yapılan harcamalarla çakışmasın; kayıp bakiyeden fazlaysa bakiye kadar düşülür.
- */
-async function applyChange(
-  tx: Prisma.TransactionClient,
-  characterId: string,
-  change: PointAmounts,
-  ledger: { reason: "task_reward" | "task_loss"; keyPrefix: string },
-): Promise<PointAmounts> {
-  const wallets = await tx.$queryRaw<{ kind: PointKind; balance: number }[]>`
-    SELECT kind, balance FROM point_wallets WHERE character_id = ${characterId}::uuid FOR UPDATE`;
-  const balances: PointAmounts = Object.fromEntries(wallets.map((w) => [w.kind, w.balance]));
-  const outcome = settleOutcome(change, balances);
-  for (const [kind, delta] of Object.entries(outcome) as [RewardKey, number][]) {
-    const where = { characterId_kind: { characterId, kind } };
-    // Kayıp yalnızca var olan bakiyeden düşer; upsert'in INSERT kısmı eksi bakiyeyle CHECK'e takılır.
-    if (delta < 0) {
-      await tx.pointWallet.update({ where, data: { balance: { increment: delta } } });
-    } else {
-      await tx.pointWallet.upsert({
-        where,
-        create: { characterId, kind, balance: delta },
-        update: { balance: { increment: delta } },
-      });
-    }
-    await tx.pointLedger.create({
-      data: {
-        characterId,
-        kind,
-        delta,
-        reason: ledger.reason,
-        idempotencyKey: `${ledger.keyPrefix}:${kind}`,
-      },
-    });
-  }
-  return outcome;
 }

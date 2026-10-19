@@ -56,11 +56,11 @@ export interface TaskPreview {
 const MINUTE_MS = 60_000;
 
 /** Kesri en yakın tam sayıya yuvarlar; tam yarı yukarı (34,5 → 35). */
-function roundHalfUp(numerator: number, denominator: number): number {
+export function roundHalfUp(numerator: number, denominator: number): number {
   return Math.floor((2 * numerator + denominator) / (2 * denominator));
 }
 
-function ceilDiv(numerator: number, denominator: number): number {
+export function ceilDiv(numerator: number, denominator: number): number {
   return Math.ceil(numerator / denominator);
 }
 
@@ -69,12 +69,17 @@ export function isTaskCategoryOpen(stage: LifeStage, category: TaskCategory): bo
   return stage !== "childhood" || !CHILDHOOD_LOCKED_CATEGORIES.includes(category);
 }
 
-/** Dönem ve meslek bonusları: kazanç ve hız toplanır, kayıp azaltmaları ayrı ayrı (çarpılmak üzere). */
-function lifeBonuses(input: TaskInput) {
-  const sources: TaskBonus[] = [LIFE_STAGE_BONUS[input.stage]];
-  if (input.profession && (input.kind ?? "normal") === "normal") {
-    sources.push(PROFESSION_BONUS[input.profession]);
-  }
+/**
+ * Dönem ve meslek bonusları: kazanç ve hız toplanır, kayıp azaltmaları ayrı ayrı (çarpılmak üzere).
+ * Meslek bonusu grup tasklarında geçerli değildir; normal tasklarda ve seçimli eventlerde geçerlidir.
+ */
+export function lifeBonuses(
+  stage: LifeStage,
+  profession: Profession | null,
+  kind: "normal" | "group" = "normal",
+) {
+  const sources: TaskBonus[] = [LIFE_STAGE_BONUS[stage]];
+  if (profession && kind === "normal") sources.push(PROFESSION_BONUS[profession]);
   return {
     gainPct: sources.reduce((sum, b) => sum + (b.gainPct ?? 0), 0),
     speedPct: sources.reduce((sum, b) => sum + (b.speedPct ?? 0), 0),
@@ -91,7 +96,7 @@ export function previewTask(input: TaskInput): TaskPreview {
   }
   const difficulty = TASK_DIFFICULTY[input.difficulty];
   const skills = skillBonuses(input.skills);
-  const life = lifeBonuses(input);
+  const life = lifeBonuses(input.stage, input.profession, input.kind);
   const event = dailyEffectTotals(input.dailyEffects ?? [], {
     categories: input.categories,
     kind: input.kind ?? "normal",

@@ -98,6 +98,7 @@ model Character {
   investments        IdentityInvestment[]
   taskOffers         TaskOffer[]
   taskRuns           TaskRun[]
+  personalEventDays  PersonalEventDay[]
 
   @@unique([seasonId, displayNameKey])
   @@unique([accountId, seasonId])
@@ -223,17 +224,42 @@ model DailyEventDay {
 
 /// Günde bir kez oyuncuya gelen, iki seçenekli kişisel event.
 model PersonalEvent {
-  id          String       @id
+  id          String             @id
   stages      LifeStage[]
   /// Boşsa her meslek (ve mesleksiz oyuncu) için çıkabilir.
   professions Profession[]
   situation   Json
   /// İki seçenek: [{ kind, label, success?, failure?, always? }]
   options     Json
-  retiredAt   DateTime?    @map("retired_at") @db.Timestamptz(3)
-  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  retiredAt   DateTime?          @map("retired_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  days        PersonalEventDay[]
 
   @@map("personal_events")
+}
+
+/// Oyuncunun o günkü seçimli eventi: gün başına bir tane, bir kez seçilir. Seçilmeyen gün yanar.
+model PersonalEventDay {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  characterId String        @map("character_id") @db.Uuid
+  /// İstanbul takvimine göre gün.
+  date        DateTime      @db.Date
+  eventId     String        @map("event_id")
+  /// Seçilen seçenek, 0 ya da 1. Seçilene kadar null.
+  choice      Int?
+  /// Riskli seçenekte zar, 0–9999: `roll / 100 < şans` ise başarılı. Güvenli seçenekte null.
+  roll        Int?
+  /// Riskli seçenekte sonuç; güvenli seçenekte null.
+  succeeded   Boolean?
+  /// Bakiyelere gerçekten uygulanan değişim (bakiye eksiye düşmez).
+  outcome     Json?
+  chosenAt    DateTime?     @map("chosen_at") @db.Timestamptz(3)
+  createdAt   DateTime      @map("created_at") @db.Timestamptz(3)
+  character   Character     @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  event       PersonalEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@unique([characterId, date])
+  @@map("personal_event_days")
 }
 
 /// Din, takım ve ideoloji grupları (her alanda 3).
@@ -276,6 +302,8 @@ enum PointReason {
   task_reward
   /// Başarısız taskın kaybı (görev 4.3).
   task_loss
+  /// Kişisel seçimli eventin sonucu (görev 5.2).
+  personal_event
 }
 
 model PointWallet {
