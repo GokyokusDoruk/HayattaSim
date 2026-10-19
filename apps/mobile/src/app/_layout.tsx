@@ -67,6 +67,7 @@ function AppStack() {
       <Stack.Protected guard={signedIn && hasCharacter && !starting && !choosing}>
         <Stack.Screen name="index" options={{ title: t("common.appName") }} />
         <Stack.Screen name="skills" options={{ title: t("skills.title") }} />
+        <Stack.Screen name="new-task" options={{ title: t("tasks.pickTitle") }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && choosing}>
         <Stack.Screen name="choose-profession" options={{ title: t("profession.title") }} />
