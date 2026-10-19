@@ -45,12 +45,12 @@ export const STARTING_IDENTITY_POINTS = 0;
 
 export const BASE_TASK_SLOTS = 3;
 export const MAX_TASK_SLOTS = 5;
-export const EXTRA_TASK_SLOT_COIN_COST = 1000;
+export const EXTRA_TASK_SLOT_COIN_COST = 2000;
 
 export const BASE_FRIEND_LIMIT = 4;
-export const EXTRA_FRIEND_SLOT_COIN_COSTS = [500, 1000] as const;
+export const EXTRA_FRIEND_SLOT_COIN_COSTS = [1000, 1500] as const;
 
-export const SPEED_UP_COIN_COST_PER_HOUR = 20;
+export const SPEED_UP_COIN_COST_PER_HOUR = 10;
 
 export const TRADE_TAX_RATE = 0.25;
 export const TRADES_PER_DAY = 1;

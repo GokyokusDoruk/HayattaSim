@@ -66,6 +66,8 @@ export interface PublicTaskRun {
   collected: PointAmounts | null;
   /** Grup taskıysa gruptakilerin karakter adları (oyuncunun kendisi dahil); değilse null. */
   group: { members: string[] } | null;
+  /** Coinle hemen bitirildi mi (zarsız başarılı). */
+  spedUp: boolean;
 }
 
 export type { Slots } from "./slots.js";
@@ -121,6 +123,7 @@ export function toPublicRun(run: TaskRun, groupMembers?: string[]): PublicTaskRu
     result: runResult(run),
     collected: (run.outcome as PointAmounts | null) ?? null,
     group: run.groupTaskId ? { members: groupMembers ?? [] } : null,
+    spedUp: run.spedUpAt !== null,
   };
 }
 
@@ -301,8 +304,9 @@ export class TasksService {
   }
 
   /**
-   * Süren taskı coinle hemen bitirir (game-rules §11): kalan her başlamış saat 20 coin. Zar yine
-   * sunucuda atılır; yalnızca süre kısalır. Grup taskı kısaltılamaz (herkesin taskı aynı anda biter).
+   * Süren taskı coinle hemen bitirir (game-rules §11, Doruk T26): kalan saat aşağı yuvarlanır, her
+   * saat 10 coin. Task zar atılmadan başarılı biter; sonuç "Topla" ile alınır. Grup taskı
+   * kısaltılamaz (herkesin taskı aynı anda biter).
    */
   async speedUp(
     accountId: string,
@@ -323,19 +327,26 @@ export class TasksService {
       if (found.status !== "RUNNING" || found.endsAt <= now) throw conflict("TASK_FINISHED");
       if (found.groupTaskId) throw conflict("GROUP_TASK_NO_SPEED_UP");
       const cost = speedUpCost(found.endsAt.getTime() - now.getTime());
-      const coins = await changeCoins(tx, accountId, -cost, {
-        reason: "speed_up",
-        idempotencyKey: `speed-up:${runId}`,
-        at: now,
-      });
+      // 1 saatten az kalan task ücretsiz biter; deftere sıfır satır yazılmaz.
+      const coins =
+        cost > 0
+          ? await changeCoins(tx, accountId, -cost, {
+              reason: "speed_up",
+              idempotencyKey: `speed-up:${runId}`,
+              at: now,
+            })
+          : (await tx.account.findUniqueOrThrow({ where: { id: accountId } })).coins;
       // Bitiş başlangıçtan sonra olmalı (CHECK); başlar başlamaz kısaltılan task 1 ms sonra biter.
       const endsAt = new Date(Math.max(now.getTime(), found.startedAt.getTime() + 1));
-      const run = await tx.taskRun.update({ where: { id: runId }, data: { endsAt } });
+      const run = await tx.taskRun.update({
+        where: { id: runId },
+        data: { endsAt, status: "SUCCEEDED", resolvedAt: now, spedUpAt: now },
+      });
       return { run, coins, cost };
     });
-    await this.jobs.reschedule(taskResolveJob(run)).catch((err: unknown) => {
-      // Kurtarma taraması süresi geçmiş taskı birazdan bitirir.
-      this.logger.warn(`Bitiş işi öne alınamadı: ${run.id} (${String(err)})`);
+    // Bekleyen bitiş işi artık gereksiz; silinemezse çalıştığında task bitmiş olduğu için bir şey yapmaz.
+    await this.jobs.cancel(taskResolveJob(run)).catch((err: unknown) => {
+      this.logger.warn(`Bitiş işi silinemedi: ${run.id} (${String(err)})`);
     });
     return { run: toPublicRun(run), slots: await this.slots(character.id), coins, cost };
   }

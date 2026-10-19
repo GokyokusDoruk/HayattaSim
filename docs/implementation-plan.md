@@ -73,8 +73,8 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
-| 7.1 | Coin ledger, slot ve arkadaş yeri satın alma, süre kısaltma | Testler | 🟡 |
-| 7.1b | Günlük/haftalık/sezonluk görevler (quests-draft.md onaylanınca) | Testler | ⬜ |
+| 7.1 | Coin ledger, slot ve arkadaş yeri satın alma, süre kısaltma | Testler | ✅ |
+| 7.1b | Günlük giriş ödülü (5 coin) ve günlük/haftalık/sezonluk görevler (quests-draft.md) | Testler | ⬜ |
 | 7.2 | Mutluluk / profil puanı + canlı sıralama | Testler (formül OD-4'e bağlı) | ⬜ |
 | 7.3 | Pazartesi 00:00 Leaderboard Snapshot + arşiv ekranı | Sahte saatle snapshot testi, tekrar çalıştırma güvenli | ⬜ |
 | 7.4 | Sezon kapanışı/açılışı: sıfırlama + korunanlar | Uçtan uca sezon geçişi testi | ⬜ |
@@ -148,3 +148,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — Görev 6.5, Doruk'un T25 cevaplarıyla PR #43'te güncellendi: lider ve "Başlat" kaldırıldı (`group_tasks.creator_id`); oyuncu kişi sayısını seçip boş slotu olan arkadaşlarını davet eder, hepsi kabul edince task kendiliğinden başlar, biri reddeder ya da vazgeçerse iptal olur; oyuncu aynı anda tek grup taskında olabilir (bekleyen ya da süren/toplanmamış); grup kazancı %50 fazla (`GROUP_TASK_GAIN_PCT`); kategoriye özel günlük eventler grup taskına uygulanmaz; Socket.IO `group-task.update` olayı (başladı/iptal); kart arka planı türe göre (saf mavi, karma yeşil, grup kahverengi). T25'te kalan iki küçük soru onay bekliyor.
 - 2026-10-19 — Doruk T25'in kalan sorularını cevapladı: grup taskına yalnızca "tüm tasklar" ve "grup taskları" eventleri uygulanır; kazancı artıran tüm bonuslar (beceri, dönem, meslek, event, grup) tüm tasklarda mutluluk kazancını da artırır (OD-35d değişti; karma taskta kategoriye özel bonus ortalamayla). T25 ✅, görev 6.5 ✅; Faz 6 bitti. Sıradaki: 7.1.
 - 2026-10-19 — Görev 7.1 iki parçaya ayrıldı: önce coin, sonra görevler (7.1b, quests-draft.md onayı bekleniyor). 7.1 PR olarak açıldı: `accounts.coins` (CHECK ≥ 0) ve `accounts.task_slots` (3–5), `coin_ledger` tablosu (sebep quest|task_slot|friend_slot|speed_up, sonraki bakiye, benzersiz idempotency anahtarı); `GET /coins`, `POST /coins/task-slot`, `POST /coins/friend-slot`, `POST /tasks/:id/speed-up` (kalan her başlamış saat 20 coin, taskı hemen bitirir, iş yeniden zamanlanır; grup taskı hızlandırılamaz); slot sınırı artık hesaptaki `task_slots`; mobilde Coin sayfası ve "Hemen bitir" düğmesi; varsayılanlar open-decisions T26'da, onay bekleniyor.
+- 2026-10-19 — Doruk T26'ya cevap verdi: task slotu 2000'er, arkadaş yeri 1000 / 1500 coin; "Hemen bitir" kalan saati aşağı yuvarlar, saati 10 coin (3 sa 15 dk → 30 coin) ve task'ı zarsız, her zaman başarılı bitirir (`task_runs.sped_up_at`, migration `20261019150000_speed_up`; bekleyen bitiş işi silinir); grup taskında düğme soluk; günlük 5 coin giriş ödülü 7.1b'ye eklendi. T26 ✅, görev 7.1 ✅. Sıradaki: 7.1b.

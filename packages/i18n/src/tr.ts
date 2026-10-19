@@ -166,8 +166,13 @@ export const tr = {
     lobbyJoined: "Katılanlar: {{names}}",
     groupNew: "Grup taskı",
     speedUp: "Hemen bitir ({{cost}} coin)",
+    speedUpFree: "Hemen bitir (ücretsiz)",
+    speedUpShort: "Hemen bitir",
+    speedUpGroup: "Grup taskları hemen bitirilemez.",
     speedUpConfirm:
-      "Bu task {{cost}} coin karşılığında hemen bitsin mi? Elinde {{coins}} coin var. Sonuç yine şansa göre belirlenir.",
+      "Bu task {{cost}} coin karşılığında hemen ve başarılı bitsin mi? Elinde {{coins}} coin var.",
+    speedUpConfirmFree: "1 saatten az kaldı: bu task ücretsiz olarak hemen ve başarılı bitsin mi?",
+    spedUp: "Hemen bitirildi: başarılı",
     speedUpYes: "Evet, bitir",
     speedUpNo: "Vazgeç",
     errors: {
@@ -556,7 +561,7 @@ export const tr = {
     title: "Coin",
     open: "Coin ({{count}})",
     balance: "{{count}} coin",
-    rule: "Coin hesabındadır ve sezon bitince de seninle kalır. Coinle kalıcı task slotu, arkadaş yeri alabilir ya da süren bir taskı hemen bitirebilirsin (kalan her başlamış saat için {{perHour}} coin).",
+    rule: "Coin hesabındadır ve sezon bitince de seninle kalır. Coinle kalıcı task slotu, arkadaş yeri alabilir ya da süren bir taskı hemen ve başarılı bitirebilirsin (kalan her tam saat için {{perHour}} coin; 3 sa 15 dk kaldıysa 3 saat sayılır).",
     taskSlots: "Task slotları: {{count}}",
     friendSlots: "Arkadaş yerleri: {{count}}",
     buyTaskSlot: "1 task slotu al ({{price}} coin)",

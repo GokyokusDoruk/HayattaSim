@@ -43,6 +43,8 @@ export interface TaskRun {
   collected: PointAmounts | null;
   /** Grup taskıysa gruptakilerin adları. */
   group: { members: string[] } | null;
+  /** Coinle hemen bitirildi mi (zarsız başarılı). */
+  spedUp: boolean;
 }
 
 /** Başlamamış grup taskı: bir slot tutar. */

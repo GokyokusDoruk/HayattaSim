@@ -433,6 +433,8 @@ model TaskRun {
   roll         Int?
   /// Oyuncunun "Topla" ile sonucu bakiyelerine aldığı an. Toplanana kadar task slotu tutar.
   collectedAt  DateTime?      @map("collected_at") @db.Timestamptz(3)
+  /// Coinle hemen bitirildiyse o an: task zarsız başarılı sayılır (Doruk, T26).
+  spedUpAt     DateTime?      @map("sped_up_at") @db.Timestamptz(3)
   /// Toplarken bakiyelere gerçekten uygulanan değişim, ör. { physical: -15 }. Bakiye eksiye
   /// düşmediği için kayıp, karttaki kayıptan küçük olabilir.
   outcome      Json?

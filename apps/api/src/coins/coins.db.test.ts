@@ -38,10 +38,10 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
   const db = new Database({ adapter: new PrismaPg({ connectionString: url }) });
   const clock = new FakeClock();
   const scheduled: ScheduledJob[] = [];
-  const rescheduled: ScheduledJob[] = [];
+  const cancelled: ScheduledJob[] = [];
   const jobs = {
     schedule: async (job: ScheduledJob) => void scheduled.push(job),
-    reschedule: async (job: ScheduledJob) => void rescheduled.push(job),
+    cancel: async (job: ScheduledJob) => void cancelled.push(job),
   };
   const notifier = {
     taskFinished: async () => {},
@@ -100,7 +100,7 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
   beforeEach(async () => {
     clock.set("2026-10-18T10:00:00Z"); // karakter bugün doğar: çocukluk
     scheduled.length = 0;
-    rescheduled.length = 0;
+    cancelled.length = 0;
     await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
 
@@ -165,34 +165,34 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect(await coins(poor)).toMatchObject({
       coins: 0,
       taskSlots: 3,
-      nextTaskSlotPrice: 1000,
+      nextTaskSlotPrice: 2000,
       friendSlots: 4,
-      nextFriendSlotPrice: 500,
+      nextFriendSlotPrice: 1000,
       history: [],
     });
     expect((await buy(poor, "task-slot").expect(409)).body.code).toBe("NOT_ENOUGH_COINS");
 
-    const rich = await player(2600);
+    const rich = await player(5200);
     const first = (await buy(rich, "task-slot").expect(200)).body as Overview;
-    expect(first).toMatchObject({ coins: 1600, taskSlots: 4, nextTaskSlotPrice: 1000 });
+    expect(first).toMatchObject({ coins: 3200, taskSlots: 4, nextTaskSlotPrice: 2000 });
     expect(first.history).toEqual([
-      { ...first.history[0], delta: -1000, reason: "task_slot", balanceAfter: 1600 },
+      { ...first.history[0], delta: -2000, reason: "task_slot", balanceAfter: 3200 },
     ]);
     // Ana ekrandaki slot sayısı da artar.
     const active = (await http().get("/tasks/active").set(auth(rich.token)).expect(200)).body;
     expect(active.slots).toEqual({ used: 0, total: 4 });
 
     expect((await buy(rich, "task-slot").expect(200)).body).toMatchObject({
-      coins: 600,
+      coins: 1200,
       taskSlots: 5,
       nextTaskSlotPrice: null,
     });
     expect((await buy(rich, "task-slot").expect(409)).body.code).toBe("MAX_TASK_SLOTS");
 
     expect((await buy(rich, "friend-slot").expect(200)).body).toMatchObject({
-      coins: 100,
+      coins: 200,
       friendSlots: 5,
-      nextFriendSlotPrice: 1000,
+      nextFriendSlotPrice: 1500,
     });
     expect((await buy(rich, "friend-slot").expect(409)).body.code).toBe("NOT_ENOUGH_COINS");
     const after = await coins(rich);
@@ -200,14 +200,14 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
   });
 
   it("aynı anda iki satın alma bakiyeyi iki kez harcamaz", async () => {
-    const p = await player(1000);
+    const p = await player(2000);
     const results = await Promise.all([buy(p, "task-slot"), buy(p, "task-slot")]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await coins(p)).toMatchObject({ coins: 0, taskSlots: 4 });
   });
 
   it("4. slotla 4 task aynı anda çalışır", async () => {
-    const p = await player(1000);
+    const p = await player(2000);
     for (let i = 0; i < 3; i++) await startTask(p);
     await http()
       .get("/tasks/candidates?category=mental&difficulty=easy")
@@ -219,28 +219,54 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect(active.slots).toEqual({ used: 4, total: 4 });
   });
 
-  it("süre kısaltma: kalan her başlamış saat 20 coin, task hemen biter", async () => {
+  it("süre kısaltma: kalan saat aşağı yuvarlanır, saati 10 coin; task zarsız başarılı biter", async () => {
     const p = await player(100);
     const run = await startTask(p);
-    // Çocuklukta Kolay: 4 sa × 0,9 = 3 sa 36 dk → 4 saat → 80 coin.
+    // Başarı şansı %0 olsa da hızlandırılan task başarılıdır.
+    await db.taskRun.update({ where: { id: run.id }, data: { successPct: 0 } });
+    // Çocuklukta Kolay: 4 sa × 0,9 = 3 sa 36 dk; 10 dk sonra 3 sa 26 dk → 3 saat → 30 coin.
     clock.set(new Date(clock.now().getTime() + 10 * 60_000).toISOString());
     const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(200))
       .body;
-    expect(res).toMatchObject({ cost: 80, coins: 20, run: { id: run.id, status: "RUNNING" } });
+    expect(res).toMatchObject({
+      cost: 30,
+      coins: 70,
+      run: { id: run.id, status: "SUCCEEDED", spedUp: true, result: { physical: 40 } },
+    });
     expect(res.run.endsAt).toBe(clock.now().toISOString());
-    expect(rescheduled.map((j) => (j.data as { runId: string }).runId)).toEqual([run.id]);
-    expect((await coins(p)).history[0]).toMatchObject({ delta: -80, reason: "speed_up" });
+    expect(cancelled.map((j) => (j.data as { runId: string }).runId)).toEqual([run.id]);
+    expect((await coins(p)).history[0]).toMatchObject({ delta: -30, reason: "speed_up" });
+    const saved = await db.taskRun.findUniqueOrThrow({ where: { id: run.id } });
+    expect(saved).toMatchObject({ roll: null, status: "SUCCEEDED" });
 
-    // Bitmiş task bir daha kısaltılamaz; zar atılınca toplanır.
+    // Bitmiş task bir daha kısaltılamaz; geç gelen bitiş işi bir şey değiştirmez; Topla ile alınır.
     expect(
       (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(409)).body.code,
     ).toBe("TASK_FINISHED");
     await resolver.process({ runId: run.id });
-    await http().post(`/tasks/${run.id}/collect`).set(auth(p.token)).expect(200);
+    expect(await db.taskRun.findUniqueOrThrow({ where: { id: run.id } })).toMatchObject({
+      roll: null,
+      status: "SUCCEEDED",
+    });
+    const collected = await http().post(`/tasks/${run.id}/collect`).set(auth(p.token)).expect(200);
+    expect(collected.body.run.collected).toMatchObject({ physical: 40 });
+  });
+
+  it("süre kısaltma: 1 saatten az kaldıysa ücretsiz, deftere satır yazılmaz", async () => {
+    const p = await player(0);
+    const run = await startTask(p);
+    await db.taskRun.update({
+      where: { id: run.id },
+      data: { endsAt: new Date(clock.now().getTime() + 30 * 60_000) },
+    });
+    const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(200))
+      .body;
+    expect(res).toMatchObject({ cost: 0, coins: 0, run: { status: "SUCCEEDED" } });
+    expect((await coins(p)).history).toEqual([]);
   });
 
   it("süre kısaltma: coin yetmezse ya da grup taskıysa 409", async () => {
-    const p = await player(50);
+    const p = await player(20);
     const run = await startTask(p);
     expect(
       (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(409)).body.code,

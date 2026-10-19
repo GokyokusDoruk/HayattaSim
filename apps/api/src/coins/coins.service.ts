@@ -24,7 +24,7 @@ function conflict(code: "MAX_TASK_SLOTS" | "MAX_FRIEND_SLOTS") {
 
 /**
  * Coin (game-rules §11): hesap düzeyindedir, sezon bitince korunur. Kalıcı haklar: 4. ve 5. task
- * slotu (1000'er coin), 5. ve 6. arkadaş yeri (500 / 1000 coin). Süre kısaltma TasksService'te.
+ * slotu (2000'er coin), 5. ve 6. arkadaş yeri (1000 / 1500 coin). Süre kısaltma TasksService'te.
  */
 @Injectable()
 export class CoinsService {

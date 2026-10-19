@@ -54,7 +54,7 @@ export class TasksController {
     return this.tasks.collect(accountId, id);
   }
 
-  /** Süren taskı coinle hemen bitirir: kalan her başlamış saat 20 coin. */
+  /** Süren taskı coinle hemen ve başarılı bitirir: kalan her tam saat 10 coin. */
   @Post(":id/speed-up")
   @HttpCode(200)
   speedUp(@CurrentAccountId() accountId: string, @Param("id", ParseUUIDPipe) id: string) {

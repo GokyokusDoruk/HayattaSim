@@ -233,7 +233,19 @@ function Slot({
           <Text testID="task-remaining" style={styles.status}>
             {t("tasks.remaining", remaining(run.endsAt, now))}
           </Text>
-          {run.group ? null : (
+          {run.group ? (
+            // Grup taskında herkesin taskı aynı anda biter: düğme görünür ama basılamaz (Doruk, T26).
+            <>
+              <Button
+                testID="task-speed-up-disabled"
+                title={t("tasks.speedUpShort")}
+                variant="secondary"
+                disabled
+                onPress={() => {}}
+              />
+              <Text style={styles.hint}>{t("tasks.speedUpGroup")}</Text>
+            </>
+          ) : (
             <SpeedUp
               cost={speedUpCost(new Date(run.endsAt).getTime() - now.getTime())}
               coins={coins}
@@ -250,7 +262,9 @@ function Slot({
       ) : (
         <>
           <Text testID="task-result" style={styles.status}>
-            {t(state === "succeeded" ? "tasks.succeeded" : "tasks.failed")}
+            {run.spedUp
+              ? t("tasks.spedUp")
+              : t(state === "succeeded" ? "tasks.succeeded" : "tasks.failed")}
           </Text>
           {run.result ? <Amounts testID="task-result-amounts" amounts={run.result} /> : null}
           <Text style={styles.hint}>{t("tasks.collectHint")}</Text>
@@ -266,7 +280,7 @@ function Slot({
   );
 }
 
-/** "Hemen bitir" düğmesi ve onayı; ücret kalan her başlamış saat için sabit coin. */
+/** "Hemen bitir" düğmesi ve onayı; ücret kalan her tam saat için sabit coin, task başarılı biter. */
 function SpeedUp({
   cost,
   coins,
@@ -289,7 +303,7 @@ function SpeedUp({
     return (
       <Button
         testID="task-speed-up"
-        title={t("tasks.speedUp", { cost })}
+        title={cost > 0 ? t("tasks.speedUp", { cost }) : t("tasks.speedUpFree")}
         variant="secondary"
         onPress={onAsk}
       />
@@ -297,7 +311,11 @@ function SpeedUp({
   }
   return (
     <View testID="task-speed-up-confirm" style={styles.confirm}>
-      <Text style={styles.meta}>{t("tasks.speedUpConfirm", { cost, coins: coins ?? 0 })}</Text>
+      <Text style={styles.meta}>
+        {cost > 0
+          ? t("tasks.speedUpConfirm", { cost, coins: coins ?? 0 })
+          : t("tasks.speedUpConfirmFree")}
+      </Text>
       <Button
         testID="task-speed-up-yes"
         title={t("tasks.speedUpYes")}

@@ -31,16 +31,10 @@ export class JobsService {
     });
   }
 
-  /**
-   * Kuyrukta bekleyen işin zamanını değiştirir (ör. süre kısaltınca task hemen biter); iş yoksa
-   * kuyruğa ekler. Çalışmakta ya da bitmiş işe dokunmaz.
-   */
-  async reschedule<T>(job: ScheduledJob<T>): Promise<void> {
+  /** Kuyrukta bekleyen işi siler (ör. task coinle hemen bitince). Çalışmakta olan işe dokunmaz. */
+  async cancel<T>(job: ScheduledJob<T>): Promise<void> {
     const existing = await this.queue.getJob(jobId(job.name, job.key));
-    if (!existing) return this.schedule(job);
-    if (await existing.isDelayed()) {
-      await existing.changeDelay(Math.max(0, job.runAt.getTime() - this.clock.now().getTime()));
-    }
+    if (existing && (await existing.isDelayed())) await existing.remove();
   }
 }
 

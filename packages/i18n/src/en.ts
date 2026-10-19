@@ -166,8 +166,13 @@ export const en: Messages = {
     lobbyJoined: "Joined: {{names}}",
     groupNew: "Group task",
     speedUp: "Finish now ({{cost}} coins)",
+    speedUpFree: "Finish now (free)",
+    speedUpShort: "Finish now",
+    speedUpGroup: "Group tasks can't be finished early.",
     speedUpConfirm:
-      "Finish this task now for {{cost}} coins? You have {{coins}} coins. The result is still rolled by chance.",
+      "Finish this task now, successfully, for {{cost}} coins? You have {{coins}} coins.",
+    speedUpConfirmFree: "Less than an hour left: finish this task now, successfully, for free?",
+    spedUp: "Finished early: success",
     speedUpYes: "Yes, finish",
     speedUpNo: "Cancel",
     errors: {
@@ -553,7 +558,7 @@ export const en: Messages = {
     title: "Coins",
     open: "Coins ({{count}})",
     balance: "{{count}} coins",
-    rule: "Coins belong to your account and stay with you when the season ends. Use them to buy permanent task slots and friend slots, or to finish a running task now ({{perHour}} coins for each started hour left).",
+    rule: "Coins belong to your account and stay with you when the season ends. Use them to buy permanent task slots and friend slots, or to finish a running task now, successfully ({{perHour}} coins for each full hour left; 3 h 15 min counts as 3 hours).",
     taskSlots: "Task slots: {{count}}",
     friendSlots: "Friend slots: {{count}}",
     buyTaskSlot: "Buy 1 task slot ({{price}} coins)",
