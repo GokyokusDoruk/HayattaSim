@@ -38,6 +38,7 @@ export const en: Messages = {
       ageRequired: "You must be at least {{age}} to sign up.",
       emailTaken: "An account with this email already exists.",
       invalidCredentials: "Incorrect email or password.",
+      rateLimited: "Too many attempts. Wait a little and try again.",
       network: "Couldn't reach the server. Check your connection and try again.",
       unknown: "Something went wrong, please try again.",
     },
@@ -311,6 +312,7 @@ export const en: Messages = {
       BLOCKED_BY_YOU: "You blocked this player. Unblock them first.",
       FRIEND_LIMIT: "Your friend slots are full.",
       FRIEND_LIMIT_OTHER: "This player's friend slots are full.",
+      RATE_LIMITED: "You sent too many requests. Wait a little and try again.",
       VALIDATION_FAILED: "Type a player name.",
       NETWORK: "Couldn't reach the server. Check your connection and try again.",
       UNKNOWN: "Something went wrong, please try again.",
@@ -406,6 +408,7 @@ export const en: Messages = {
     errors: {
       NOT_FRIENDS: "You can only message your friends.",
       TOO_MANY_MESSAGES: "You're writing too fast. Wait a moment and try again.",
+      RATE_LIMITED: "You sent too many reports. Wait a little and try again.",
       CANNOT_REPORT_OWN: "You can't report your own message.",
       NOT_GROUP_OWNER: "Only the group admin can do this.",
       GROUP_CLOSED: "This group was closed; no more messages can be sent.",
@@ -447,6 +450,7 @@ export const en: Messages = {
     },
   },
   notices: {
+    dismissHint: "Tap to dismiss.",
     groupTaskInvite: "{{name}} invited you to a group task",
     groupTaskOpen: "You can join on the Group task page.",
     groupTaskStarted: "Everyone accepted, the group task “{{title}}” has started!",
@@ -643,6 +647,32 @@ export const en: Messages = {
       tablet: "tablet",
       desktop: "desktop",
     },
+  },
+  account: {
+    open: "My account",
+    title: "My account",
+    email: "Email: {{email}}",
+    name: "Name: {{name}}",
+    deleteTitle: "Delete account",
+    deleteInfo:
+      "Your account, character, points, friendships and messages will be deleted permanently. This cannot be undone. Only your character name and score stay in the past leaderboard archive.",
+    password: "Your password",
+    deleteSubmit: "Delete my account",
+    confirm: "You are about to delete your account permanently. Are you sure?",
+    confirmYes: "Yes, delete permanently",
+    confirmNo: "Cancel",
+    errors: {
+      required: "Enter your password to confirm.",
+      WRONG_PASSWORD: "Incorrect password.",
+      RATE_LIMITED: "Too many attempts. Wait a little and try again.",
+      NETWORK: "Couldn't reach the server. Check your connection and try again.",
+      UNKNOWN: "Something went wrong, try again.",
+    },
+  },
+  errorScreen: {
+    title: "Something went wrong",
+    message:
+      "This screen hit an unexpected error. Try again; if it keeps happening, close and reopen the app.",
   },
   notFound: {
     title: "Page not found",

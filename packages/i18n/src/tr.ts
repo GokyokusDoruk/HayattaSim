@@ -38,6 +38,7 @@ export const tr = {
       ageRequired: "Kayıt olmak için en az {{age}} yaşında olmalısın.",
       emailTaken: "Bu e-posta adresiyle zaten bir hesap var.",
       invalidCredentials: "E-posta veya şifre hatalı.",
+      rateLimited: "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.",
       network: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       unknown: "Bir şeyler ters gitti, tekrar dene.",
     },
@@ -313,6 +314,7 @@ export const tr = {
       BLOCKED_BY_YOU: "Bu oyuncuyu engellemişsin. Önce engeli kaldır.",
       FRIEND_LIMIT: "Arkadaş yerin dolu.",
       FRIEND_LIMIT_OTHER: "Bu oyuncunun arkadaş yeri dolu.",
+      RATE_LIMITED: "Çok fazla istek gönderdin. Biraz bekleyip tekrar dene.",
       VALIDATION_FAILED: "Bir oyuncu adı yaz.",
       NETWORK: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       UNKNOWN: "Bir şeyler ters gitti, tekrar dene.",
@@ -410,6 +412,7 @@ export const tr = {
     errors: {
       NOT_FRIENDS: "Yalnızca arkadaşlarına mesaj gönderebilirsin.",
       TOO_MANY_MESSAGES: "Çok hızlı yazıyorsun. Biraz bekleyip tekrar dene.",
+      RATE_LIMITED: "Çok fazla şikâyet gönderdin. Biraz bekleyip tekrar dene.",
       CANNOT_REPORT_OWN: "Kendi mesajını şikâyet edemezsin.",
       NOT_GROUP_OWNER: "Bunu yalnızca grubun yöneticisi yapabilir.",
       GROUP_CLOSED: "Grup dağıldı; artık mesaj gönderilemez.",
@@ -451,6 +454,7 @@ export const tr = {
     },
   },
   notices: {
+    dismissHint: "Kapatmak için dokun.",
     groupTaskInvite: "{{name}} seni grup taskına çağırdı",
     groupTaskOpen: "Grup taskı sayfasından katılabilirsin.",
     groupTaskStarted: "Herkes kabul etti, “{{title}}” grup taskı başladı!",
@@ -646,6 +650,32 @@ export const tr = {
       tablet: "tablet",
       desktop: "masaüstü",
     },
+  },
+  account: {
+    open: "Hesabım",
+    title: "Hesabım",
+    email: "E-posta: {{email}}",
+    name: "Ad: {{name}}",
+    deleteTitle: "Hesabı sil",
+    deleteInfo:
+      "Hesabın, karakterin, puanların, arkadaşlıkların ve mesajların kalıcı olarak silinir. Bu geri alınamaz. Geçmiş sıralama arşivinde yalnızca karakter adın ve puanın kalır.",
+    password: "Şifren",
+    deleteSubmit: "Hesabımı sil",
+    confirm: "Hesabını kalıcı olarak silmek üzeresin. Emin misin?",
+    confirmYes: "Evet, kalıcı olarak sil",
+    confirmNo: "Vazgeç",
+    errors: {
+      required: "Onay için şifreni yaz.",
+      WRONG_PASSWORD: "Şifre hatalı.",
+      RATE_LIMITED: "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.",
+      NETWORK: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+      UNKNOWN: "Bir şeyler ters gitti, tekrar dene.",
+    },
+  },
+  errorScreen: {
+    title: "Bir şeyler ters gitti",
+    message:
+      "Bu ekran beklenmedik bir hatayla karşılaştı. Tekrar dene; sorun sürerse uygulamayı kapatıp yeniden aç.",
   },
   notFound: {
     title: "Sayfa bulunamadı",

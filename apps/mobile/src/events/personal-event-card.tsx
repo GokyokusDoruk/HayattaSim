@@ -106,7 +106,9 @@ export function PersonalEventCard({
   );
   return (
     <View testID="personal-event" style={styles.card}>
-      <Text style={styles.title}>{t("personalEvent.title")}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {t("personalEvent.title")}
+      </Text>
       {welcome ? null : body}
       <Text style={styles.hint}>{t("personalEvent.hint", { h: left.h, m: left.m })}</Text>
       <Modal
@@ -117,7 +119,9 @@ export function PersonalEventCard({
       >
         <View style={styles.backdrop}>
           <View testID="personal-welcome" style={[styles.card, styles.welcome]}>
-            <Text style={styles.title}>{t("personalEvent.welcomeTitle")}</Text>
+            <Text style={styles.title} accessibilityRole="header">
+              {t("personalEvent.welcomeTitle")}
+            </Text>
             {body}
             <View style={styles.action}>
               <Button

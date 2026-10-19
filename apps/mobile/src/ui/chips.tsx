@@ -23,7 +23,8 @@ export function Chips<T extends string>({
             key={value}
             testID={`${testPrefix}-${value}`}
             accessibilityRole="radio"
-            accessibilityState={{ selected: active }}
+            accessibilityState={{ checked: active }}
+            hitSlop={4}
             onPress={() => onSelect(value)}
             style={[styles.chip, active && styles.chipActive]}
           >

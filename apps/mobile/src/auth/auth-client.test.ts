@@ -65,6 +65,9 @@ function fakeServer() {
           : json(401, { code: "INVALID_SESSION" });
       case "/auth/logout":
         return json(204, null);
+      case "/me/delete":
+        if (auth !== `Bearer ${validAccess}`) return json(401, { code: "UNAUTHORIZED" });
+        return body.password === "dogru" ? json(204, null) : json(403, { code: "WRONG_PASSWORD" });
       case "/me":
         return auth === `Bearer ${validAccess}`
           ? json(200, { ...account, language: body?.language ?? account.language })
@@ -171,5 +174,17 @@ describe("AuthClient", () => {
     server.setDown(true);
     await client.logout();
     expect(storage.token).toBeNull();
+  });
+
+  it("hesap silinince cihazdaki oturum da silinir; yanlış şifrede oturum sürer", async () => {
+    await client.login("ada@example.com", "dogru");
+    await expect(client.deleteAccount("yanlis")).rejects.toMatchObject({
+      status: 403,
+      code: "WRONG_PASSWORD",
+    });
+    expect(storage.token).toBe("r2");
+    await client.deleteAccount("dogru");
+    expect(storage.token).toBeNull();
+    expect(client.currentAccessToken()).toBeNull();
   });
 });

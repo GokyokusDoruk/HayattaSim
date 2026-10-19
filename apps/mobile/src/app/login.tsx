@@ -36,7 +36,9 @@ export default function LoginScreen() {
   return (
     <Screen>
       <View style={styles.form}>
-        <Text style={styles.title}>{t("auth.login.title")}</Text>
+        <Text style={styles.title} accessibilityRole="header">
+          {t("auth.login.title")}
+        </Text>
         {formError ? <FormError>{t(`auth.errors.${formError}`)}</FormError> : null}
         <TextField
           testID="login-email"

@@ -61,6 +61,7 @@ const SOCIAL_ERRORS = [
   "FRIEND_LIMIT",
   "FRIEND_LIMIT_OTHER",
   "VALIDATION_FAILED",
+  "RATE_LIMITED",
   "NETWORK",
 ] as const;
 export type SocialErrorKey = (typeof SOCIAL_ERRORS)[number] | "UNKNOWN";

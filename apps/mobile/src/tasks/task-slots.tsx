@@ -124,7 +124,9 @@ export function TaskSlots({
   return (
     <View testID="task-slots" style={styles.section}>
       <View style={styles.header}>
-        <Text style={styles.title}>{t("tasks.title")}</Text>
+        <Text style={styles.title} accessibilityRole="header">
+          {t("tasks.title")}
+        </Text>
         <Text testID="task-slot-count" style={styles.count}>
           {t("tasks.slots", { used: slots.used, total: slots.total })}
         </Text>

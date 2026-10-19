@@ -8,7 +8,9 @@ export default function NotFoundScreen() {
   const { t } = useTranslation();
   return (
     <Screen>
-      <Text style={styles.title}>{t("notFound.message")}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {t("notFound.message")}
+      </Text>
       <Link href="/" style={styles.link}>
         {t("notFound.backHome")}
       </Link>

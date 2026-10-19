@@ -87,6 +87,7 @@ const CHAT_ERRORS = [
   "GROUP_TOO_SMALL",
   "CONVERSATION_NOT_FOUND",
   "VALIDATION_FAILED",
+  "RATE_LIMITED",
   "NETWORK",
 ] as const;
 export type ChatErrorKey = (typeof CHAT_ERRORS)[number] | "UNKNOWN";

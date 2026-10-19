@@ -5,6 +5,7 @@ import {
   CHARACTER_NAME_MIN_LENGTH,
   validateCharacterName,
 } from "@hayattasim/shared";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -22,6 +23,7 @@ type ErrorKey = CreateErrorKey | "avatarRequired";
 
 export default function CreateCharacterScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { logout } = useAuth();
   const { create } = useCharacter();
   const [name, setName] = useState("");
@@ -58,7 +60,9 @@ export default function CreateCharacterScreen() {
     <Screen>
       <View style={authStyles.form}>
         <LastSeasonCard />
-        <Text style={authStyles.title}>{t("character.create.title")}</Text>
+        <Text style={authStyles.title} accessibilityRole="header">
+          {t("character.create.title")}
+        </Text>
         <Text style={authStyles.note}>{t("character.create.intro")}</Text>
         {formError ? <FormError>{message(formError)}</FormError> : null}
         <TextField
@@ -87,7 +91,7 @@ export default function CreateCharacterScreen() {
                   testID={`avatar-${id}`}
                   accessibilityRole="radio"
                   accessibilityLabel={t(`character.avatars.${id}`)}
-                  accessibilityState={{ selected }}
+                  accessibilityState={{ checked: selected }}
                   onPress={() => {
                     setAvatarId(id);
                     setAvatarError(false);
@@ -110,6 +114,12 @@ export default function CreateCharacterScreen() {
           title={t("character.create.submit")}
           busy={busy}
           onPress={() => void submit()}
+        />
+        <Button
+          testID="open-account"
+          title={t("account.open")}
+          variant="secondary"
+          onPress={() => router.push("/account")}
         />
         <Button
           testID="logout"

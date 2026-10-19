@@ -87,10 +87,11 @@ export function Button({
   busy?: boolean;
   /** Soluk görünür, basılamaz. */
   disabled?: boolean;
-  variant?: "primary" | "secondary";
+  /** `danger`: geri alınamayan işlem (ör. hesabı silme). */
+  variant?: "primary" | "secondary" | "danger";
   testID: string;
 }) {
-  const primary = variant === "primary";
+  const primary = variant !== "secondary";
   return (
     <Pressable
       testID={testID}
@@ -100,7 +101,7 @@ export function Button({
       onPress={onPress}
       style={[
         styles.button,
-        primary ? styles.primary : styles.secondary,
+        variant === "danger" ? styles.danger : primary ? styles.primary : styles.secondary,
         busy && styles.busy,
         disabled && styles.disabled,
       ]}
@@ -163,6 +164,7 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: "#11181c" },
   secondary: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#d0d1d8" },
+  danger: { backgroundColor: "#ce2c31" },
   busy: { opacity: 0.7 },
   disabled: { opacity: 0.45 },
   buttonText: { fontSize: 16, fontWeight: "600", color: "#ffffff" },

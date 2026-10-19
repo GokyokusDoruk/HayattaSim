@@ -43,7 +43,9 @@ export default function StartPointsScreen() {
       <SkillsPanel
         intro={
           <View style={styles.review}>
-            <Text style={authStyles.title}>{t("skills.start.reviewTitle")}</Text>
+            <Text style={authStyles.title} accessibilityRole="header">
+              {t("skills.start.reviewTitle")}
+            </Text>
             <Text style={authStyles.note}>{t("skills.start.review")}</Text>
             <Button testID="start-game" title={t("skills.start.begin")} onPress={markStarted} />
           </View>
@@ -79,7 +81,9 @@ export default function StartPointsScreen() {
   return (
     <Screen>
       <View style={authStyles.form}>
-        <Text style={authStyles.title}>{t("skills.start.title")}</Text>
+        <Text style={authStyles.title} accessibilityRole="header">
+          {t("skills.start.title")}
+        </Text>
         <Text style={authStyles.note}>
           {t("skills.start.intro", { total: STARTING_ATTRIBUTE_POINTS })}
         </Text>

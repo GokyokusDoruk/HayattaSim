@@ -3,6 +3,7 @@ export * from "./character.js";
 export * from "./coins.js";
 export * from "./game-config.js";
 export * from "./quests.js";
+export * from "./rate-limit.js";
 export * from "./realtime.js";
 export * from "./season.js";
 export * from "./time.js";

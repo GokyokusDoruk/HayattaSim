@@ -84,7 +84,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
-| 8.1 | Hesap silme, hız sınırlama, hata ekranları, erişilebilirlik turu | Kontrol listesi | ⬜ |
+| 8.1 | Hesap silme, hız sınırlama, hata ekranları, erişilebilirlik turu | Kontrol listesi | 🟡 |
 | 8.2 | Playwright web smoke testleri | `pnpm test:e2e` | ⬜ |
 | 8.3 | iPhone'da Expo Go ile deneme (LAN IP ayarı) | Telefonda oynanıyor | ⬜ |
 | 8.4 | EAS yapılandırması, development build / TestFlight (Apple hesabı gerekir) | TestFlight'ta kurulum | ⬜ |
@@ -161,3 +161,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — T31 ✅: Doruk varsayılanları onayladı; arşivde Arkadaşlar sekmesi şimdilik yok. Rozet yalnızca sezon sonu kaydında (1. altın, 2–3. gümüş, 4–10. bronz), profil sayfasıyla yapılacak. Görev 7.3 ✅; sıradaki 7.4.
 - 2026-10-19 — Görev 7.4 PR olarak açıldı: `seasons.settled_at`; worker'da `season-close` işi (ayın 1'i 00:00 + her dakika kurtarma) biten sezonun toplanmamış task ve seçimli event sonuçlarını "Topla" ile aynı defter anahtarlarıyla ekler, süren task varsa bekler, sezonu kapatır; sezon sonu sıralama kaydı bundan sonra alınır. Sıfırlama silme değil, yeni sezonun yeni karakteridir. Mobilde sezon bitince karakter yeniden yüklenir; oluşturma ekranında geçen sezonun sonucu. Varsayılanlar open-decisions T32'de.
 - 2026-10-19 — T32 ✅ (Doruk düzeltti): toplanmayan task ve event sonuçları sayılmaz (kendiliğinden ekleme kaldırıldı, süren task beklenmez); cepteki kimlik puanı yalnızca sezon sonu sıralamasında ×1; kapanışta eski karakterin puanları, becerileri, yatırımları, taskları, eventleri, görevleri ve takasları silinir, `characters.final_score` / `final_rank` kalır (toplanmamış görev coini önce eklenir). Görev 7.4 ✅; Faz 7 bitti, sıradaki 8.1.
+- 2026-10-19 — Görev 8.1 PR olarak açıldı: `POST /me/delete` (şifre onayı, kalıcı silme; grup sohbeti dağılır, lobi grup taskı iptal, başlamış grup taskı başka üyeye geçer; silinen hesabın belirteci hemen geçersiz); `src/rate-limit` sabit pencereli hız sınırı (`@RateLimit`, 429 `RATE_LIMITED`, kurallar `shared/rate-limit.ts`) giriş, kayıt, yenileme, arkadaşlık isteği, şikâyet ve hesap silmede; mobilde "Hesabım" sayfası, çöken ekran için hata ekranı, erişilebilirlik turu. Kontrol listesi `docs/checklist-8.1.md`, varsayılanlar open-decisions T33'te.

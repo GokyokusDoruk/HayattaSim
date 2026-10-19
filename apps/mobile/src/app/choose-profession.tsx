@@ -50,7 +50,9 @@ export default function ChooseProfessionScreen() {
   return (
     <Screen>
       <View style={authStyles.form}>
-        <Text style={authStyles.title}>{t("profession.title")}</Text>
+        <Text style={authStyles.title} accessibilityRole="header">
+          {t("profession.title")}
+        </Text>
         <Text style={authStyles.note}>{t("profession.intro")}</Text>
         {error ? <FormError>{t(`profession.errors.${error}`)}</FormError> : null}
         <View style={styles.options} accessibilityRole="radiogroup">
@@ -61,7 +63,7 @@ export default function ChooseProfessionScreen() {
                 key={id}
                 testID={`profession-${id}`}
                 accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                accessibilityState={{ checked: selected }}
                 disabled={confirming}
                 onPress={() => {
                   setError(null);

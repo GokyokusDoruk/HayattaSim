@@ -20,6 +20,7 @@ import {
 import { z } from "zod";
 import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
+import { RateLimit } from "../rate-limit/rate-limit.js";
 import { type ConversationView, ChatService, type MessageView } from "./chat.service.js";
 
 const directSchema = z.object({ playerId: z.uuid() });
@@ -150,6 +151,7 @@ export class MessagesController {
 
   /** Mesajı şikâyet eder; 3 farklı oyuncu şikâyet edince mesaj gizlenir. */
   @Post(":id/report")
+  @RateLimit("messageReport")
   @HttpCode(200)
   report(
     @CurrentAccountId() accountId: string,

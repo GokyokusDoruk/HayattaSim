@@ -41,7 +41,11 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
             { provide: Clock, useValue: clock },
             {
               provide: APP_CONFIG,
-              useValue: loadConfig({ DATABASE_URL: url, REDIS_URL: "redis://unused" }),
+              useValue: loadConfig({
+                DATABASE_URL: url,
+                REDIS_URL: "redis://unused",
+                RATE_LIMIT: "off",
+              }),
             },
           ],
           exports: [Database, Clock, APP_CONFIG],

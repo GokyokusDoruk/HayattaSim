@@ -38,7 +38,9 @@ export function LastSeasonCard() {
   const lang = i18n.language === "en" ? "en" : "tr";
   return (
     <View testID="last-season" style={styles.card}>
-      <Text style={styles.title}>{t("leaderboard.lastSeason.title")}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {t("leaderboard.lastSeason.title")}
+      </Text>
       <Text style={styles.text}>
         {t("leaderboard.lastSeason.result", {
           season: seasonName(last.seasonKey, lang),

@@ -119,7 +119,7 @@ export function SnapshotView({ id }: { id: string }) {
       {failed ? <Text style={styles.meta}>{t("leaderboard.failed")}</Text> : null}
       {snapshot ? (
         <>
-          <Text testID="snapshot-title" style={styles.title}>
+          <Text testID="snapshot-title" style={styles.title} accessibilityRole="header">
             {title(snapshot)}
           </Text>
           <Text style={styles.hint}>{t("leaderboard.archive.frozen")}</Text>
