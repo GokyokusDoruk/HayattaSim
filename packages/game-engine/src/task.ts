@@ -135,8 +135,25 @@ export function previewTask(input: TaskInput): TaskPreview {
     }
     const baseLoss = ceilDiv(base, 2);
     if (key === "happiness") {
-      // Mutluluk bonuslardan etkilenmez; yalnızca günün eventindeki mutluluk etkisi değiştirir.
-      rewards.happiness = Math.max(1, roundHalfUp(base * (100 + event.happinessPct), 100));
+      // Kazancı artıran her bonus mutluluk kazancını da artırır (Doruk, T25). Kategoriye özel beceri
+      // ve event kazancı karma taskta iki kategorinin ortalamasıyla uygulanır; kayıp değişmez.
+      const skillTimesN = input.categories.reduce(
+        (sum, c) => sum + skills.gain[c] + skills.gainAll,
+        0,
+      );
+      const eventTimesN = input.categories.reduce((sum, c) => sum + (event.gain[c] ?? 0), 0);
+      rewards.happiness = Math.max(
+        1,
+        roundHalfUp(
+          base *
+            (100 * n + skillTimesN) *
+            (100 + life.gainPct) *
+            (100 * n + eventTimesN) *
+            (100 + event.happinessPct) *
+            (100 + groupGainPct),
+          100 * n * 100 * 100 * n * 100 * 100,
+        ),
+      );
       losses.happiness = baseLoss;
       continue;
     }

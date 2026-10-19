@@ -109,7 +109,7 @@ describe("previewTask — günün eventi", () => {
     expect(previewTask({ ...mixed, dailyEffects: effects }).durationMs).toBe(227 * MINUTE_MS);
   });
 
-  it("kazanç ve kayıp yalnızca kendi kategorisinin puanına; mutluluk değişmez", () => {
+  it("kazanç ve kayıp yalnızca kendi kategorisinin puanına; mutluluğa ortalamayla", () => {
     const mixed = task({
       categories: ["mental", "financial"],
       rewards: { mental: 40, financial: 40, happiness: 20 },
@@ -125,6 +125,8 @@ describe("previewTask — günün eventi", () => {
     expect(p.rewards).toEqual({
       ...base.rewards,
       financial: Math.round((base.rewards.financial ?? 0) * 1.25),
+      // Mutluluk: karma taskta (0 + 25) / 2 = %12,5 → 20 × 1,125 = 22,5 → 23.
+      happiness: 23,
     });
     expect(p.losses).toEqual({
       ...base.losses,
@@ -160,7 +162,8 @@ describe("previewTask — günün eventi", () => {
       categories: ["team", "physical"],
       rewards: { team: 20, physical: 20, happiness: 20 },
     });
-    expect(previewTask({ ...mixed, dailyEffects: effects }).rewards.happiness).toBe(30);
+    // 20 × 1,5 (yetişkinlik kazancı) × 1,5 (event) = 45.
+    expect(previewTask({ ...mixed, dailyEffects: effects }).rewards.happiness).toBe(45);
     const physical = task({ rewards: { physical: 40, happiness: 20 } });
     expect(previewTask({ ...physical, dailyEffects: effects }).rewards.happiness).toBe(20);
   });
