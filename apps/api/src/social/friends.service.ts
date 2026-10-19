@@ -241,6 +241,25 @@ export class FriendsService {
     return this.blocks(accountId);
   }
 
+  /** İki hesap arkadaş mı (kabul edilmiş). */
+  async areFriends(a: string, b: string): Promise<boolean> {
+    const row = await this.db.friendship.findUnique({ where: { pairKey: pairKey(a, b) } });
+    return row?.status === "ACCEPTED";
+  }
+
+  /** İki hesaptan biri diğerini engellemiş mi. */
+  async blockedBetween(a: string, b: string): Promise<boolean> {
+    const count = await this.db.block.count({
+      where: {
+        OR: [
+          { blockerId: a, blockedId: b },
+          { blockerId: b, blockedId: a },
+        ],
+      },
+    });
+    return count > 0;
+  }
+
   private friendCount(db: Prisma.TransactionClient, accountId: string): Promise<number> {
     return db.friendship.count({
       where: {
@@ -254,7 +273,7 @@ export class FriendsService {
    * Hesapların oyuncu görünümü. Ad ve avatar bu sezonki karakterden, yoksa son karakterden gelir.
    * Uyum yüzdesi iki tarafın bu sezonki mensubiyetlerinden hesaplanır.
    */
-  private async players(viewerId: string, accountIds: string[]): Promise<Map<string, PlayerView>> {
+  async players(viewerId: string, accountIds: string[]): Promise<Map<string, PlayerView>> {
     const result = new Map<string, PlayerView>();
     if (accountIds.length === 0) return result;
     const season = await this.seasons.current();
