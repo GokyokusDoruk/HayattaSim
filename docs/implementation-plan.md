@@ -85,7 +85,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
 | 8.1 | Hesap silme, hız sınırlama, hata ekranları, erişilebilirlik turu | Kontrol listesi | ✅ |
-| 8.2 | Playwright web smoke testleri | `pnpm test:e2e` | 🟡 |
+| 8.2 | Playwright web smoke testleri | `pnpm test:e2e` | ✅ |
 | 8.3 | iPhone'da Expo Go ile deneme (LAN IP ayarı) | Telefonda oynanıyor | ⬜ |
 | 8.4 | EAS yapılandırması, development build / TestFlight (Apple hesabı gerekir) | TestFlight'ta kurulum | ⬜ |
 
@@ -165,3 +165,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — T33 ✅ (Doruk düzeltti): giriş, kayıt ve yenilemede adres başına sınır kaldırıldı; yerine aynı e-postayla üst üste 3 hatalı şifrede giriş 15 dakika kapanır (`auth/login-attempts.ts`, 429 `LOGIN_LOCKED`). Diğer varsayılanlar aynen onaylandı. Görev 8.1 ✅; sıradaki 8.2.
 - 2026-10-19 — T33 ek (Doruk): "Şifremi unuttum": `POST /auth/password-reset/request` e-postaya bağlantı gönderir, `POST /auth/password-reset/confirm` yeni şifreyi yazıp oturum açar; tablo `password_reset_tokens` (migration 20261019230000_password_reset); `src/mail` (nodemailer 8.0.11, `SMTP_URL` yoksa günlüğe yazar); mobilde `forgot-password` ve `reset-password` ekranları.
 - 2026-10-19 — Görev 8.2 PR olarak açıldı: `apps/e2e` (@playwright/test 1.56.1), `pnpm test:e2e` API'yi ve Expo web çıktısını kendisi açar; 7 smoke testi (kayıt→karakter→başlangıç puanı→ana sayfa, hatalı şifre/giriş/çıkış, task başlatma, arkadaşlık + mesaj, sıralama + görevler, şifremi unuttum, hesap silme); CI services işinde çalışır, hata olursa rapor yüklenir. Testler 8.1'deki bir hatayı buldu: yeni kayıt olan oyuncu karakter oluşturma yerine Hesabım sayfasına düşüyordu; Hesabım artık yalnızca ana sayfa durumunda açık. Varsayılanlar open-decisions T34'te.
+- 2026-10-19 — T34 ✅ (Doruk): 7 yol, kapsam dışı akışlar, masaüstü Chrome + Türkçe, CI'da bir yeniden deneme ve karakteri olmayana kapalı Hesabım aynen onaylandı. Görev 8.2 ✅.
