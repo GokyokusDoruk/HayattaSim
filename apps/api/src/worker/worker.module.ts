@@ -1,6 +1,8 @@
 import { type DynamicModule, Module } from "@nestjs/common";
 import { ClockModule } from "../clock/clock.module.js";
 import type { AppConfig } from "../config.js";
+import { DailyEventHandler } from "../events/daily-event.handler.js";
+import { DailyEventsModule } from "../events/daily-events.module.js";
 import { InfraModule } from "../infra/infra.module.js";
 import { Notifier } from "../realtime/realtime.js";
 import { RedisNotifier } from "../realtime/redis-notifier.js";
@@ -19,15 +21,16 @@ export class WorkerModule {
     return {
       module: WorkerModule,
       global: true,
-      imports: [ClockModule, InfraModule, JobsModule, SeasonsModule],
+      imports: [ClockModule, InfraModule, JobsModule, SeasonsModule, DailyEventsModule],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: Notifier, useClass: RedisNotifier },
         SeasonTickHandler,
+        DailyEventHandler,
         TaskResolveHandler,
         {
           provide: JOB_HANDLERS,
-          inject: [SeasonTickHandler, TaskResolveHandler],
+          inject: [SeasonTickHandler, DailyEventHandler, TaskResolveHandler],
           useFactory: (...handlers: unknown[]) => handlers,
         },
         WorkerService,

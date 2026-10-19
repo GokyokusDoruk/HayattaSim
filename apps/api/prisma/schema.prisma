@@ -54,17 +54,18 @@ model Account {
 
 /// Sezon = İstanbul takviminde bir ay. Aynı anda yalnızca bir sezon ACTIVE olur (sezon servisi sağlar).
 model Season {
-  id         String       @id @default(uuid(7)) @db.Uuid
+  id          String          @id @default(uuid(7)) @db.Uuid
   /// İstanbul takvimine göre ay, ör. "2026-10".
-  key        String       @unique
+  key         String          @unique
   /// Ayın 1'i 00:00 İstanbul (dahil).
-  startsAt   DateTime     @map("starts_at") @db.Timestamptz(3)
+  startsAt    DateTime        @map("starts_at") @db.Timestamptz(3)
   /// Sonraki ayın 1'i 00:00 İstanbul (hariç). Bu andan sonra bitmeyecek task başlatılamaz.
-  endsAt     DateTime     @map("ends_at") @db.Timestamptz(3)
-  status     SeasonStatus @default(ACTIVE)
-  closedAt   DateTime?    @map("closed_at") @db.Timestamptz(3)
-  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  characters Character[]
+  endsAt      DateTime        @map("ends_at") @db.Timestamptz(3)
+  status      SeasonStatus    @default(ACTIVE)
+  closedAt    DateTime?       @map("closed_at") @db.Timestamptz(3)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  characters  Character[]
+  dailyEvents DailyEventDay[]
 
   @@index([status])
   @@map("seasons")
@@ -190,17 +191,34 @@ model TaskTemplate {
 
 /// Tüm sunucuya her gün 00:00'da (İstanbul) uygulanan ortak event.
 model DailyEvent {
-  id        String    @id
+  id        String          @id
   size      EventSize
   name      Json
   /// [{ scope, stat, pct }]
   effects   Json
   /// Yüzdeyle anlatılamayan kurallar, ör. [{ type: "successCoins", amount: 5 }].
   specials  Json
-  retiredAt DateTime? @map("retired_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  retiredAt DateTime?       @map("retired_at") @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  days      DailyEventDay[]
+  taskRuns  TaskRun[]
 
   @@map("daily_events")
+}
+
+/// Her günün ortak eventi (İstanbul takvimi). Gün başına tek satır: aynı anda gelen iki seçimden
+/// yalnızca biri yazılır.
+model DailyEventDay {
+  /// İstanbul takvimine göre gün.
+  date      DateTime   @id @db.Date
+  eventId   String     @map("event_id")
+  seasonId  String     @map("season_id") @db.Uuid
+  createdAt DateTime   @map("created_at") @db.Timestamptz(3)
+  event     DailyEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  season    Season     @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@index([seasonId])
+  @@map("daily_event_days")
 }
 
 /// Günde bir kez oyuncuya gelen, iki seçenekli kişisel event.
@@ -338,31 +356,34 @@ enum TaskRunStatus {
 
 /// Başlatılan task. Kartta görülen değerler (süre, şans, kazanç, kayıp) başlangıçta kilitlenir.
 model TaskRun {
-  id          String         @id @default(uuid(7)) @db.Uuid
-  characterId String         @map("character_id") @db.Uuid
-  templateId  String         @map("template_id")
-  categories  TaskCategory[]
-  difficulty  Difficulty
+  id           String         @id @default(uuid(7)) @db.Uuid
+  characterId  String         @map("character_id") @db.Uuid
+  templateId   String         @map("template_id")
+  categories   TaskCategory[]
+  difficulty   Difficulty
   /// Grup adları doldurulmuş başlık { tr, en }.
-  title       Json
-  successPct  Int            @map("success_pct")
+  title        Json
+  successPct   Int            @map("success_pct")
   /// Başarıda kazanılacaklar, ör. { physical: 60, happiness: 10 }.
-  rewards     Json
+  rewards      Json
   /// Başarısızlıkta kaybedilecekler (pozitif sayılar).
-  losses      Json
-  status      TaskRunStatus  @default(RUNNING)
-  startedAt   DateTime       @map("started_at") @db.Timestamptz(3)
-  endsAt      DateTime       @map("ends_at") @db.Timestamptz(3)
-  resolvedAt  DateTime?      @map("resolved_at") @db.Timestamptz(3)
+  losses       Json
+  status       TaskRunStatus  @default(RUNNING)
+  startedAt    DateTime       @map("started_at") @db.Timestamptz(3)
+  endsAt       DateTime       @map("ends_at") @db.Timestamptz(3)
+  resolvedAt   DateTime?      @map("resolved_at") @db.Timestamptz(3)
   /// Sunucu zarı, 0–9999: `roll / 100 < successPct` ise başarılı. Bitince yazılır.
-  roll        Int?
+  roll         Int?
   /// Oyuncunun "Topla" ile sonucu bakiyelerine aldığı an. Toplanana kadar task slotu tutar.
-  collectedAt DateTime?      @map("collected_at") @db.Timestamptz(3)
+  collectedAt  DateTime?      @map("collected_at") @db.Timestamptz(3)
   /// Toplarken bakiyelere gerçekten uygulanan değişim, ör. { physical: -15 }. Bakiye eksiye
   /// düşmediği için kayıp, karttaki kayıptan küçük olabilir.
-  outcome     Json?
-  character   Character      @relation(fields: [characterId], references: [id], onDelete: Cascade)
-  template    TaskTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  outcome      Json?
+  /// Başlatıldığı günün ortak eventi; kart değerleri bu eventin etkisiyle kilitlenmiştir.
+  dailyEventId String?        @map("daily_event_id")
+  character    Character      @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  template     TaskTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  dailyEvent   DailyEvent?    @relation(fields: [dailyEventId], references: [id], onDelete: Restrict)
 
   @@index([characterId, status])
   @@index([status, endsAt])

@@ -172,6 +172,37 @@ export const tr = {
       UNKNOWN: "Bir şeyler ters gitti, tekrar dene.",
     },
   },
+  dailyEvent: {
+    label: "Günün eventi",
+    size: { small: "Küçük event", medium: "Orta event", large: "Büyük event" },
+    scope: {
+      physical: "Fiziksel tasklarda",
+      mental: "Zihinsel tasklarda",
+      financial: "Finansal tasklarda",
+      religion: "Din tasklarında",
+      team: "Takım tasklarında",
+      ideology: "İdeoloji tasklarında",
+      all: "Tüm tasklarda",
+      group: "Grup tasklarında",
+      happinessTasks: "Mutluluk veren tasklarda",
+    },
+    stat: {
+      chance: "şans",
+      gain: "kazanç",
+      loss: "kayıp",
+      duration: "süre",
+      happiness: "mutluluk",
+    },
+    effect: "{{scope}} {{stat}} {{sign}}%{{pct}}",
+    special: {
+      safeOptionHappiness: "Seçimli eventte güvenli seçenekler +{{amount}} Mutluluk",
+      riskyOptionChance: "Seçimli eventte riskli seçeneklerin şansı +%{{pct}}",
+      dominantGroupHappiness:
+        "{{category}} alanında baskın gruba mensup olanlara +{{amount}} Mutluluk",
+      successCoins: "Bugün başarıyla biten her task +{{amount}} coin",
+    },
+    hint: "Bugün başlattığın tasklara uygulanır. {{h}} sa {{m}} dk sonra değişir.",
+  },
   notices: {
     taskSucceeded: "“{{title}}” başarıyla bitti!",
     taskFailed: "“{{title}}” başarısız bitti.",

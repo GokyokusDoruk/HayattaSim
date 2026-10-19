@@ -91,3 +91,23 @@ export function finishesWithinSeason(
 ): boolean {
   return finishAt.getTime() < season.endsAt.getTime();
 }
+
+export interface GameDayBounds {
+  /** İstanbul takvimine göre gün, ör. "2026-10-19". */
+  date: string;
+  /** O gün 00:00 İstanbul (dahil). */
+  startsAt: Date;
+  /** Ertesi gün 00:00 İstanbul (hariç). Günün eventi bu anda değişir. */
+  endsAt: Date;
+}
+
+/** Verilen anın düştüğü oyun günü (İstanbul takvimi). Ör. 2026-10-18T21:00Z → "2026-10-19". */
+export function gameDayAt(instant: Date): GameDayBounds {
+  const date = toGameDate(instant);
+  const [year, month, day] = date.split("-").map(Number) as [number, number, number];
+  return {
+    date,
+    startsAt: gameMidnight(year, month, day),
+    endsAt: gameMidnight(year, month, day + 1),
+  };
+}

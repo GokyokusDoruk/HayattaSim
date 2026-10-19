@@ -10,6 +10,8 @@ import { CharactersModule } from "../characters/characters.module.js";
 import { Clock, FakeClock } from "../clock/clock.js";
 import { loadConfig } from "../config.js";
 import { seedCatalog } from "../content/seed-catalog.js";
+import { DailyEventsService } from "../events/daily-events.service.js";
+import type { DailyEvent } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
 import type { ScheduledJob } from "../jobs/jobs.js";
@@ -44,6 +46,16 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
     },
   };
   const resolver = new TaskResolveHandler(db, clock, notifier);
+  // Günün eventi testlerde sabitlenir: varsayılan etkisiz "Sakin Gün", `dayEvents` ile güne göre başka.
+  const dayEvents = new Map<string, string>();
+  const dailyEvents = {
+    today: async () => ({
+      date: clock.today(),
+      event: (await db.dailyEvent.findUniqueOrThrow({
+        where: { id: dayEvents.get(clock.today()) ?? "daily-quiet-day" },
+      })) as DailyEvent,
+    }),
+  };
   let app: INestApplication;
   const http = () => request(app.getHttpServer());
 
@@ -69,7 +81,10 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         SkillsModule,
         TasksModule,
       ],
-    }).compile();
+    })
+      .overrideProvider(DailyEventsService)
+      .useValue(dailyEvents)
+      .compile();
     app = moduleRef.createNestApplication();
     await app.init();
     await db.$executeRaw`TRUNCATE task_templates, daily_events, personal_events, identity_groups CASCADE`;
@@ -81,6 +96,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
     scheduled.length = 0;
     notified.length = 0;
     queueDown = false;
+    dayEvents.clear();
     await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
 
@@ -325,6 +341,45 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       }).expect(409);
       expect(refused.body.code).toBe("SEASON_ENDING");
       expect(await db.taskRun.count()).toBe(0);
+    });
+  });
+
+  describe("günün eventi (görev 5.1)", () => {
+    it("kart günün eventini taşır; gece yarısından sonra başlatılan task yeni günün eventini alır", async () => {
+      dayEvents.set("2026-10-18", "daily-lucky-star"); // tüm tasklarda şans +10
+      dayEvents.set("2026-10-19", "daily-downpour"); // Fiziksel süre +%10
+      const { email } = await player();
+
+      clock.set("2026-10-18T20:59:00Z"); // İstanbul 23:59
+      let fresh = await login(email);
+      const before = (await candidates(fresh, "physical", "easy").expect(200)).body.candidates[0];
+      expect(before).toMatchObject({ successPct: 85, durationMs: 216 * MIN });
+      const lucky = await start(fresh, {
+        category: "physical",
+        difficulty: "easy",
+        templateId: before.templateId,
+      }).expect(201);
+      expect(lucky.body.run.successPct).toBe(85);
+
+      clock.set("2026-10-18T21:01:00Z"); // İstanbul 00:01, ertesi gün
+      fresh = await login(email);
+      const after = (await candidates(fresh, "physical", "easy").expect(200)).body.candidates[0];
+      // Şans eski hâline döner, süre %10 uzar: 216 dk × 1,1 = 237,6 → 238 dk.
+      expect(after).toMatchObject({ successPct: 75, durationMs: 238 * MIN });
+      await start(fresh, {
+        category: "physical",
+        difficulty: "easy",
+        templateId: after.templateId,
+      }).expect(201);
+
+      const runs = await db.taskRun.findMany({ orderBy: { startedAt: "asc" } });
+      expect(runs.map((r) => [r.dailyEventId, r.successPct])).toEqual([
+        ["daily-lucky-star", 85],
+        ["daily-downpour", 75],
+      ]);
+      // Gece yarısından önce başlayan task kendi gününün değerlerini korur.
+      const shown = (await active(fresh).expect(200)).body.runs as { successPct: number }[];
+      expect(shown.map((r) => r.successPct).sort()).toEqual([75, 85]);
     });
   });
 

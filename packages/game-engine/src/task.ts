@@ -6,6 +6,8 @@
 // - Kayıp: ödülün yarısıdır; tüm azaltmalar (beceri, dönem, meslek) çarpılır, yukarı yuvarlanır, en az 1.
 // - Başarı: temel şans + taskın kategorilerindeki beceri bonusları, en fazla %100.
 // Karma taskta her bonus yalnızca kendi kategorisinin ödülüne/kaybına uygulanır.
+// - Günün eventi (görev 5.1): şans puanı eklenir (0–100 arası kalır); süre, kazanç ve kayıp
+//   etkileri ayrı bir çarpan olarak en son uygulanır. Mutluluk yalnızca mutluluk etkisinden etkilenir.
 
 import {
   CHILDHOOD_LOCKED_CATEGORIES,
@@ -19,6 +21,7 @@ import {
   type TaskBonus,
   type TaskCategory,
 } from "@hayattasim/shared";
+import { type DailyEffect, dailyEffectTotals } from "./daily-event.js";
 import { type OwnedSkill, skillBonuses } from "./skills.js";
 
 /** Bir taskın ödül verebildiği alanlar: altı kategori ve mutluluk. */
@@ -36,6 +39,8 @@ export interface TaskInput {
   skills: readonly OwnedSkill[];
   /** Grup tasklarında meslek bonusu geçerli değildir. Varsayılan: "normal". */
   kind?: "normal" | "group";
+  /** Günün eventinin etkileri (task başlatıldığı günün eventi). */
+  dailyEffects?: readonly DailyEffect[];
 }
 
 export interface TaskPreview {
@@ -87,20 +92,33 @@ export function previewTask(input: TaskInput): TaskPreview {
   const difficulty = TASK_DIFFICULTY[input.difficulty];
   const skills = skillBonuses(input.skills);
   const life = lifeBonuses(input);
+  const event = dailyEffectTotals(input.dailyEffects ?? [], {
+    categories: input.categories,
+    kind: input.kind ?? "normal",
+    givesHappiness: (input.rewards.happiness ?? 0) > 0,
+  });
 
   // Süre: karma taskta kategoriye özel hız, taskın yarısına (kendi kısmına) uygulanır.
   const n = input.categories.length;
   const skillSpeedTimesN =
     n * skills.speedAll + input.categories.reduce((sum, c) => sum + skills.speed[c], 0);
   const minutes = ceilDiv(
-    difficulty.hours * 60 * (100 * n - skillSpeedTimesN) * (100 - life.speedPct),
-    100 * n * 100,
+    difficulty.hours *
+      60 *
+      (100 * n - skillSpeedTimesN) *
+      (100 - life.speedPct) *
+      (100 * n + event.durationPctTimesN),
+    100 * n * 100 * 100 * n,
   );
 
-  const successPct = Math.min(
-    MAX_SUCCESS_CHANCE * 100,
-    Math.round(difficulty.baseSuccess * 100) +
-      input.categories.reduce((sum, c) => sum + skills.success[c], 0),
+  const successPct = Math.max(
+    0,
+    Math.min(
+      MAX_SUCCESS_CHANCE * 100,
+      Math.round(difficulty.baseSuccess * 100) +
+        input.categories.reduce((sum, c) => sum + skills.success[c], 0) +
+        event.chancePct,
+    ),
   );
 
   const rewards: PointAmounts = {};
@@ -111,19 +129,25 @@ export function previewTask(input: TaskInput): TaskPreview {
     }
     const baseLoss = ceilDiv(base, 2);
     if (key === "happiness") {
-      // Mutluluk bonuslardan etkilenmez.
-      rewards.happiness = base;
+      // Mutluluk bonuslardan etkilenmez; yalnızca günün eventindeki mutluluk etkisi değiştirir.
+      rewards.happiness = Math.max(1, roundHalfUp(base * (100 + event.happinessPct), 100));
       losses.happiness = baseLoss;
       continue;
     }
     rewards[key] = roundHalfUp(
-      base * (100 + skills.gain[key] + skills.gainAll) * (100 + life.gainPct),
-      100 * 100,
+      base *
+        (100 + skills.gain[key] + skills.gainAll) *
+        (100 + life.gainPct) *
+        (100 + (event.gain[key] ?? 0)),
+      100 * 100 * 100,
     );
     const reductions = [...skills.lossReductions[key], ...skills.lossReductionsAll];
     reductions.push(...life.lossReductions);
     const kept = reductions.reduce((product, pct) => product * (100 - pct), 1);
-    losses[key] = Math.max(1, ceilDiv(baseLoss * kept, 100 ** reductions.length));
+    losses[key] = Math.max(
+      1,
+      ceilDiv(baseLoss * kept * (100 + (event.loss[key] ?? 0)), 100 ** reductions.length * 100),
+    );
   }
 
   return { durationMs: minutes * MINUTE_MS, successPct, rewards, losses };
