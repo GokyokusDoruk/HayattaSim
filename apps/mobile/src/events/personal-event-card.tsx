@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { Modal, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
 import { RESULT_COLORS } from "@/tasks/task-model";
@@ -12,6 +12,7 @@ import { Button, FormError } from "@/ui/form";
 import { untilChange } from "./daily-event-model";
 import {
   choosePersonalOption,
+  collectPersonalEvent,
   fetchPersonalEvent,
   type PersonalErrorKey,
   type PersonalEvent,
@@ -21,7 +22,8 @@ import {
 
 /**
  * Ana ekrandaki "Bugünün seçimi" (game-rules §9): günde bir durum ve iki seçenek. Seçince sonuç
- * hemen çıkar ve puanlara eklenir; o gün seçilmezse hak gece yarısı yanar.
+ * hemen çıkar, puanlar "Topla" ile hesaba geçer; o gün seçilmezse hak gece yarısı yanar.
+ * Gece yarısından sonraki ilk açılışta yeni günün eventi bir pencerede karşılar (T20).
  */
 export function PersonalEventCard() {
   const { t } = useTranslation();
@@ -30,13 +32,16 @@ export function PersonalEventCard() {
   const [state, setState] = useState<{ event: PersonalEvent; offsetMs: number } | null>(null);
   const [error, setError] = useState<PersonalErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const [welcome, setWelcome] = useState(false);
 
   const show = (event: PersonalEvent | null) =>
     setState(event ? { event, offsetMs: new Date(event.serverTime).getTime() - Date.now() } : null);
 
   const load = useCallback(async () => {
     try {
-      show(await fetchPersonalEvent(authClient));
+      const event = await fetchPersonalEvent(authClient);
+      show(event);
+      if (event?.isNew && !event.result) setWelcome(true);
     } catch {
       // Henüz seçim yapılamıyorsa (ör. meslek seçilmedi) kart gizli kalır.
       setState(null);
@@ -58,11 +63,11 @@ export function PersonalEventCard() {
   if (!state || !left) return null;
   const { event } = state;
 
-  const choose = async (choice: 0 | 1) => {
+  const act = async (call: () => Promise<PersonalEvent>) => {
     setBusy(true);
     setError(null);
     try {
-      show(await choosePersonalOption(authClient, event.id, choice));
+      show(await call());
     } catch (err) {
       setError(personalErrorKey(err));
       void load();
@@ -70,16 +75,16 @@ export function PersonalEventCard() {
       setBusy(false);
     }
   };
+  const choose = (choice: 0 | 1) => act(() => choosePersonalOption(authClient, event.id, choice));
+  const collect = () => act(() => collectPersonalEvent(authClient, event.id));
 
-  const result = event.result;
-  return (
-    <View testID="personal-event" style={styles.card}>
-      <Text style={styles.title}>{t("personalEvent.title")}</Text>
+  const body = (
+    <>
       <Text testID="personal-situation" style={styles.situation}>
         {title(event.situation)}
       </Text>
-      {result ? (
-        <ResultView event={event} />
+      {event.result ? (
+        <ResultView event={event} busy={busy} onCollect={collect} />
       ) : (
         <View style={styles.options}>
           {event.options.map((option, i) => (
@@ -94,7 +99,34 @@ export function PersonalEventCard() {
         </View>
       )}
       {error ? <FormError>{t(`personalEvent.errors.${error}`)}</FormError> : null}
+    </>
+  );
+  return (
+    <View testID="personal-event" style={styles.card}>
+      <Text style={styles.title}>{t("personalEvent.title")}</Text>
+      {welcome ? null : body}
       <Text style={styles.hint}>{t("personalEvent.hint", { h: left.h, m: left.m })}</Text>
+      <Modal
+        visible={welcome}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setWelcome(false)}
+      >
+        <View style={styles.backdrop}>
+          <View testID="personal-welcome" style={[styles.card, styles.welcome]}>
+            <Text style={styles.title}>{t("personalEvent.welcomeTitle")}</Text>
+            {body}
+            <View style={styles.action}>
+              <Button
+                testID="personal-welcome-close"
+                variant="secondary"
+                title={event.result ? t("personalEvent.close") : t("personalEvent.later")}
+                onPress={() => setWelcome(false)}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -150,11 +182,21 @@ function Line({ label, amounts }: { label: string; amounts: PersonalOption["alwa
   );
 }
 
-function ResultView({ event }: { event: PersonalEvent }) {
+function ResultView({
+  event,
+  busy,
+  onCollect,
+}: {
+  event: PersonalEvent;
+  busy: boolean;
+  onCollect: () => void;
+}) {
   const { t } = useTranslation();
   const title = useTitle();
   const result = event.result!;
   const chosen = event.options[result.choice];
+  // Toplandıysa gerçekten uygulanan (kayıp bakiyeyle sınırlı), toplanmadıysa gelecek değişim.
+  const amounts = result.collected ?? result.change;
   const colors =
     result.succeeded === false
       ? RESULT_COLORS.failed
@@ -177,10 +219,27 @@ function ResultView({ event }: { event: PersonalEvent }) {
     >
       <Text style={styles.label}>{title(chosen.label)}</Text>
       <Text style={styles.kind}>{heading}</Text>
-      {Object.keys(result.outcome).length > 0 ? (
-        <Amounts testID="personal-outcome" amounts={result.outcome} />
+      {Object.keys(amounts).length > 0 ? (
+        <Amounts testID="personal-outcome" amounts={amounts} />
       ) : (
         <Text style={styles.lineLabel}>{t("personalEvent.nothing")}</Text>
+      )}
+      {result.collected ? (
+        <Text testID="personal-collected" style={styles.lineLabel}>
+          {t("personalEvent.collected")}
+        </Text>
+      ) : (
+        <>
+          <Text style={styles.lineLabel}>{t("personalEvent.pending")}</Text>
+          <View style={styles.action}>
+            <Button
+              testID="personal-collect"
+              title={t("personalEvent.collect")}
+              busy={busy}
+              onPress={onCollect}
+            />
+          </View>
+        </>
       )}
     </View>
   );
@@ -212,4 +271,12 @@ const styles = StyleSheet.create({
   lineLabel: { fontSize: 14, color: "#60646c" },
   action: { alignSelf: "flex-start", marginTop: 4 },
   hint: { fontSize: 13, color: "#60646c" },
+  backdrop: {
+    flex: 1,
+    padding: 16,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.45)",
+  },
+  welcome: { width: "100%", maxWidth: 480 },
 });

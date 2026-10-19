@@ -20,6 +20,7 @@ import type {
   DailyEvent,
   PersonalEvent,
   PersonalEventDay,
+  Prisma,
 } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { applyChange } from "../points/apply-change.js";
@@ -39,17 +40,22 @@ export interface TodayPersonalEvent {
   eventId: string;
   situation: Localized;
   options: [PersonalOptionView, PersonalOptionView];
+  /** Bugün bu eventin ilk gösterimi mi: gün değişince ilk açılışta event pencerede karşılar. */
+  isNew: boolean;
   /** Seçildiyse seçilen seçenek ve sonuç; seçilmediyse null. */
   result: {
     choice: 0 | 1;
     /** Riskli seçenekte başarılı mı; güvenli seçenekte null. */
     succeeded: boolean | null;
-    /** Bakiyelere uygulanan değişim. */
-    outcome: PointAmounts;
+    /** "Topla" ile bakiyelere gelecek değişim (başarısızlıkta eksi). */
+    change: PointAmounts;
+    /** Toplandıysa bakiyelere gerçekten uygulanan değişim; toplanmadıysa null. */
+    collected: PointAmounts | null;
   } | null;
 }
 
-export type PersonalEventErrorCode = "START_PENDING" | "ALREADY_CHOSEN" | "EVENT_EXPIRED";
+export type PersonalEventErrorCode =
+  "START_PENDING" | "ALREADY_CHOSEN" | "EVENT_EXPIRED" | "NOT_CHOSEN" | "ALREADY_COLLECTED";
 
 function conflict(code: PersonalEventErrorCode) {
   return new ConflictException({ statusCode: 409, code, message: code });
@@ -77,7 +83,8 @@ export function personalModifiers(event: DailyEvent): PersonalEventModifiers {
 /**
  * Kişisel seçimli event (game-rules §9): oyuncuya günde bir event, dönemine ve mesleğine uygun.
  * Günün ilk isteği eventi seçer (gün başına tek satır). Oyuncu iki seçenekten birini bir kez seçer,
- * sonuç hemen bakiyelere uygulanır. O gün seçilmeyen hak yanar: ertesi gün yeni event gelir.
+ * sonuç hemen görünür; puanlar "Topla" ile bakiyelere geçer (Doruk, T20). O gün seçilmeyen hak yanar:
+ * ertesi gün yeni event gelir. Toplanmamış eski sonuç yeni günün eventi gelirken kendiliğinden toplanır.
  */
 @Injectable()
 export class PersonalEventsService {
@@ -95,7 +102,17 @@ export class PersonalEventsService {
     const player = await playerState(this.db, character, now);
     const day = await this.todayRow(character, player);
     if (!day) return null;
-    return this.view(day, { ...player, profession: character.profession }, await this.modifiers());
+    // İlk gösterim: aynı anda gelen iki istekten yalnızca biri "yeni" görür.
+    const firstView = await this.db.personalEventDay.updateMany({
+      where: { id: day.id, seenAt: null },
+      data: { seenAt: now },
+    });
+    return this.view(
+      day,
+      { ...player, profession: character.profession },
+      await this.modifiers(),
+      firstView.count === 1,
+    );
   }
 
   /** Seçeneği seçer: riskli seçenekte zar atılır, sonuç bakiyelere uygulanır. Bir kez seçilebilir. */
@@ -136,22 +153,44 @@ export class PersonalEventsService {
         roll = randomInt(ROLL_SIDES);
         succeeded = rollSucceeded(preview.chancePct ?? 0, roll / ROLL_SIDES);
       }
-      const outcome = await applyChange(
-        tx,
-        character.id,
-        optionOutcome(preview, succeeded ?? true),
-        {
-          reason: "personal_event",
-          keyPrefix: `personal-event:${day.id}`,
-        },
-      );
+      const change = optionOutcome(preview, succeeded ?? true);
       return tx.personalEventDay.update({
         where: { id: day.id },
-        data: { choice, roll, succeeded, outcome, chosenAt: now },
+        data: { choice, roll, succeeded, change, chosenAt: now },
         include: { event: true },
       });
     });
-    return this.view(updated, { ...player, profession: character.profession }, modifiers);
+    return this.view(updated, { ...player, profession: character.profession }, modifiers, false);
+  }
+
+  /**
+   * "Topla": seçimin kazancı bakiyelere eklenir ya da kaybı düşülür. Kayıp eldekinden fazlaysa
+   * eldeki kadar düşer. Gece yarısından sonra da toplanabilir; ikinci kez toplanamaz.
+   */
+  async collect(accountId: string, dayId: string): Promise<TodayPersonalEvent> {
+    const character = await this.eligibleCharacter(accountId);
+    const now = this.clock.now();
+    const [player, modifiers] = await Promise.all([
+      playerState(this.db, character, now),
+      this.modifiers(),
+    ]);
+    const updated = await this.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT 1 FROM personal_event_days WHERE id = ${dayId}::uuid FOR UPDATE`;
+      const day = await tx.personalEventDay.findFirst({
+        where: { id: dayId, characterId: character.id },
+      });
+      if (!day) {
+        throw new NotFoundException({
+          statusCode: 404,
+          code: "EVENT_NOT_FOUND",
+          message: "EVENT_NOT_FOUND",
+        });
+      }
+      if (day.choice === null) throw conflict("NOT_CHOSEN");
+      if (day.collectedAt) throw conflict("ALREADY_COLLECTED");
+      return collectDay(tx, day, now);
+    });
+    return this.view(updated, { ...player, profession: character.profession }, modifiers, false);
   }
 
   /** Meslek seçmemiş (11. gün ve sonrası) ya da başlangıç puanını dağıtmamış oyuncunun eventi yok. */
@@ -181,6 +220,8 @@ export class PersonalEventsService {
       where: { retiredAt: null },
       orderBy: { id: "asc" },
     });
+    // Yeni gün: toplanmamış eski sonuçlar kaybolmasın, kendiliğinden toplanır.
+    await this.collectPending(character.id);
     const picked = pickPersonalEvent(pool, player.stage, character.profession, randomInt);
     if (!picked) return null;
     // Aynı anda gelen iki istekten yalnızca biri yazar; ikisi de yazılanı okur.
@@ -191,10 +232,25 @@ export class PersonalEventsService {
     return this.db.personalEventDay.findUniqueOrThrow({ where, include: { event: true } });
   }
 
+  private async collectPending(characterId: string): Promise<void> {
+    const pending = await this.db.personalEventDay.findMany({
+      where: { characterId, choice: { not: null }, collectedAt: null },
+      select: { id: true },
+    });
+    for (const { id } of pending) {
+      await this.db.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT 1 FROM personal_event_days WHERE id = ${id}::uuid FOR UPDATE`;
+        const day = await tx.personalEventDay.findUniqueOrThrow({ where: { id } });
+        if (!day.collectedAt) await collectDay(tx, day, this.clock.now());
+      });
+    }
+  }
+
   private view(
     day: PersonalEventDay & { event: PersonalEvent },
     player: PlayerState & { profession: Character["profession"] },
     modifiers: PersonalEventModifiers,
+    isNew: boolean,
   ): TodayPersonalEvent {
     const now = this.clock.now();
     const { endsAt } = gameDayAt(day.date);
@@ -212,14 +268,29 @@ export class PersonalEventsService {
       eventId: day.eventId,
       situation: fillTitle(day.event.situation as Localized, player.groups),
       options: options as [PersonalOptionView, PersonalOptionView],
+      isNew,
       result:
         day.choice === null
           ? null
           : {
               choice: day.choice as 0 | 1,
               succeeded: day.succeeded,
-              outcome: (day.outcome as PointAmounts | null) ?? {},
+              change: (day.change as PointAmounts | null) ?? {},
+              collected: (day.outcome as PointAmounts | null) ?? null,
             },
     };
   }
+}
+
+/** Seçimin değişimini bakiyelere uygular ve toplandı olarak işaretler (satır kilitli olmalı). */
+async function collectDay(tx: Prisma.TransactionClient, day: PersonalEventDay, now: Date) {
+  const outcome = await applyChange(tx, day.characterId, (day.change as PointAmounts) ?? {}, {
+    reason: "personal_event",
+    keyPrefix: `personal-event:${day.id}`,
+  });
+  return tx.personalEventDay.update({
+    where: { id: day.id },
+    data: { collectedAt: now, outcome },
+    include: { event: true },
+  });
 }

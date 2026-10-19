@@ -45,7 +45,13 @@ type View = {
   date: string;
   eventId: string;
   options: Option[];
-  result: { choice: number; succeeded: boolean | null; outcome: Record<string, number> } | null;
+  isNew: boolean;
+  result: {
+    choice: number;
+    succeeded: boolean | null;
+    change: Record<string, number>;
+    collected: Record<string, number> | null;
+  } | null;
 };
 
 describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
@@ -142,6 +148,8 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
       .post(`/events/personal/${id}/choose`)
       .set("Authorization", `Bearer ${token}`)
       .send({ choice });
+  const collect = (token: string, id: string) =>
+    http().post(`/events/personal/${id}/collect`).set("Authorization", `Bearer ${token}`);
   const balance = async (kind: "physical" | "mental" | "financial" | "happiness") =>
     (await db.pointWallet.findFirst({ where: { kind } }))?.balance ?? 0;
   /** Bugünün eventini katalogdaki belli bir evente sabitler. */
@@ -163,18 +171,30 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     expect(await db.personalEventDay.count()).toBe(1);
   });
 
-  it("Ç1 güvenli seçenek: kesin +30 Zihinsel; ikinci seçim 409", async () => {
+  it("Ç1 güvenli seçenek: kesin +30 Zihinsel Topla ile gelir; ikinci seçim ve ikinci Topla 409", async () => {
     const { token } = await player();
     const view = await pin(token, "personal-park-race");
     expect(view.options.map((o) => [o.kind, o.chancePct])).toEqual([
       ["risky", 50],
       ["safe", null],
     ]);
+    await collect(token, view.id).expect(409, /NOT_CHOSEN/);
     const res = await choose(token, view.id, 1).expect(200);
-    expect(res.body.event.result).toEqual({ choice: 1, succeeded: null, outcome: { mental: 30 } });
-    expect(await balance("mental")).toBe(1030);
+    expect(res.body.event.result).toEqual({
+      choice: 1,
+      succeeded: null,
+      change: { mental: 30 },
+      collected: null,
+    });
+    expect(await balance("mental")).toBe(1000); // seçmek puan vermez
     await choose(token, view.id, 0).expect(409, /ALREADY_CHOSEN/);
-    expect(((await today(token).expect(200)).body.event as View).result?.choice).toBe(1);
+    const collected = await collect(token, view.id).expect(200);
+    expect(collected.body.event.result.collected).toEqual({ mental: 30 });
+    expect(await balance("mental")).toBe(1030);
+    await collect(token, view.id).expect(409, /ALREADY_COLLECTED/);
+    expect(((await today(token).expect(200)).body.event as View).result?.collected).toEqual({
+      mental: 30,
+    });
   });
 
   it("riskli seçenek: zar şanstan küçükse +120, değilse −60 (bakiyeden fazlası düşülmez)", async () => {
@@ -182,11 +202,12 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     let view = await pin(token, "personal-park-race");
     forcedRoll = 4999; // %49,99 < %50 → başarılı
     let res = await choose(token, view.id, 0).expect(200);
-    expect(res.body.event.result).toEqual({
+    expect(res.body.event.result).toMatchObject({
       choice: 0,
       succeeded: true,
-      outcome: { physical: 120 },
+      change: { physical: 120 },
     });
+    await collect(token, view.id).expect(200);
     expect(await balance("physical")).toBe(1120);
     const ledger = await db.pointLedger.findMany({ where: { reason: "personal_event" } });
     expect(ledger.map((l) => [l.kind, l.delta, l.idempotencyKey])).toEqual([
@@ -199,20 +220,56 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     await db.pointWallet.updateMany({ where: { kind: "physical" }, data: { balance: 40 } });
     forcedRoll = 5000; // %50,00 → başarısız
     res = await choose(fresh, view.id, 0).expect(200);
-    expect(res.body.event.result).toEqual({
+    expect(res.body.event.result).toMatchObject({
       choice: 0,
       succeeded: false,
-      outcome: { physical: -40 },
+      change: { physical: -60 },
     });
+    res = await collect(fresh, view.id).expect(200);
+    expect(res.body.event.result.collected).toEqual({ physical: -40 });
     expect(await balance("physical")).toBe(0);
   });
 
-  it("aynı anda iki seçim: biri uygulanır, diğeri 409", async () => {
+  it("aynı anda iki seçim ya da iki Topla: biri uygulanır, diğeri 409", async () => {
     const { token } = await player();
     const view = await pin(token, "personal-park-race");
-    const results = await Promise.all([choose(token, view.id, 1), choose(token, view.id, 1)]);
-    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    const chosen = await Promise.all([choose(token, view.id, 1), choose(token, view.id, 1)]);
+    expect(chosen.map((r) => r.status).sort()).toEqual([200, 409]);
+    const collected = await Promise.all([collect(token, view.id), collect(token, view.id)]);
+    expect(collected.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await balance("mental")).toBe(1030);
+  });
+
+  it("seçilmiş sonuç gece yarısından sonra da toplanabilir", async () => {
+    const { email, token } = await player();
+    const view = await pin(token, "personal-park-race");
+    await choose(token, view.id, 1).expect(200);
+    clock.set("2026-10-18T21:30:00Z"); // İstanbul 19 Ekim 00:30
+    const fresh = await login(email);
+    await collect(fresh, view.id).expect(200);
+    expect(await balance("mental")).toBe(1030);
+  });
+
+  it("toplanmamış dünkü sonuç, yeni günün eventi gelirken kendiliğinden toplanır", async () => {
+    const { email, token } = await player();
+    const view = await pin(token, "personal-park-race");
+    await choose(token, view.id, 1).expect(200);
+    clock.set("2026-10-18T21:30:00Z");
+    const fresh = await login(email);
+    const next = (await today(fresh).expect(200)).body.event as View;
+    expect(next.date).toBe("2026-10-19");
+    expect(await balance("mental")).toBe(1030);
+    await collect(fresh, view.id).expect(409, /ALREADY_COLLECTED/);
+  });
+
+  it("gece yarısından sonraki ilk açılışta event yeni olarak gelir", async () => {
+    const { email, token } = await player();
+    expect(((await today(token).expect(200)).body.event as View).isNew).toBe(true);
+    expect(((await today(token).expect(200)).body.event as View).isNew).toBe(false);
+    clock.set("2026-10-18T21:00:00Z");
+    const fresh = await login(email);
+    expect(((await today(fresh).expect(200)).body.event as View).isNew).toBe(true);
+    expect(((await today(fresh).expect(200)).body.event as View).isNew).toBe(false);
   });
 
   it("gece yarısı hak yanar: dünkü event seçilemez, bugün yeni event gelir", async () => {
