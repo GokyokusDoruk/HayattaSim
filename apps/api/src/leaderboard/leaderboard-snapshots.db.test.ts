@@ -212,7 +212,10 @@ describe.skipIf(!url)("sıralama kayıtları (görev 7.3)", () => {
     await wallets(ada, { physical: 1200 });
 
     // 1 Kasım 2026 pazar 00:00 İstanbul: Ekim sezonunun son kaydı (haftalık 26 Ekim'inki de eksik).
+    // Son kayıt, sezon kapanışı toplanmamış sonuçları ekledikten sonra alınır.
     clock.set("2026-10-31T21:00:01Z");
+    expect((await snapshots.due()).map((d) => [d.kind, d.key])).toEqual([["weekly", "2026-10-26"]]);
+    await db.season.updateMany({ data: { settledAt: clock.now() } });
     expect((await snapshots.due()).map((d) => [d.kind, d.key])).toEqual([
       ["weekly", "2026-10-26"],
       ["final", "2026-10"],
@@ -225,7 +228,9 @@ describe.skipIf(!url)("sıralama kayıtları (görev 7.3)", () => {
     ]);
 
     // 1 Şubat 2027 pazartesi: yalnızca Ocak sezonunun son kaydı.
-    await db.season.create({ data: { ...seasonBounds("2027-01"), status: "CLOSED" } });
+    await db.season.create({
+      data: { ...seasonBounds("2027-01"), status: "CLOSED", settledAt: clock.now() },
+    });
     clock.set("2027-01-31T21:00:01Z");
     expect((await snapshots.due()).map((d) => [d.kind, d.key])).toEqual([["final", "2027-01"]]);
     // Önceki sezonu veritabanında olmayan an için kayıt yoktur.

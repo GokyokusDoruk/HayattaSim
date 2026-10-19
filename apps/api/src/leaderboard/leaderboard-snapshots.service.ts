@@ -27,8 +27,9 @@ export interface SnapshotSummary {
   seasonKey: string;
   takenAt: string;
   players: number;
-  /** Oyuncunun o kayıttaki sırası; o sezon sıralamada değilse null. */
+  /** Oyuncunun o kayıttaki sırası ve profil puanı; o sezon sıralamada değilse null. */
   myRank: number | null;
+  myScore: number | null;
 }
 
 /** Arşivdeki bir kaydın ayrıntısı (`GET /leaderboard/snapshots/:id`). */
@@ -81,6 +82,8 @@ export class LeaderboardSnapshotsService {
         where: { key: seasonAt(new Date(c.takenAt.getTime() - MS)).key },
       });
       if (!season) continue;
+      // Sezon sonu kaydı, toplanmamış sonuçlar eklendikten sonra alınır (görev 7.4).
+      if (c.kind === "final" && !season.settledAt) continue;
       const key = c.kind === "weekly" ? gameWeekAt(c.takenAt).date : season.key;
       const existing = await this.db.leaderboardSnapshot.findUnique({
         where: { kind_key: { kind: c.kind, key } },
@@ -151,9 +154,9 @@ export class LeaderboardSnapshotsService {
     });
     const mine = await this.db.leaderboardSnapshotEntry.findMany({
       where: { accountId, snapshotId: { in: snapshots.map((s) => s.id) } },
-      select: { snapshotId: true, rank: true },
+      select: { snapshotId: true, rank: true, total: true },
     });
-    const ranks = new Map(mine.map((e) => [e.snapshotId, e.rank]));
+    const ranks = new Map(mine.map((e) => [e.snapshotId, e]));
     return snapshots.map((s) => ({
       id: s.id,
       kind: s.kind,
@@ -161,7 +164,8 @@ export class LeaderboardSnapshotsService {
       seasonKey: s.season.key,
       takenAt: s.takenAt.toISOString(),
       players: s.players,
-      myRank: ranks.get(s.id) ?? null,
+      myRank: ranks.get(s.id)?.rank ?? null,
+      myScore: ranks.get(s.id)?.total ?? null,
     }));
   }
 
@@ -194,6 +198,7 @@ export class LeaderboardSnapshotsService {
       takenAt: snapshot.takenAt.toISOString(),
       players: snapshot.players,
       myRank: mine?.rank ?? null,
+      myScore: mine?.total ?? null,
       entries: entries.map((e) => ({
         rank: e.rank,
         characterId: e.characterId,

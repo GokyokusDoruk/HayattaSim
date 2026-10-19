@@ -633,6 +633,12 @@ export const tr = {
       frozen: "Puanlar kaydın alındığı andaki değerlerdir.",
       groupsHint: "Grupların kaydın alındığı andaki toplamı ve çarpanı.",
     },
+    lastSeason: {
+      title: "Yeni sezon başladı!",
+      result:
+        "{{season}} sezonunu {{players}} oyuncu içinde {{rank}}. sırada, {{score}} puanla bitirdin.",
+      hint: "Coinlerin, aldığın slotlar ve arkadaşların seninle. Yeni sezona yeni bir karakterle başlıyorsun.",
+    },
   },
   layout: {
     breakpoint: {

@@ -49,6 +49,7 @@ export interface SnapshotSummary {
   takenAt: string;
   players: number;
   myRank: number | null;
+  myScore: number | null;
 }
 
 export interface SnapshotDetail extends SnapshotSummary {

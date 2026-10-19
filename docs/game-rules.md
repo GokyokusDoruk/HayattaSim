@@ -19,6 +19,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - **Sezon** = İstanbul takviminde bir ay. Her **tam sunucu günü** karakteri **3 yıl** yaşlandırır (Doruk, 2026-10-17; önceki 2 yıl kuralının yerine).
 - Sezon sonunda sıfırlanan: karakter, özellikler, beceriler, kimlik puanları, meslek, aktif tasklar, harcanmamış puanlar, mesajlar (yeni sezonda sohbetler boş başlar; Doruk, T22).
   Korunan: hesap, coin bakiyesi, coinle alınan kalıcı haklar (slot, arkadaş yeri), arkadaşlıklar, sezon sıralama arşivi ve rozetler.
+  Sezon bitince "Topla" denmemiş task ve seçimli event sonuçları son sıralamadan önce kendiliğinden eklenir. Sıfırlama silme değildir: eski karakter arşivde kalır, oyuncu yeni sezonda yeni karakter açar [T32].
 
 ## 3. Puan türleri ve başlangıç
 

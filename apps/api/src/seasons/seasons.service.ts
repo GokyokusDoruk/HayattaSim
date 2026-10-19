@@ -19,7 +19,7 @@ export class SeasonsService {
    * Şu anki sezon. Ayın ilk isteği sezonu oluşturur ve süresi dolmuş ACTIVE sezonları
    * CLOSED yapar; böylece aynı anda tek ACTIVE sezon olur. Aynı anda gelen istekler
    * aynı satırı alır (`key` benzersiz, ikinci ekleme sessizce atlanır).
-   * Kapanışın sıfırlama ve arşiv adımları görev 7.4'te eklenecek.
+   * Kapanışın diğer adımları worker'daki `season-close` işindedir (görev 7.4).
    */
   async current(): Promise<Season> {
     const now = this.clock.now();

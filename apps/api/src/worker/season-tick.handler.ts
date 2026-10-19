@@ -4,7 +4,7 @@ import { SeasonsService } from "../seasons/seasons.service.js";
 
 /**
  * Her gün 00:00 (İstanbul) çalışır: süresi dolan sezonu kapatır, ayın 1'iyse yenisini açar.
- * Sezon kapanışındaki ödül ve sıralama işleri ilgili görevlerde buraya eklenecek.
+ * Sezon kapanışının işleri (toplanmamış sonuçlar, son sıralama) `season-close` işindedir.
  */
 @Injectable()
 export class SeasonTickHandler implements JobHandler {
