@@ -3,6 +3,9 @@ import { Stack } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Pressable,
   ScrollView,
   type ScrollViewInstance,
@@ -31,9 +34,12 @@ import {
 } from "./chat-client";
 import { appendMessage } from "./chat-model";
 
+/** Üste bu kadar yaklaşınca daha eski mesajlar yüklenir (piksel). */
+const LOAD_OLDER_AT = 60;
+
 /**
- * Bire bir sohbet: mesajlar eskiden yeniye, altta yazma kutusu. Yeni mesaj anında gelir ve sohbet
- * okundu sayılır. Karşı tarafın mesajı "Şikâyet et" ile (ikinci dokunuşla onaylanır) şikâyet edilir.
+ * Bire bir sohbet: son 10 mesajla açılır, yukarı kaydırınca 10'ar eski mesaj yüklenir (Doruk,
+ * T22); altta yazma kutusu. Yeni mesaj anında gelir ve sohbet okundu sayılır. Karşı tarafın mesajı "Şikâyet et" ile (ikinci dokunuşla onaylanır) şikâyet edilir.
  */
 export function ChatRoom({ conversationId }: { conversationId: string }) {
   const { t } = useTranslation();
@@ -42,6 +48,12 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [hasMore, setHasMore] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  /** Eski mesajlar eklenirken kaydırma yeri korunur: eklemeden önceki içerik yüksekliği ve konum. */
+  const anchor = useRef<{ height: number; offset: number } | null>(null);
+  const contentHeight = useRef(0);
+  const viewportHeight = useRef(0);
+  const offset = useRef(0);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ChatErrorKey | null>(null);
@@ -78,14 +90,47 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
     if (!mine) void markRead(authClient, conversationId);
   });
 
+  const loading = useRef(false);
   const older = async () => {
+    if (loading.current || !hasMore) return;
+    loading.current = true;
+    setLoadingOlder(true);
+    anchor.current = { height: contentHeight.current, offset: offset.current };
     try {
       const page = await fetchMessages(authClient, conversationId, messages[0]?.id);
       setMessages((list) => [...page.messages, ...list]);
       setHasMore(page.hasMore);
     } catch (err) {
+      anchor.current = null;
       setError(chatErrorKey(err));
+    } finally {
+      loading.current = false;
+      setLoadingOlder(false);
     }
+  };
+
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    offset.current = e.nativeEvent.contentOffset.y;
+    if (offset.current < LOAD_OLDER_AT) void older();
+  };
+
+  const onContentSizeChange = (_: number, height: number) => {
+    contentHeight.current = height;
+    const kept = anchor.current;
+    if (kept) {
+      // Eklenen eski mesajlar kadar aşağı kayılır: okunan mesaj yerinde kalır.
+      anchor.current = null;
+      scroll.current?.scrollTo({ y: height - kept.height + kept.offset, animated: false });
+    } else {
+      scroll.current?.scrollToEnd({ animated: false });
+    }
+  };
+
+  /** Mesajlar ekranı doldurmuyorsa kaydırılacak yer yok: eskiler hemen yüklenir. */
+  const onMessagesLayout = (e: LayoutChangeEvent) => {
+    if (e.nativeEvent.layout.height + 2 * gutter >= viewportHeight.current) return;
+    anchor.current = null; // içerik sığıyor, korunacak kaydırma yeri yok
+    void older();
   };
 
   const send = async () => {
@@ -124,19 +169,24 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
       <Stack.Screen options={{ title: conversation?.other?.name ?? t("chat.title") }} />
       <ScrollView
         ref={scroll}
+        testID="chat-scroll"
         contentContainerStyle={[styles.scroll, { padding: gutter }]}
-        onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
+        onLayout={(e: LayoutChangeEvent) => {
+          viewportHeight.current = e.nativeEvent.layout.height;
+        }}
+        onScroll={onScroll}
+        scrollEventThrottle={100}
+        onContentSizeChange={onContentSizeChange}
       >
-        <View testID="chat-messages" style={[styles.content, { maxWidth: maxContentWidth }]}>
-          {hasMore ? (
-            <View style={styles.center}>
-              <Button
-                testID="chat-older"
-                title={t("chat.older")}
-                variant="secondary"
-                onPress={() => void older()}
-              />
-            </View>
+        <View
+          testID="chat-messages"
+          onLayout={onMessagesLayout}
+          style={[styles.content, { maxWidth: maxContentWidth }]}
+        >
+          {loadingOlder ? (
+            <Text testID="chat-loading-older" style={[styles.muted, styles.centerText]}>
+              {t("chat.loadingOlder")}
+            </Text>
           ) : null}
           {conversation && messages.length === 0 ? (
             <Text style={[styles.muted, styles.centerText]}>{t("chat.start")}</Text>
@@ -212,7 +262,6 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#f6f7f9" },
   scroll: { flexGrow: 1, alignItems: "center", justifyContent: "flex-end" },
   content: { width: "100%", gap: 8, alignSelf: "center" },
-  center: { alignItems: "center" },
   centerText: { textAlign: "center" },
   bubbleRow: { alignItems: "flex-start", gap: 2 },
   mineRow: { alignItems: "flex-end" },

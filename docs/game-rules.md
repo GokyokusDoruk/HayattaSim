@@ -17,8 +17,8 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - Oyuncu birkaç hazır avatardan birini seçer. Ad sezon içinde değiştirilemez; yeni sezonda boşsa aynı ad tekrar alınabilir (Doruk).
 - Karakter adı aynı sezonda benzersizdir: Unicode NFKC normalizasyonu + büyük/küçük harf duyarsız karşılaştırma (Türkçe İ/ı kuralı için [OD-3]).
 - **Sezon** = İstanbul takviminde bir ay. Her **tam sunucu günü** karakteri **3 yıl** yaşlandırır (Doruk, 2026-10-17; önceki 2 yıl kuralının yerine).
-- Sezon sonunda sıfırlanan: karakter, özellikler, beceriler, kimlik puanları, meslek, aktif tasklar, harcanmamış puanlar.
-  Korunan: hesap, coin bakiyesi, coinle alınan kalıcı haklar (slot, arkadaş yeri), arkadaşlıklar, mesaj geçmişi, sezon sıralama arşivi ve rozetler.
+- Sezon sonunda sıfırlanan: karakter, özellikler, beceriler, kimlik puanları, meslek, aktif tasklar, harcanmamış puanlar, mesajlar (yeni sezonda sohbetler boş başlar; Doruk, T22).
+  Korunan: hesap, coin bakiyesi, coinle alınan kalıcı haklar (slot, arkadaş yeri), arkadaşlıklar, sezon sıralama arşivi ve rozetler.
 
 ## 3. Puan türleri ve başlangıç
 
@@ -165,7 +165,7 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
 - **Şikâyet:** 3 farklı oyuncudan şikâyet alan mesaj otomatik gizlenir; yönetici sayfası sonra (Doruk).
 - **Bildirimler:** ilk sürümde yalnızca uygulama içi; iPhone push bildirimleri iOS aşamasında (Doruk).
 - **Takas** (Doruk): iki arkadaş harcanmamış puanlarını **karşılıklı** ve **farklı türden** takas eder; her oyuncu **günde en fazla 1** takas yapar. Her iki tarafa ulaşan miktardan %25 vergi (yukarı yuvarlanır) kesilir. Örnek: A 100 Fiziksel, B 100 İdeoloji verir → A 75 İdeoloji, B 75 Fiziksel alır. Bu hesap takas sayfasında oyunculara not olarak gösterilir.
-- **Mesajlaşma:** bire bir ve grup; engelleme ve şikâyet; uygulama içi bildirimler.
+- **Mesajlaşma:** bire bir ve grup; engelleme ve şikâyet; uygulama içi bildirimler. Bire bir mesajı yalnızca arkadaşlar yazar; arkadaşlık bitince eski mesajlar okunur, yenisi gönderilemez. Mesaj en fazla 500 karakter, dakikada en fazla 20 mesaj. Sohbet son 10 mesajla açılır, yukarı kaydırınca 10'ar eski mesaj yüklenir. Mesajlar silinmez, düzenlenmez; sezon bitince sıfırlanır (Doruk, T22).
 
 ## 11. Coin ve görevler
 

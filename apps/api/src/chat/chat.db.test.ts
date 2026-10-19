@@ -83,7 +83,7 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
   });
 
   let accounts = 0;
-  async function player(name: string): Promise<{ token: string; id: string }> {
+  async function player(name: string): Promise<{ token: string; id: string; email: string }> {
     accounts += 1;
     const email = `ch${accounts}@example.com`;
     const res = await http()
@@ -99,9 +99,13 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
     const token = res.body.accessToken as string;
     await http().post("/characters").set(auth(token)).send({ name, avatarId: "owl" }).expect(201);
     const account = await db.account.findUniqueOrThrow({ where: { email } });
-    return { token, id: account.id };
+    return { token, id: account.id, email };
   }
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+  /** Saat ilerleyince erişim anahtarı (15 dk) dolar: yeniden giriş yapılır. */
+  const login = async (email: string) =>
+    (await http().post("/auth/login").send({ email, password: "gizli-sifre-123" }).expect(200)).body
+      .accessToken as string;
   async function befriend(a: { token: string }, b: { token: string }, bName: string) {
     await http().post("/friends/requests").set(auth(a.token)).send({ name: bName }).expect(200);
     const incoming = (await http().get("/friends").set(auth(b.token)).expect(200)).body.incoming;
@@ -242,11 +246,11 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
     });
   });
 
-  it("mesajlar 50'şer sayfa: en yeniler önce gelir, `before` ile daha eskiler", async () => {
+  it("mesajlar 10'ar sayfa: en yeniler önce gelir, `before` ile daha eskiler", async () => {
     const { ada, conversationId } = await pair();
     const start = clock.now().getTime();
     await db.message.createMany({
-      data: Array.from({ length: 55 }, (_, i) => ({
+      data: Array.from({ length: 15 }, (_, i) => ({
         conversationId,
         senderId: ada.id,
         body: `m${i}`,
@@ -254,12 +258,30 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
       })),
     });
     const first = await messages(ada.token, conversationId);
-    expect(first.messages).toHaveLength(50);
+    expect(first.messages).toHaveLength(10);
     expect(first.messages[0]?.body).toBe("m5");
-    expect(first.messages[49]?.body).toBe("m54");
+    expect(first.messages[9]?.body).toBe("m14");
     expect(first.hasMore).toBe(true);
     const older = await messages(ada.token, conversationId, first.messages[0]?.id);
     expect(older.messages.map((m) => m.body)).toEqual(["m0", "m1", "m2", "m3", "m4"]);
     expect(older.hasMore).toBe(false);
+  });
+
+  it("mesajlar sezonda sıfırlanır: yeni sezonda eski mesajlar görünmez ve okunmamış sayılmaz", async () => {
+    const { ada, can, conversationId } = await pair();
+    await send(ada.token, conversationId, "Ekim mesajı").expect(200);
+    clock.set("2026-11-02T10:00:00Z"); // yeni sezon
+    ada.token = await login(ada.email);
+    can.token = await login(can.email);
+    let [conversation] = await list(can.token);
+    expect(conversation).toMatchObject({ unread: 0, lastMessage: null });
+    expect(await messages(can.token, conversationId)).toEqual({ messages: [], hasMore: false });
+
+    await send(can.token, conversationId, "Kasım mesajı").expect(200);
+    [conversation] = await list(ada.token);
+    expect(conversation).toMatchObject({ unread: 1, lastMessage: { body: "Kasım mesajı" } });
+    expect((await messages(ada.token, conversationId)).messages.map((m) => m.body)).toEqual([
+      "Kasım mesajı",
+    ]);
   });
 });

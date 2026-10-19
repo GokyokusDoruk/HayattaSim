@@ -178,5 +178,7 @@ export const SKILL_EFFECT_PCT = {
 /** Mesaj uzunluğu (karakter) ve gönderme hızı sınırı (dakikada mesaj). */
 export const MESSAGE_MAX_LENGTH = 500;
 export const MESSAGES_PER_MINUTE = 20;
+/** Sohbet son 10 mesajla açılır; yukarı kaydırınca 10'ar eski mesaj yüklenir (Doruk, T22). */
+export const MESSAGE_PAGE_SIZE = 10;
 /** Bu kadar farklı oyuncunun şikâyet ettiği mesaj herkesten gizlenir (OD-33). */
 export const REPORTS_TO_HIDE = 3;

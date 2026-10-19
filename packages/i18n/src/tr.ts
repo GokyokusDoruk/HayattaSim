@@ -254,7 +254,7 @@ export const tr = {
     you: "Sen: ",
     placeholder: "Mesaj yaz",
     send: "Gönder",
-    older: "Daha eski mesajlar",
+    loadingOlder: "Eski mesajlar yükleniyor…",
     hidden: "Bu mesaj şikâyetler nedeniyle gizlendi.",
     reportedHidden: "Şikâyet ettiğin mesaj gizlendi.",
     report: "Şikâyet et",
