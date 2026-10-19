@@ -38,7 +38,7 @@ export const tr = {
       ageRequired: "Kayıt olmak için en az {{age}} yaşında olmalısın.",
       emailTaken: "Bu e-posta adresiyle zaten bir hesap var.",
       invalidCredentials: "E-posta veya şifre hatalı.",
-      rateLimited: "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.",
+      loginLocked: "3 kez hatalı şifre girdin. 15 dakika sonra tekrar giriş yapabilirsin.",
       network: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       unknown: "Bir şeyler ters gitti, tekrar dene.",
     },

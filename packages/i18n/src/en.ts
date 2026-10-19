@@ -38,7 +38,7 @@ export const en: Messages = {
       ageRequired: "You must be at least {{age}} to sign up.",
       emailTaken: "An account with this email already exists.",
       invalidCredentials: "Incorrect email or password.",
-      rateLimited: "Too many attempts. Wait a little and try again.",
+      loginLocked: "You entered a wrong password 3 times. You can sign in again in 15 minutes.",
       network: "Couldn't reach the server. Check your connection and try again.",
       unknown: "Something went wrong, please try again.",
     },

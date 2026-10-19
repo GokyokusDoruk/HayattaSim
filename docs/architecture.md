@@ -131,7 +131,7 @@ Zar (rastgelelik) sunucuda `crypto.randomInt` ile atılır ve sonuçla birlikte 
 - İstemciden gelen tüm girdiler zod/class-validator ile doğrulanır; hesaplanmış alanlar (skor, olasılık, ödül) istek gövdesinde kabul edilmez.
 - Para benzeri kaynaklarda (puan, coin) **satır kilidi** (`SELECT ... FOR UPDATE`) veya koşullu güncelleme; negatif bakiye DB `CHECK` ile engellenir.
 - Engellenen kullanıcı mesaj, arkadaşlık isteği, takas ve grup daveti gönderemez.
-- Hız sınırlama (rate limit, `src/rate-limit`, kurallar `packages/shared/src/rate-limit.ts`): giriş, kayıt, oturum yenileme (adres başına), arkadaşlık isteği, mesaj şikâyeti, hesap silme (hesap başına); sabit pencere, sunucu belleğinde; aşılınca 429 `RATE_LIMITED` + `Retry-After`. Sohbet mesajı sınırı (dakikada 20) veritabanından sayılır.
+- Hız sınırlama (rate limit, `src/rate-limit`, kurallar `packages/shared/src/rate-limit.ts`): arkadaşlık isteği, mesaj şikâyeti, hesap silme (hesap başına); sabit pencere, sunucu belleğinde; aşılınca 429 `RATE_LIMITED` + `Retry-After`. Giriş ve kayıtta adres başına sınır yok; aynı e-postayla üst üste 3 hatalı şifrede giriş 15 dakika kapanır (`auth/login-attempts.ts`, 429 `LOGIN_LOCKED`). Sohbet mesajı sınırı (dakikada 20) veritabanından sayılır.
 - Hesap silme (`POST /me/delete`, şifre onayı) hesabı ve bağlı her şeyi kalıcı siler; erişim belirteci her istekte hesabın var olduğuna da bakar. Sıralama arşivindeki satırlar (ad + puan) kalır.
 - Özel veriler (ad, soyad, e-posta) hiçbir genel API yanıtında yer almaz; genel profil yalnızca karakter verisi döner.
 

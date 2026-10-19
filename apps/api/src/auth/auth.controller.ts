@@ -7,7 +7,6 @@ import {
 } from "@hayattasim/shared";
 import { z } from "zod";
 import { parseBody } from "../common/validation.js";
-import { RateLimit } from "../rate-limit/rate-limit.js";
 import { type AuthResult, AuthService } from "./auth.service.js";
 
 const name = z.string().trim().min(1).max(NAME_MAX_LENGTH);
@@ -36,14 +35,12 @@ export class AuthController {
   constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
   @Post("register")
-  @RateLimit("register")
   register(@Body() body: unknown): Promise<AuthResult> {
     const { firstName, lastName, email, password, language } = parseBody(registerSchema, body);
     return this.auth.register({ firstName, lastName, email, password, language });
   }
 
   @Post("login")
-  @RateLimit("login")
   @HttpCode(200)
   login(@Body() body: unknown): Promise<AuthResult> {
     const { email, password } = parseBody(loginSchema, body);
@@ -51,7 +48,6 @@ export class AuthController {
   }
 
   @Post("refresh")
-  @RateLimit("refresh")
   @HttpCode(200)
   refresh(@Body() body: unknown): Promise<AuthResult> {
     return this.auth.refresh(parseBody(refreshSchema, body).refreshToken);

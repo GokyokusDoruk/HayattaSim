@@ -15,6 +15,7 @@ Varsayılanlar open-decisions T33'te.
 - [x] Silinen hesabın 15 dakikalık erişim belirteci hemen geçersiz olur; yenileme ve giriş
       çalışmaz. Aynı e-postayla ve aynı karakter adıyla yeniden kayıt olunabilir.
 - [x] Sıralama arşivindeki satır (karakter adı ve puan) kalır.
+- [x] Arkadaşlıklar silinir: arkadaşların listesinden de çıkar.
 - [x] Kurduğu grup sohbeti dağılır (okunur, yazılamaz); bire bir sohbetler silinir; üye olduğu
       başkasının grubu sürer.
 - [x] Bekleyen (lobi) grup taskı herkes için iptal olur; başlamış grup taskı başka bir üyeye geçer,
@@ -25,9 +26,10 @@ Varsayılanlar open-decisions T33'te.
 
 - [x] Sabit pencereli sayaç, sınır aşılınca 429 `RATE_LIMITED`, `Retry-After` başlığı ve
       `retryAfterSeconds` (`rate-limit.test.ts`).
-- [x] Giriş: aynı adresten 15 dakikada 10. Web denemesinde 12. denemede 429 geldi; ekranda
-      "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene." (`login-rate-limited.png`).
-- [x] Kayıt: aynı adresten saatte 5. Oturum yenileme: aynı adresten 15 dakikada 60.
+- [x] Girişte ve kayıtta adres başına sınır yok (Doruk, T33).
+- [x] Aynı e-postayla üst üste 3 hatalı şifre: giriş 15 dakika kapanır (doğru şifre de kabul
+      edilmez), ekranda "3 kez hatalı şifre girdin. 15 dakika sonra tekrar giriş yapabilirsin."
+      (`login-locked.png`, `login-attempts.test.ts`). Doğru şifre sayacı sıfırlar.
 - [x] Arkadaşlık isteği: hesap başına saatte 20. Mesaj şikâyeti: hesap başına saatte 10.
       Hesap silme denemesi: hesap başına 15 dakikada 5.
 - [x] Sohbet mesajı sınırı (dakikada 20) olduğu gibi kaldı.
@@ -39,8 +41,8 @@ Varsayılanlar open-decisions T33'te.
       düğmesi çıkar (`error-screen.png`; deneme için geçici olarak çöken bir sayfa eklenip
       kaldırıldı).
 - [x] Sunucuya ulaşılamazsa karakter yüklenirken "Tekrar dene" ekranı (önceden vardı).
-- [x] Her bölüm sunucu hatasını kendi dilinde gösterir; yeni `RATE_LIMITED` kodu giriş, kayıt,
-      arkadaşlık, sohbet ve hesap sayfasında çevrilir.
+- [x] Her bölüm sunucu hatasını kendi dilinde gösterir; yeni `RATE_LIMITED` kodu arkadaşlık,
+      sohbet ve hesap sayfasında, `LOGIN_LOCKED` giriş ekranında çevrilir.
 
 ## Erişilebilirlik turu
 

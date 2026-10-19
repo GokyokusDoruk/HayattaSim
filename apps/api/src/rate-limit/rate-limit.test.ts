@@ -32,15 +32,15 @@ describe("RateLimiter", () => {
 
   it("RATE_LIMIT=off iken hiç sınırlamaz", () => {
     const limiter = new RateLimiter(clock, config("off"));
-    for (let i = 0; i < 100; i += 1) expect(limiter.hit("register", "1.2.3.4")).toBeNull();
+    for (let i = 0; i < 100; i += 1) expect(limiter.hit("friendRequest", "ada")).toBeNull();
   });
 });
 
 @Controller("limited")
 class LimitedController {
-  @Post("login")
-  @RateLimit("login")
-  login(): { ok: true } {
+  @Post("delete")
+  @RateLimit("deleteAccount")
+  remove(): { ok: true } {
     return { ok: true };
   }
 }
@@ -76,15 +76,15 @@ describe("@RateLimit uç noktada", () => {
   });
 
   it("sınır aşılınca 429 RATE_LIMITED ve Retry-After", async () => {
-    const { limit, windowSeconds } = RATE_LIMITS.login;
+    const { limit, windowSeconds } = RATE_LIMITS.deleteAccount;
     for (let i = 0; i < limit; i += 1) {
-      await request(app.getHttpServer()).post("/limited/login").expect(201);
+      await request(app.getHttpServer()).post("/limited/delete").expect(201);
     }
-    const res = await request(app.getHttpServer()).post("/limited/login").expect(429);
+    const res = await request(app.getHttpServer()).post("/limited/delete").expect(429);
     expect(res.body).toMatchObject({ code: "RATE_LIMITED", retryAfterSeconds: windowSeconds });
     expect(res.headers["retry-after"]).toBe(String(windowSeconds));
 
     clock.advance(windowSeconds * 1000);
-    await request(app.getHttpServer()).post("/limited/login").expect(201);
+    await request(app.getHttpServer()).post("/limited/delete").expect(201);
   });
 });

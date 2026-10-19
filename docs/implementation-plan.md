@@ -84,7 +84,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
-| 8.1 | Hesap silme, hız sınırlama, hata ekranları, erişilebilirlik turu | Kontrol listesi | 🟡 |
+| 8.1 | Hesap silme, hız sınırlama, hata ekranları, erişilebilirlik turu | Kontrol listesi | ✅ |
 | 8.2 | Playwright web smoke testleri | `pnpm test:e2e` | ⬜ |
 | 8.3 | iPhone'da Expo Go ile deneme (LAN IP ayarı) | Telefonda oynanıyor | ⬜ |
 | 8.4 | EAS yapılandırması, development build / TestFlight (Apple hesabı gerekir) | TestFlight'ta kurulum | ⬜ |
@@ -162,3 +162,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — Görev 7.4 PR olarak açıldı: `seasons.settled_at`; worker'da `season-close` işi (ayın 1'i 00:00 + her dakika kurtarma) biten sezonun toplanmamış task ve seçimli event sonuçlarını "Topla" ile aynı defter anahtarlarıyla ekler, süren task varsa bekler, sezonu kapatır; sezon sonu sıralama kaydı bundan sonra alınır. Sıfırlama silme değil, yeni sezonun yeni karakteridir. Mobilde sezon bitince karakter yeniden yüklenir; oluşturma ekranında geçen sezonun sonucu. Varsayılanlar open-decisions T32'de.
 - 2026-10-19 — T32 ✅ (Doruk düzeltti): toplanmayan task ve event sonuçları sayılmaz (kendiliğinden ekleme kaldırıldı, süren task beklenmez); cepteki kimlik puanı yalnızca sezon sonu sıralamasında ×1; kapanışta eski karakterin puanları, becerileri, yatırımları, taskları, eventleri, görevleri ve takasları silinir, `characters.final_score` / `final_rank` kalır (toplanmamış görev coini önce eklenir). Görev 7.4 ✅; Faz 7 bitti, sıradaki 8.1.
 - 2026-10-19 — Görev 8.1 PR olarak açıldı: `POST /me/delete` (şifre onayı, kalıcı silme; grup sohbeti dağılır, lobi grup taskı iptal, başlamış grup taskı başka üyeye geçer; silinen hesabın belirteci hemen geçersiz); `src/rate-limit` sabit pencereli hız sınırı (`@RateLimit`, 429 `RATE_LIMITED`, kurallar `shared/rate-limit.ts`) giriş, kayıt, yenileme, arkadaşlık isteği, şikâyet ve hesap silmede; mobilde "Hesabım" sayfası, çöken ekran için hata ekranı, erişilebilirlik turu. Kontrol listesi `docs/checklist-8.1.md`, varsayılanlar open-decisions T33'te.
+- 2026-10-19 — T33 ✅ (Doruk düzeltti): giriş, kayıt ve yenilemede adres başına sınır kaldırıldı; yerine aynı e-postayla üst üste 3 hatalı şifrede giriş 15 dakika kapanır (`auth/login-attempts.ts`, 429 `LOGIN_LOCKED`). Diğer varsayılanlar aynen onaylandı. Görev 8.1 ✅; sıradaki 8.2.

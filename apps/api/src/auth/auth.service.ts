@@ -4,6 +4,7 @@ import { Clock } from "../clock/clock.js";
 import type { Account, Language } from "../generated/prisma/client.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
+import { LoginAttempts } from "./login-attempts.js";
 import { burnPasswordCheck, hashPassword, verifyPassword } from "./password.js";
 import { TokenService } from "./token.service.js";
 
@@ -58,6 +59,7 @@ export class AuthService {
     @Inject(Database) private readonly db: Database,
     @Inject(TokenService) private readonly tokens: TokenService,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(LoginAttempts) private readonly attempts: LoginAttempts,
   ) {}
 
   async register(input: RegisterInput): Promise<AuthResult> {
@@ -86,13 +88,21 @@ export class AuthService {
     }
   }
 
+  /** Üst üste 3 hatalı şifreden sonra bu e-postayla giriş 15 dakika kapanır (T33). */
   async login(email: string, password: string): Promise<AuthResult> {
-    const account = await this.db.account.findUnique({ where: { email: normalizeEmail(email) } });
+    const normalized = normalizeEmail(email);
+    this.attempts.assertOpen(normalized);
+    const account = await this.db.account.findUnique({ where: { email: normalized } });
     if (!account) {
       await burnPasswordCheck(password);
+      this.attempts.failed(normalized);
       throw invalidCredentials();
     }
-    if (!(await verifyPassword(account.passwordHash, password))) throw invalidCredentials();
+    if (!(await verifyPassword(account.passwordHash, password))) {
+      this.attempts.failed(normalized);
+      throw invalidCredentials();
+    }
+    this.attempts.succeeded(normalized);
     return this.startSession(account);
   }
 
