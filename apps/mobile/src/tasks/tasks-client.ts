@@ -101,6 +101,7 @@ const KNOWN_ERRORS = [
   "NOT_ENOUGH_COINS",
   "TASK_FINISHED",
   "GROUP_TASK_NO_SPEED_UP",
+  "SPEED_UP_UNDER_HOUR",
   "NETWORK",
 ] as const;
 export type TaskErrorKey = (typeof KNOWN_ERRORS)[number] | "UNKNOWN";

@@ -1,11 +1,19 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { gameDayAt, LOGIN_REWARD_COINS, questDefinition, questTitle } from "@hayattasim/shared";
+import { lifeStatus } from "@hayattasim/game-engine";
+import {
+  gameDayAt,
+  gameWeekAt,
+  LOGIN_REWARD_COINS,
+  questDefinition,
+  questTitle,
+  seasonAt,
+} from "@hayattasim/shared";
 import { CharactersService } from "../characters/characters.service.js";
 import { Clock } from "../clock/clock.js";
 import { changeCoins } from "../coins/coin-wallet.js";
 import type { Prisma, Quest } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
-import { dailyQuests } from "./quest-progress.js";
+import { currentQuests, periodKeys, recordQuestEvent } from "./quest-progress.js";
 
 export interface PublicQuest {
   id: string;
@@ -18,12 +26,18 @@ export interface PublicQuest {
   collected: boolean;
 }
 
-/** `GET /quests`: bugünün görevleri, giriş ödülü ve coin bakiyesi. */
+/** `GET /quests`: şu anki görevler, giriş ödülü ve coin bakiyesi. */
 export interface QuestsOverview {
   date: string;
   /** Bugünkü giriş ödülü; `new` bu istekle verildiyse true (ekranda bir kez gösterilir). */
   loginReward: { coins: number; new: boolean };
   daily: PublicQuest[];
+  weekly: PublicQuest[];
+  seasonal: PublicQuest[];
+  /** Haftalık görevlerin yenileneceği an (pazartesi 00:00 İstanbul ya da sezon sonu, hangisi önce). */
+  weekEndsAt: string;
+  /** Sezonun (sezonluk görevlerin) bittiği an. */
+  seasonEndsAt: string;
   coins: number;
 }
 
@@ -42,9 +56,10 @@ function conflict(code: QuestErrorCode) {
 const dateColumn = (date: string) => new Date(`${date}T00:00:00Z`);
 
 /**
- * Görevler (game-rules §11): her gün 3 günlük görev, her gün ilk girişte 5 coin (Doruk, T26).
+ * Görevler (game-rules §11): her gün 3 günlük görev, her pazartesi 3 haftalık görev, sezonda 8
+ * sezonluk görev; her gün ilk girişte 5 coin (Doruk, T26).
  * İlerleme oyun olaylarıyla `recordQuestEvent` içinde sayılır; tamamlanan görevin coini "Topla" ile
- * alınır (Doruk, T27). Önceki günlerden toplanmamış görevin coini ertesi açılışta kendiliğinden eklenir.
+ * alınır (Doruk, T27). Dönemi geçmiş, toplanmamış görevin coini sonraki açılışta kendiliğinden eklenir.
  */
 @Injectable()
 export class QuestsService {
@@ -70,11 +85,19 @@ export class QuestsService {
           at: now,
         });
       }
+      const keys = periodKeys(now);
       const leftoverWhere = {
-        characterId: character.id,
+        character: { accountId },
         completedAt: { not: null },
         collectedAt: null,
-        periodKey: { lt: date },
+        NOT: {
+          characterId: character.id,
+          OR: [
+            { period: "daily" as const, periodKey: keys.daily },
+            { period: "weekly" as const, periodKey: keys.weekly },
+            { period: "seasonal" as const, periodKey: keys.seasonal },
+          ],
+        },
       };
       const leftover = await tx.quest.findMany({ where: leftoverWhere, select: { id: true } });
       if (leftover.length > 0) {
@@ -83,12 +106,26 @@ export class QuestsService {
         const still = await tx.quest.findMany({ where: leftoverWhere, select: { id: true } });
         for (const { id } of still) await collectQuest(tx, accountId, id, now);
       }
-      const daily = await dailyQuests(tx, character.id, now);
+      // Zamanla değişen yaşam dönemi her bakışta işlenir.
+      const stage = lifeStatus(character.birthDate.toISOString().slice(0, 10), now).stage;
+      await recordQuestEvent(tx, character.id, { kind: "stageReached", stage }, now);
+      const quests = (await currentQuests(tx, character.id, now)).map((q) => ({
+        period: q.period,
+        view: toPublic(q),
+      }));
+      const of = (period: string) => quests.filter((q) => q.period === period).map((q) => q.view);
       const account = await tx.account.findUniqueOrThrow({ where: { id: accountId } });
       return {
         date,
         loginReward: { coins: LOGIN_REWARD_COINS, new: login.count === 1 },
-        daily: daily.map(toPublic),
+        daily: of("daily"),
+        weekly: of("weekly"),
+        seasonal: of("seasonal"),
+        // Sezon bitince yeni karakterle yeni görevler gelir; hafta sezondan önce biter ya da sezonla.
+        weekEndsAt: new Date(
+          Math.min(gameWeekAt(now).endsAt.getTime(), seasonAt(now).endsAt.getTime()),
+        ).toISOString(),
+        seasonEndsAt: seasonAt(now).endsAt.toISOString(),
         coins: account.coins,
       };
     });

@@ -22,9 +22,10 @@ export function nextFriendSlotPrice(friendSlots: number): number | null {
 
 /**
  * Süren taskı hemen bitirmenin fiyatı: kalan saat aşağı yuvarlanır, her saat 10 coin (Doruk, T26).
- * Ör. 3 sa 15 dk kaldıysa 3 saat → 30 coin; 1 saatten az kaldıysa ücretsiz.
+ * Ör. 3 sa 15 dk kaldıysa 3 saat → 30 coin. 1 saatten az kaldıysa hemen bitirilemez: null
+ * (Doruk, T28).
  */
-export function speedUpCost(remainingMs: number): number {
-  if (remainingMs <= 0) return 0;
-  return Math.floor(remainingMs / HOUR_MS) * SPEED_UP_COIN_COST_PER_HOUR;
+export function speedUpCost(remainingMs: number): number | null {
+  const hours = Math.floor(remainingMs / HOUR_MS);
+  return hours >= 1 ? hours * SPEED_UP_COIN_COST_PER_HOUR : null;
 }

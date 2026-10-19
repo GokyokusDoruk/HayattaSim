@@ -1,4 +1,12 @@
-import type { Difficulty, LifeStage, QuestDefinition, TaskCategory } from "@hayattasim/shared";
+import {
+  LIFE_STAGES,
+  type Difficulty,
+  type LifeStage,
+  type QuestDefinition,
+  type SkillBranch,
+  type SkillLevel,
+  type TaskCategory,
+} from "@hayattasim/shared";
 
 /** Görevi ilerleten oyun olayı. */
 export type QuestEvent =
@@ -18,15 +26,27 @@ export type QuestEvent =
       group: boolean;
       star: boolean;
       succeeded: boolean;
+      /** Toplandığı oyun günü (YYYY-MM-DD). */
+      day: string;
+      /** Grup taskında grubun uyumu (%); normal taskta null. */
+      harmony: number | null;
     }
   | { kind: "personalEvent"; risky: boolean; succeeded: boolean | null }
   /** Bakiyelere eklenen puanlar (task ya da seçimli event toplanınca). */
   | { kind: "pointsCollected"; points: number; happiness: number }
   | { kind: "chatMessage" }
   | { kind: "groupTaskJoined" }
-  | { kind: "skillChanged" }
-  | { kind: "identityInvested" }
-  | { kind: "tradeCompleted" };
+  /** Beceri açıldı (`upgrade` false) ya da geliştirildi. */
+  | { kind: "skillChanged"; branch: SkillBranch; level: SkillLevel; upgrade: boolean }
+  | { kind: "identityInvested"; amount: number }
+  | { kind: "tradeCompleted" }
+  | { kind: "professionChosen" }
+  /** Oyuncunun şu anki yaşam dönemi (görevlere her bakışta gönderilir). */
+  | { kind: "stageReached"; stage: LifeStage }
+  /** Yeni arkadaşlık kabul edildi (iki taraf için de). */
+  | { kind: "friendAdded" }
+  /** Günün günlük görevlerinin sonuncusu bitti. */
+  | { kind: "dailyQuestsDone" };
 
 /** Görevin kayıtlı durumu: sayaç ve sayaca ek bilgi (ör. görülen kategoriler). */
 export interface QuestProgress {
@@ -35,8 +55,14 @@ export interface QuestProgress {
 }
 
 export interface QuestState {
-  /** distinctStartedCategories: başlatılan kategoriler. */
+  /** distinctStartedCategories / distinctCollectedCategories: görülen kategoriler. */
   categories?: TaskCategory[];
+  /** distinctMixedCombos: görülen karma ikililer ("mental+religion"). */
+  combos?: string[];
+  /** distinctSkillBranches: S1'i açılan dallar. */
+  branches?: SkillBranch[];
+  /** sameDay: sayacın ait olduğu oyun günü. */
+  day?: string;
   /** startAfterFailure: başarısız bir task toplandı mı. */
   failed?: boolean;
 }
@@ -62,13 +88,33 @@ function step(def: QuestDefinition, current: QuestProgress, event: QuestEvent): 
     case "taskCollected": {
       if (event.kind !== "taskCollected") return current;
       if (!event.succeeded) return current;
+      if (metric.minHarmony !== undefined && (event.harmony ?? -1) < metric.minHarmony) {
+        return current;
+      }
       if (metric.difficulty && metric.difficulty !== event.difficulty) return current;
       if (metric.star && !event.star) return current;
       if (metric.categories && !event.categories.some((c) => metric.categories?.includes(c))) {
         return current;
       }
       if (metric.type && metric.type !== taskType(event)) return current;
+      if (metric.sameDay) {
+        const base = state.day === event.day ? progress : 0;
+        return { progress: base + 1, state: { ...state, day: event.day } };
+      }
       return add(1);
+    }
+    case "distinctCollectedCategories": {
+      if (event.kind !== "taskCollected" || !event.succeeded) return current;
+      const seen = new Set(state.categories ?? []);
+      for (const c of event.categories) seen.add(c);
+      return { progress: seen.size, state: { ...state, categories: [...seen].sort() } };
+    }
+    case "distinctMixedCombos": {
+      if (event.kind !== "taskCollected" || !event.succeeded) return current;
+      if (taskType(event) !== "mixed") return current;
+      const seen = new Set(state.combos ?? []);
+      seen.add([...event.categories].sort().join("+"));
+      return { progress: seen.size, state: { ...state, combos: [...seen].sort() } };
     }
     case "taskStarted":
       if (event.kind !== "taskStarted") return current;
@@ -102,11 +148,32 @@ function step(def: QuestDefinition, current: QuestProgress, event: QuestEvent): 
       return event.kind === "pointsCollected" ? add(event.points) : current;
     case "happinessGained":
       return event.kind === "pointsCollected" ? add(event.happiness) : current;
+    case "identityPoints":
+      return event.kind === "identityInvested" ? add(event.amount) : current;
+    case "skillLevel":
+      if (event.kind !== "skillChanged" || event.upgrade) return current;
+      return event.level >= metric.level ? add(1) : current;
+    case "distinctSkillBranches": {
+      if (event.kind !== "skillChanged" || event.upgrade || event.level !== 1) return current;
+      const seen = new Set(state.branches ?? []);
+      seen.add(event.branch);
+      return { progress: seen.size, state: { ...state, branches: [...seen].sort() } };
+    }
+    case "skillUpgraded":
+      return event.kind === "skillChanged" && event.upgrade ? add(1) : current;
+    case "stageReached":
+      if (event.kind !== "stageReached") return current;
+      return LIFE_STAGES.indexOf(event.stage) >= LIFE_STAGES.indexOf(metric.stage)
+        ? add(1)
+        : current;
     case "chatMessage":
     case "groupTaskJoined":
     case "skillChanged":
     case "identityInvested":
     case "tradeCompleted":
+    case "professionChosen":
+    case "friendAdded":
+    case "dailyQuestsDone":
       return event.kind === metric.kind ? add(1) : current;
   }
 }

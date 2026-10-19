@@ -163,7 +163,12 @@ export class SkillsService {
       await tx.skillUnlock.create({
         data: { characterId: character.id, branch, level, unlockedAt: this.clock.now() },
       });
-      await recordQuestEvent(tx, character.id, { kind: "skillChanged" }, this.clock.now());
+      await recordQuestEvent(
+        tx,
+        character.id,
+        { kind: "skillChanged", branch, level, upgrade: false },
+        this.clock.now(),
+      );
     }, "SKILL_ALREADY_UNLOCKED");
     return this.overview(accountId);
   }
@@ -186,7 +191,12 @@ export class SkillsService {
         where: { characterId_branch_level: { characterId: character.id, branch, level } },
         data: { upgradedAt: this.clock.now() },
       });
-      await recordQuestEvent(tx, character.id, { kind: "skillChanged" }, this.clock.now());
+      await recordQuestEvent(
+        tx,
+        character.id,
+        { kind: "skillChanged", branch, level, upgrade: true },
+        this.clock.now(),
+      );
     }, "SKILL_ALREADY_UPGRADED");
     return this.overview(accountId);
   }
@@ -213,7 +223,7 @@ export class SkillsService {
         create: { characterId: character.id, groupId, amount, reachedAt: now },
         update: { amount: { increment: amount }, reachedAt: now },
       });
-      await recordQuestEvent(tx, character.id, { kind: "identityInvested" }, now);
+      await recordQuestEvent(tx, character.id, { kind: "identityInvested", amount }, now);
     });
     return this.overview(accountId);
   }

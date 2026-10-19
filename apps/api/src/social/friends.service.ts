@@ -11,6 +11,7 @@ import { Clock } from "../clock/clock.js";
 import { type Friendship, Prisma } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { SeasonsService } from "../seasons/seasons.service.js";
+import { recordAccountQuestEvent } from "../quests/quest-progress.js";
 
 /** Başka bir oyuncunun gösterilebilen hâli: oyuncu kimliği, karakter adı ve avatar. */
 export interface PlayerView {
@@ -186,6 +187,9 @@ export class FriendsService {
         where: { id: row.id },
         data: { status: "ACCEPTED", acceptedAt: this.clock.now() },
       });
+      for (const id of ids) {
+        await recordAccountQuestEvent(tx, id, { kind: "friendAdded" }, this.clock.now());
+      }
     });
     return this.overview(accountId);
   }

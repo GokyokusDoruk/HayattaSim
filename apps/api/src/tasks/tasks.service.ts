@@ -90,7 +90,8 @@ export type TaskErrorCode =
   | "TASK_RUNNING"
   | "ALREADY_COLLECTED"
   | "TASK_FINISHED"
-  | "GROUP_TASK_NO_SPEED_UP";
+  | "GROUP_TASK_NO_SPEED_UP"
+  | "SPEED_UP_UNDER_HOUR";
 
 function conflict(code: TaskErrorCode) {
   return new ConflictException({ statusCode: 409, code, message: code });
@@ -309,7 +310,15 @@ export class TasksService {
         reason: succeeded ? "task_reward" : "task_loss",
         keyPrefix: `${succeeded ? "task-reward" : "task-loss"}:${runId}`,
       });
-      for (const event of collectedEvents(found, outcome)) {
+      const harmony = found.groupTaskId
+        ? (
+            await tx.groupTask.findUniqueOrThrow({
+              where: { id: found.groupTaskId },
+              select: { harmonyPct: true },
+            })
+          ).harmonyPct
+        : null;
+      for (const event of collectedEvents(found, outcome, this.clock.now(), harmony)) {
         await recordQuestEvent(tx, characterId, event, this.clock.now());
       }
       return tx.taskRun.update({
@@ -344,15 +353,13 @@ export class TasksService {
       if (found.status !== "RUNNING" || found.endsAt <= now) throw conflict("TASK_FINISHED");
       if (found.groupTaskId) throw conflict("GROUP_TASK_NO_SPEED_UP");
       const cost = speedUpCost(found.endsAt.getTime() - now.getTime());
-      // 1 saatten az kalan task ücretsiz biter; deftere sıfır satır yazılmaz.
-      const coins =
-        cost > 0
-          ? await changeCoins(tx, accountId, -cost, {
-              reason: "speed_up",
-              idempotencyKey: `speed-up:${runId}`,
-              at: now,
-            })
-          : (await tx.account.findUniqueOrThrow({ where: { id: accountId } })).coins;
+      // 1 saatten az kalan task hemen bitirilemez (Doruk, T28).
+      if (cost === null) throw conflict("SPEED_UP_UNDER_HOUR");
+      const coins = await changeCoins(tx, accountId, -cost, {
+        reason: "speed_up",
+        idempotencyKey: `speed-up:${runId}`,
+        at: now,
+      });
       // Bitiş başlangıçtan sonra olmalı (CHECK); başlar başlamaz kısaltılan task 1 ms sonra biter.
       const endsAt = new Date(Math.max(now.getTime(), found.startedAt.getTime() + 1));
       const run = await tx.taskRun.update({
