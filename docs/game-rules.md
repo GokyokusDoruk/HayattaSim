@@ -172,6 +172,7 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
 - Günlük (her gün değişir), haftalık (pazartesi yenilenir) ve sezonluk görevler coin verir. Coin **gerçek parayla satın alınamaz**.
 - Hedef: ortalama oyuncu ayda **~1000 coin** kazanır, yani ayda bir ek slot alabilir (Doruk). Şablonlar: [quests-draft.md](quests-draft.md).
 - Her gün oyuna ilk girişte **5 coin** "oyuna girdin" ödülü verilir (Doruk, T26).
+- Her gün 3 günlük görev verilir (5'er coin, 00:00'da yenilenir). Görev bitince coin kendiliğinden eklenir; ana ekranda bir kez not çıkar. Çocuklukta kimlik görevleri gelmez [T27].
 - Harcama (her satın almadan önce onay sorulur): 4. ve 5. task slotu 2000'er coin (kalıcı); 5. ve 6. arkadaş yeri 1000 / 1500 coin (kalıcı) (Doruk, T26).
 - Coin hesaptadır, sezon bitince korunur. **Hemen bitir:** her süren taskın kartında düğme vardır; onaydan sonra task hemen ve **her zaman başarılı** biter, şansa bağlı değildir. Ücret: kalan saat aşağı yuvarlanır, her saat 10 coin (3 sa 15 dk → 3 saat → 30 coin). Grup taskında düğme soluktur, basılamaz (Doruk, T26).
 

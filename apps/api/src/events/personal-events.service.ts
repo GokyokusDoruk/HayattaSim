@@ -24,6 +24,7 @@ import type {
 } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { applyChange } from "../points/apply-change.js";
+import { pointsEvent, recordQuestEvent } from "../quests/quest-progress.js";
 import { DailyEventsService, type DailySpecial } from "./daily-events.service.js";
 
 /** Seçenek kartı: bonuslar ve günün ortak eventi uygulanmış. */
@@ -154,6 +155,12 @@ export class PersonalEventsService {
         succeeded = rollSucceeded(preview.chancePct ?? 0, roll / ROLL_SIDES);
       }
       const change = optionOutcome(preview, succeeded ?? true);
+      await recordQuestEvent(
+        tx,
+        character.id,
+        { kind: "personalEvent", risky: preview.kind === "risky", succeeded },
+        now,
+      );
       return tx.personalEventDay.update({
         where: { id: day.id },
         data: { choice, roll, succeeded, change, chosenAt: now },
@@ -288,6 +295,7 @@ async function collectDay(tx: Prisma.TransactionClient, day: PersonalEventDay, n
     reason: "personal_event",
     keyPrefix: `personal-event:${day.id}`,
   });
+  await recordQuestEvent(tx, day.characterId, pointsEvent(outcome), now);
   return tx.personalEventDay.update({
     where: { id: day.id },
     data: { collectedAt: now, outcome },

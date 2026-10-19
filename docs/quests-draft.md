@@ -1,6 +1,6 @@
 # HayattaSim — Görev (Quest) Şablonları Taslağı
 
-Durum: **taslak, Doruk'un kontrolünü bekliyor.**
+Durum: **günlük görevler oyunda (görev 7.1b, T27); haftalık ve sezonluk görevler görev 7.1c'de.** G22, G23 ve G24 ilgili özellikler gelince eklenecek.
 
 ## Coin bütçesi
 

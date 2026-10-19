@@ -578,6 +578,7 @@ export const tr = {
       task_slot: "Task slotu",
       friend_slot: "Arkadaş yeri",
       speed_up: "Task hızlandırma",
+      login_reward: "Giriş ödülü",
     },
     errors: {
       NOT_ENOUGH_COINS: "Yeterli coinin yok.",
@@ -586,6 +587,14 @@ export const tr = {
       NETWORK: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       UNKNOWN: "Bir şeyler ters gitti, tekrar dene.",
     },
+  },
+  quests: {
+    daily: "Günlük görevler",
+    loginReward: "Bugün oyuna girdin: +{{coins}} coin",
+    completedNote: "Görev tamamlandı: {{title}} (+{{coins}} coin)",
+    progress: "{{progress}}/{{target}}",
+    reward: "+{{coins}} coin",
+    hint: "Görevler her gece 00:00'da yenilenir. Biten görevin coini kendiliğinden eklenir.",
   },
   layout: {
     breakpoint: {
