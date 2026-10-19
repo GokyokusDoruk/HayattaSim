@@ -184,14 +184,13 @@ export const tr = {
       ideology: "İdeoloji tasklarında",
       all: "Tüm tasklarda",
       group: "Grup tasklarında",
-      happinessTasks: "Mutluluk veren tasklarda",
     },
     stat: {
       chance: "şans",
       gain: "kazanç",
       loss: "kayıp",
       duration: "süre",
-      happiness: "mutluluk",
+      happiness: "mutluluk kazancı",
     },
     effect: "{{scope}} {{stat}} {{sign}}%{{pct}}",
     special: {

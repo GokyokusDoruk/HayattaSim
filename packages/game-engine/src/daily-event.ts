@@ -5,9 +5,12 @@ import type { TaskCategory } from "@hayattasim/shared";
 import type { RandomInt } from "./candidates.js";
 
 export type DailyEventSize = "small" | "medium" | "large";
-/** Etkinin hangi tasklara uygulandığı: bir kategori, tümü, grup taskları ya da mutluluk veren tasklar. */
-export type DailyEffectScope = TaskCategory | "all" | "group" | "happinessTasks";
-/** chance = başarı şansı (yüzde puan), gain = kazanç, loss = kayıp, duration = süre, happiness = mutluluk ödülü. */
+/** Etkinin hangi tasklara uygulandığı: bir kategori, tümü ya da grup (ortak) taskları. */
+export type DailyEffectScope = TaskCategory | "all" | "group";
+/**
+ * chance = başarı şansı (yüzde puan), gain = kazanç, loss = kayıp, duration = süre,
+ * happiness = kazançtaki mutluluk (mutluluk vermeyen taska etkisi yok).
+ */
 export type DailyEffectStat = "chance" | "gain" | "loss" | "duration" | "happiness";
 
 export interface DailyEffect {
@@ -62,22 +65,19 @@ export function pickDailyEvent<T extends DailyEventCandidate>(
 export interface EffectTarget {
   categories: readonly TaskCategory[];
   kind: "normal" | "group";
-  /** Taskın ödülünde mutluluk var mı. */
-  givesHappiness: boolean;
 }
 
-/** Etki bu taska (kategoriden bağımsız olarak, bütün olarak) uygulanıyor mu: tümü / grup / mutluluk. */
+/** Etki bu taska (kategoriden bağımsız olarak, bütün olarak) uygulanıyor mu: tümü / grup. */
 function appliesWhole(effect: DailyEffect, target: EffectTarget): boolean {
   if (effect.scope === "all") return true;
-  if (effect.scope === "group") return target.kind === "group";
-  if (effect.scope === "happinessTasks") return target.givesHappiness;
-  return false;
+  return effect.scope === "group" && target.kind === "group";
 }
 
 /**
  * Eventin bir taska etkisi, becerilerle aynı kuralla: kategoriye özel şans etkisi taskın o
  * kategorisi için bir kez eklenir; kazanç ve kayıp yalnızca o kategorinin puanına, süre karma
  * taskta taskın yarısına uygulanır. "Tüm tasklar" (ve grup taskları) etkisi taskın tamamına uygulanır.
+ * Mutluluk etkisi taskın mutluluk kazancına bir kez uygulanır (karma taskta da).
  */
 export function dailyEffectTotals(effects: readonly DailyEffect[], target: EffectTarget) {
   const n = target.categories.length;

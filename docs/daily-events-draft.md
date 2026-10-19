@@ -53,8 +53,8 @@ Durum: **kataloğa dönüştürüldü (görev 3.3).** 100 event (45 küçük, 45
 | K34 | Hacı Kafilesi Dönüşü | Din tasklarında süre −%10 |
 | K35 | Taraftar Yürüyüşü | Takım tasklarında süre −%10 |
 | K36 | Fragman Yayınlandı | İdeoloji tasklarında süre −%10 |
-| K37 | Komşu Kavgası | Mutluluk veren tasklarda mutluluk −%10 |
-| K38 | Güzel Haber | Mutluluk veren tasklarda mutluluk +%10 |
+| K37 | Komşu Kavgası | Tüm tasklarda mutluluk kazancı −%10 |
+| K38 | Güzel Haber | Tüm tasklarda mutluluk kazancı +%10 |
 | K39 | Rüzgârlı Gün | Fiziksel tasklarda kazanç −%10 |
 | K40 | Bilgi Yarışması | Zihinsel tasklarda şans +%5, süre +%10 |
 | K41 | Esnaf Bayramı | Finansal tasklarda kazanç +%10, süre +%10 |
@@ -104,8 +104,8 @@ Durum: **kataloğa dönüştürüldü (görev 3.3).** 100 event (45 küçük, 45
 | O35 | Hacca Gidiş | Din tasklarında süre −%15 |
 | O36 | Kupa Finali | Takım tasklarında süre −%15 |
 | O37 | Yıldız Oyuncu Ziyareti | İdeoloji tasklarında süre −%15 |
-| O38 | Mutluluk Günü | Mutluluk veren tasklarda mutluluk +%25 |
-| O39 | Kara Bulutlar | Mutluluk veren tasklarda mutluluk −%25 |
+| O38 | Mutluluk Günü | Tüm tasklarda mutluluk kazancı +%25 |
+| O39 | Kara Bulutlar | Tüm tasklarda mutluluk kazancı −%25 |
 | O40 | Arkadaşlık Günü | Grup tasklarında şans +%10 |
 | O41 | Dedikodu Fırtınası | Grup tasklarında şans −%10 |
 | O42 | Kimlik Haftası | Din, Takım ve İdeoloji tasklarında kazanç +%10 |

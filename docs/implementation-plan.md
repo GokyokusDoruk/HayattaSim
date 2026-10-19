@@ -56,7 +56,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
-| 5.1 | Ortak günlük event işi (00:00 İstanbul, `unique(date)`) + ekran | Sahte saatle gün geçişi testi | ⏳ |
+| 5.1 | Ortak günlük event işi (00:00 İstanbul, `unique(date)`) + ekran | Sahte saatle gün geçişi testi | ✅ |
 | 5.2 | Kişisel seçimli event (günde bir, yaş/meslek filtresi, %50→%100) | Testler + ekran | ⬜ |
 
 ## Faz 6 — Sosyal
@@ -135,3 +135,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — Görev 4.5 PR olarak açıldı (Socket.IO + Redis adaptörü, worker `task.finished` yayınlar, uygulamada bildirim kartı ve slot kendiliğinden yenilenir; varsayılanlar open-decisions T18'de), onay bekleniyor.
 - 2026-10-19 — Görev 4.5 PR #31 ile main'e girdi ✅ (T18 onay bekliyor).
 - 2026-10-19 — Görev 5.1 PR olarak açıldı (her gün 00:00 İstanbul `daily-event` işi günün eventini seçer, `daily_event_days` tablosunda gün başına tek satır; etkiler o gün başlatılan taskların kartına uygulanır, task başladığı günün eventini taşır; `GET /events/today`; ana ekranda yaşam şeridinin altında "Günün eventi"; varsayılanlar open-decisions T19'da), onay bekleniyor.
+- 2026-10-19 — Görev 5.1 PR #32 ile main'e girdi ✅. T19 ✅ (Doruk): "mutluluk veren tasklar" kapsamı kaldırıldı; mutluluk eventleri "Tüm tasklarda mutluluk kazancı" oldu (K37, K38, O38, O39).

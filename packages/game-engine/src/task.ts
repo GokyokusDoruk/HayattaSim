@@ -95,7 +95,6 @@ export function previewTask(input: TaskInput): TaskPreview {
   const event = dailyEffectTotals(input.dailyEffects ?? [], {
     categories: input.categories,
     kind: input.kind ?? "normal",
-    givesHappiness: (input.rewards.happiness ?? 0) > 0,
   });
 
   // Süre: karma taskta kategoriye özel hız, taskın yarısına (kendi kısmına) uygulanır.

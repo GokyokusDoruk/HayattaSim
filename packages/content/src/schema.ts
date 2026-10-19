@@ -148,9 +148,12 @@ export type GroupTaskTemplate = z.infer<typeof groupTaskTemplateSchema>;
 export const EVENT_SIZES = ["small", "medium", "large"] as const;
 export type EventSize = (typeof EVENT_SIZES)[number];
 
-/** Etkinin hangi tasklara uygulandığı: bir kategori, tümü, grup taskları ya da mutluluk veren tasklar. */
-export const EVENT_SCOPES = [...TASK_CATEGORIES, "all", "group", "happinessTasks"] as const;
-/** gain = kazanç, loss = kayıp, duration = süre, happiness = mutluluk ödülü. */
+/**
+ * Etkinin hangi tasklara uygulandığı: bir kategori, tümü ya da grup (ortak) taskları. Mutluluk ayrı
+ * bir task türü değildir; taskların kazancında ya da kaybında yer alan bir puandır (Doruk, T19).
+ */
+export const EVENT_SCOPES = [...TASK_CATEGORIES, "all", "group"] as const;
+/** gain = kazanç, loss = kayıp, duration = süre, happiness = kazançtaki mutluluk. */
 export const EVENT_STATS = ["chance", "gain", "loss", "duration", "happiness"] as const;
 export type EventStat = (typeof EVENT_STATS)[number];
 
@@ -211,13 +214,6 @@ export const dailyEventSchema = z
           code: "custom",
           path: ["effects", i, "pct"],
           message: `${e.size} eventte ${effect.stat} etkisi en fazla ±%${limit}`,
-        });
-      }
-      if ((effect.stat === "happiness") !== (effect.scope === "happinessTasks")) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["effects", i],
-          message: 'mutluluk etkisi yalnızca "happinessTasks" kapsamıyla kullanılır',
         });
       }
     });
