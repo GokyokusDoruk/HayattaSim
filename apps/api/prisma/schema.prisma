@@ -34,20 +34,26 @@ enum Profession {
 /// Oyuncunun özel hesabı. Ad, soyad ve e-posta hiçbir genel API yanıtında yer almaz.
 /// Sezonlar arasında korunur; silinince karakterleri de silinir.
 model Account {
-  id             String      @id @default(uuid(7)) @db.Uuid
+  id               String       @id @default(uuid(7)) @db.Uuid
   /// Küçük harfe çevrilmiş ve boşlukları kırpılmış hâliyle saklanır.
-  email          String      @unique
-  firstName      String      @map("first_name")
-  lastName       String      @map("last_name")
+  email            String       @unique
+  firstName        String       @map("first_name")
+  lastName         String       @map("last_name")
   /// argon2id özeti; şifrenin kendisi hiçbir yerde saklanmaz.
-  passwordHash   String      @map("password_hash")
-  language       Language    @default(tr)
+  passwordHash     String       @map("password_hash")
+  language         Language     @default(tr)
   /// Kayıtta "13 yaşından büyüğüm" beyanının verildiği an.
-  ageConfirmedAt DateTime    @map("age_confirmed_at") @db.Timestamptz(3)
-  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
-  characters     Character[]
-  sessions       Session[]
+  ageConfirmedAt   DateTime     @map("age_confirmed_at") @db.Timestamptz(3)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// Arkadaş yeri: başta 4, coinle 5 ve 6 (görev 7.1). Sezonlar arasında korunur.
+  friendSlots      Int          @default(4) @map("friend_slots")
+  characters       Character[]
+  sessions         Session[]
+  sentRequests     Friendship[] @relation("FriendshipRequester")
+  receivedRequests Friendship[] @relation("FriendshipAddressee")
+  blocks           Block[]      @relation("BlockBlocker")
+  blockedBy        Block[]      @relation("BlockBlocked")
 
   @@map("accounts")
 }
@@ -423,4 +429,45 @@ model TaskRun {
   @@index([characterId, status])
   @@index([status, endsAt])
   @@map("task_runs")
+}
+
+// --- Sosyal (game-rules §10) ---
+// Arkadaşlık ve engelleme hesaplar arasındadır, sezonlar arasında korunur. Oyunculara hesap
+// kimliği "oyuncu kimliği" olarak gösterilir; ad, soyad ve e-posta hiçbir zaman gösterilmez.
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+/// Arkadaşlık isteği ya da arkadaşlık. İki hesap arasında tek satır (`pairKey`), kim isterse istesin.
+/// Reddedilen istek ve çıkarılan arkadaşlık silinir.
+model Friendship {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  requesterId String           @map("requester_id") @db.Uuid
+  addresseeId String           @map("addressee_id") @db.Uuid
+  /// Küçük kimlik + ":" + büyük kimlik; aynı ikili için ikinci satırı engeller.
+  pairKey     String           @unique @map("pair_key")
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @map("created_at") @db.Timestamptz(3)
+  acceptedAt  DateTime?        @map("accepted_at") @db.Timestamptz(3)
+  requester   Account          @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee   Account          @relation("FriendshipAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@index([requesterId, status])
+  @@index([addresseeId, status])
+  @@map("friendships")
+}
+
+/// Engelleme: engellenen oyuncu engelleyene istek, mesaj, takas ve grup daveti gönderemez.
+model Block {
+  blockerId String   @map("blocker_id") @db.Uuid
+  blockedId String   @map("blocked_id") @db.Uuid
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  blocker   Account  @relation("BlockBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   Account  @relation("BlockBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("blocks")
 }

@@ -1,0 +1,299 @@
+import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { affiliation, type Affiliations, harmonyPct } from "@hayattasim/game-engine";
+import {
+  characterNameKey,
+  IDENTITY_CATEGORIES,
+  type IdentityCategory,
+  normalizeCharacterName,
+} from "@hayattasim/shared";
+import { CharactersService } from "../characters/characters.service.js";
+import { Clock } from "../clock/clock.js";
+import { type Friendship, Prisma } from "../generated/prisma/client.js";
+import { Database } from "../infra/infra.module.js";
+import { SeasonsService } from "../seasons/seasons.service.js";
+
+/** Başka bir oyuncunun gösterilebilen hâli: oyuncu kimliği, karakter adı ve avatar. */
+export interface PlayerView {
+  playerId: string;
+  name: string;
+  avatarId: string;
+  /** Bu sezon karakteri var mı; yoksa ad ve avatar son karakterinden gelir. */
+  activeThisSeason: boolean;
+  /** Uyum yüzdesi (game-rules §10); iki taraftan biri bu sezon oynamıyorsa null. */
+  harmonyPct: number | null;
+}
+
+export interface FriendRequestView {
+  id: string;
+  player: PlayerView;
+  createdAt: string;
+}
+
+export interface FriendsOverview {
+  /** Arkadaş yeri: başta 4 (coinle 6'ya kadar, görev 7.1). */
+  slots: number;
+  friends: (PlayerView & { friendshipId: string })[];
+  incoming: FriendRequestView[];
+  outgoing: FriendRequestView[];
+}
+
+export interface BlocksOverview {
+  blocked: Omit<PlayerView, "harmonyPct">[];
+}
+
+export type SocialErrorCode =
+  | "SELF_REQUEST"
+  | "SELF_BLOCK"
+  | "ALREADY_FRIENDS"
+  | "REQUEST_EXISTS"
+  | "BLOCKED_BY_YOU"
+  | "FRIEND_LIMIT"
+  | "FRIEND_LIMIT_OTHER";
+
+function conflict(code: SocialErrorCode) {
+  return new ConflictException({ statusCode: 409, code, message: code });
+}
+
+function notFound(code: "PLAYER_NOT_FOUND" | "REQUEST_NOT_FOUND") {
+  return new NotFoundException({ statusCode: 404, code, message: code });
+}
+
+/** İki hesap arasındaki tek arkadaşlık satırının anahtarı (veritabanı kısıtıyla aynı sıra). */
+export const pairKey = (a: string, b: string) => (a < b ? `${a}:${b}` : `${b}:${a}`);
+
+/**
+ * Arkadaşlık ve engelleme (game-rules §10). Arkadaşlık hesaplar arasındadır, sezonlar arasında
+ * korunur. Oyuncu bu sezonki karakter adıyla bulunur. Arkadaş sayısı arkadaş yerini aşamaz: istek
+ * gönderirken gönderenin, kabul ederken iki tarafın yeri kontrol edilir. Engellenen oyuncu
+ * engelleyeni bulamaz; engelleme aradaki arkadaşlığı ve istekleri siler.
+ */
+@Injectable()
+export class FriendsService {
+  constructor(
+    @Inject(Database) private readonly db: Database,
+    @Inject(Clock) private readonly clock: Clock,
+    @Inject(SeasonsService) private readonly seasons: SeasonsService,
+    @Inject(CharactersService) private readonly characters: CharactersService,
+  ) {}
+
+  async overview(accountId: string): Promise<FriendsOverview> {
+    const [account, rows] = await Promise.all([
+      this.db.account.findUniqueOrThrow({ where: { id: accountId } }),
+      this.db.friendship.findMany({
+        where: { OR: [{ requesterId: accountId }, { addresseeId: accountId }] },
+        orderBy: { createdAt: "asc" },
+      }),
+    ]);
+    const other = (f: Friendship) => (f.requesterId === accountId ? f.addresseeId : f.requesterId);
+    const players = await this.players(accountId, rows.map(other));
+    const request = (f: Friendship): FriendRequestView => ({
+      id: f.id,
+      player: players.get(other(f)) as PlayerView,
+      createdAt: f.createdAt.toISOString(),
+    });
+    return {
+      slots: account.friendSlots,
+      friends: rows
+        .filter((f) => f.status === "ACCEPTED")
+        .map((f) => ({ friendshipId: f.id, ...(players.get(other(f)) as PlayerView) })),
+      incoming: rows
+        .filter((f) => f.status === "PENDING" && f.addresseeId === accountId)
+        .map(request),
+      outgoing: rows
+        .filter((f) => f.status === "PENDING" && f.requesterId === accountId)
+        .map(request),
+    };
+  }
+
+  /**
+   * Bu sezonki karakter adıyla istek gönderir. Karşı taraf zaten istek göndermişse istek kabul
+   * edilir. Bizi engellemiş oyuncu "bulunamadı" görünür.
+   */
+  async request(accountId: string, name: string): Promise<FriendsOverview> {
+    const { season } = await this.characters.own(accountId);
+    const target = await this.db.character.findUnique({
+      where: {
+        seasonId_displayNameKey: {
+          seasonId: season.id,
+          displayNameKey: characterNameKey(normalizeCharacterName(name)),
+        },
+      },
+    });
+    if (!target) throw notFound("PLAYER_NOT_FOUND");
+    const targetId = target.accountId;
+    if (targetId === accountId) throw conflict("SELF_REQUEST");
+    const blocks = await this.db.block.findMany({
+      where: {
+        OR: [
+          { blockerId: accountId, blockedId: targetId },
+          { blockerId: targetId, blockedId: accountId },
+        ],
+      },
+    });
+    if (blocks.some((b) => b.blockerId === targetId)) throw notFound("PLAYER_NOT_FOUND");
+    if (blocks.length > 0) throw conflict("BLOCKED_BY_YOU");
+
+    const existing = await this.db.friendship.findUnique({
+      where: { pairKey: pairKey(accountId, targetId) },
+    });
+    if (existing?.status === "ACCEPTED") throw conflict("ALREADY_FRIENDS");
+    if (existing && existing.requesterId === accountId) throw conflict("REQUEST_EXISTS");
+    if (existing) return this.accept(accountId, existing.id);
+
+    const account = await this.db.account.findUniqueOrThrow({ where: { id: accountId } });
+    if ((await this.friendCount(this.db, accountId)) >= account.friendSlots) {
+      throw conflict("FRIEND_LIMIT");
+    }
+    try {
+      await this.db.friendship.create({
+        data: {
+          requesterId: accountId,
+          addresseeId: targetId,
+          pairKey: pairKey(accountId, targetId),
+          createdAt: this.clock.now(),
+        },
+      });
+    } catch (err) {
+      // Aynı anda gelen iki istekten yalnızca biri yazılır.
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        throw conflict("REQUEST_EXISTS");
+      }
+      throw err;
+    }
+    return this.overview(accountId);
+  }
+
+  /** Gelen isteği kabul eder. İki hesap kilitlenir; aynı anda gelen kabuller yeri aşamaz. */
+  async accept(accountId: string, requestId: string): Promise<FriendsOverview> {
+    await this.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT 1 FROM friendships WHERE id = ${requestId}::uuid FOR UPDATE`;
+      const row = await tx.friendship.findFirst({
+        where: { id: requestId, addresseeId: accountId, status: "PENDING" },
+      });
+      if (!row) throw notFound("REQUEST_NOT_FOUND");
+      const ids = [row.requesterId, row.addresseeId].sort();
+      const accounts = await tx.$queryRaw<{ id: string; friend_slots: number }[]>`
+        SELECT id::text, friend_slots FROM accounts
+        WHERE id IN (${ids[0]}::uuid, ${ids[1]}::uuid) ORDER BY id FOR UPDATE`;
+      const slots = new Map(accounts.map((a) => [a.id, a.friend_slots]));
+      if ((await this.friendCount(tx, accountId)) >= (slots.get(accountId) ?? 0)) {
+        throw conflict("FRIEND_LIMIT");
+      }
+      if ((await this.friendCount(tx, row.requesterId)) >= (slots.get(row.requesterId) ?? 0)) {
+        throw conflict("FRIEND_LIMIT_OTHER");
+      }
+      await tx.friendship.update({
+        where: { id: row.id },
+        data: { status: "ACCEPTED", acceptedAt: this.clock.now() },
+      });
+    });
+    return this.overview(accountId);
+  }
+
+  /** Arkadaşlığı siler: arkadaşı çıkarır, gelen isteği reddeder ya da gönderilen isteği geri alır. */
+  async remove(accountId: string, friendshipId: string): Promise<FriendsOverview> {
+    const { count } = await this.db.friendship.deleteMany({
+      where: {
+        id: friendshipId,
+        OR: [{ requesterId: accountId }, { addresseeId: accountId }],
+      },
+    });
+    if (count === 0) throw notFound("REQUEST_NOT_FOUND");
+    return this.overview(accountId);
+  }
+
+  async blocks(accountId: string): Promise<BlocksOverview> {
+    const rows = await this.db.block.findMany({
+      where: { blockerId: accountId },
+      orderBy: { createdAt: "asc" },
+    });
+    const players = await this.players(
+      accountId,
+      rows.map((b) => b.blockedId),
+    );
+    return {
+      blocked: rows.map((b) => {
+        const { playerId, name, avatarId, activeThisSeason } = players.get(
+          b.blockedId,
+        ) as PlayerView;
+        return { playerId, name, avatarId, activeThisSeason };
+      }),
+    };
+  }
+
+  /** Oyuncuyu engeller; aradaki arkadaşlık ya da istek silinir. */
+  async block(accountId: string, playerId: string): Promise<BlocksOverview> {
+    if (playerId === accountId) throw conflict("SELF_BLOCK");
+    const target = await this.db.account.findUnique({ where: { id: playerId } });
+    if (!target) throw notFound("PLAYER_NOT_FOUND");
+    await this.db.$transaction([
+      this.db.friendship.deleteMany({ where: { pairKey: pairKey(accountId, playerId) } }),
+      this.db.block.createMany({
+        data: [{ blockerId: accountId, blockedId: playerId, createdAt: this.clock.now() }],
+        skipDuplicates: true,
+      }),
+    ]);
+    return this.blocks(accountId);
+  }
+
+  async unblock(accountId: string, playerId: string): Promise<BlocksOverview> {
+    await this.db.block.deleteMany({ where: { blockerId: accountId, blockedId: playerId } });
+    return this.blocks(accountId);
+  }
+
+  private friendCount(db: Prisma.TransactionClient, accountId: string): Promise<number> {
+    return db.friendship.count({
+      where: {
+        status: "ACCEPTED",
+        OR: [{ requesterId: accountId }, { addresseeId: accountId }],
+      },
+    });
+  }
+
+  /**
+   * Hesapların oyuncu görünümü. Ad ve avatar bu sezonki karakterden, yoksa son karakterden gelir.
+   * Uyum yüzdesi iki tarafın bu sezonki mensubiyetlerinden hesaplanır.
+   */
+  private async players(viewerId: string, accountIds: string[]): Promise<Map<string, PlayerView>> {
+    const result = new Map<string, PlayerView>();
+    if (accountIds.length === 0) return result;
+    const season = await this.seasons.current();
+    const current = await this.db.character.findMany({
+      where: { seasonId: season.id, accountId: { in: [viewerId, ...accountIds] } },
+      include: { investments: { include: { group: true } } },
+    });
+    const missing = accountIds.filter((id) => !current.some((c) => c.accountId === id));
+    const latest = missing.length
+      ? await this.db.character.findMany({
+          where: { accountId: { in: missing } },
+          orderBy: { createdAt: "desc" },
+          distinct: ["accountId"],
+        })
+      : [];
+    const affiliations = new Map<string, Affiliations>(
+      current.map((c) => [
+        c.accountId,
+        Object.fromEntries(
+          IDENTITY_CATEGORIES.map((category: IdentityCategory) => [
+            category,
+            affiliation(c.investments.filter((i) => i.group.category === category)),
+          ]),
+        ),
+      ]),
+    );
+    const mine = affiliations.get(viewerId);
+    for (const id of accountIds) {
+      const character =
+        current.find((c) => c.accountId === id) ?? latest.find((c) => c.accountId === id);
+      const theirs = affiliations.get(id);
+      result.set(id, {
+        playerId: id,
+        name: character?.displayName ?? "",
+        avatarId: character?.avatarId ?? "",
+        activeThisSeason: theirs !== undefined,
+        harmonyPct: mine && theirs ? harmonyPct(mine, theirs) : null,
+      });
+    }
+    return result;
+  }
+}

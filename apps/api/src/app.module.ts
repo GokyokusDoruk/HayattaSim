@@ -12,6 +12,7 @@ import { JobsModule } from "./jobs/jobs.module.js";
 import { RealtimeModule } from "./realtime/realtime.module.js";
 import { SeasonsModule } from "./seasons/seasons.module.js";
 import { SkillsModule } from "./skills/skills.module.js";
+import { SocialModule } from "./social/social.module.js";
 import { TasksModule } from "./tasks/tasks.module.js";
 import { APP_CONFIG } from "./tokens.js";
 
@@ -36,6 +37,7 @@ export class AppModule {
         CharactersModule,
         SkillsModule,
         TasksModule,
+        SocialModule,
         RealtimeModule,
       ],
     };
