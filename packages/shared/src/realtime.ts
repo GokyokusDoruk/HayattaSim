@@ -35,3 +35,27 @@ export interface TradeOfferEvent {
   /** Teklifi verenin karakter adı. */
   fromName: string;
 }
+
+/** Grup taskı daveti: davet edilenlere kart çıkar, grup taskı sayfası açıksa yenilenir. */
+export const GROUP_TASK_INVITE = "group-task.invite";
+
+export interface GroupTaskInviteEvent {
+  groupTaskId: string;
+  /** Davet edenin karakter adı. */
+  fromName: string;
+  title: { tr: string; en: string };
+}
+
+/**
+ * Grup taskı başladı (herkes kabul etti) ya da iptal oldu (biri reddetti ya da vazgeçti): üyelere
+ * ve bekleyen davetlilere kart çıkar, açık ekranlar yenilenir.
+ */
+export const GROUP_TASK_UPDATE = "group-task.update";
+
+export interface GroupTaskUpdateEvent {
+  groupTaskId: string;
+  status: "STARTED" | "CANCELLED";
+  title: { tr: string; en: string };
+  /** İptalde reddeden ya da vazgeçenin karakter adı. */
+  byName: string | null;
+}

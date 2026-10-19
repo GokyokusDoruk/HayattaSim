@@ -1,5 +1,10 @@
 import type { Localized } from "@hayattasim/content";
-import { affiliation, lifeStatus, type OwnedSkill } from "@hayattasim/game-engine";
+import {
+  type Affiliations,
+  affiliation,
+  lifeStatus,
+  type OwnedSkill,
+} from "@hayattasim/game-engine";
 import {
   IDENTITY_CATEGORIES,
   type IdentityCategory,
@@ -16,6 +21,8 @@ export interface PlayerState {
   skills: OwnedSkill[];
   /** Mensup olunan grubun adı; başlıklardaki grup yer tutucularını doldurur. */
   groups: Partial<Record<IdentityCategory, Localized>>;
+  /** Mensup olunan grubun kimliği; uyum yüzdesi bundan hesaplanır. */
+  affiliations: Affiliations;
 }
 
 export async function playerState(
@@ -31,9 +38,11 @@ export async function playerState(
     }),
   ]);
   const groups: Partial<Record<IdentityCategory, Localized>> = {};
+  const affiliations: Affiliations = {};
   for (const category of IDENTITY_CATEGORIES) {
     const own = investments.filter((i) => i.group.category === category);
     const id = affiliation(own);
+    affiliations[category] = id;
     const group = own.find((i) => i.groupId === id)?.group;
     if (group) groups[category] = group.name as Localized;
   }
@@ -45,5 +54,6 @@ export async function playerState(
       upgraded: s.upgradedAt !== null,
     })),
     groups,
+    affiliations,
   };
 }

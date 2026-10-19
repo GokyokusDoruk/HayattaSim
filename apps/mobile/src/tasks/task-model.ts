@@ -3,12 +3,27 @@ import { type Difficulty, TASK_CATEGORIES } from "@hayattasim/shared";
 
 import type { TaskRun } from "./tasks-client";
 
-/** Kart arka planı zorluğa göre (game-rules §8): Kolay mavi, Orta sarı, Zor kırmızı. */
-export const DIFFICULTY_COLORS: Record<Difficulty, { background: string; border: string }> = {
-  easy: { background: "#e6f0ff", border: "#3b82f6" },
-  medium: { background: "#fff6d1", border: "#d4a20b" },
-  hard: { background: "#ffe6e6", border: "#e5484d" },
+/** Kart çerçevesi zorluğa göre (game-rules §8): Kolay mavi, Orta sarı, Zor kırmızı. */
+export const DIFFICULTY_BORDERS: Record<Difficulty, string> = {
+  easy: "#3b82f6",
+  medium: "#d4a20b",
+  hard: "#e5484d",
 };
+
+/**
+ * Kart arka planı task türüne göre (Doruk, T25): tek özellik yükselten (saf) task mavi, iki özellik
+ * yükselten (karma) task yeşil, grup taskı kahverengi.
+ */
+export const KIND_BACKGROUNDS = { pure: "#e6f0ff", mixed: "#e3f5e6", group: "#f1e4d3" } as const;
+
+export function taskColors(task: {
+  categories: readonly string[];
+  difficulty: Difficulty;
+  group: boolean;
+}): { background: string; border: string } {
+  const kind = task.group ? "group" : task.categories.length > 1 ? "mixed" : "pure";
+  return { background: KIND_BACKGROUNDS[kind], border: DIFFICULTY_BORDERS[task.difficulty] };
+}
 
 /** Slottaki taskın sonuca göre rengi (Doruk, T16): başarılı yeşil, başarısız kırmızı. */
 export const RESULT_COLORS = {

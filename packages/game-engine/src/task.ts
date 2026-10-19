@@ -12,6 +12,7 @@
 import {
   CHILDHOOD_LOCKED_CATEGORIES,
   type Difficulty,
+  GROUP_TASK_GAIN_PCT,
   LIFE_STAGE_BONUS,
   type LifeStage,
   MAX_SUCCESS_CHANCE,
@@ -125,6 +126,7 @@ export function previewTask(input: TaskInput): TaskPreview {
     ),
   );
 
+  const groupGainPct = input.kind === "group" ? GROUP_TASK_GAIN_PCT : 0;
   const rewards: PointAmounts = {};
   const losses: PointAmounts = {};
   for (const [key, base] of Object.entries(input.rewards) as [RewardKey, number][]) {
@@ -133,8 +135,25 @@ export function previewTask(input: TaskInput): TaskPreview {
     }
     const baseLoss = ceilDiv(base, 2);
     if (key === "happiness") {
-      // Mutluluk bonuslardan etkilenmez; yalnızca günün eventindeki mutluluk etkisi değiştirir.
-      rewards.happiness = Math.max(1, roundHalfUp(base * (100 + event.happinessPct), 100));
+      // Kazancı artıran her bonus mutluluk kazancını da artırır (Doruk, T25). Kategoriye özel beceri
+      // ve event kazancı karma taskta iki kategorinin ortalamasıyla uygulanır; kayıp değişmez.
+      const skillTimesN = input.categories.reduce(
+        (sum, c) => sum + skills.gain[c] + skills.gainAll,
+        0,
+      );
+      const eventTimesN = input.categories.reduce((sum, c) => sum + (event.gain[c] ?? 0), 0);
+      rewards.happiness = Math.max(
+        1,
+        roundHalfUp(
+          base *
+            (100 * n + skillTimesN) *
+            (100 + life.gainPct) *
+            (100 * n + eventTimesN) *
+            (100 + event.happinessPct) *
+            (100 + groupGainPct),
+          100 * n * 100 * 100 * n * 100 * 100,
+        ),
+      );
       losses.happiness = baseLoss;
       continue;
     }
@@ -142,8 +161,9 @@ export function previewTask(input: TaskInput): TaskPreview {
       base *
         (100 + skills.gain[key] + skills.gainAll) *
         (100 + life.gainPct) *
-        (100 + (event.gain[key] ?? 0)),
-      100 * 100 * 100,
+        (100 + (event.gain[key] ?? 0)) *
+        (100 + groupGainPct),
+      100 * 100 * 100 * 100,
     );
     const reductions = [...skills.lossReductions[key], ...skills.lossReductionsAll];
     reductions.push(...life.lossReductions);

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { amountRows, duration, remaining, slotState } from "./task-model";
+import {
+  amountRows,
+  duration,
+  KIND_BACKGROUNDS,
+  remaining,
+  slotState,
+  taskColors,
+} from "./task-model";
 
 const now = new Date("2026-10-19T10:00:00Z");
 
@@ -30,5 +37,20 @@ describe("task ekranı modeli", () => {
       ["religion", 40],
       ["happiness", 10],
     ]);
+  });
+
+  it("arka plan türe göre (saf mavi, karma yeşil, grup kahverengi), çerçeve zorluğa göre", () => {
+    const pure = taskColors({ categories: ["physical"], difficulty: "easy", group: false });
+    const mixed = taskColors({
+      categories: ["physical", "team"],
+      difficulty: "hard",
+      group: false,
+    });
+    const group = taskColors({ categories: ["physical", "team"], difficulty: "hard", group: true });
+    expect(pure.background).toBe(KIND_BACKGROUNDS.pure);
+    expect(mixed.background).toBe(KIND_BACKGROUNDS.mixed);
+    expect(group.background).toBe(KIND_BACKGROUNDS.group);
+    expect(mixed.border).toBe(group.border);
+    expect(pure.border).not.toBe(mixed.border);
   });
 });

@@ -73,6 +73,7 @@ function AppStack() {
         <Stack.Screen name="new-task" options={{ title: t("tasks.pickTitle") }} />
         <Stack.Screen name="friends" options={{ title: t("friends.title") }} />
         <Stack.Screen name="friend-requests" options={{ title: t("friends.incoming") }} />
+        <Stack.Screen name="group-task" options={{ title: t("groupTasks.title") }} />
         <Stack.Screen name="trades" options={{ title: t("trades.title") }} />
         <Stack.Screen name="messages" options={{ title: t("chat.listTitle") }} />
         <Stack.Screen name="chat/[id]" options={{ title: t("chat.title") }} />

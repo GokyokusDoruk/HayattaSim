@@ -26,6 +26,7 @@ import { DailyEventsService, eventEffects } from "../events/daily-events.service
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
 import { applyChange } from "../points/apply-change.js";
+import { type Slots, slots, usedSlots } from "./slots.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
 /** Kartta görülen aday: tüm bonuslar ve günün eventi uygulanmış (game-rules §8 "Task kartı"). */
@@ -62,11 +63,18 @@ export interface PublicTaskRun {
   result: PointAmounts | null;
   /** Toplandıysa bakiyelere gerçekten uygulanan değişim (bakiye eksiye düşmez). */
   collected: PointAmounts | null;
+  /** Grup taskıysa gruptakilerin karakter adları (oyuncunun kendisi dahil); değilse null. */
+  group: { members: string[] } | null;
 }
 
-export interface Slots {
-  used: number;
-  total: number;
+export type { Slots } from "./slots.js";
+
+/** Başlamamış grup taskı: slot tutar, ana ekranda "hazırlanıyor" kartı olarak görünür. */
+export interface ActiveLobby {
+  id: string;
+  title: Localized;
+  /** Katılanların karakter adları (kuran önce). */
+  joined: string[];
 }
 
 export type TaskErrorCode =
@@ -94,7 +102,7 @@ function runResult(run: TaskRun): PointAmounts | null {
   return taskOutcome(card, run.status === "SUCCEEDED");
 }
 
-export function toPublicRun(run: TaskRun): PublicTaskRun {
+export function toPublicRun(run: TaskRun, groupMembers?: string[]): PublicTaskRun {
   return {
     id: run.id,
     templateId: run.templateId,
@@ -109,6 +117,7 @@ export function toPublicRun(run: TaskRun): PublicTaskRun {
     endsAt: run.endsAt.toISOString(),
     result: runResult(run),
     collected: (run.outcome as PointAmounts | null) ?? null,
+    group: run.groupTaskId ? { members: groupMembers ?? [] } : null,
   };
 }
 
@@ -176,8 +185,7 @@ export class TasksService {
     const run = await this.db.$transaction(async (tx) => {
       // Aynı anda gelen iki başlatma isteği slotları birlikte aşamasın: karakter satırı kilitlenir.
       await tx.$executeRaw`SELECT 1 FROM characters WHERE id = ${characterId}::uuid FOR UPDATE`;
-      const running = await tx.taskRun.count({ where: { characterId, collectedAt: null } });
-      if (running >= BASE_TASK_SLOTS) throw conflict("SLOTS_FULL");
+      if ((await usedSlots(tx, characterId)) >= BASE_TASK_SLOTS) throw conflict("SLOTS_FULL");
       const created = await tx.taskRun.create({
         data: {
           characterId,
@@ -208,14 +216,52 @@ export class TasksService {
     return { run: toPublicRun(run), slots: await this.slots(characterId) };
   }
 
-  /** Slottaki tasklar: sürenler ve bitip henüz toplanmamışlar. */
-  async active(accountId: string): Promise<{ runs: PublicTaskRun[]; slots: Slots }> {
+  /**
+   * Slottaki tasklar: sürenler ve bitip henüz toplanmamışlar; başlamamış grup taskı da bir slot
+   * tutar (`lobby`).
+   */
+  async active(
+    accountId: string,
+  ): Promise<{ runs: PublicTaskRun[]; lobby: ActiveLobby | null; slots: Slots }> {
     const { character } = await this.characters.own(accountId);
+    const lobby = await this.db.groupTask.findFirst({
+      where: {
+        status: "LOBBY",
+        members: { some: { characterId: character.id, status: "JOINED" } },
+      },
+      include: {
+        template: true,
+        members: {
+          where: { status: "JOINED" },
+          include: { character: { select: { displayName: true } } },
+          // Katılma sırası; aynı anda katılanlar ada göre.
+          orderBy: [{ respondedAt: "asc" }, { character: { displayName: "asc" } }],
+        },
+      },
+    });
     const runs = await this.db.taskRun.findMany({
       where: { characterId: character.id, collectedAt: null },
       orderBy: { endsAt: "asc" },
+      include: {
+        groupTask: {
+          include: { runs: { include: { character: { select: { displayName: true } } } } },
+        },
+      },
     });
-    return { runs: runs.map(toPublicRun), slots: await this.slots(character.id) };
+    return {
+      runs: runs.map((run) =>
+        toPublicRun(
+          run,
+          run.groupTask?.runs.map((r) => r.character.displayName),
+        ),
+      ),
+      lobby: lobby && {
+        id: lobby.id,
+        title: lobby.template.title as Localized,
+        joined: lobby.members.map((m) => m.character.displayName),
+      },
+      slots: await this.slots(character.id),
+    };
   }
 
   /**
@@ -333,8 +379,7 @@ export class TasksService {
     };
   }
 
-  private async slots(characterId: string): Promise<Slots> {
-    const used = await this.db.taskRun.count({ where: { characterId, collectedAt: null } });
-    return { used, total: BASE_TASK_SLOTS };
+  private slots(characterId: string): Promise<Slots> {
+    return slots(this.db, characterId);
   }
 }

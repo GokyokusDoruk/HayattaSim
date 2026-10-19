@@ -41,6 +41,15 @@ export interface TaskRun {
   result: PointAmounts | null;
   /** Toplandıysa gerçekten uygulanan değişim. */
   collected: PointAmounts | null;
+  /** Grup taskıysa gruptakilerin adları. */
+  group: { members: string[] } | null;
+}
+
+/** Başlamamış grup taskı: bir slot tutar. */
+export interface ActiveLobby {
+  id: string;
+  title: Localized;
+  joined: string[];
 }
 
 export interface Slots {
@@ -64,7 +73,10 @@ export const startTask = (
 ) => client.request<{ run: TaskRun; slots: Slots }>("POST", "/tasks/start", choice);
 
 export const fetchActive = (client: AuthClient) =>
-  client.request<{ runs: TaskRun[]; slots: Slots }>("GET", "/tasks/active");
+  client.request<{ runs: TaskRun[]; lobby: ActiveLobby | null; slots: Slots }>(
+    "GET",
+    "/tasks/active",
+  );
 
 export const collectTask = (client: AuthClient, runId: string) =>
   client.request<{ run: TaskRun; slots: Slots }>("POST", `/tasks/${runId}/collect`);

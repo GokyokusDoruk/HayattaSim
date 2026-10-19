@@ -1,6 +1,10 @@
 import {
   CHAT_MESSAGE,
   type ChatMessageEvent,
+  GROUP_TASK_INVITE,
+  type GroupTaskInviteEvent,
+  GROUP_TASK_UPDATE,
+  type GroupTaskUpdateEvent,
   TASK_FINISHED,
   type TaskFinishedEvent,
   TRADE_OFFER,
@@ -16,11 +20,14 @@ import { API_URL, authClient, useAuth } from "@/auth/auth-context";
 type Listener = (event: TaskFinishedEvent) => void;
 type ChatListener = (event: ChatMessageEvent) => void;
 type TradeListener = (event: TradeOfferEvent) => void;
+type GroupTaskListener = () => void;
 
 interface Realtime {
   tasks: Set<Listener>;
   chat: Set<ChatListener>;
   trades: Set<TradeListener>;
+  /** Grup taskı daveti, başlaması ya da iptali. */
+  groupTasks: Set<GroupTaskListener>;
   /** Açık sohbet ekranı; o sohbetin mesajları için kart çıkmaz. */
   activeConversation: { current: string | null };
 }
@@ -28,7 +35,9 @@ interface Realtime {
 type NoticeState =
   | { kind: "task"; event: TaskFinishedEvent }
   | { kind: "chat"; event: ChatMessageEvent }
-  | { kind: "trade"; event: TradeOfferEvent };
+  | { kind: "trade"; event: TradeOfferEvent }
+  | { kind: "groupInvite"; event: GroupTaskInviteEvent }
+  | { kind: "groupUpdate"; event: GroupTaskUpdateEvent };
 
 /** Bildirim kartı ekranda bu kadar kalır (dokununca hemen kapanır). */
 const NOTICE_MS = 6000;
@@ -47,6 +56,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     tasks: new Set(),
     chat: new Set(),
     trades: new Set(),
+    groupTasks: new Set(),
     activeConversation: { current: null },
   }).current;
   const [notice, setNotice] = useState<NoticeState | null>(null);
@@ -78,6 +88,14 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       setNotice({ kind: "trade", event });
       for (const listener of realtime.trades) listener(event);
     });
+    socket.on(GROUP_TASK_INVITE, (event: GroupTaskInviteEvent) => {
+      setNotice({ kind: "groupInvite", event });
+      for (const listener of realtime.groupTasks) listener();
+    });
+    socket.on(GROUP_TASK_UPDATE, (event: GroupTaskUpdateEvent) => {
+      setNotice({ kind: "groupUpdate", event });
+      for (const listener of realtime.groupTasks) listener();
+    });
     return () => {
       socket.disconnect();
     };
@@ -99,6 +117,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
           <ChatNotice event={notice.event} onClose={() => setNotice(null)} />
         ) : notice?.kind === "trade" ? (
           <TradeNotice event={notice.event} onClose={() => setNotice(null)} />
+        ) : notice?.kind === "groupInvite" ? (
+          <GroupInviteNotice event={notice.event} onClose={() => setNotice(null)} />
+        ) : notice?.kind === "groupUpdate" ? (
+          <GroupUpdateNotice event={notice.event} onClose={() => setNotice(null)} />
         ) : null}
       </View>
     </RealtimeContext.Provider>
@@ -146,6 +168,21 @@ export function useTradeOffer(listener: TradeListener): void {
     realtime.trades.add(call);
     return () => {
       realtime.trades.delete(call);
+    };
+  }, [realtime]);
+}
+
+/** Grup taskı daveti gelince, grup taskı başlayınca ya da iptal olunca çağrılır (ekranı yenilemek için). */
+export function useGroupTaskEvents(listener: GroupTaskListener): void {
+  const realtime = useContext(RealtimeContext);
+  const latest = useRef(listener);
+  latest.current = listener;
+  useEffect(() => {
+    if (!realtime) return;
+    const call: GroupTaskListener = () => latest.current();
+    realtime.groupTasks.add(call);
+    return () => {
+      realtime.groupTasks.delete(call);
     };
   }, [realtime]);
 }
@@ -200,6 +237,46 @@ function TradeNotice({ event, onClose }: { event: TradeOfferEvent; onClose(): vo
   );
 }
 
+function GroupInviteNotice({ event, onClose }: { event: GroupTaskInviteEvent; onClose(): void }) {
+  const { t, i18n } = useTranslation();
+  const title = i18n.language === "en" ? event.title.en : event.title.tr;
+  return (
+    <Pressable
+      testID="group-invite-notice"
+      accessibilityRole="alert"
+      onPress={onClose}
+      style={[styles.notice, styles.group]}
+    >
+      <Text style={styles.noticeTitle}>
+        {t("notices.groupTaskInvite", { name: event.fromName })}
+      </Text>
+      <Text style={styles.noticeBody}>
+        {title} · {t("notices.groupTaskOpen")}
+      </Text>
+    </Pressable>
+  );
+}
+
+function GroupUpdateNotice({ event, onClose }: { event: GroupTaskUpdateEvent; onClose(): void }) {
+  const { t, i18n } = useTranslation();
+  const title = i18n.language === "en" ? event.title.en : event.title.tr;
+  const started = event.status === "STARTED";
+  return (
+    <Pressable
+      testID="group-update-notice"
+      accessibilityRole="alert"
+      onPress={onClose}
+      style={[styles.notice, started ? styles.group : styles.failure]}
+    >
+      <Text style={styles.noticeTitle}>
+        {started
+          ? t("notices.groupTaskStarted", { title })
+          : t("notices.groupTaskCancelled", { title, name: event.byName ?? "" })}
+      </Text>
+    </Pressable>
+  );
+}
+
 function Notice({ event, onClose }: { event: TaskFinishedEvent; onClose(): void }) {
   const { t, i18n } = useTranslation();
   const succeeded = event.status === "SUCCEEDED";
@@ -243,6 +320,7 @@ const styles = StyleSheet.create({
   failure: { backgroundColor: "#fdeaea", borderColor: "#e5484d" },
   chat: { backgroundColor: "#eaf2fe", borderColor: "#3e63dd" },
   trade: { backgroundColor: "#fff8e6", borderColor: "#f0c45a" },
+  group: { backgroundColor: "#f3e8dc", borderColor: "#8b5a2b" },
   noticeTitle: { fontSize: 16, fontWeight: "700", color: "#11181c" },
   noticeBody: { fontSize: 14, color: "#3c3f45" },
 });

@@ -111,6 +111,8 @@ model Character {
   personalEventDays  PersonalEventDay[]
   tradesProposed     TradeOffer[]         @relation("TradeProposer")
   tradesReceived     TradeOffer[]         @relation("TradeReceiver")
+  groupTasksCreated  GroupTask[]
+  groupTaskMembers   GroupTaskMember[]
 
   @@unique([seasonId, displayNameKey])
   @@unique([accountId, seasonId])
@@ -196,7 +198,8 @@ model TaskTemplate {
   retiredAt  DateTime?      @map("retired_at") @db.Timestamptz(3)
   updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  runs TaskRun[]
+  runs       TaskRun[]
+  groupTasks GroupTask[]
 
   @@index([kind, difficulty])
   @@map("task_templates")
@@ -430,11 +433,15 @@ model TaskRun {
   outcome      Json?
   /// Başlatıldığı günün ortak eventi; kart değerleri bu eventin etkisiyle kilitlenmiştir.
   dailyEventId String?        @map("daily_event_id")
+  /// Grup taskında üyenin kendi task kaydı; zar grupta bir kez atılır, tüm üyelere aynı sonuç yazılır.
+  groupTaskId  String?        @map("group_task_id") @db.Uuid
   character    Character      @relation(fields: [characterId], references: [id], onDelete: Cascade)
   template     TaskTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
   dailyEvent   DailyEvent?    @relation(fields: [dailyEventId], references: [id], onDelete: Restrict)
+  groupTask    GroupTask?     @relation(fields: [groupTaskId], references: [id], onDelete: Cascade)
 
   @@index([characterId, status])
+  @@index([groupTaskId])
   @@index([status, endsAt])
   @@map("task_runs")
 }
@@ -586,4 +593,61 @@ model TradeOffer {
   @@index([proposerId, day])
   @@index([receiverId, day])
   @@map("trade_offers")
+}
+
+enum GroupTaskStatus {
+  /// Kuran davet etti, katılanlar bekliyor; katılan herkes bir slot tutar.
+  LOBBY
+  /// Başlatıldı: her üyenin task kaydı (`task_runs.group_task_id`) var.
+  STARTED
+  /// Biri reddetti ya da vazgeçti; slotlar boşaldı.
+  CANCELLED
+}
+
+enum GroupTaskMemberStatus {
+  INVITED
+  JOINED
+  DECLINED
+  /// Başlamadan önce vazgeçti.
+  LEFT
+}
+
+/// Grup taskı (game-rules §10, OD-20): kuran şablonu ve kişi sayısını seçip arkadaşlarını davet eder,
+/// en fazla 4 kişi. Davet edilenlerin hepsi kabul edince kendiliğinden başlar; zar bir kez atılır
+/// (`roll`), herkes aynı sonucu alır. Kuranın ayrıca bir yetkisi yoktur.
+model GroupTask {
+  id         String            @id @default(uuid(7)) @db.Uuid
+  creatorId  String            @map("creator_id") @db.Uuid
+  templateId String            @map("template_id")
+  status     GroupTaskStatus   @default(LOBBY)
+  createdAt  DateTime          @map("created_at") @db.Timestamptz(3)
+  startedAt  DateTime?         @map("started_at") @db.Timestamptz(3)
+  /// Başlarken kilitlenen uyum yüzdesi ve ortak şans.
+  harmonyPct Int?              @map("harmony_pct")
+  successPct Int?              @map("success_pct")
+  /// Tek zar, 0–9999; bitince yazılır.
+  roll       Int?
+  resolvedAt DateTime?         @map("resolved_at") @db.Timestamptz(3)
+  creator    Character         @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  template   TaskTemplate      @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  members    GroupTaskMember[]
+  runs       TaskRun[]
+
+  @@index([creatorId, status])
+  @@map("group_tasks")
+}
+
+/// Grup taskına davet edilen ya da katılan oyuncu (kuran da JOINED üyedir).
+model GroupTaskMember {
+  groupTaskId String                @map("group_task_id") @db.Uuid
+  characterId String                @map("character_id") @db.Uuid
+  status      GroupTaskMemberStatus
+  invitedAt   DateTime              @map("invited_at") @db.Timestamptz(3)
+  respondedAt DateTime?             @map("responded_at") @db.Timestamptz(3)
+  groupTask   GroupTask             @relation(fields: [groupTaskId], references: [id], onDelete: Cascade)
+  character   Character             @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([groupTaskId, characterId])
+  @@index([characterId, status])
+  @@map("group_task_members")
 }

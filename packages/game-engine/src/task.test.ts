@@ -100,8 +100,9 @@ describe("previewTask — game-rules örnekleri", () => {
       }),
     );
     expect(p.successPct).toBe(50 + 5 + 10);
-    // Fiziksel: 40 × 1,25 × 1,5 = 75; Din: 40 × 1,5 = 60; mutluluk bonussuz.
-    expect(p.rewards).toEqual({ physical: 75, religion: 60, happiness: 20 });
+    // Fiziksel: 40 × 1,25 × 1,5 = 75; Din: 40 × 1,5 = 60.
+    // Mutluluk: beceri kazancı iki kategorinin ortalaması (%25 + 0) / 2 = %12,5; 20 × 1,125 × 1,5 = 33,75 → 34.
+    expect(p.rewards).toEqual({ physical: 75, religion: 60, happiness: 34 });
     expect(p.losses).toEqual({ physical: 20, religion: 20, happiness: 10 });
   });
 
@@ -134,9 +135,11 @@ describe("previewTask — game-rules örnekleri", () => {
     expect(p.rewards.physical).toBe(47);
   });
 
-  it("grup tasklarında meslek bonusu yok, dönem bonusu var", () => {
+  it("grup tasklarında meslek bonusu yok, dönem bonusu ve %50 grup kazancı var", () => {
     const p = previewTask(task({ profession: "WHITE_COLLAR", kind: "group" }));
-    expect(p.rewards.physical).toBe(120);
+    // 80 × 1,5 dönem × 1,5 grup = 180; kayıp değişmez.
+    expect(p.rewards.physical).toBe(180);
+    expect(p.losses).toEqual(previewTask(task({})).losses);
   });
 
   it("Sanatçı yetişkin: normal tasklar %10 hızlı", () => {
@@ -153,6 +156,21 @@ describe("previewTask — game-rules örnekleri", () => {
         task({ stage: "childhood", categories: ["ideology"], rewards: { ideology: 80 } }),
       ),
     ).toThrow(RangeError);
+  });
+
+  it("kazancı artıran bonuslar mutluluk kazancını da artırır, kaybı değil (T25)", () => {
+    const happy = { rewards: { physical: 80, happiness: 20 } };
+    // Yetişkinlik +%50: 20 → 30.
+    expect(previewTask(task(happy)).rewards.happiness).toBe(30);
+    // Güç S2 (+%25 Fiziksel kazanç): 20 × 1,25 × 1,5 = 37,5 → 38.
+    expect(previewTask(task({ ...happy, skills: skill("strength", 2) })).rewards.happiness).toBe(
+      38,
+    );
+    // Beyaz Yaka normal taskta +%50: 20 × 2 = 40; grup taskında meslek yok, grup +%50: 20 × 1,5 × 1,5 = 45.
+    expect(previewTask(task({ ...happy, profession: "WHITE_COLLAR" })).rewards.happiness).toBe(40);
+    const group = previewTask(task({ ...happy, profession: "WHITE_COLLAR", kind: "group" }));
+    expect(group.rewards.happiness).toBe(45);
+    expect(group.losses.happiness).toBe(10);
   });
 });
 

@@ -77,6 +77,7 @@ function appliesWhole(effect: DailyEffect, target: EffectTarget): boolean {
  * Eventin bir taska etkisi, becerilerle aynı kuralla: kategoriye özel şans etkisi taskın o
  * kategorisi için bir kez eklenir; kazanç ve kayıp yalnızca o kategorinin puanına, süre karma
  * taskta taskın yarısına uygulanır. "Tüm tasklar" (ve grup taskları) etkisi taskın tamamına uygulanır.
+ * Grup tasklarına yalnızca "tüm tasklar" ve "grup taskları" etkileri uygulanır.
  * Mutluluk etkisi taskın mutluluk kazancına bir kez uygulanır (karma taskta da).
  */
 export function dailyEffectTotals(effects: readonly DailyEffect[], target: EffectTarget) {
@@ -95,7 +96,8 @@ export function dailyEffectTotals(effects: readonly DailyEffect[], target: Effec
   for (const effect of effects) {
     const whole = appliesWhole(effect, target);
     const own = target.categories.filter((c) => c === effect.scope);
-    if (!whole && own.length === 0) continue;
+    // Grup taskı ayrıdır (Doruk, T25): kategoriye özel eventler ona uygulanmaz.
+    if (!whole && (own.length === 0 || target.kind === "group")) continue;
     const parts = whole ? target.categories : own;
     switch (effect.stat) {
       case "chance":
