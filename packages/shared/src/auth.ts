@@ -21,3 +21,8 @@ export function normalizeEmail(email: string): string {
 export function isValidEmail(email: string): boolean {
   return email.length <= EMAIL_MAX_LENGTH && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
+
+/** Şifre sıfırlama bağlantısı bu kadar dakika geçerlidir ve bir kez kullanılır (T33). */
+export const PASSWORD_RESET_TTL_MINUTES = 30;
+/** Aynı hesaba en fazla bu kadar saniyede bir sıfırlama e-postası gönderilir. */
+export const PASSWORD_RESET_COOLDOWN_SECONDS = 60;

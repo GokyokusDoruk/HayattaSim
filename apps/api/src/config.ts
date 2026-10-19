@@ -10,6 +10,15 @@ export interface AppConfig {
   corsOrigins: string[];
   /** Hız sınırları açık mı; yalnızca testlerde `RATE_LIMIT=off` ile kapatılır. */
   rateLimit: boolean;
+  /**
+   * E-posta sunucusu (ör. `smtps://kullanici:sifre@smtp.ornek.com:465`). Verilmezse e-postalar
+   * gönderilmez, API günlüğüne yazılır (geliştirme); production'da zorunludur.
+   */
+  smtpUrl: string | null;
+  /** E-postaların gönderen adresi. */
+  mailFrom: string;
+  /** Oyunun adresi; e-postadaki bağlantılar buna göre kurulur (ör. şifre sıfırlama). */
+  appUrl: string;
 }
 
 export class AppConfigError extends Error {}
@@ -21,7 +30,11 @@ const MIN_JWT_SECRET_LENGTH = 32;
 /** Ortam değişkenlerini okur; eksik ya da hatalı değerde açıklayıcı hata verir. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const production = env.NODE_ENV === "production";
-  const required = ["DATABASE_URL", "REDIS_URL", ...(production ? ["JWT_SECRET"] : [])];
+  const required = [
+    "DATABASE_URL",
+    "REDIS_URL",
+    ...(production ? ["JWT_SECRET", "SMTP_URL", "APP_URL"] : []),
+  ];
   const missing = required.filter((key) => !env[key]);
   if (missing.length > 0) {
     throw new AppConfigError(
@@ -55,5 +68,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     jwtSecret,
     corsOrigins,
     rateLimit: env.RATE_LIMIT !== "off",
+    smtpUrl: env.SMTP_URL || null,
+    mailFrom: env.MAIL_FROM || "HayattaSim <noreply@hayattasim.local>",
+    appUrl: (env.APP_URL || "http://localhost:8081").replace(/\/+$/, ""),
   };
 }

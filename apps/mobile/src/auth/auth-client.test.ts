@@ -65,6 +65,10 @@ function fakeServer() {
           : json(401, { code: "INVALID_SESSION" });
       case "/auth/logout":
         return json(204, null);
+      case "/auth/password-reset/request":
+        return json(204, null);
+      case "/auth/password-reset/confirm":
+        return body.token === "t1" ? issue() : json(400, { code: "INVALID_RESET_TOKEN" });
       case "/me/delete":
         if (auth !== `Bearer ${validAccess}`) return json(401, { code: "UNAUTHORIZED" });
         return body.password === "dogru" ? json(204, null) : json(403, { code: "WRONG_PASSWORD" });
@@ -186,5 +190,15 @@ describe("AuthClient", () => {
     await client.deleteAccount("dogru");
     expect(storage.token).toBeNull();
     expect(client.currentAccessToken()).toBeNull();
+  });
+
+  it("şifre sıfırlama bağlantısıyla yeni şifre kaydedilince oturum açılır", async () => {
+    await client.requestPasswordReset("ada@example.com");
+    await expect(client.resetPassword("eski", "yeni-sifre-1")).rejects.toMatchObject({
+      code: "INVALID_RESET_TOKEN",
+    });
+    expect(storage.token).toBeNull();
+    expect(await client.resetPassword("t1", "yeni-sifre-1")).toEqual(account);
+    expect(storage.token).toBe("r2");
   });
 });

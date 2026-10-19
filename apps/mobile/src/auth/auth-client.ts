@@ -82,6 +82,18 @@ export class AuthClient {
     return this.accept(await this.send("POST", "/auth/login", { email, password }));
   }
 
+  /** Şifre sıfırlama bağlantısını e-postaya gönderir (e-posta kayıtlı olmasa da hata vermez). */
+  async requestPasswordReset(email: string): Promise<void> {
+    await this.send("POST", "/auth/password-reset/request", { email });
+  }
+
+  /** E-postadaki bağlantının belirteciyle yeni şifreyi kaydeder ve oturum açar. */
+  async resetPassword(token: string, password: string): Promise<Account> {
+    return this.accept(
+      await this.send("POST", "/auth/password-reset/confirm", { token, password }),
+    );
+  }
+
   /** Bu cihazdaki oturumu kapatır; sunucuya ulaşılamasa bile cihazdan silinir. */
   async logout(): Promise<void> {
     const refreshToken = await this.storage.get();

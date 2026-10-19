@@ -62,7 +62,6 @@ export class RateLimiter {
 }
 
 interface LimitedRequest {
-  ip?: string;
   accountId?: string;
 }
 
@@ -85,9 +84,8 @@ export class RateLimitGuard implements CanActivate {
     if (!name) return true;
     const http = context.switchToHttp();
     const request = http.getRequest<LimitedRequest>();
-    // Hesaba göre sayılan uç noktalarda AuthGuard önce çalışır (sınıf düzeyinde).
-    const subject = RATE_LIMITS[name].by === "account" ? request.accountId : request.ip;
-    const retryAfterSeconds = this.limiter.hit(name, subject ?? "unknown");
+    // Sayaç hesap başınadır: AuthGuard (sınıf düzeyinde) önce çalışıp hesabı belirler.
+    const retryAfterSeconds = this.limiter.hit(name, request.accountId ?? "unknown");
     if (retryAfterSeconds === null) return true;
     http.getResponse<LimitedResponse>().setHeader("Retry-After", String(retryAfterSeconds));
     throw new HttpException(

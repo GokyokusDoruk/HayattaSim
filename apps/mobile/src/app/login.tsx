@@ -67,6 +67,9 @@ export default function LoginScreen() {
           busy={busy}
           onPress={() => void submit()}
         />
+        <Link href="/forgot-password" style={[styles.link, styles.center]} testID="to-forgot">
+          {t("auth.login.forgot")}
+        </Link>
         <Text style={styles.switch}>
           {t("auth.login.noAccount")}{" "}
           <Link href="/register" replace style={styles.link} testID="to-register">

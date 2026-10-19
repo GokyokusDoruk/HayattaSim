@@ -108,6 +108,8 @@ function AppStack() {
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ title: t("auth.login.title") }} />
         <Stack.Screen name="register" options={{ title: t("auth.register.title") }} />
+        <Stack.Screen name="forgot-password" options={{ title: t("auth.forgot.title") }} />
+        <Stack.Screen name="reset-password" options={{ title: t("auth.reset.title") }} />
       </Stack.Protected>
       <Stack.Screen name="+not-found" options={{ title: t("notFound.title") }} />
     </Stack>

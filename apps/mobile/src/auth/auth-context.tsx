@@ -19,6 +19,8 @@ interface AuthContextValue {
   login(email: string, password: string): Promise<void>;
   register(input: Omit<RegisterInput, "language">): Promise<void>;
   logout(): Promise<void>;
+  /** E-postadaki bağlantıyla yeni şifreyi kaydeder ve oturum açar. */
+  resetPassword(token: string, password: string): Promise<void>;
   /** Hesabı kalıcı olarak siler ve çıkış yapar; şifre yanlışsa hata fırlatır. */
   deleteAccount(password: string): Promise<void>;
   /** Dili anında değiştirir, cihazda saklar; giriş yapılmışsa hesaba da yazar. */
@@ -62,6 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await authClient.logout();
         setState({ status: "signedOut" });
       },
+      resetPassword: async (token, password) =>
+        signIn(await authClient.resetPassword(token, password)),
       deleteAccount: async (password) => {
         await authClient.deleteAccount(password);
         setState({ status: "signedOut" });

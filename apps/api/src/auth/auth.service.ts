@@ -1,9 +1,26 @@
-import { ConflictException, Inject, Injectable, UnauthorizedException } from "@nestjs/common";
-import { ACCESS_TOKEN_TTL_SECONDS, SESSION_TTL_DAYS, normalizeEmail } from "@hayattasim/shared";
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
+import {
+  ACCESS_TOKEN_TTL_SECONDS,
+  PASSWORD_RESET_COOLDOWN_SECONDS,
+  PASSWORD_RESET_TTL_MINUTES,
+  SESSION_TTL_DAYS,
+  normalizeEmail,
+} from "@hayattasim/shared";
 import { Clock } from "../clock/clock.js";
 import type { Account, Language } from "../generated/prisma/client.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
+import { Mailer } from "../mail/mailer.js";
+import { passwordResetMail } from "../mail/password-reset-mail.js";
+import type { AppConfig } from "../config.js";
+import { APP_CONFIG } from "../tokens.js";
+import { LoginAttempts } from "./login-attempts.js";
 import { burnPasswordCheck, hashPassword, verifyPassword } from "./password.js";
 import { TokenService } from "./token.service.js";
 
@@ -58,6 +75,9 @@ export class AuthService {
     @Inject(Database) private readonly db: Database,
     @Inject(TokenService) private readonly tokens: TokenService,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(LoginAttempts) private readonly attempts: LoginAttempts,
+    @Inject(Mailer) private readonly mailer: Mailer,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async register(input: RegisterInput): Promise<AuthResult> {
@@ -86,13 +106,21 @@ export class AuthService {
     }
   }
 
+  /** Üst üste 3 hatalı şifreden sonra bu e-postayla giriş 15 dakika kapanır (T33). */
   async login(email: string, password: string): Promise<AuthResult> {
-    const account = await this.db.account.findUnique({ where: { email: normalizeEmail(email) } });
+    const normalized = normalizeEmail(email);
+    this.attempts.assertOpen(normalized);
+    const account = await this.db.account.findUnique({ where: { email: normalized } });
     if (!account) {
       await burnPasswordCheck(password);
+      this.attempts.failed(normalized);
       throw invalidCredentials();
     }
-    if (!(await verifyPassword(account.passwordHash, password))) throw invalidCredentials();
+    if (!(await verifyPassword(account.passwordHash, password))) {
+      this.attempts.failed(normalized);
+      throw invalidCredentials();
+    }
+    this.attempts.succeeded(normalized);
     return this.startSession(account);
   }
 
@@ -124,6 +152,74 @@ export class AuthService {
     });
     if (count !== 1) throw invalidSession();
     return this.issue(session.account, next);
+  }
+
+  /**
+   * Şifre sıfırlama bağlantısını e-postaya gönderir (T33). E-posta kayıtlı değilse de aynı cevap
+   * döner; böylece cevaptan e-postanın kayıtlı olup olmadığı anlaşılmaz. Aynı hesaba dakikada en
+   * fazla bir e-posta gider.
+   */
+  async requestPasswordReset(email: string): Promise<void> {
+    const account = await this.db.account.findUnique({ where: { email: normalizeEmail(email) } });
+    if (!account) return;
+    const now = this.clock.now();
+    const recent = await this.db.passwordResetToken.count({
+      where: {
+        accountId: account.id,
+        createdAt: { gt: new Date(now.getTime() - PASSWORD_RESET_COOLDOWN_SECONDS * 1000) },
+      },
+    });
+    if (recent > 0) return;
+    const token = this.tokens.newRefreshToken();
+    await this.db.passwordResetToken.create({
+      data: {
+        accountId: account.id,
+        tokenHash: this.tokens.hashRefreshToken(token),
+        expiresAt: new Date(now.getTime() + PASSWORD_RESET_TTL_MINUTES * 60 * 1000),
+        createdAt: now,
+      },
+    });
+    const link = `${this.config.appUrl}/reset-password?token=${token}`;
+    await this.mailer.send(
+      passwordResetMail(account.email, account.firstName, link, account.language),
+    );
+  }
+
+  /**
+   * Bağlantıdaki belirteçle yeni şifreyi yazar ve oturum açar. Bütün eski oturumlar kapanır, giriş
+   * kilidi (3 hatalı şifre) kalkar; bağlantı bir daha kullanılamaz.
+   */
+  async resetPassword(token: string, password: string): Promise<AuthResult> {
+    const now = this.clock.now();
+    const passwordHash = await hashPassword(password);
+    const account = await this.db.$transaction(async (tx) => {
+      const { count } = await tx.passwordResetToken.updateMany({
+        where: {
+          tokenHash: this.tokens.hashRefreshToken(token),
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+      if (count !== 1) {
+        throw new BadRequestException({
+          statusCode: 400,
+          code: "INVALID_RESET_TOKEN",
+          message: "Bağlantı geçersiz ya da süresi dolmuş.",
+        });
+      }
+      const reset = await tx.passwordResetToken.findUniqueOrThrow({
+        where: { tokenHash: this.tokens.hashRefreshToken(token) },
+      });
+      await tx.passwordResetToken.updateMany({
+        where: { accountId: reset.accountId, usedAt: null },
+        data: { usedAt: now },
+      });
+      await tx.session.deleteMany({ where: { accountId: reset.accountId } });
+      return tx.account.update({ where: { id: reset.accountId }, data: { passwordHash } });
+    });
+    this.attempts.succeeded(account.email);
+    return this.startSession(account);
   }
 
   /** Bu cihazdaki oturumu kapatır. Belirteç zaten geçersizse de sessizce başarılı sayılır. */

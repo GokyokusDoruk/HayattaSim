@@ -13,6 +13,22 @@ export const tr = {
       submit: "Giriş yap",
       noAccount: "Hesabın yok mu?",
       toRegister: "Kayıt ol",
+      forgot: "Şifremi unuttum",
+    },
+    forgot: {
+      title: "Şifremi unuttum",
+      intro: "E-postanı yaz; yeni şifre belirlemen için bir bağlantı gönderelim.",
+      submit: "Bağlantı gönder",
+      sent: "Bu e-posta kayıtlıysa şifre sıfırlama bağlantısını gönderdik. Bağlantı {{minutes}} dakika geçerli. E-postayı göremiyorsan gereksiz klasörüne de bak.",
+      back: "Girişe dön",
+    },
+    reset: {
+      title: "Yeni şifre belirle",
+      intro:
+        "Yeni şifreni yaz; kaydedince oyuna giriş yapılır ve diğer cihazlardaki oturumların kapanır.",
+      password: "Yeni şifre",
+      submit: "Şifreyi kaydet",
+      requestNew: "Yeni bağlantı iste",
     },
     register: {
       title: "Kayıt ol",
@@ -38,7 +54,9 @@ export const tr = {
       ageRequired: "Kayıt olmak için en az {{age}} yaşında olmalısın.",
       emailTaken: "Bu e-posta adresiyle zaten bir hesap var.",
       invalidCredentials: "E-posta veya şifre hatalı.",
-      rateLimited: "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.",
+      loginLocked:
+        '3 kez hatalı şifre girdin. 15 dakika sonra tekrar dene ya da "Şifremi unuttum" ile e-postana gelen bağlantıdan yeni şifre belirle.',
+      invalidResetToken: "Bu bağlantı geçersiz ya da süresi dolmuş. Yeni bir bağlantı iste.",
       network: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       unknown: "Bir şeyler ters gitti, tekrar dene.",
     },
