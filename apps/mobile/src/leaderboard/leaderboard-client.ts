@@ -36,3 +36,29 @@ export interface Leaderboard {
 
 export const fetchLeaderboard = (client: AuthClient, scope: LeaderboardScope) =>
   client.request<Leaderboard>("GET", `/leaderboard?scope=${scope}`);
+
+export type SnapshotKind = "weekly" | "final";
+
+/** Arşivdeki bir kayıt (görev 7.3). */
+export interface SnapshotSummary {
+  id: string;
+  kind: SnapshotKind;
+  /** Haftalıkta pazartesinin tarihi, sezon sonunda sezonun anahtarı. */
+  key: string;
+  seasonKey: string;
+  takenAt: string;
+  players: number;
+  myRank: number | null;
+}
+
+export interface SnapshotDetail extends SnapshotSummary {
+  entries: LeaderboardEntry[];
+  me: Leaderboard["me"];
+  groups: LeaderboardGroup[];
+}
+
+export const fetchSnapshots = (client: AuthClient) =>
+  client.request<SnapshotSummary[]>("GET", "/leaderboard/snapshots");
+
+export const fetchSnapshot = (client: AuthClient, id: string) =>
+  client.request<SnapshotDetail>("GET", `/leaderboard/snapshots/${id}`);

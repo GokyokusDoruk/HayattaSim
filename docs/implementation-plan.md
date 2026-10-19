@@ -77,7 +77,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 7.1b | Günlük giriş ödülü (5 coin) ve günlük görevler (quests-draft.md) | Testler | ✅ |
 | 7.1c | Haftalık ve sezonluk görevler (quests-draft.md) | Testler | ✅ |
 | 7.2 | Mutluluk / profil puanı + canlı sıralama | Testler (formül OD-4'e bağlı) | ✅ |
-| 7.3 | Pazartesi 00:00 Leaderboard Snapshot + arşiv ekranı | Sahte saatle snapshot testi, tekrar çalıştırma güvenli | ⬜ |
+| 7.3 | Pazartesi 00:00 Leaderboard Snapshot + arşiv ekranı | Sahte saatle snapshot testi, tekrar çalıştırma güvenli | 🟡 |
 | 7.4 | Sezon kapanışı/açılışı: sıfırlama + korunanlar | Uçtan uca sezon geçişi testi | ⬜ |
 
 ## Faz 8 — Cilalama ve iOS
@@ -157,3 +157,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — Doruk T29'a cevap verdi: haftalık 3 görev rastgele, ödülü zorluğa göre 25 / 50 / 75 coin; sezonda rastgele 5 sezonluk görev (coin karışımı yok); "4 arkadaş" görevi yalnızca bu sezon eklenen yeni arkadaşları sayar; çocuklukta haftalık kimlik görevi gelmez. T29 ✅, görev 7.1c ✅.
 - 2026-10-19 — Görev 7.2 PR olarak açıldı: oyun motorunda `profileScore` (Mutluluk Sayısı + Özellik Puanı, mesleğin alanı ×1,2 + Kimlik Puanı × grup sırası çarpanı; özellik ve kimlik ayrı yarım yukarı yuvarlanır), `groupStandings` (alan başına en çok ×1,2, en az ×0,8, arası ×1; eşitler aynı; hepsi eşitse ×1), `rankScores` (1, 2, 2, 4); API `GET /leaderboard?scope=all|friends` her istekte bu sezon oyuna başlamış karakterlerden hesaplar (ilk 100 + oyuncunun kendi sırası ve ayrıntısı + grup sıraları); mobilde ana ekranda "Sıralama" düğmesi ve `/leaderboard` sayfası. Yeni tablo yok. Varsayılanlar open-decisions T30'da.
 - 2026-10-19 — T30 ✅: Doruk formülü (mutluluk + elde kalan fizik/zihin/finans, mesleğin alanı ×1,2 + kimlik yatırımı × grup sırası ×1,2/×1/×0,8) ve diğer varsayılanları (eşit sıra, ilk 100, yuvarlama) aynen onayladı. Görev 7.2 ✅; sıradaki 7.3.
+- 2026-10-19 — Görev 7.3 PR olarak açıldı: tablolar `leaderboard_snapshots` (tür weekly/final + anahtar benzersiz, grupların o anki sırası JSON) ve `leaderboard_snapshot_entries` (bütün oyuncular, ad/avatar/puan ayrıntısı kopyası); tetikleyici güncelleme ve silmeyi reddeder. Worker'da her gün 00:00 `leaderboard-snapshot` işi pazartesi haftalık, ayın 1'i sezon sonu kaydını alır; kaçan kayıt kurtarma taramasıyla alınır. API `GET /leaderboard/snapshots` ve `/leaderboard/snapshots/:id`; mobilde "Geçmiş sıralamalar" ve kayıt sayfası. Varsayılanlar open-decisions T31'de, onay bekleniyor.
