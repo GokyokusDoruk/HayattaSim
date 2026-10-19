@@ -34,26 +34,29 @@ enum Profession {
 /// Oyuncunun özel hesabı. Ad, soyad ve e-posta hiçbir genel API yanıtında yer almaz.
 /// Sezonlar arasında korunur; silinince karakterleri de silinir.
 model Account {
-  id               String       @id @default(uuid(7)) @db.Uuid
+  id               String               @id @default(uuid(7)) @db.Uuid
   /// Küçük harfe çevrilmiş ve boşlukları kırpılmış hâliyle saklanır.
-  email            String       @unique
-  firstName        String       @map("first_name")
-  lastName         String       @map("last_name")
+  email            String               @unique
+  firstName        String               @map("first_name")
+  lastName         String               @map("last_name")
   /// argon2id özeti; şifrenin kendisi hiçbir yerde saklanmaz.
-  passwordHash     String       @map("password_hash")
-  language         Language     @default(tr)
+  passwordHash     String               @map("password_hash")
+  language         Language             @default(tr)
   /// Kayıtta "13 yaşından büyüğüm" beyanının verildiği an.
-  ageConfirmedAt   DateTime     @map("age_confirmed_at") @db.Timestamptz(3)
-  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  ageConfirmedAt   DateTime             @map("age_confirmed_at") @db.Timestamptz(3)
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   /// Arkadaş yeri: başta 4, coinle 5 ve 6 (görev 7.1). Sezonlar arasında korunur.
-  friendSlots      Int          @default(4) @map("friend_slots")
+  friendSlots      Int                  @default(4) @map("friend_slots")
   characters       Character[]
   sessions         Session[]
-  sentRequests     Friendship[] @relation("FriendshipRequester")
-  receivedRequests Friendship[] @relation("FriendshipAddressee")
-  blocks           Block[]      @relation("BlockBlocker")
-  blockedBy        Block[]      @relation("BlockBlocked")
+  sentRequests     Friendship[]         @relation("FriendshipRequester")
+  receivedRequests Friendship[]         @relation("FriendshipAddressee")
+  blocks           Block[]              @relation("BlockBlocker")
+  blockedBy        Block[]              @relation("BlockBlocked")
+  conversations    ConversationMember[]
+  messages         Message[]
+  messageReports   MessageReport[]
 
   @@map("accounts")
 }
@@ -470,4 +473,71 @@ model Block {
   @@id([blockerId, blockedId])
   @@index([blockedId])
   @@map("blocks")
+}
+
+// --- Mesajlaşma (game-rules §10) ---
+// Mesajlar sezonlar arasında korunur (OD-14). Gönderme REST ile, iletim Socket.IO ile.
+
+enum ConversationKind {
+  DIRECT
+  GROUP
+}
+
+/// Sohbet. Bire bir sohbet iki hesap arasında tektir (`pairKey`); grup sohbetinde boştur (görev 6.3).
+model Conversation {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  kind          ConversationKind
+  /// Bire bir sohbette küçük kimlik + ":" + büyük kimlik.
+  pairKey       String?              @unique @map("pair_key")
+  createdAt     DateTime             @map("created_at") @db.Timestamptz(3)
+  /// Son mesajın anı; sohbet listesi buna göre sıralanır.
+  lastMessageAt DateTime?            @map("last_message_at") @db.Timestamptz(3)
+  members       ConversationMember[]
+  messages      Message[]
+
+  @@map("conversations")
+}
+
+model ConversationMember {
+  conversationId String       @map("conversation_id") @db.Uuid
+  accountId      String       @map("account_id") @db.Uuid
+  /// Bu andan sonra gelen mesajlar okunmamış sayılır.
+  lastReadAt     DateTime?    @map("last_read_at") @db.Timestamptz(3)
+  joinedAt       DateTime     @map("joined_at") @db.Timestamptz(3)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  account        Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, accountId])
+  @@index([accountId])
+  @@map("conversation_members")
+}
+
+model Message {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  conversationId String          @map("conversation_id") @db.Uuid
+  senderId       String          @map("sender_id") @db.Uuid
+  /// 1–500 karakter, baştaki ve sondaki boşluklar kırpılmış.
+  body           String
+  createdAt      DateTime        @map("created_at") @db.Timestamptz(3)
+  /// Yeterince farklı oyuncu şikâyet edince yazılır; mesaj metni herkesten gizlenir.
+  hiddenAt       DateTime?       @map("hidden_at") @db.Timestamptz(3)
+  conversation   Conversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         Account         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  reports        MessageReport[]
+
+  @@index([conversationId, createdAt])
+  @@index([senderId, createdAt])
+  @@map("messages")
+}
+
+/// Bir oyuncu bir mesajı bir kez şikâyet edebilir.
+model MessageReport {
+  messageId  String   @map("message_id") @db.Uuid
+  reporterId String   @map("reporter_id") @db.Uuid
+  createdAt  DateTime @map("created_at") @db.Timestamptz(3)
+  message    Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  reporter   Account  @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, reporterId])
+  @@map("message_reports")
 }

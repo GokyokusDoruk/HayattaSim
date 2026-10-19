@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@/auth/auth-context";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { useCharacter } from "@/character/character-context";
+import { useUnreadTotal } from "@/chat/use-unread";
 import { LifeStrip } from "@/character/life-strip";
 import { DailyEventBanner } from "@/events/daily-event-banner";
 import { PersonalEventCard } from "@/events/personal-event-card";
@@ -25,6 +26,7 @@ export default function HomeScreen() {
   const { state: characterState } = useCharacter();
   const firstName = state.status === "signedIn" ? state.account.firstName : "";
   const character = characterState.status === "ready" ? characterState.character : null;
+  const unread = useUnreadTotal();
 
   return (
     <Screen
@@ -57,6 +59,12 @@ export default function HomeScreen() {
           title={t("friends.open")}
           variant="secondary"
           onPress={() => router.push("/friends")}
+        />
+        <Button
+          testID="open-messages"
+          title={unread > 0 ? t("chat.openUnread", { count: unread }) : t("chat.open")}
+          variant="secondary"
+          onPress={() => router.push("/messages")}
         />
       </View>
       <Text testID="layout-info" style={styles.meta}>

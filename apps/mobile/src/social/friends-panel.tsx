@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
 import { AVATAR_EMOJI } from "@/character/avatars";
+import { openDirect } from "@/chat/chat-client";
 import { Screen } from "@/layout/screen";
 import { Button, FormError, TextField } from "@/ui/form";
 
@@ -178,6 +179,17 @@ export function FriendsPanel({ view = "friends" }: { view?: "friends" | "request
         ) : null}
         {friends.friends.map((f) => (
           <Row key={f.friendshipId} player={f} harmonyPct={f.harmonyPct}>
+            <Button
+              testID={`friend-message-${f.name}`}
+              title={t("friends.message")}
+              busy={busy}
+              onPress={() =>
+                void run(async () => {
+                  const conversation = await openDirect(authClient, f.playerId);
+                  router.push(`/chat/${conversation.id}`);
+                })
+              }
+            />
             <Button
               testID={`friend-remove-${f.name}`}
               title={

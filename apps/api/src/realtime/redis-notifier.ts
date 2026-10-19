@@ -5,6 +5,8 @@ import type { AppConfig } from "../config.js";
 import { APP_CONFIG } from "../tokens.js";
 import {
   accountRoom,
+  CHAT_MESSAGE,
+  type ChatMessageEvent,
   Notifier,
   realtimeKey,
   TASK_FINISHED,
@@ -25,6 +27,10 @@ export class RedisNotifier extends Notifier implements OnApplicationShutdown {
 
   async taskFinished(accountId: string, event: TaskFinishedEvent): Promise<void> {
     this.emitter.to(accountRoom(accountId)).emit(TASK_FINISHED, event);
+  }
+
+  async chatMessage(accountIds: readonly string[], event: ChatMessageEvent): Promise<void> {
+    this.emitter.to(accountIds.map(accountRoom)).emit(CHAT_MESSAGE, event);
   }
 
   async onApplicationShutdown(): Promise<void> {

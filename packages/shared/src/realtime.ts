@@ -9,3 +9,18 @@ export interface TaskFinishedEvent {
   /** Grup adları doldurulmuş başlık. */
   title: { tr: string; en: string };
 }
+
+/** Yeni mesaj: sohbet ekranı mesajı ekler, sohbet listesi yenilenir, başka ekrandaysa kart çıkar. */
+export const CHAT_MESSAGE = "chat.message";
+
+export interface ChatMessageEvent {
+  conversationId: string;
+  message: {
+    id: string;
+    senderId: string;
+    /** Gönderenin karakter adı. */
+    senderName: string;
+    body: string;
+    createdAt: string;
+  };
+}

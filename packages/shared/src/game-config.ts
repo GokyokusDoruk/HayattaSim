@@ -174,3 +174,9 @@ export const SKILL_EFFECT_PCT = {
   categoryGainOrLoss: { normal: 25, upgraded: 40 },
   speedOrAll: { normal: 10, upgraded: 15 },
 } as const;
+
+/** Mesaj uzunluğu (karakter) ve gönderme hızı sınırı (dakikada mesaj). */
+export const MESSAGE_MAX_LENGTH = 500;
+export const MESSAGES_PER_MINUTE = 20;
+/** Bu kadar farklı oyuncunun şikâyet ettiği mesaj herkesten gizlenir (OD-33). */
+export const REPORTS_TO_HIDE = 3;

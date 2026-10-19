@@ -64,7 +64,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
 | 6.1 | Arkadaşlık (4 limit, coinle 6'ya kadar) + uyum yüzdesi + engelleme | API testleri, ekran | ✅ |
-| 6.2 | Bire bir mesajlaşma (WS + kayıt) + şikâyet | İki tarayıcı penceresiyle canlı test | ⬜ |
+| 6.2 | Bire bir mesajlaşma (WS + kayıt) + şikâyet | İki tarayıcı penceresiyle canlı test | ⏳ |
 | 6.3 | Grup mesajlaşma | Aynı | ⬜ |
 | 6.4 | Karşılıklı farklı türden puan takası (günde 1, %25 vergi, sayfada not) | Vergi ve eşzamanlılık testleri | ⬜ |
 | 6.5 | Grup taskları (≤4 kişi) | Uçtan uca | ⬜ |
@@ -139,3 +139,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — Görev 5.2 PR olarak açıldı (oyuncuya günde bir seçimli event, dönemine ve mesleğine göre; `personal_event_days` tablosunda oyuncu+gün başına tek satır; riskli seçenekte sunucu zarı; puanlar "Topla" ile hesaba geçer, toplanmayan sonuç ertesi gün kendiliğinden toplanır; gece yarısından sonraki ilk açılışta yeni event pencerede karşılar; `GET /events/personal/today`, `POST /events/personal/:id/choose`, `POST /events/personal/:id/collect`; kurallar `packages/game-engine/src/personal-event.ts`; ana ekranda "Bugünün seçimi" kartı; open-decisions T20). PR #34 birleşti. Doruk T20'yi onayladı (✅): puanlar "Topla" ile, gece yarısından sonraki ilk açılışta yeni event pencerede; ayrı PR'la eklendi, 5.2 ✅.
 - 2026-10-19 — Görev 6.1 PR olarak açıldı (arkadaşlık hesaplar arasında, sezonlar arasında korunur; `friendships` tablosunda iki hesap için tek satır (`pair_key`), `blocks` tablosu, `accounts.friend_slots` 4–6; `GET /friends`, `POST /friends/requests`, `POST /friends/requests/:id/accept`, `DELETE /friends/:id`, `GET/POST/DELETE /blocks`; kabulde iki hesap kilitlenir, yer aşılamaz; uyum kuralı `packages/game-engine/src/social.ts`; mobilde Arkadaşlar ekranı; varsayılanlar open-decisions T21'de), onay bekleniyor.
 - 2026-10-19 — Görev 6.1 PR #36 ile main'e girdi ✅. Doruk T21'e cevap verdi: gelen istekler ayrı "Arkadaşlık istekleri" sayfasında yanıtlanır, engellenenler listesi her zaman görünür; arkadaş yeri dolu oyuncu istek gönderemez (T21c); T21 ✅.
+- 2026-10-19 — Görev 6.2 PR olarak açıldı (`conversations` (bire birde `pair_key`), `conversation_members` (`last_read_at`), `messages` (1–500 karakter CHECK, `hidden_at`), `message_reports`; `GET /conversations`, `POST /conversations/direct`, `GET/POST /conversations/:id/messages` (50'şer sayfa, `before`), `POST /conversations/:id/read`, `POST /messages/:id/report`; mesaj kaydedildikten sonra Redis üzerinden Socket.IO `chat.message` olayıyla üyelere iletilir; mobilde Mesajlar listesi, sohbet ekranı, mesaj kartı; varsayılanlar open-decisions T22'de), onay bekleniyor.

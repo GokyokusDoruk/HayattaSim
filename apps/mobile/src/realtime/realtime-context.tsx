@@ -1,4 +1,9 @@
-import { TASK_FINISHED, type TaskFinishedEvent } from "@hayattasim/shared";
+import {
+  CHAT_MESSAGE,
+  type ChatMessageEvent,
+  TASK_FINISHED,
+  type TaskFinishedEvent,
+} from "@hayattasim/shared";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -7,21 +12,38 @@ import { io, type Socket } from "socket.io-client";
 import { API_URL, authClient, useAuth } from "@/auth/auth-context";
 
 type Listener = (event: TaskFinishedEvent) => void;
+type ChatListener = (event: ChatMessageEvent) => void;
+
+interface Realtime {
+  tasks: Set<Listener>;
+  chat: Set<ChatListener>;
+  /** Açık sohbet ekranı; o sohbetin mesajları için kart çıkmaz. */
+  activeConversation: { current: string | null };
+}
+
+type NoticeState =
+  { kind: "task"; event: TaskFinishedEvent } | { kind: "chat"; event: ChatMessageEvent };
 
 /** Bildirim kartı ekranda bu kadar kalır (dokununca hemen kapanır). */
 const NOTICE_MS = 6000;
 
-const RealtimeContext = createContext<Set<Listener> | null>(null);
+const RealtimeContext = createContext<Realtime | null>(null);
 
 /**
  * Uygulama içi anlık bildirimler (architecture §8): giriş yapan oyuncu Socket.IO ile bağlanır.
- * Task bitince ekranın üstünde kısa bir kart çıkar; dinleyen ekranlar (ör. task slotları) yenilenir.
+ * Task bitince ya da mesaj gelince ekranın üstünde kısa bir kart çıkar; dinleyen ekranlar (ör. task
+ * slotları, sohbet) yenilenir. Açık sohbetin kendi mesajları ve oyuncunun kendi mesajları kart çıkarmaz.
  * Bağlantı belirtecin süresi dolduğu için reddedilirse belirteç yenilenip yeniden bağlanılır.
  */
 export function RealtimeProvider({ children }: { children: ReactNode }) {
   const { state } = useAuth();
-  const listeners = useRef(new Set<Listener>()).current;
-  const [notice, setNotice] = useState<TaskFinishedEvent | null>(null);
+  const realtime = useRef<Realtime>({
+    tasks: new Set(),
+    chat: new Set(),
+    activeConversation: { current: null },
+  }).current;
+  const [notice, setNotice] = useState<NoticeState | null>(null);
+  const accountId = state.status === "signedIn" ? state.account.id : null;
   const signedIn = state.status === "signedIn";
 
   useEffect(() => {
@@ -35,13 +57,20 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       void authClient.refreshAccess().then((ok) => ok && socket.connect());
     });
     socket.on(TASK_FINISHED, (event: TaskFinishedEvent) => {
-      setNotice(event);
-      for (const listener of listeners) listener(event);
+      setNotice({ kind: "task", event });
+      for (const listener of realtime.tasks) listener(event);
+    });
+    socket.on(CHAT_MESSAGE, (event: ChatMessageEvent) => {
+      const own = event.message.senderId === accountId;
+      if (!own && realtime.activeConversation.current !== event.conversationId) {
+        setNotice({ kind: "chat", event });
+      }
+      for (const listener of realtime.chat) listener(event);
     });
     return () => {
       socket.disconnect();
     };
-  }, [signedIn, listeners]);
+  }, [signedIn, accountId, realtime]);
 
   useEffect(() => {
     if (!notice) return;
@@ -50,10 +79,14 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   }, [notice]);
 
   return (
-    <RealtimeContext.Provider value={listeners}>
+    <RealtimeContext.Provider value={realtime}>
       <View style={styles.root}>
         {children}
-        {notice ? <Notice event={notice} onClose={() => setNotice(null)} /> : null}
+        {notice?.kind === "task" ? (
+          <Notice event={notice.event} onClose={() => setNotice(null)} />
+        ) : notice?.kind === "chat" ? (
+          <ChatNotice event={notice.event} onClose={() => setNotice(null)} />
+        ) : null}
       </View>
     </RealtimeContext.Provider>
   );
@@ -61,17 +94,65 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
 /** Task bitince çağrılır (ör. slotları yenilemek için). */
 export function useTaskFinished(listener: Listener): void {
-  const listeners = useContext(RealtimeContext);
+  const realtime = useContext(RealtimeContext);
   const latest = useRef(listener);
   latest.current = listener;
   useEffect(() => {
-    if (!listeners) return;
+    if (!realtime) return;
     const call: Listener = (event) => latest.current(event);
-    listeners.add(call);
+    realtime.tasks.add(call);
     return () => {
-      listeners.delete(call);
+      realtime.tasks.delete(call);
     };
-  }, [listeners]);
+  }, [realtime]);
+}
+
+/** Yeni mesaj gelince çağrılır (oyuncunun kendi gönderdikleri dahil, diğer cihazlar için). */
+export function useChatMessage(listener: ChatListener): void {
+  const realtime = useContext(RealtimeContext);
+  const latest = useRef(listener);
+  latest.current = listener;
+  useEffect(() => {
+    if (!realtime) return;
+    const call: ChatListener = (event) => latest.current(event);
+    realtime.chat.add(call);
+    return () => {
+      realtime.chat.delete(call);
+    };
+  }, [realtime]);
+}
+
+/** Sohbet ekranı açıkken o sohbetin mesajları için kart çıkmaz. */
+export function useActiveConversation(conversationId: string | null): void {
+  const realtime = useContext(RealtimeContext);
+  useEffect(() => {
+    if (!realtime || !conversationId) return;
+    realtime.activeConversation.current = conversationId;
+    return () => {
+      if (realtime.activeConversation.current === conversationId) {
+        realtime.activeConversation.current = null;
+      }
+    };
+  }, [realtime, conversationId]);
+}
+
+function ChatNotice({ event, onClose }: { event: ChatMessageEvent; onClose(): void }) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      testID="chat-notice"
+      accessibilityRole="alert"
+      onPress={onClose}
+      style={[styles.notice, styles.chat]}
+    >
+      <Text style={styles.noticeTitle}>
+        {t("notices.chatMessage", { name: event.message.senderName })}
+      </Text>
+      <Text style={styles.noticeBody} numberOfLines={2}>
+        {event.message.body}
+      </Text>
+    </Pressable>
+  );
 }
 
 function Notice({ event, onClose }: { event: TaskFinishedEvent; onClose(): void }) {
@@ -115,6 +196,7 @@ const styles = StyleSheet.create({
   },
   success: { backgroundColor: "#e5f6ea", borderColor: "#2f9e57" },
   failure: { backgroundColor: "#fdeaea", borderColor: "#e5484d" },
+  chat: { backgroundColor: "#eaf2fe", borderColor: "#3e63dd" },
   noticeTitle: { fontSize: 16, fontWeight: "700", color: "#11181c" },
   noticeBody: { fontSize: 14, color: "#3c3f45" },
 });
