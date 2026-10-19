@@ -1,6 +1,8 @@
 import {
   CHAT_MESSAGE,
   type ChatMessageEvent,
+  GROUP_TASK_INVITE,
+  type GroupTaskInviteEvent,
   TASK_FINISHED,
   type TaskFinishedEvent,
   TRADE_OFFER,
@@ -16,11 +18,13 @@ import { API_URL, authClient, useAuth } from "@/auth/auth-context";
 type Listener = (event: TaskFinishedEvent) => void;
 type ChatListener = (event: ChatMessageEvent) => void;
 type TradeListener = (event: TradeOfferEvent) => void;
+type GroupInviteListener = (event: GroupTaskInviteEvent) => void;
 
 interface Realtime {
   tasks: Set<Listener>;
   chat: Set<ChatListener>;
   trades: Set<TradeListener>;
+  groupInvites: Set<GroupInviteListener>;
   /** Açık sohbet ekranı; o sohbetin mesajları için kart çıkmaz. */
   activeConversation: { current: string | null };
 }
@@ -28,7 +32,8 @@ interface Realtime {
 type NoticeState =
   | { kind: "task"; event: TaskFinishedEvent }
   | { kind: "chat"; event: ChatMessageEvent }
-  | { kind: "trade"; event: TradeOfferEvent };
+  | { kind: "trade"; event: TradeOfferEvent }
+  | { kind: "groupInvite"; event: GroupTaskInviteEvent };
 
 /** Bildirim kartı ekranda bu kadar kalır (dokununca hemen kapanır). */
 const NOTICE_MS = 6000;
@@ -47,6 +52,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     tasks: new Set(),
     chat: new Set(),
     trades: new Set(),
+    groupInvites: new Set(),
     activeConversation: { current: null },
   }).current;
   const [notice, setNotice] = useState<NoticeState | null>(null);
@@ -78,6 +84,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       setNotice({ kind: "trade", event });
       for (const listener of realtime.trades) listener(event);
     });
+    socket.on(GROUP_TASK_INVITE, (event: GroupTaskInviteEvent) => {
+      setNotice({ kind: "groupInvite", event });
+      for (const listener of realtime.groupInvites) listener(event);
+    });
     return () => {
       socket.disconnect();
     };
@@ -99,6 +109,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
           <ChatNotice event={notice.event} onClose={() => setNotice(null)} />
         ) : notice?.kind === "trade" ? (
           <TradeNotice event={notice.event} onClose={() => setNotice(null)} />
+        ) : notice?.kind === "groupInvite" ? (
+          <GroupInviteNotice event={notice.event} onClose={() => setNotice(null)} />
         ) : null}
       </View>
     </RealtimeContext.Provider>
@@ -150,6 +162,21 @@ export function useTradeOffer(listener: TradeListener): void {
   }, [realtime]);
 }
 
+/** Grup taskı daveti gelince çağrılır (ör. davet sayısını yenilemek için). */
+export function useGroupTaskInvite(listener: GroupInviteListener): void {
+  const realtime = useContext(RealtimeContext);
+  const latest = useRef(listener);
+  latest.current = listener;
+  useEffect(() => {
+    if (!realtime) return;
+    const call: GroupInviteListener = (event) => latest.current(event);
+    realtime.groupInvites.add(call);
+    return () => {
+      realtime.groupInvites.delete(call);
+    };
+  }, [realtime]);
+}
+
 /** Sohbet ekranı açıkken o sohbetin mesajları için kart çıkmaz. */
 export function useActiveConversation(conversationId: string | null): void {
   const realtime = useContext(RealtimeContext);
@@ -196,6 +223,26 @@ function TradeNotice({ event, onClose }: { event: TradeOfferEvent; onClose(): vo
     >
       <Text style={styles.noticeTitle}>{t("notices.tradeOffer", { name: event.fromName })}</Text>
       <Text style={styles.noticeBody}>{t("notices.tradeOpen")}</Text>
+    </Pressable>
+  );
+}
+
+function GroupInviteNotice({ event, onClose }: { event: GroupTaskInviteEvent; onClose(): void }) {
+  const { t, i18n } = useTranslation();
+  const title = i18n.language === "en" ? event.title.en : event.title.tr;
+  return (
+    <Pressable
+      testID="group-invite-notice"
+      accessibilityRole="alert"
+      onPress={onClose}
+      style={[styles.notice, styles.chat]}
+    >
+      <Text style={styles.noticeTitle}>
+        {t("notices.groupTaskInvite", { name: event.fromName })}
+      </Text>
+      <Text style={styles.noticeBody}>
+        {title} · {t("notices.groupTaskOpen")}
+      </Text>
     </Pressable>
   );
 }

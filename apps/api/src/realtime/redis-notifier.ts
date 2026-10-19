@@ -7,6 +7,8 @@ import {
   accountRoom,
   CHAT_MESSAGE,
   type ChatMessageEvent,
+  GROUP_TASK_INVITE,
+  type GroupTaskInviteEvent,
   Notifier,
   realtimeKey,
   TASK_FINISHED,
@@ -33,6 +35,10 @@ export class RedisNotifier extends Notifier implements OnApplicationShutdown {
 
   async chatMessage(accountIds: readonly string[], event: ChatMessageEvent): Promise<void> {
     this.emitter.to(accountIds.map(accountRoom)).emit(CHAT_MESSAGE, event);
+  }
+
+  async groupTaskInvite(accountIds: readonly string[], event: GroupTaskInviteEvent): Promise<void> {
+    this.emitter.to(accountIds.map(accountRoom)).emit(GROUP_TASK_INVITE, event);
   }
 
   async tradeOffer(accountId: string, event: TradeOfferEvent): Promise<void> {

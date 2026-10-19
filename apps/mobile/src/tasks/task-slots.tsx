@@ -1,15 +1,17 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
-import { useTaskFinished } from "@/realtime/realtime-context";
+import { useGroupTaskInvite, useTaskFinished } from "@/realtime/realtime-context";
 import { Button, FormError } from "@/ui/form";
 
 import { DIFFICULTY_COLORS, RESULT_COLORS, remaining, slotState } from "./task-model";
 import { Amounts, useTitle } from "./task-text";
+import { fetchGroupTasks } from "./group-tasks-client";
 import {
+  type ActiveLobby,
   collectTask,
   fetchActive,
   type Slots,
@@ -29,17 +31,25 @@ const WAITING_POLL_MS = 5000;
 export function TaskSlots() {
   const { t } = useTranslation();
   const router = useRouter();
+  const title = useTitle();
   const now = useNow();
   const [runs, setRuns] = useState<TaskRun[] | null>(null);
+  const [lobby, setLobby] = useState<ActiveLobby | null>(null);
+  const [invites, setInvites] = useState(0);
   const [slots, setSlots] = useState<Slots>({ used: 0, total: 3 });
   const [error, setError] = useState<TaskErrorKey | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const res = await fetchActive(authClient);
+      const [res, groups] = await Promise.all([
+        fetchActive(authClient),
+        fetchGroupTasks(authClient).catch(() => null),
+      ]);
       setRuns(res.runs);
+      setLobby(res.lobby);
       setSlots(res.slots);
+      setInvites(groups?.invites.length ?? 0);
     } catch (err) {
       setError(taskErrorKey(err));
     }
@@ -54,6 +64,7 @@ export function TaskSlots() {
 
   // Task bitti bildirimi gelince sonuç ve Topla hemen görünür.
   useTaskFinished(() => void load());
+  useGroupTaskInvite(() => void load());
 
   const waiting = runs?.some((run) => slotState(run, now) === "waiting") ?? false;
   useEffect(() => {
@@ -77,7 +88,7 @@ export function TaskSlots() {
     }
   };
 
-  const empty = Math.max(0, slots.total - (runs?.length ?? 0));
+  const empty = Math.max(0, slots.total - (runs?.length ?? 0) - (lobby ? 1 : 0));
   return (
     <View testID="task-slots" style={styles.section}>
       <View style={styles.header}>
@@ -96,6 +107,21 @@ export function TaskSlots() {
           onCollect={() => void collect(run)}
         />
       ))}
+      {lobby ? (
+        <Pressable
+          testID="task-lobby"
+          accessibilityRole="button"
+          onPress={() => router.push("/group-task")}
+          style={styles.lobby}
+        >
+          <Text style={styles.slotTitle}>
+            {t("tasks.lobbyCard", { title: title(lobby.title) })}
+          </Text>
+          <Text style={styles.meta}>
+            {t("tasks.lobbyJoined", { names: lobby.joined.join(", ") })}
+          </Text>
+        </Pressable>
+      ) : null}
       {runs
         ? Array.from({ length: empty }, (_, i) => (
             <View key={`empty-${i}`} style={styles.empty}>
@@ -107,6 +133,16 @@ export function TaskSlots() {
         <Button testID="task-new" title={t("tasks.new")} onPress={() => router.push("/new-task")} />
       ) : runs ? (
         <Text style={styles.hint}>{t("tasks.slotsFull")}</Text>
+      ) : null}
+      {runs ? (
+        <Button
+          testID="task-group"
+          title={
+            invites > 0 ? t("groupTasks.openInvites", { count: invites }) : t("groupTasks.open")
+          }
+          variant="secondary"
+          onPress={() => router.push("/group-task")}
+        />
       ) : null}
     </View>
   );
@@ -141,6 +177,11 @@ function Slot({
       <Text style={styles.meta}>
         {t(`difficulties.${run.difficulty}`)} · {t("tasks.success", { pct: run.successPct })}
       </Text>
+      {run.group ? (
+        <Text testID="task-group-members" style={styles.meta}>
+          {t("tasks.group", { names: run.group.members.join(", ") })}
+        </Text>
+      ) : null}
       {state === "running" ? (
         <Text testID="task-remaining" style={styles.status}>
           {t("tasks.remaining", remaining(run.endsAt, now))}
@@ -184,4 +225,13 @@ const styles = StyleSheet.create({
     borderColor: "#d0d1d8",
   },
   emptyText: { fontSize: 15, color: "#8b8d98" },
+  lobby: {
+    gap: 6,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderStyle: "dashed",
+    borderColor: "#3e63dd",
+    backgroundColor: "#eaf2fe",
+  },
 });

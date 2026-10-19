@@ -15,7 +15,7 @@ import type { DailyEvent } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
 import type { ScheduledJob } from "../jobs/jobs.js";
-import type { TaskFinishedEvent } from "../realtime/realtime.js";
+import { Notifier, type TaskFinishedEvent } from "../realtime/realtime.js";
 import { SkillsModule } from "../skills/skills.module.js";
 import { APP_CONFIG } from "../tokens.js";
 import { TaskResolveHandler } from "./task-resolve.handler.js";
@@ -46,6 +46,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
     },
     chatMessage: async () => {},
     tradeOffer: async () => {},
+    groupTaskInvite: async () => {},
   };
   const resolver = new TaskResolveHandler(db, clock, notifier);
   // Günün eventi testlerde sabitlenir: varsayılan etkisiz "Sakin Gün", `dayEvents` ile güne göre başka.
@@ -86,6 +87,8 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
     })
       .overrideProvider(DailyEventsService)
       .useValue(dailyEvents)
+      .overrideProvider(Notifier)
+      .useValue(notifier)
       .compile();
     app = moduleRef.createNestApplication();
     await app.init();

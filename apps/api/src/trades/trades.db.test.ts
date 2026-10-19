@@ -45,6 +45,7 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
     tradeOffer: async (accountId: string, event: TradeOfferEvent) => {
       offers.push({ accountId, event });
     },
+    groupTaskInvite: async () => {},
   };
   let app: INestApplication;
   const http = () => request(app.getHttpServer());

@@ -35,3 +35,13 @@ export interface TradeOfferEvent {
   /** Teklifi verenin karakter adı. */
   fromName: string;
 }
+
+/** Grup taskı daveti: davet edilenlere kart çıkar, grup taskı sayfası açıksa yenilenir. */
+export const GROUP_TASK_INVITE = "group-task.invite";
+
+export interface GroupTaskInviteEvent {
+  groupTaskId: string;
+  /** Davet edenin karakter adı. */
+  fromName: string;
+  title: { tr: string; en: string };
+}

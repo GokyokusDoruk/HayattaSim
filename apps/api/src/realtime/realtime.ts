@@ -1,7 +1,12 @@
 // Uygulama içi anlık bildirimler (architecture §8). WS yalnızca bildirim taşır; durum değiştiren
 // her şey REST'tedir. Worker olayları Redis üzerinden yayınlar, API bunları bağlı oyunculara iletir.
 
-import type { ChatMessageEvent, TaskFinishedEvent, TradeOfferEvent } from "@hayattasim/shared";
+import type {
+  ChatMessageEvent,
+  GroupTaskInviteEvent,
+  TaskFinishedEvent,
+  TradeOfferEvent,
+} from "@hayattasim/shared";
 import type { AppConfig } from "../config.js";
 
 /** Bir hesabın tüm cihazlarının girdiği oda. */
@@ -14,6 +19,8 @@ export const realtimeKey = (config: Pick<AppConfig, "queuePrefix">) =>
 export {
   CHAT_MESSAGE,
   type ChatMessageEvent,
+  GROUP_TASK_INVITE,
+  type GroupTaskInviteEvent,
   TASK_FINISHED,
   type TaskFinishedEvent,
   TRADE_OFFER,
@@ -27,4 +34,9 @@ export abstract class Notifier {
   abstract chatMessage(accountIds: readonly string[], event: ChatMessageEvent): Promise<void>;
   /** Teklifi alan oyuncuya yeni takas teklifini bildirir. */
   abstract tradeOffer(accountId: string, event: TradeOfferEvent): Promise<void>;
+  /** Davet edilenlere grup taskı davetini bildirir. */
+  abstract groupTaskInvite(
+    accountIds: readonly string[],
+    event: GroupTaskInviteEvent,
+  ): Promise<void>;
 }
