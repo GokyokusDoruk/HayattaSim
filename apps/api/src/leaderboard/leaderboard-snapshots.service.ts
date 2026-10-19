@@ -62,36 +62,38 @@ export class LeaderboardSnapshotsService {
   ) {}
 
   /**
-   * Şu ana kadar alınmış olması gereken ama alınmamış en son kayıtlar: son pazartesinin haftalık
-   * kaydı ve son biten sezonun son kaydı. Pazartesi aynı zamanda sezonun bittiği anse haftalık kayıt
-   * alınmaz, sezon sonu kaydı onun yerini tutar. Daha eski kaçmış kayıtlar geriye dönük alınmaz.
+   * Şu ana kadar alınmış olması gereken ama alınmamış son haftalık kayıt (son pazartesi). Pazartesi
+   * aynı zamanda sezonun bittiği anse haftalık kayıt alınmaz, sezon sonu kaydı onun yerini tutar;
+   * sezon sonu kaydını sezon kapanışı alır (`takeFinal`). Daha eski kaçmış kayıtlar geriye dönük
+   * alınmaz.
    */
   async due(now: Date = this.clock.now()): Promise<DueSnapshot[]> {
-    const candidates: { kind: SnapshotKind; takenAt: Date }[] = [];
     const monday = gameWeekAt(now).startsAt;
-    const seasonStart = seasonAt(now).startsAt;
-    if (monday.getTime() !== seasonStart.getTime()) {
-      candidates.push({ kind: "weekly", takenAt: monday });
-    }
-    candidates.push({ kind: "final", takenAt: seasonStart });
-
-    const due: DueSnapshot[] = [];
-    for (const c of candidates) {
-      // Kayıt, o andan hemen önce süren sezonun sıralamasıdır.
-      const season = await this.db.season.findUnique({
-        where: { key: seasonAt(new Date(c.takenAt.getTime() - MS)).key },
-      });
-      if (!season) continue;
-      // Sezon sonu kaydı, toplanmamış sonuçlar eklendikten sonra alınır (görev 7.4).
-      if (c.kind === "final" && !season.settledAt) continue;
-      const key = c.kind === "weekly" ? gameWeekAt(c.takenAt).date : season.key;
-      const existing = await this.db.leaderboardSnapshot.findUnique({
-        where: { kind_key: { kind: c.kind, key } },
-        select: { id: true },
-      });
-      if (!existing) due.push({ kind: c.kind, key, takenAt: c.takenAt, seasonId: season.id });
-    }
+    if (monday.getTime() === seasonAt(now).startsAt.getTime()) return [];
+    // Kayıt, o andan hemen önce süren sezonun sıralamasıdır.
+    const season = await this.db.season.findUnique({
+      where: { key: seasonAt(new Date(monday.getTime() - MS)).key },
+    });
+    if (!season) return [];
+    const key = gameWeekAt(monday).date;
+    const existing = await this.db.leaderboardSnapshot.findUnique({
+      where: { kind_key: { kind: "weekly", key } },
+      select: { id: true },
+    });
+    const due: DueSnapshot[] = existing
+      ? []
+      : [{ kind: "weekly", key, takenAt: monday, seasonId: season.id }];
     return due;
+  }
+
+  /** Sezonun son sıralama kaydı (sezon kapanışı çağırır); zaten varsa false. */
+  takeFinal(season: { id: string; key: string; endsAt: Date }): Promise<boolean> {
+    return this.take({
+      kind: "final",
+      key: season.key,
+      takenAt: season.endsAt,
+      seasonId: season.id,
+    });
   }
 
   /** Eksik kayıtları alır; yazılanları döner. */
@@ -108,7 +110,9 @@ export class LeaderboardSnapshotsService {
    * hiçbir şey yazmaz ve false döner.
    */
   async take(snapshot: DueSnapshot): Promise<boolean> {
-    const board = await this.leaderboard.seasonBoard(snapshot.seasonId);
+    const board = await this.leaderboard.seasonBoard(snapshot.seasonId, {
+      final: snapshot.kind === "final",
+    });
     const id = randomUUID();
     return this.db.$transaction(async (tx) => {
       const { count } = await tx.leaderboardSnapshot.createMany({

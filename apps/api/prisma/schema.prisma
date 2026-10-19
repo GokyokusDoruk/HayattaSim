@@ -108,6 +108,10 @@ model Character {
   professionChosenAt DateTime?            @map("profession_chosen_at") @db.Timestamptz(3)
   /// Başlangıç 2000 puanının dağıtıldığı an; boşsa oyuncu önce bu adımı tamamlar (game-rules §3).
   startingPointsAt   DateTime?            @map("starting_points_at") @db.Timestamptz(3)
+  /// Sezon kapanınca kalan özet (Doruk, T32): son sıralamadaki puanı ve sırası. Karakterin diğer
+  /// verileri (puanlar, beceriler, tasklar, eventler, görevler) kapanışta silinir.
+  finalScore         Int?                 @map("final_score")
+  finalRank          Int?                 @map("final_rank")
   createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   account            Account              @relation(fields: [accountId], references: [id], onDelete: Cascade)

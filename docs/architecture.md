@@ -102,7 +102,7 @@ hayattasim/
 | Task bitişi | Task başlarken `delay` ile | `task-resolve:{taskRunId}` |
 | Grup task bitişi | Aynı | `group-task-resolve:{groupRunId}` |
 | Haftalık ve sezon sonu leaderboard snapshot | Her gün 00:00 İstanbul (`leaderboard-snapshot`; pazartesi haftalık, ayın 1'i sezon sonu kaydı alınır) | Kayıt `(tür, anahtar)` benzersiz: `weekly` + pazartesi tarihi, `final` + sezon anahtarı |
-| Sezon kapanışı / açılışı | Ayın 1'i 00:00 İstanbul (`season-close`; süren task varsa kurtarma taraması her dakika yeniden dener) | `seasons.settled_at` bir kez yazılır; sonuçlar "Topla" ile aynı defter anahtarlarıyla eklenir |
+| Sezon kapanışı / açılışı | Ayın 1'i 00:00 İstanbul (`season-close`; kaçarsa kurtarma taraması her dakika yeniden dener) | Sezon sonu kaydı `(final, sezon)` bir kez yazılır; eski karakterin verisinin silinmesi ve `seasons.settled_at` aynı işlemde |
 | Günlük/haftalık görev sıfırlama | 00:00 / pazartesi 00:00 | tarih/hafta anahtarı |
 
 **"Aynı ödül iki kez verilmez" garantisi üç katmandır:**

@@ -98,7 +98,7 @@ function conflict(code: TaskErrorCode) {
 }
 
 /** Biten taskın bakiyelere gelecek değişimi; task sürüyorsa null. */
-export function runResult(run: TaskRun): PointAmounts | null {
+function runResult(run: TaskRun): PointAmounts | null {
   if (run.status === "RUNNING") return null;
   const card = {
     durationMs: run.endsAt.getTime() - run.startedAt.getTime(),

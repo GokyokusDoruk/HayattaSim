@@ -1,19 +1,19 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import type { PointAmounts } from "@hayattasim/game-engine";
 import { Clock } from "../clock/clock.js";
 import type { Season } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { LeaderboardSnapshotsService } from "../leaderboard/leaderboard-snapshots.service.js";
-import { applyChange } from "../points/apply-change.js";
-import { runResult } from "../tasks/tasks.service.js";
+import { collectQuest } from "../quests/quests.service.js";
 
 /**
- * Sezon kapanışı (game-rules §2, görev 7.4). Sezon bitince:
- * 1. Biten ama "Topla" ile alınmamış task ve seçimli event sonuçları bakiyelere eklenir; son
- *    sıralamada eksik kalmasınlar. Defter anahtarı oyuncunun "Topla"sıyla aynıdır, iki kez eklenmez.
- * 2. Sezon "sonu işlendi" olarak işaretlenir; son sıralama kaydı bundan sonra alınır.
- * Sıfırlama ayrıca yapılmaz: her sezonun karakteri ayrıdır, yeni sezonda oyuncu yeni karakter açar.
- * Hesap, coin, coinle alınan haklar, arkadaşlıklar ve sıralama arşivi hesapta kalır.
+ * Sezon kapanışı (game-rules §2, görev 7.4, Doruk T32). Sezon bitince:
+ * 1. Son sıralama kaydı alınır. Bakiyelerdeki puan sayılır; "Topla" denmemiş task ve seçimli event
+ *    sonuçları sayılmaz. Gruba yatırılmamış kimlik puanı ×1 sayılır.
+ * 2. Tamamlanıp toplanmamış görevlerin coini hesaba eklenir (coin hesapta kalır).
+ * 3. Eski karakterden yalnızca adı, avatarı, mesleği, son puanı ve sırası kalır; puanları, becerileri,
+ *    yatırımları, taskları, eventleri, görevleri ve takasları silinir.
+ * Hesap, coin, coinle alınan haklar, arkadaşlıklar ve sıralama arşivi kalır. Yeni sezonda oyuncu
+ * yeni karakter açar.
  */
 @Injectable()
 export class SeasonCloseService {
@@ -25,7 +25,7 @@ export class SeasonCloseService {
     @Inject(LeaderboardSnapshotsService) private readonly snapshots: LeaderboardSnapshotsService,
   ) {}
 
-  /** Bitmiş ama sonu işlenmemiş sezonlar. */
+  /** Bitmiş ama kapanışı yapılmamış sezonlar. */
   unsettled(now: Date = this.clock.now()): Promise<Season[]> {
     return this.db.season.findMany({
       where: { endsAt: { lte: now }, settledAt: null },
@@ -33,7 +33,7 @@ export class SeasonCloseService {
     });
   }
 
-  /** Bitmiş bütün sezonların sonunu işler, sonra eksik sıralama kayıtlarını alır. */
+  /** Bitmiş bütün sezonları kapatır, sonra eksik haftalık sıralama kaydını alır. */
   async settleDue(): Promise<string[]> {
     const settled: string[] = [];
     for (const season of await this.unsettled()) {
@@ -44,70 +44,64 @@ export class SeasonCloseService {
   }
 
   /**
-   * Bir sezonun sonunu işler. Sonucu henüz yazılmamış (süren) task varsa bekler ve false döner;
-   * task bitirme işi sonucu yazınca bir sonraki deneme sezonu kapatır.
+   * Bir sezonu kapatır. Her adım tekrar çalışmaya dayanıklıdır: kayıt bir kez yazılır, coin defter
+   * anahtarı bir kez eklenir, silme ve işaretleme aynı işlemdedir.
    */
   async settle(seasonId: string): Promise<boolean> {
     const now = this.clock.now();
     const season = await this.db.season.findUniqueOrThrow({ where: { id: seasonId } });
     if (season.settledAt) return true;
     if (season.endsAt > now) return false;
+
+    await this.snapshots.takeFinal(season);
+    const final = await this.db.leaderboardSnapshot.findUniqueOrThrow({
+      where: { kind_key: { kind: "final", key: season.key } },
+      include: { entries: { select: { characterId: true, rank: true, total: true } } },
+    });
+
     const inSeason = { character: { seasonId } };
-    const running = await this.db.taskRun.count({ where: { ...inSeason, status: "RUNNING" } });
-    if (running > 0) {
-      this.logger.log(`${season.key}: ${running} task sonucu bekleniyor`);
-      return false;
-    }
-
-    const runs = await this.db.taskRun.findMany({
-      where: { ...inSeason, collectedAt: null },
-      select: { id: true },
-    });
-    for (const { id } of runs) {
-      await this.db.$transaction(async (tx) => {
-        await tx.$executeRaw`SELECT 1 FROM task_runs WHERE id = ${id}::uuid FOR UPDATE`;
-        const run = await tx.taskRun.findUniqueOrThrow({ where: { id } });
-        const change = runResult(run);
-        if (run.collectedAt || !change) return;
-        const succeeded = run.status === "SUCCEEDED";
-        const outcome = await applyChange(tx, run.characterId, change, {
-          reason: succeeded ? "task_reward" : "task_loss",
-          keyPrefix: `${succeeded ? "task-reward" : "task-loss"}:${id}`,
+    await this.db.$transaction(
+      async (tx) => {
+        const quests = await tx.quest.findMany({
+          where: { ...inSeason, completedAt: { not: null }, collectedAt: null },
+          select: { id: true, character: { select: { accountId: true } } },
         });
-        await tx.taskRun.update({ where: { id }, data: { collectedAt: now, outcome } });
-      });
-    }
-
-    const days = await this.db.personalEventDay.findMany({
-      where: { ...inSeason, choice: { not: null }, collectedAt: null },
-      select: { id: true },
-    });
-    for (const { id } of days) {
-      await this.db.$transaction(async (tx) => {
-        await tx.$executeRaw`SELECT 1 FROM personal_event_days WHERE id = ${id}::uuid FOR UPDATE`;
-        const day = await tx.personalEventDay.findUniqueOrThrow({ where: { id } });
-        if (day.collectedAt) return;
-        const outcome = await applyChange(
-          tx,
-          day.characterId,
-          (day.change as PointAmounts | null) ?? {},
-          { reason: "personal_event", keyPrefix: `personal-event:${id}` },
-        );
-        await tx.personalEventDay.update({ where: { id }, data: { collectedAt: now, outcome } });
-      });
-    }
-
-    await this.db.season.updateMany({
-      where: { id: seasonId, settledAt: null },
-      data: {
-        settledAt: now,
-        status: "CLOSED",
-        closedAt: season.closedAt ?? now,
+        if (quests.length > 0) {
+          await tx.$executeRaw`SELECT 1 FROM quests WHERE id = ANY(${quests.map((q) => q.id)}::uuid[]) ORDER BY id FOR UPDATE`;
+          for (const q of quests) {
+            const still = await tx.quest.findUniqueOrThrow({ where: { id: q.id } });
+            if (!still.collectedAt) await collectQuest(tx, q.character.accountId, q.id, now);
+          }
+        }
+        for (const e of final.entries) {
+          await tx.character.update({
+            where: { id: e.characterId },
+            data: { finalScore: e.total, finalRank: e.rank },
+          });
+        }
+        const characterId = {
+          in: (await tx.character.findMany({ where: { seasonId } })).map((c) => c.id),
+        };
+        await tx.taskRun.deleteMany({ where: { characterId } });
+        await tx.groupTask.deleteMany({ where: { creatorId: characterId } });
+        await tx.taskOffer.deleteMany({ where: { characterId } });
+        await tx.personalEventDay.deleteMany({ where: { characterId } });
+        await tx.quest.deleteMany({ where: { characterId } });
+        await tx.tradeOffer.deleteMany({
+          where: { OR: [{ proposerId: characterId }, { receiverId: characterId }] },
+        });
+        await tx.identityInvestment.deleteMany({ where: { characterId } });
+        await tx.skillUnlock.deleteMany({ where: { characterId } });
+        await tx.pointLedger.deleteMany({ where: { characterId } });
+        await tx.pointWallet.deleteMany({ where: { characterId } });
+        await tx.season.update({
+          where: { id: seasonId },
+          data: { settledAt: now, status: "CLOSED", closedAt: season.closedAt ?? now },
+        });
       },
-    });
-    this.logger.log(
-      `${season.key} kapandı: ${runs.length} task ve ${days.length} event sonucu eklendi`,
+      { timeout: 120_000 },
     );
+    this.logger.log(`${season.key} kapandı: ${final.players} oyuncu son sıralamada`);
     return true;
   }
 }

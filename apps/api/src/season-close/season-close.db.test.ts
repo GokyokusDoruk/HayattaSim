@@ -136,24 +136,17 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
         ...(status === "RUNNING" ? {} : { resolvedAt: new Date(endsAt), roll: 0 }),
       },
     });
-  const balance = async (p: Player, kind: PointKind) =>
-    (
-      await db.pointWallet.findUnique({
-        where: { characterId_kind: { characterId: p.characterId, kind } },
-      })
-    )?.balance ?? 0;
-
   // 1 Kasım 2026 00:00 İstanbul = 31 Ekim 21:00 UTC: Ekim sezonu biter.
   const SEASON_END = "2026-10-31T21:00:00Z";
 
-  it("toplanmamış sonuçları ekler, süren task bitene kadar bekler, sonra son sıralamayı kaydeder", async () => {
+  it("son sıralamayı bakiyelerle alır, cepteki kimlik puanını ×1 sayar, karakterin verisini siler", async () => {
     const ada = await player("Ada");
     const can = await player("Can");
-    await wallets(ada, { physical: 1000 });
+    await wallets(ada, { physical: 1000, religion: 200 });
     await wallets(can, { physical: 1050 });
-    await run(ada, "SUCCEEDED", "2026-10-31T20:00:00Z"); // toplanmadı: +120 Fiziksel, +10 mutluluk
-    await run(can, "FAILED", "2026-10-31T20:30:00Z"); // toplanmadı: -60 Fiziksel
-    const pending = await run(can, "RUNNING", SEASON_END); // sonucu henüz yazılmadı
+    await db.character.update({ where: { id: ada.characterId }, data: { profession: "ARTIST" } });
+    await run(ada, "SUCCEEDED", "2026-10-31T20:00:00Z"); // "Topla" denmedi: sayılmaz
+    await run(can, "RUNNING", SEASON_END); // sonucu yazılmadı: beklenmez
     await db.personalEventDay.create({
       data: {
         characterId: ada.characterId,
@@ -167,6 +160,20 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
         createdAt: new Date("2026-10-31T08:00:00Z"),
       },
     });
+    await db.quest.create({
+      data: {
+        characterId: ada.characterId,
+        period: "seasonal",
+        periodKey: "2026-10",
+        slot: 0,
+        templateId: "seasonal-skill-s3",
+        target: 1,
+        coins: 100,
+        progress: 1,
+        completedAt: new Date("2026-10-30T10:00:00Z"),
+        createdAt: new Date("2026-10-01T10:00:00Z"),
+      },
+    });
 
     // Sezon bitmeden kapanmaz.
     clock.set("2026-10-31T20:59:00Z");
@@ -178,43 +185,47 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
       expect.objectContaining({ name: "season-close", key: "2026-10" }),
     ]);
     await handler.process();
-    // Süren task yüzünden bekler: sonuçlar eklenmedi, son kayıt alınmadı.
-    expect(await balance(ada, "physical")).toBe(1000);
-    expect(await db.leaderboardSnapshot.count({ where: { kind: "final" } })).toBe(0);
-
-    await db.taskRun.update({
-      where: { id: pending.id },
-      data: { status: "SUCCEEDED", resolvedAt: clock.now(), roll: 0 },
-    });
-    await handler.process();
-    expect(await balance(ada, "physical")).toBe(1120);
-    expect(await balance(ada, "happiness")).toBe(10);
-    expect(await balance(ada, "mental")).toBe(30);
-    // Can: 1050 - 60 + 120 = 1110.
-    expect(await balance(can, "physical")).toBe(1110);
-    expect(await db.taskRun.count({ where: { collectedAt: null } })).toBe(0);
-    const season = await db.season.findUniqueOrThrow({ where: { key: "2026-10" } });
-    expect(season.status).toBe("CLOSED");
-    expect(season.settledAt).not.toBeNull();
-    expect(await handler.overdue(clock.now())).toEqual([]);
 
     const final = await db.leaderboardSnapshot.findFirstOrThrow({
       where: { kind: "final", key: "2026-10" },
       include: { entries: { orderBy: { position: "asc" } } },
     });
     expect(final.takenAt.toISOString()).toBe(new Date(SEASON_END).toISOString());
+    // Ada: 1000 Fiziksel + cepteki 200 Din ×1 = 1200 (toplanmayan task ve event sayılmaz).
     expect(final.entries.map((e) => [e.rank, e.name, e.total])).toEqual([
-      [1, "Ada", 1160],
-      [2, "Can", 1120], // 1110 Fiziksel + 10 mutluluk
+      [1, "Ada", 1200],
+      [2, "Can", 1050],
     ]);
+    const season = await db.season.findUniqueOrThrow({ where: { key: "2026-10" } });
+    expect(season.status).toBe("CLOSED");
+    expect(season.settledAt).not.toBeNull();
+    expect(await handler.overdue(clock.now())).toEqual([]);
+
+    // Eski karakterden ad, meslek, son puan ve sıra kalır; gerisi silinir.
+    const old = await db.character.findUniqueOrThrow({ where: { id: ada.characterId } });
+    expect([old.displayName, old.profession, old.finalScore, old.finalRank]).toEqual([
+      "Ada",
+      "ARTIST",
+      1200,
+      1,
+    ]);
+    const [wallet, ledger, runs, days, quests] = await Promise.all([
+      db.pointWallet.count(),
+      db.pointLedger.count(),
+      db.taskRun.count(),
+      db.personalEventDay.count(),
+      db.quest.count(),
+    ]);
+    expect([wallet, ledger, runs, days, quests]).toEqual([0, 0, 0, 0, 0]);
+    // Tamamlanıp toplanmamış görevin coini hesaba eklendi.
+    const account = await db.account.findUniqueOrThrow({ where: { id: ada.id } });
+    expect(account.coins).toBe(100);
 
     // Tekrar çalışınca bir şey değişmez.
     await handler.process();
-    expect(await balance(ada, "physical")).toBe(1120);
-    expect(await db.leaderboardSnapshot.count({ where: { kind: "final" } })).toBe(1);
-    const ledger = await db.pointLedger.count({ where: { characterId: ada.characterId } });
     await close.settle(season.id);
-    expect(await db.pointLedger.count({ where: { characterId: ada.characterId } })).toBe(ledger);
+    expect(await db.leaderboardSnapshot.count({ where: { kind: "final" } })).toBe(1);
+    expect((await db.account.findUniqueOrThrow({ where: { id: ada.id } })).coins).toBe(100);
   });
 
   it("yeni sezonda oyuncu yeni karakter açar; hesap, coin ve arkadaşlık kalır", async () => {
@@ -246,6 +257,13 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
       .send({ name: "Ada", avatarId: "owl" })
       .expect(201);
     expect(created.body.seasonKey).toBe("2026-11");
+    // Yeni sezonda adı başkası aldıysa alınamaz.
+    const canNow = await login(can);
+    await http()
+      .post("/characters")
+      .set(auth(canNow.token))
+      .send({ name: "Ada", avatarId: "fox" })
+      .expect(409);
     expect(created.body.startingPointsPending).toBe(true);
     const fresh = await db.character.findFirstOrThrow({
       where: { accountId: ada.id, season: { key: "2026-11" } },

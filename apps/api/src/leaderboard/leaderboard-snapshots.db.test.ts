@@ -31,6 +31,7 @@ type Detail = {
   takenAt: string;
   players: number;
   myRank: number | null;
+  myScore: number | null;
   entries: { rank: number; name: string; score: number; me: boolean }[];
   me: {
     rank: number;
@@ -207,35 +208,31 @@ describe.skipIf(!url)("sıralama kayıtları (görev 7.3)", () => {
     ).rejects.toThrow();
   });
 
-  it("sezon bitince son kayıt alınır; ayın 1'i pazartesiyse ayrıca haftalık kayıt alınmaz", async () => {
+  it("sezon sonu kaydında cepteki kimlik puanı ×1 sayılır; ayın 1'i pazartesiyse haftalık kayıt alınmaz", async () => {
     const ada = await player("Ada");
-    await wallets(ada, { physical: 1200 });
+    await wallets(ada, { physical: 1200, religion: 200 });
 
-    // 1 Kasım 2026 pazar 00:00 İstanbul: Ekim sezonunun son kaydı (haftalık 26 Ekim'inki de eksik).
-    // Son kayıt, sezon kapanışı toplanmamış sonuçları ekledikten sonra alınır.
+    // 1 Kasım 2026 pazar 00:00 İstanbul: haftalık 26 Ekim kaydı eksik; sezon sonu kaydını kapanış alır.
     clock.set("2026-10-31T21:00:01Z");
     expect((await snapshots.due()).map((d) => [d.kind, d.key])).toEqual([["weekly", "2026-10-26"]]);
-    await db.season.updateMany({ data: { settledAt: clock.now() } });
-    expect((await snapshots.due()).map((d) => [d.kind, d.key])).toEqual([
-      ["weekly", "2026-10-26"],
-      ["final", "2026-10"],
-    ]);
     await handler.process();
+    const season = await db.season.findUniqueOrThrow({ where: { key: "2026-10" } });
+    expect(await snapshots.takeFinal(season)).toBe(true);
+    expect(await snapshots.takeFinal(season)).toBe(false);
     const list = (await get(await login(ada), "")) as Detail[];
-    expect(list.map((s) => [s.kind, s.key, s.seasonKey, s.myRank])).toEqual([
-      ["final", "2026-10", "2026-10", 1],
-      ["weekly", "2026-10-26", "2026-10", 1],
+    // Haftalıkta cepteki 200 Din sayılmaz (1200), sezon sonunda ×1 sayılır (1400).
+    expect(list.map((s) => [s.kind, s.key, s.seasonKey, s.myRank, s.myScore])).toEqual([
+      ["final", "2026-10", "2026-10", 1, 1400],
+      ["weekly", "2026-10-26", "2026-10", 1, 1200],
     ]);
 
-    // 1 Şubat 2027 pazartesi: yalnızca Ocak sezonunun son kaydı.
-    await db.season.create({
-      data: { ...seasonBounds("2027-01"), status: "CLOSED", settledAt: clock.now() },
-    });
+    // 1 Şubat 2027 pazartesi: haftalık kayıt yok (yerini Ocak sezonunun son kaydı tutar).
+    await db.season.create({ data: { ...seasonBounds("2027-01"), status: "CLOSED" } });
     clock.set("2027-01-31T21:00:01Z");
-    expect((await snapshots.due()).map((d) => [d.kind, d.key])).toEqual([["final", "2027-01"]]);
+    expect(await snapshots.due()).toEqual([]);
     // Önceki sezonu veritabanında olmayan an için kayıt yoktur.
-    clock.set("2026-12-31T21:00:01Z");
-    expect((await snapshots.due()).map((d) => [d.kind, d.key])).toEqual([]);
+    clock.set("2026-12-07T21:00:01Z");
+    expect(await snapshots.due()).toEqual([]);
   });
 
   it("bilinmeyen kayıt 404 döner", async () => {

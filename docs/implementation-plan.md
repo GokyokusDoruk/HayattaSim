@@ -78,7 +78,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 7.1c | Haftalık ve sezonluk görevler (quests-draft.md) | Testler | ✅ |
 | 7.2 | Mutluluk / profil puanı + canlı sıralama | Testler (formül OD-4'e bağlı) | ✅ |
 | 7.3 | Pazartesi 00:00 Leaderboard Snapshot + arşiv ekranı | Sahte saatle snapshot testi, tekrar çalıştırma güvenli | ✅ |
-| 7.4 | Sezon kapanışı/açılışı: sıfırlama + korunanlar | Uçtan uca sezon geçişi testi | 🟡 |
+| 7.4 | Sezon kapanışı/açılışı: sıfırlama + korunanlar | Uçtan uca sezon geçişi testi | ✅ |
 
 ## Faz 8 — Cilalama ve iOS
 
@@ -159,4 +159,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — T30 ✅: Doruk formülü (mutluluk + elde kalan fizik/zihin/finans, mesleğin alanı ×1,2 + kimlik yatırımı × grup sırası ×1,2/×1/×0,8) ve diğer varsayılanları (eşit sıra, ilk 100, yuvarlama) aynen onayladı. Görev 7.2 ✅; sıradaki 7.3.
 - 2026-10-19 — Görev 7.3 PR olarak açıldı: tablolar `leaderboard_snapshots` (tür weekly/final + anahtar benzersiz, grupların o anki sırası JSON) ve `leaderboard_snapshot_entries` (bütün oyuncular, ad/avatar/puan ayrıntısı kopyası); tetikleyici güncelleme ve silmeyi reddeder. Worker'da her gün 00:00 `leaderboard-snapshot` işi pazartesi haftalık, ayın 1'i sezon sonu kaydını alır; kaçan kayıt kurtarma taramasıyla alınır. API `GET /leaderboard/snapshots` ve `/leaderboard/snapshots/:id`; mobilde "Geçmiş sıralamalar" ve kayıt sayfası. Varsayılanlar open-decisions T31'de.
 - 2026-10-19 — T31 ✅: Doruk varsayılanları onayladı; arşivde Arkadaşlar sekmesi şimdilik yok. Rozet yalnızca sezon sonu kaydında (1. altın, 2–3. gümüş, 4–10. bronz), profil sayfasıyla yapılacak. Görev 7.3 ✅; sıradaki 7.4.
-- 2026-10-19 — Görev 7.4 PR olarak açıldı: `seasons.settled_at`; worker'da `season-close` işi (ayın 1'i 00:00 + her dakika kurtarma) biten sezonun toplanmamış task ve seçimli event sonuçlarını "Topla" ile aynı defter anahtarlarıyla ekler, süren task varsa bekler, sezonu kapatır; sezon sonu sıralama kaydı bundan sonra alınır. Sıfırlama silme değil, yeni sezonun yeni karakteridir. Mobilde sezon bitince karakter yeniden yüklenir; oluşturma ekranında geçen sezonun sonucu. Varsayılanlar open-decisions T32'de, onay bekleniyor.
+- 2026-10-19 — Görev 7.4 PR olarak açıldı: `seasons.settled_at`; worker'da `season-close` işi (ayın 1'i 00:00 + her dakika kurtarma) biten sezonun toplanmamış task ve seçimli event sonuçlarını "Topla" ile aynı defter anahtarlarıyla ekler, süren task varsa bekler, sezonu kapatır; sezon sonu sıralama kaydı bundan sonra alınır. Sıfırlama silme değil, yeni sezonun yeni karakteridir. Mobilde sezon bitince karakter yeniden yüklenir; oluşturma ekranında geçen sezonun sonucu. Varsayılanlar open-decisions T32'de.
+- 2026-10-19 — T32 ✅ (Doruk düzeltti): toplanmayan task ve event sonuçları sayılmaz (kendiliğinden ekleme kaldırıldı, süren task beklenmez); cepteki kimlik puanı yalnızca sezon sonu sıralamasında ×1; kapanışta eski karakterin puanları, becerileri, yatırımları, taskları, eventleri, görevleri ve takasları silinir, `characters.final_score` / `final_rank` kalır (toplanmamış görev coini önce eklenir). Görev 7.4 ✅; Faz 7 bitti, sıradaki 8.1.
