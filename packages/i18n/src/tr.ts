@@ -172,6 +172,11 @@ export const tr = {
       UNKNOWN: "Bir şeyler ters gitti, tekrar dene.",
     },
   },
+  notices: {
+    taskSucceeded: "“{{title}}” başarıyla bitti!",
+    taskFailed: "“{{title}}” başarısız bitti.",
+    collect: "Puanlarını almak için Topla'ya bas.",
+  },
   skills: {
     title: "Beceriler",
     open: "Beceriler ve puanlar",

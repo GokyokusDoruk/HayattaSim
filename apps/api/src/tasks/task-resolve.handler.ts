@@ -1,9 +1,10 @@
 import { randomInt } from "node:crypto";
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { rollSucceeded } from "@hayattasim/game-engine";
 import { Clock } from "../clock/clock.js";
 import { Database } from "../infra/infra.module.js";
 import type { JobHandler, ScheduledJob } from "../jobs/jobs.js";
+import { Notifier, type TaskFinishedEvent } from "../realtime/realtime.js";
 
 export const TASK_RESOLVE_JOB = "task-resolve";
 
@@ -28,29 +29,41 @@ const ROLL_SIDES = 10_000;
 @Injectable()
 export class TaskResolveHandler implements JobHandler<TaskResolveData> {
   readonly name = TASK_RESOLVE_JOB;
+  private readonly logger = new Logger("TaskResolve");
 
   constructor(
     @Inject(Database) private readonly db: Database,
     @Inject(Clock) private readonly clock: Clock,
+    @Optional() @Inject(Notifier) private readonly notifier?: Notifier,
   ) {}
 
   async process({ runId }: TaskResolveData): Promise<void> {
-    await this.db.$transaction(async (tx) => {
+    const finished = await this.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT 1 FROM task_runs WHERE id = ${runId}::uuid FOR UPDATE`;
       const run = await tx.taskRun.findUnique({ where: { id: runId } });
       // Task silinmiş (sezon sıfırlandı) ya da daha önce bitirilmiş: yapılacak bir şey yok.
-      if (run?.status !== "RUNNING") return;
+      if (run?.status !== "RUNNING") return null;
       const now = this.clock.now();
       // Saat farkıyla erken gelen iş hata verir; BullMQ birkaç saniye sonra yeniden dener.
       if (run.endsAt > now) throw new Error(`Task henüz bitmedi: ${runId}`);
 
       const roll = randomInt(ROLL_SIDES);
       const succeeded = rollSucceeded(run.successPct, roll / ROLL_SIDES);
-      await tx.taskRun.update({
-        where: { id: runId },
-        data: { status: succeeded ? "SUCCEEDED" : "FAILED", roll, resolvedAt: now },
+      const status = succeeded ? "SUCCEEDED" : "FAILED";
+      await tx.taskRun.update({ where: { id: runId }, data: { status, roll, resolvedAt: now } });
+      const { accountId } = await tx.character.findUniqueOrThrow({
+        where: { id: run.characterId },
+        select: { accountId: true },
       });
+      const title = run.title as TaskFinishedEvent["title"];
+      return { accountId, event: { runId, status, title } satisfies TaskFinishedEvent };
     });
+    // Bildirim sonuç kaydedildikten sonra gider; gitmezse oyuncu ekranı açınca sonucu yine görür.
+    if (finished && this.notifier) {
+      await this.notifier.taskFinished(finished.accountId, finished.event).catch((err: unknown) => {
+        this.logger.warn(`Bildirim gönderilemedi: ${runId} (${String(err)})`);
+      });
+    }
   }
 
   /** Kurtarma: bitiş anı geçmiş ama hâlâ RUNNING görünen tasklar yeniden kuyruğa girer. */

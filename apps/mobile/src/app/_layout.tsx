@@ -10,6 +10,7 @@ import { CharacterProvider, useCharacter } from "@/character/character-context";
 import { initI18n } from "@/i18n";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 import { Screen } from "@/layout/screen";
+import { RealtimeProvider } from "@/realtime/realtime-context";
 import { Button, FormError } from "@/ui/form";
 
 export default function RootLayout() {
@@ -27,7 +28,9 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <AuthProvider>
         <CharacterProvider>
-          <AppStack />
+          <RealtimeProvider>
+            <AppStack />
+          </RealtimeProvider>
         </CharacterProvider>
       </AuthProvider>
     </SafeAreaProvider>

@@ -119,7 +119,9 @@ Zar (rastgelelik) sunucuda `crypto.randomInt` ile atılır ve sonuçla birlikte 
 
 ## 8. Gerçek zamanlı (Socket.IO)
 
-- NestJS WebSocket gateway, JWT ile el sıkışma.
+- NestJS WebSocket gateway (`apps/api/src/realtime/`), JWT ile el sıkışma: istemci erişim belirtecini `auth.token` ile yollar; geçersizse bağlantı `UNAUTHORIZED` ile reddedilir, istemci belirteci yenileyip yeniden bağlanır.
+- Olaylar `packages/shared/src/realtime.ts`'te: `task.finished` (`runId`, `status`, `title`). Worker task bitince `Notifier` ile yayınlar; bildirim gitmese de oyun bozulmaz, ekran açılınca durum REST'ten okunur.
+- Redis kanal anahtarı `{QUEUE_PREFIX}-socket.io` (testler kendi ön ekiyle ayrılır).
 - Odalar: `account:{id}`, `season:{id}` (günlük event, sıralama), `conversation:{id}`, `group:{id}`.
 - Worker olay yayınlamak için `@socket.io/redis-emitter` kullanır; birden fazla API örneği için `@socket.io/redis-adapter`.
 - WS yalnızca bildirim taşır; durum değiştiren eylemler REST üzerinden gider (tek doğrulama yolu).

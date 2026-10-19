@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
+import { useTaskFinished } from "@/realtime/realtime-context";
 import { Button, FormError } from "@/ui/form";
 
 import { DIFFICULTY_COLORS, RESULT_COLORS, remaining, slotState } from "./task-model";
@@ -50,6 +51,9 @@ export function TaskSlots() {
       void load();
     }, [load]),
   );
+
+  // Task bitti bildirimi gelince sonuç ve Topla hemen görünür.
+  useTaskFinished(() => void load());
 
   const waiting = runs?.some((run) => slotState(run, now) === "waiting") ?? false;
   useEffect(() => {

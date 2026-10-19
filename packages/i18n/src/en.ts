@@ -172,6 +172,11 @@ export const en: Messages = {
       UNKNOWN: "Something went wrong, try again.",
     },
   },
+  notices: {
+    taskSucceeded: "“{{title}}” succeeded!",
+    taskFailed: "“{{title}}” failed.",
+    collect: "Press Collect to get your points.",
+  },
   skills: {
     title: "Skills",
     open: "Skills and points",

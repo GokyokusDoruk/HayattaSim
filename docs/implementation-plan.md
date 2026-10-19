@@ -49,8 +49,8 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 4.1 | BullMQ altyapısı, `worker` süreci, kurtarma taraması | Worker log'ları, yeniden başlatma testi | ✅ |
 | 4.2 | Task adayı üretme (1 saf + 2 karma) + başlatma + 3 slot + sezon bitimi kontrolü | API testleri | ✅ |
 | 4.3 | Task bitişi: sunucu zarı, bonuslar, ödül/kayıp, **idempotency** | Aynı işi 2 kez çalıştır → tek ödül testi | ✅ |
-| 4.4 | Task ekranları: renkli aday kartları (mavi/sarı/kırmızı, tüm bonuslar hesaplı), geri sayım, slotta sonuç (başarılıysa yeşil, kazanç/kayıp dökümü) + Topla butonu | Web'de uçtan uca task | ⏳ |
-| 4.5 | Socket.IO gateway + uygulama içi bildirimler (task bitti) | Bildirim canlı geliyor | ⬜ |
+| 4.4 | Task ekranları: renkli aday kartları (mavi/sarı/kırmızı, tüm bonuslar hesaplı), geri sayım, slotta sonuç (başarılıysa yeşil, kazanç/kayıp dökümü) + Topla butonu | Web'de uçtan uca task | ✅ |
+| 4.5 | Socket.IO gateway + uygulama içi bildirimler (task bitti) | Bildirim canlı geliyor | ⏳ |
 
 ## Faz 5 — Eventler
 
@@ -131,3 +131,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-18 — Görev 4.3 PR olarak açıldı (`TaskResolveHandler`: sunucu zarı, kazanç/kayıp, tekrar korumalı; task başlatılınca bitiş işi kuyruğa girer; kurtarma taraması geciken taskları bitirir; varsayılanlar open-decisions T16'da), onay bekleniyor.
 - 2026-10-18 — Görev 4.3 PR #28 ile main'e girdi. T16 ✅ (Doruk): puanlar "Topla" ile eklenir (`POST /tasks/:id/collect`), task toplanana kadar slot tutar, kuyruk hatasında task yine başlar ve worker her dakika kurtarma taraması yapar; düzeltme ayrı PR'da. 4.4'teki slot ekranı sonucu (başarılıysa yeşil) ve Topla butonunu gösterecek.
 - 2026-10-19 — Görev 4.4 PR olarak açıldı (ana ekranda task slotları: geri sayım, başarılıysa yeşil / başarısızsa kırmızı slot, kazanç/kayıp, Topla; `new-task` ekranında kategori + zorluk seçimi ve zorluğa göre renkli 3 aday kartı; varsayılanlar open-decisions T17'de), onay bekleniyor.
+- 2026-10-19 — Görev 4.4 PR #30 ile main'e girdi ✅ (T17 ✅).
+- 2026-10-19 — Görev 4.5 PR olarak açıldı (Socket.IO + Redis adaptörü, worker `task.finished` yayınlar, uygulamada bildirim kartı ve slot kendiliğinden yenilenir; varsayılanlar open-decisions T18'de), onay bekleniyor.

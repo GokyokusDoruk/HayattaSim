@@ -7,7 +7,7 @@ import { type Account, AuthClient, type RegisterInput } from "./auth-client";
 import { tokenStorage } from "./token-storage";
 
 /** API adresi; iPhone'da denerken apps/mobile/.env içinde bilgisayarın yerel IP'si yazılır. */
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
 
 export const authClient = new AuthClient(API_URL, tokenStorage);
 
