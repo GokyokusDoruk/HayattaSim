@@ -6,7 +6,7 @@ Varsayılanlar open-decisions T33'te.
 
 ## Hesap silme
 
-- [x] Ana sayfada ve karakter oluşturma ekranında "Hesabım" düğmesi; hesap sayfası ad, e-posta,
+- [x] Ana sayfada "Hesabım" düğmesi (karakter oluşturma ekranından kaldırıldı, T34e); hesap sayfası ad, e-posta,
       çıkış ve "Hesabı sil" bölümünü gösterir (`account.png`).
 - [x] Silmek için şifre yazılır ve ayrıca "Evet, kalıcı olarak sil" onayı istenir
       (`account-confirm.png`). Şifre boşsa "Onay için şifreni yaz.", yanlışsa "Şifre hatalı."

@@ -58,4 +58,19 @@ describe("loadConfig: e-posta", () => {
       loadConfig({ ...base, SMTP_URL: "smtp://mail.test:25", APP_URL: "https://oyun.test/" }),
     ).toMatchObject({ smtpUrl: "smtp://mail.test:25", appUrl: "https://oyun.test" });
   });
+
+  it("FAST_TASKS=1 kısa task sürelerini açar; production'da reddedilir", () => {
+    expect(loadConfig(base).fastTasks).toBe(false);
+    expect(loadConfig({ ...base, FAST_TASKS: "1" }).fastTasks).toBe(true);
+    expect(() =>
+      loadConfig({
+        ...base,
+        NODE_ENV: "production",
+        JWT_SECRET: "x".repeat(32),
+        SMTP_URL: "smtp://mail.test:25",
+        APP_URL: "https://oyun.test",
+        FAST_TASKS: "1",
+      }),
+    ).toThrow(/FAST_TASKS/);
+  });
 });

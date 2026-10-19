@@ -23,7 +23,8 @@
     "db:migrate:deploy": "pnpm --filter @hayattasim/api db:migrate:deploy",
     "db:reset": "pnpm --filter @hayattasim/api db:reset",
     "db:seed": "turbo run build --filter=@hayattasim/api && pnpm --filter @hayattasim/api db:seed",
-    "content:validate": "turbo run build --filter=@hayattasim/content && pnpm --filter @hayattasim/content validate"
+    "content:validate": "turbo run build --filter=@hayattasim/content && pnpm --filter @hayattasim/content validate",
+    "test:e2e": "pnpm --filter @hayattasim/e2e test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

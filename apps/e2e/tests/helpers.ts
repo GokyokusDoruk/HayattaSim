@@ -1,0 +1,66 @@
+import { expect, type Page } from "@playwright/test";
+
+export const API = "http://localhost:3000";
+export const PASSWORD = "gizli-sifre-123";
+
+let counter = 0;
+/** Her test kendi oyuncularını açar; ad ve e-posta çalıştırmalar arasında çakışmaz. */
+export function uniqueName(prefix: string): string {
+  counter += 1;
+  const stamp = `${Date.now() % 1_000_000}${counter}`;
+  return `${prefix} ${stamp}`.slice(0, 20);
+}
+
+export interface Player {
+  email: string;
+  name: string;
+  token: string;
+}
+
+async function post(path: string, body: unknown, token?: string) {
+  const res = await fetch(`${API}${path}`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${path}: ${res.status} ${await res.text()}`);
+  return res.status === 204 ? null : ((await res.json()) as Record<string, unknown>);
+}
+
+/** Arayüzü kullanmadan, API ile oyuna başlamış bir oyuncu açar. */
+export async function createPlayer(prefix: string): Promise<Player> {
+  const name = uniqueName(prefix);
+  const email = `${name.replace(/\s/g, "").toLowerCase()}@example.com`;
+  const auth = await post("/auth/register", {
+    firstName: "Deneme",
+    lastName: "Oyuncu",
+    email,
+    password: PASSWORD,
+    ageConfirmed: true,
+  });
+  const token = auth?.accessToken as string;
+  await post("/characters", { name, avatarId: "fox" }, token);
+  await post("/skills/start", { physical: 2000, mental: 0, financial: 0 }, token);
+  return { email, name, token };
+}
+
+/** Günün seçimli event karşılaması açılırsa kapatır. */
+export async function dismissWelcome(page: Page): Promise<void> {
+  await page
+    .getByTestId("personal-welcome-close")
+    .click({ timeout: 3000 })
+    .catch(() => {});
+}
+
+export async function login(page: Page, player: Pick<Player, "email">): Promise<void> {
+  await page.goto("/login");
+  await page.getByTestId("language-tr").last().click();
+  await page.getByTestId("login-email").fill(player.email);
+  await page.getByTestId("login-password").fill(PASSWORD);
+  await page.getByTestId("login-submit").click();
+  await expect(page.getByTestId("task-slots")).toBeVisible();
+  await dismissWelcome(page);
+}

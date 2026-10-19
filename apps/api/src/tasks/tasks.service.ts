@@ -28,6 +28,9 @@ import { JobsService } from "../jobs/jobs.module.js";
 import { changeCoins } from "../coins/coin-wallet.js";
 import { collectedEvents, gameHour, recordQuestEvent } from "../quests/quest-progress.js";
 import { applyChange } from "../points/apply-change.js";
+import type { AppConfig } from "../config.js";
+import { APP_CONFIG } from "../tokens.js";
+import { taskDurationMs } from "./fast-tasks.js";
 import { type Slots, slots, slotsFull } from "./slots.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
@@ -155,6 +158,7 @@ export class TasksService {
     @Inject(CharactersService) private readonly characters: CharactersService,
     @Inject(JobsService) private readonly jobs: JobsService,
     @Inject(DailyEventsService) private readonly dailyEvents: DailyEventsService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async candidates(
@@ -444,6 +448,11 @@ export class TasksService {
       skills: player.skills,
       dailyEffects: player.dailyEvent.effects,
     });
+    preview.durationMs = taskDurationMs(
+      this.config.fastTasks,
+      template.difficulty,
+      preview.durationMs,
+    );
     const endsAt = new Date(this.clock.now().getTime() + preview.durationMs);
     return {
       templateId: template.id,

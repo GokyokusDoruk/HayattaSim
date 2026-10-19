@@ -32,6 +32,9 @@ import { JobsService } from "../jobs/jobs.module.js";
 import { gameHour, recordQuestEvent } from "../quests/quest-progress.js";
 import { Notifier } from "../realtime/realtime.js";
 import { FriendsService } from "../social/friends.service.js";
+import type { AppConfig } from "../config.js";
+import { APP_CONFIG } from "../tokens.js";
+import { taskDurationMs } from "./fast-tasks.js";
 import { type Slots, slots, slotsFull } from "./slots.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
@@ -164,6 +167,7 @@ export class GroupTasksService {
     @Inject(DailyEventsService) private readonly dailyEvents: DailyEventsService,
     @Inject(JobsService) private readonly jobs: JobsService,
     @Inject(Notifier) private readonly notifier: Notifier,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async overview(accountId: string): Promise<GroupTasksOverview> {
@@ -454,7 +458,12 @@ export class GroupTasksService {
     const members = new Map(
       states.map((s) => [s.character.id, this.own(template, s.stage, s.skills, effects)]),
     );
-    return { ...shared, harmonyPct: harmony, members };
+    const durationMs = taskDurationMs(
+      this.config.fastTasks,
+      template.difficulty,
+      shared.durationMs,
+    );
+    return { ...shared, durationMs, harmonyPct: harmony, members };
   }
 
   /** Üyenin kendi kazancı ve kaybı: kendi becerileri ve dönemi, meslek bonusu yok. */
@@ -500,7 +509,7 @@ export class GroupTasksService {
       title: template.title as Localized,
       categories: categoriesOf(template),
       difficulty: template.difficulty,
-      durationMs: solo.durationMs,
+      durationMs: taskDurationMs(this.config.fastTasks, template.difficulty, solo.durationMs),
       successPct: solo.successPct,
       rewards: own.rewards,
       losses: own.losses,
