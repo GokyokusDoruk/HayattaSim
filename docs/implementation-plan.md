@@ -57,7 +57,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
 | 5.1 | Ortak günlük event işi (00:00 İstanbul, `unique(date)`) + ekran | Sahte saatle gün geçişi testi | ✅ |
-| 5.2 | Kişisel seçimli event (günde bir, yaş/meslek filtresi, %50→%100) | Testler + ekran | ⏳ |
+| 5.2 | Kişisel seçimli event (günde bir, yaş/meslek filtresi, %50→%100) | Testler + ekran | ✅ |
 
 ## Faz 6 — Sosyal
 
@@ -136,4 +136,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — Görev 4.5 PR #31 ile main'e girdi ✅ (T18 onay bekliyor).
 - 2026-10-19 — Görev 5.1 PR olarak açıldı (her gün 00:00 İstanbul `daily-event` işi günün eventini seçer, `daily_event_days` tablosunda gün başına tek satır; etkiler o gün başlatılan taskların kartına uygulanır, task başladığı günün eventini taşır; `GET /events/today`; ana ekranda yaşam şeridinin altında "Günün eventi"; varsayılanlar open-decisions T19'da), onay bekleniyor.
 - 2026-10-19 — Görev 5.1 PR #32 ile main'e girdi ✅. T19 ✅ (Doruk): "mutluluk veren tasklar" kapsamı kaldırıldı; mutluluk eventleri "Tüm tasklarda mutluluk kazancı" oldu (K37, K38, O38, O39).
-- 2026-10-19 — Görev 5.2 PR olarak açıldı (oyuncuya günde bir seçimli event, dönemine ve mesleğine göre; `personal_event_days` tablosunda oyuncu+gün başına tek satır; riskli seçenekte sunucu zarı; puanlar "Topla" ile hesaba geçer, toplanmayan sonuç ertesi gün kendiliğinden toplanır; gece yarısından sonraki ilk açılışta yeni event pencerede karşılar; `GET /events/personal/today`, `POST /events/personal/:id/choose`, `POST /events/personal/:id/collect`; kurallar `packages/game-engine/src/personal-event.ts`; ana ekranda "Bugünün seçimi" kartı; Doruk T20'yi onayladı, open-decisions T20 ✅), onay bekleniyor.
+- 2026-10-19 — Görev 5.2 PR olarak açıldı (oyuncuya günde bir seçimli event, dönemine ve mesleğine göre; `personal_event_days` tablosunda oyuncu+gün başına tek satır; riskli seçenekte sunucu zarı; puanlar "Topla" ile hesaba geçer, toplanmayan sonuç ertesi gün kendiliğinden toplanır; gece yarısından sonraki ilk açılışta yeni event pencerede karşılar; `GET /events/personal/today`, `POST /events/personal/:id/choose`, `POST /events/personal/:id/collect`; kurallar `packages/game-engine/src/personal-event.ts`; ana ekranda "Bugünün seçimi" kartı; open-decisions T20). PR #34 birleşti. Doruk T20'yi onayladı (✅): puanlar "Topla" ile, gece yarısından sonraki ilk açılışta yeni event pencerede; ayrı PR'la eklendi, 5.2 ✅.
