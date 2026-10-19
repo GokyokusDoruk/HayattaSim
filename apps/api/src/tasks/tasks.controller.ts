@@ -53,4 +53,11 @@ export class TasksController {
   collect(@CurrentAccountId() accountId: string, @Param("id", ParseUUIDPipe) id: string) {
     return this.tasks.collect(accountId, id);
   }
+
+  /** Süren taskı coinle hemen ve başarılı bitirir: kalan her tam saat 10 coin. */
+  @Post(":id/speed-up")
+  @HttpCode(200)
+  speedUp(@CurrentAccountId() accountId: string, @Param("id", ParseUUIDPipe) id: string) {
+    return this.tasks.speedUp(accountId, id);
+  }
 }

@@ -30,6 +30,12 @@ export class JobsService {
       delay: Math.max(0, job.runAt.getTime() - this.clock.now().getTime()),
     });
   }
+
+  /** Kuyrukta bekleyen işi siler (ör. task coinle hemen bitince). Çalışmakta olan işe dokunmaz. */
+  async cancel<T>(job: ScheduledJob<T>): Promise<void> {
+    const existing = await this.queue.getJob(jobId(job.name, job.key));
+    if (existing && (await existing.isDelayed())) await existing.remove();
+  }
 }
 
 @Global()

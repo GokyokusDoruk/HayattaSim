@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@/auth/auth-context";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { useCharacter } from "@/character/character-context";
+import { useCoins } from "@/coins/use-coins";
 import { useUnreadTotal } from "@/chat/use-unread";
 import { LifeStrip } from "@/character/life-strip";
 import { DailyEventBanner } from "@/events/daily-event-banner";
@@ -29,6 +30,7 @@ export default function HomeScreen() {
   const character = characterState.status === "ready" ? characterState.character : null;
   const unread = useUnreadTotal();
   const tradesLeft = useTradesLeft();
+  const [coins, setCoins] = useCoins();
 
   return (
     <Screen
@@ -49,7 +51,7 @@ export default function HomeScreen() {
       </View>
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
       <PersonalEventCard />
-      <TaskSlots />
+      <TaskSlots coins={coins} onCoins={setCoins} />
       <View style={styles.action}>
         <Button
           testID="open-skills"
@@ -73,6 +75,12 @@ export default function HomeScreen() {
           }
           variant="secondary"
           onPress={() => router.push("/trades")}
+        />
+        <Button
+          testID="open-coins"
+          title={coins === null ? t("coins.title") : t("coins.open", { count: coins })}
+          variant="secondary"
+          onPress={() => router.push("/coins")}
         />
         <Button
           testID="open-messages"

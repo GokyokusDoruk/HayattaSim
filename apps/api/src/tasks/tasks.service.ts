@@ -11,11 +11,11 @@ import {
   taskOutcome,
 } from "@hayattasim/game-engine";
 import {
-  BASE_TASK_SLOTS,
   type Difficulty,
   finishesWithinSeason,
   type IdentityCategory,
   type LifeStage,
+  speedUpCost,
   type TaskCategory,
 } from "@hayattasim/shared";
 import { CharactersService } from "../characters/characters.service.js";
@@ -25,8 +25,9 @@ import type { Character, Season, TaskRun, TaskTemplate } from "../generated/pris
 import { DailyEventsService, eventEffects } from "../events/daily-events.service.js";
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
+import { changeCoins } from "../coins/coin-wallet.js";
 import { applyChange } from "../points/apply-change.js";
-import { type Slots, slots, usedSlots } from "./slots.js";
+import { type Slots, slots, slotsFull } from "./slots.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
 /** Kartta görülen aday: tüm bonuslar ve günün eventi uygulanmış (game-rules §8 "Task kartı"). */
@@ -65,6 +66,8 @@ export interface PublicTaskRun {
   collected: PointAmounts | null;
   /** Grup taskıysa gruptakilerin karakter adları (oyuncunun kendisi dahil); değilse null. */
   group: { members: string[] } | null;
+  /** Coinle hemen bitirildi mi (zarsız başarılı). */
+  spedUp: boolean;
 }
 
 export type { Slots } from "./slots.js";
@@ -84,7 +87,9 @@ export type TaskErrorCode =
   | "SEASON_ENDING"
   | "SLOTS_FULL"
   | "TASK_RUNNING"
-  | "ALREADY_COLLECTED";
+  | "ALREADY_COLLECTED"
+  | "TASK_FINISHED"
+  | "GROUP_TASK_NO_SPEED_UP";
 
 function conflict(code: TaskErrorCode) {
   return new ConflictException({ statusCode: 409, code, message: code });
@@ -118,6 +123,7 @@ export function toPublicRun(run: TaskRun, groupMembers?: string[]): PublicTaskRu
     result: runResult(run),
     collected: (run.outcome as PointAmounts | null) ?? null,
     group: run.groupTaskId ? { members: groupMembers ?? [] } : null,
+    spedUp: run.spedUpAt !== null,
   };
 }
 
@@ -185,7 +191,7 @@ export class TasksService {
     const run = await this.db.$transaction(async (tx) => {
       // Aynı anda gelen iki başlatma isteği slotları birlikte aşamasın: karakter satırı kilitlenir.
       await tx.$executeRaw`SELECT 1 FROM characters WHERE id = ${characterId}::uuid FOR UPDATE`;
-      if ((await usedSlots(tx, characterId)) >= BASE_TASK_SLOTS) throw conflict("SLOTS_FULL");
+      if (await slotsFull(tx, characterId)) throw conflict("SLOTS_FULL");
       const created = await tx.taskRun.create({
         data: {
           characterId,
@@ -295,6 +301,54 @@ export class TasksService {
       });
     });
     return { run: toPublicRun(run), slots: await this.slots(characterId) };
+  }
+
+  /**
+   * Süren taskı coinle hemen bitirir (game-rules §11, Doruk T26): kalan saat aşağı yuvarlanır, her
+   * saat 10 coin. Task zar atılmadan başarılı biter; sonuç "Topla" ile alınır. Grup taskı
+   * kısaltılamaz (herkesin taskı aynı anda biter).
+   */
+  async speedUp(
+    accountId: string,
+    runId: string,
+  ): Promise<{ run: PublicTaskRun; slots: Slots; coins: number; cost: number }> {
+    const { character } = await this.characters.own(accountId);
+    const now = this.clock.now();
+    const { run, coins, cost } = await this.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT 1 FROM task_runs WHERE id = ${runId}::uuid FOR UPDATE`;
+      const found = await tx.taskRun.findFirst({ where: { id: runId, characterId: character.id } });
+      if (!found) {
+        throw new NotFoundException({
+          statusCode: 404,
+          code: "TASK_NOT_FOUND",
+          message: "TASK_NOT_FOUND",
+        });
+      }
+      if (found.status !== "RUNNING" || found.endsAt <= now) throw conflict("TASK_FINISHED");
+      if (found.groupTaskId) throw conflict("GROUP_TASK_NO_SPEED_UP");
+      const cost = speedUpCost(found.endsAt.getTime() - now.getTime());
+      // 1 saatten az kalan task ücretsiz biter; deftere sıfır satır yazılmaz.
+      const coins =
+        cost > 0
+          ? await changeCoins(tx, accountId, -cost, {
+              reason: "speed_up",
+              idempotencyKey: `speed-up:${runId}`,
+              at: now,
+            })
+          : (await tx.account.findUniqueOrThrow({ where: { id: accountId } })).coins;
+      // Bitiş başlangıçtan sonra olmalı (CHECK); başlar başlamaz kısaltılan task 1 ms sonra biter.
+      const endsAt = new Date(Math.max(now.getTime(), found.startedAt.getTime() + 1));
+      const run = await tx.taskRun.update({
+        where: { id: runId },
+        data: { endsAt, status: "SUCCEEDED", resolvedAt: now, spedUpAt: now },
+      });
+      return { run, coins, cost };
+    });
+    // Bekleyen bitiş işi artık gereksiz; silinemezse çalıştığında task bitmiş olduğu için bir şey yapmaz.
+    await this.jobs.cancel(taskResolveJob(run)).catch((err: unknown) => {
+      this.logger.warn(`Bitiş işi silinemedi: ${run.id} (${String(err)})`);
+    });
+    return { run: toPublicRun(run), slots: await this.slots(character.id), coins, cost };
   }
 
   /** Meslek seçmemiş (11. gün ve sonrası) ya da başlangıç puanını dağıtmamış oyuncu task göremez. */

@@ -43,6 +43,8 @@ export interface TaskRun {
   collected: PointAmounts | null;
   /** Grup taskıysa gruptakilerin adları. */
   group: { members: string[] } | null;
+  /** Coinle hemen bitirildi mi (zarsız başarılı). */
+  spedUp: boolean;
 }
 
 /** Başlamamış grup taskı: bir slot tutar. */
@@ -81,6 +83,13 @@ export const fetchActive = (client: AuthClient) =>
 export const collectTask = (client: AuthClient, runId: string) =>
   client.request<{ run: TaskRun; slots: Slots }>("POST", `/tasks/${runId}/collect`);
 
+/** Süren taskı coinle hemen bitirir; sonuç yine zarla belirlenir. */
+export const speedUpTask = (client: AuthClient, runId: string) =>
+  client.request<{ run: TaskRun; slots: Slots; coins: number; cost: number }>(
+    "POST",
+    `/tasks/${runId}/speed-up`,
+  );
+
 /** Sunucunun döndürebildiği kural hataları; metinleri `tasks.errors.<kod>`. */
 const KNOWN_ERRORS = [
   "CATEGORY_LOCKED",
@@ -89,6 +98,9 @@ const KNOWN_ERRORS = [
   "SLOTS_FULL",
   "TASK_RUNNING",
   "ALREADY_COLLECTED",
+  "NOT_ENOUGH_COINS",
+  "TASK_FINISHED",
+  "GROUP_TASK_NO_SPEED_UP",
   "NETWORK",
 ] as const;
 export type TaskErrorKey = (typeof KNOWN_ERRORS)[number] | "UNKNOWN";

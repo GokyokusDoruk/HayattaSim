@@ -147,7 +147,7 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
   - Task bitince sonuç ekranda yazılır. Örnek: "Task başarısız tamamlandı. Kayıplar: 20 Fiziksel puan, 20 Din puanı."
   - **Topla (Doruk, 2026-10-18):** biten task slotta kalır; başarılıysa yeşil, yanında kazançlar ve kayıplar yazar. Puanlar ancak oyuncu **Topla** butonuna basınca eldeki puanlara eklenir ya da düşülür; toplanana kadar task slotu tutar. Kayıp eldeki puandan fazlaysa eldeki kadar düşülür, puan eksiye inmez (ör. kayıp 20 Fiziksel, elde 15 → 15 düşülür).
   - Hiçbir task sunucu hatası yüzünden takılı kalmamalıdır (Doruk): bitiş işi kuyruğa girmese bile worker her dakika bitiş anı geçmiş taskları bitirir.
-- Aktif task slotu: **3**. Coin ile 4. ve 5. slot açılabilir, çok pahalıdır (ör. 1000 coin; coin bu ölçekten bağımsızdır) [OD-11].
+- Aktif task slotu: **3**. Coin ile 4. ve 5. slot açılabilir, çok pahalıdır (2000'er coin; coin bu ölçekten bağımsızdır) [OD-11].
 - Hız bonusları süreyi kısaltır (Çocukluk %10, Sanatçı %10). Coin ile süre kısaltma da var [OD-12].
 - **Task kartı (Doruk):** oyuncu seçmeden önce her aday kartta tüm bonuslar uygulanmış hâliyle görür: süre, başarı şansı, başarıda kazançlar, başarısızlıkta kayıplar. Kart arka planı task türüne göre: **tek özellik yükselten (saf) task mavi, iki özellik yükselten (karma) task yeşil, grup taskı kahverengi**; çerçeve rengi zorluğu gösterir (Kolay mavi, Orta sarı, Zor kırmızı) (Doruk, T25).
 - Task kalıpları ve örnekler: [task-catalog-draft.md](task-catalog-draft.md).
@@ -159,7 +159,7 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
 
 ## 10. Sosyal
 
-- **Arkadaşlık:** istek / kabul / ret / silme. Başta en fazla **4 arkadaş**; coin ile 5. (500 coin) ve 6. (1000 coin) yer açılır, kalıcıdır (Doruk).
+- **Arkadaşlık:** istek / kabul / ret / silme. Başta en fazla **4 arkadaş**; coin ile 5. (1000 coin) ve 6. (1500 coin) yer açılır, kalıcıdır (Doruk).
 - **Uyum yüzdesi** = din, takım ve ideolojiden kaçında aynı gruba mensup olunduğu: 1 ortak %33, 2 ortak %67, 3 ortak %100. Grup tasklarında başarı şansına: ≥%25 → +%3, ≥%50 → +%5, ≥%75 → +%8. 3–4 kişilik grupta tüm ikililerin ortalaması (Doruk).
 - **Grup taskları:** 2–4 kişi (arkadaşlar arasında), 24 şablonluk ayrı katalog. Bir oyuncu taskı ve kişi sayısını seçer, boş slotu olan arkadaşlarını davet eder; davet edilenlerin hepsi kabul edince task kendiliğinden başlar, biri reddeder ya da vazgeçerse iptal olur. Kuranın ayrıca bir yetkisi yoktur. Katılan herkes bir slot kullanır; oyuncu aynı anda yalnızca bir grup taskında olabilir. Zar tek atılır (hep birlikte başarı/başarısızlık). Şans = temel şans + üyelerin beceri bonuslarının ortalaması + uyum bonusu. Ödülü herkes kendi bonuslarıyla ve %50 fazla alır (mutluluk kazancı dahil; kayıp değişmez). Süreler 4/8/12 saat; günün eventinden yalnızca "tüm tasklar" ve "grup taskları" etkileri uygulanır, kategoriye özel eventler grup taskını etkilemez (Doruk, T25). Katalog: çocukluk 6, yetişkinlik ve yaşlılık 18 grup taskı; grup taskı adlarında din, takım ve ideoloji adı geçmez (T12).
 - **Şikâyet:** 3 farklı oyuncudan şikâyet alan mesaj otomatik gizlenir; yönetici sayfası sonra (Doruk).
@@ -171,7 +171,9 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
 
 - Günlük (her gün değişir), haftalık (pazartesi yenilenir) ve sezonluk görevler coin verir. Coin **gerçek parayla satın alınamaz**.
 - Hedef: ortalama oyuncu ayda **~1000 coin** kazanır, yani ayda bir ek slot alabilir (Doruk). Şablonlar: [quests-draft.md](quests-draft.md).
-- Harcama: 4. ve 5. task slotu 1000'er coin (kalıcı); 5. ve 6. arkadaş yeri 500 / 1000 coin (kalıcı); süre kısaltma kalan her saat için 20 coin (Doruk).
+- Her gün oyuna ilk girişte **5 coin** "oyuna girdin" ödülü verilir (Doruk, T26).
+- Harcama (her satın almadan önce onay sorulur): 4. ve 5. task slotu 2000'er coin (kalıcı); 5. ve 6. arkadaş yeri 1000 / 1500 coin (kalıcı) (Doruk, T26).
+- Coin hesaptadır, sezon bitince korunur. **Hemen bitir:** her süren taskın kartında düğme vardır; onaydan sonra task hemen ve **her zaman başarılı** biter, şansa bağlı değildir. Ücret: kalan saat aşağı yuvarlanır, her saat 10 coin (3 sa 15 dk → 3 saat → 30 coin). Grup taskında düğme soluktur, basılamaz (Doruk, T26).
 
 ## 12. Profil puanı ve sıralama
 

@@ -8,12 +8,13 @@ Hedef: **ortalama oyuncu ayda ~1000 coin** (bir ek task slotu).
 
 | Tür | Adet | Ödül | Aylık en fazla |
 |---|---|---|---|
+| Giriş ödülü | Her gün oyuna ilk girişte (Doruk, T26) | 5 coin | ~150 |
 | Günlük | Her gün 3 rastgele görev (00:00'da yenilenir) | 5 coin | ~450 |
 | Haftalık | Her pazartesi 3 rastgele görev (00:00'da yenilenir) | 20–40 coin | ~390 |
 | Sezonluk | Sezon başında 8 görev | 25–100 coin, toplam 400 | 400 |
-| **Toplam** | | | **~1240** |
+| **Toplam** | | | **~1390** |
 
-Her şeyi eksiksiz yapan oyuncu ~1240, ortalama oyuncu (görevlerin ~%75–80'i) ~1000 coin kazanır.
+Her şeyi eksiksiz yapan oyuncu ~1390, ortalama oyuncu (görevlerin ~%75–80'i) ~1100 coin kazanır.
 
 - `{n}` sayıları oyuncunun dönemine göre ayarlanır (çocuklukta kimlik görevleri gelmez).
 - Görev ilerlemesi sunucuda sayılır; görev bitince coin otomatik eklenir, ekranda bildirim çıkar.

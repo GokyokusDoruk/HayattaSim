@@ -78,12 +78,15 @@ export function Button({
   title,
   onPress,
   busy = false,
+  disabled = false,
   variant = "primary",
   testID,
 }: {
   title: string;
   onPress(): void;
   busy?: boolean;
+  /** Soluk görünür, basılamaz. */
+  disabled?: boolean;
   variant?: "primary" | "secondary";
   testID: string;
 }) {
@@ -92,10 +95,15 @@ export function Button({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityState={{ busy, disabled: busy }}
-      disabled={busy}
+      accessibilityState={{ busy, disabled: busy || disabled }}
+      disabled={busy || disabled}
       onPress={onPress}
-      style={[styles.button, primary ? styles.primary : styles.secondary, busy && styles.busy]}
+      style={[
+        styles.button,
+        primary ? styles.primary : styles.secondary,
+        busy && styles.busy,
+        disabled && styles.disabled,
+      ]}
     >
       {busy ? (
         <ActivityIndicator color={primary ? "#ffffff" : "#11181c"} />
@@ -156,6 +164,7 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: "#11181c" },
   secondary: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#d0d1d8" },
   busy: { opacity: 0.7 },
+  disabled: { opacity: 0.45 },
   buttonText: { fontSize: 16, fontWeight: "600", color: "#ffffff" },
   secondaryText: { color: "#11181c" },
   formError: {

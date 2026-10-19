@@ -1,3 +1,4 @@
+import { speedUpCost } from "@hayattasim/shared";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +15,7 @@ import {
   type ActiveLobby,
   collectTask,
   fetchActive,
+  speedUpTask,
   type Slots,
   type TaskErrorKey,
   taskErrorKey,
@@ -27,8 +29,16 @@ const WAITING_POLL_MS = 5000;
 /**
  * Ana ekrandaki task slotları (game-rules §8): süren tasklar geri sayımla, biten tasklar sonucu
  * ve "Topla" düğmesiyle görünür. Puanlar ancak Topla'ya basınca eklenir ya da düşer (Doruk, T16).
+ * Süren (grup dışı) task coinle onaylanarak hemen bitirilebilir (T26).
  */
-export function TaskSlots() {
+export function TaskSlots({
+  coins,
+  onCoins,
+}: {
+  /** Coin bakiyesi (hızlandırma onayında gösterilir). */
+  coins: number | null;
+  onCoins(coins: number): void;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const title = useTitle();
@@ -39,6 +49,7 @@ export function TaskSlots() {
   const [slots, setSlots] = useState<Slots>({ used: 0, total: 3 });
   const [error, setError] = useState<TaskErrorKey | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -88,6 +99,23 @@ export function TaskSlots() {
     }
   };
 
+  const speedUp = async (run: TaskRun) => {
+    setBusy(run.id);
+    setError(null);
+    try {
+      const res = await speedUpTask(authClient, run.id);
+      setRuns((list) => list?.map((r) => (r.id === run.id ? res.run : r)) ?? null);
+      setSlots(res.slots);
+      onCoins(res.coins);
+    } catch (err) {
+      setError(taskErrorKey(err));
+      void load();
+    } finally {
+      setConfirming(null);
+      setBusy(null);
+    }
+  };
+
   const empty = Math.max(0, slots.total - (runs?.length ?? 0) - (lobby ? 1 : 0));
   return (
     <View testID="task-slots" style={styles.section}>
@@ -104,7 +132,15 @@ export function TaskSlots() {
           run={run}
           now={now}
           busy={busy === run.id}
+          coins={coins}
+          confirming={confirming === run.id}
           onCollect={() => void collect(run)}
+          onAskSpeedUp={() => {
+            setError(null);
+            setConfirming(run.id);
+          }}
+          onCancelSpeedUp={() => setConfirming(null)}
+          onSpeedUp={() => void speedUp(run)}
         />
       ))}
       {lobby ? (
@@ -152,12 +188,22 @@ function Slot({
   run,
   now,
   busy,
+  coins,
+  confirming,
   onCollect,
+  onAskSpeedUp,
+  onCancelSpeedUp,
+  onSpeedUp,
 }: {
   run: TaskRun;
   now: Date;
   busy: boolean;
+  coins: number | null;
+  confirming: boolean;
   onCollect(): void;
+  onAskSpeedUp(): void;
+  onCancelSpeedUp(): void;
+  onSpeedUp(): void;
 }) {
   const { t } = useTranslation();
   const title = useTitle();
@@ -183,15 +229,42 @@ function Slot({
         </Text>
       ) : null}
       {state === "running" ? (
-        <Text testID="task-remaining" style={styles.status}>
-          {t("tasks.remaining", remaining(run.endsAt, now))}
-        </Text>
+        <>
+          <Text testID="task-remaining" style={styles.status}>
+            {t("tasks.remaining", remaining(run.endsAt, now))}
+          </Text>
+          {run.group ? (
+            // Grup taskında herkesin taskı aynı anda biter: düğme görünür ama basılamaz (Doruk, T26).
+            <>
+              <Button
+                testID="task-speed-up-disabled"
+                title={t("tasks.speedUpShort")}
+                variant="secondary"
+                disabled
+                onPress={() => {}}
+              />
+              <Text style={styles.hint}>{t("tasks.speedUpGroup")}</Text>
+            </>
+          ) : (
+            <SpeedUp
+              cost={speedUpCost(new Date(run.endsAt).getTime() - now.getTime())}
+              coins={coins}
+              busy={busy}
+              confirming={confirming}
+              onAsk={onAskSpeedUp}
+              onCancel={onCancelSpeedUp}
+              onConfirm={onSpeedUp}
+            />
+          )}
+        </>
       ) : state === "waiting" ? (
         <Text style={styles.status}>{t("tasks.waiting")}</Text>
       ) : (
         <>
           <Text testID="task-result" style={styles.status}>
-            {t(state === "succeeded" ? "tasks.succeeded" : "tasks.failed")}
+            {run.spedUp
+              ? t("tasks.spedUp")
+              : t(state === "succeeded" ? "tasks.succeeded" : "tasks.failed")}
           </Text>
           {run.result ? <Amounts testID="task-result-amounts" amounts={run.result} /> : null}
           <Text style={styles.hint}>{t("tasks.collectHint")}</Text>
@@ -207,7 +280,60 @@ function Slot({
   );
 }
 
+/** "Hemen bitir" düğmesi ve onayı; ücret kalan her tam saat için sabit coin, task başarılı biter. */
+function SpeedUp({
+  cost,
+  coins,
+  busy,
+  confirming,
+  onAsk,
+  onCancel,
+  onConfirm,
+}: {
+  cost: number;
+  coins: number | null;
+  busy: boolean;
+  confirming: boolean;
+  onAsk(): void;
+  onCancel(): void;
+  onConfirm(): void;
+}) {
+  const { t } = useTranslation();
+  if (!confirming) {
+    return (
+      <Button
+        testID="task-speed-up"
+        title={cost > 0 ? t("tasks.speedUp", { cost }) : t("tasks.speedUpFree")}
+        variant="secondary"
+        onPress={onAsk}
+      />
+    );
+  }
+  return (
+    <View testID="task-speed-up-confirm" style={styles.confirm}>
+      <Text style={styles.meta}>
+        {cost > 0
+          ? t("tasks.speedUpConfirm", { cost, coins: coins ?? 0 })
+          : t("tasks.speedUpConfirmFree")}
+      </Text>
+      <Button
+        testID="task-speed-up-yes"
+        title={t("tasks.speedUpYes")}
+        busy={busy}
+        onPress={onConfirm}
+      />
+      <Button
+        testID="task-speed-up-no"
+        title={t("tasks.speedUpNo")}
+        variant="secondary"
+        onPress={onCancel}
+      />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  confirm: { gap: 8 },
   section: { gap: 10 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   title: { fontSize: 22, fontWeight: "700", color: "#11181c" },
