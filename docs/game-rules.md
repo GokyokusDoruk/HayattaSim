@@ -165,7 +165,7 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
 - **Şikâyet:** 3 farklı oyuncudan şikâyet alan mesaj otomatik gizlenir; yönetici sayfası sonra (Doruk).
 - **Bildirimler:** ilk sürümde yalnızca uygulama içi; iPhone push bildirimleri iOS aşamasında (Doruk).
 - **Takas** (Doruk): iki arkadaş harcanmamış puanlarını **karşılıklı** ve **farklı türden** takas eder; her oyuncu **günde en fazla 1** takas yapar. Her iki tarafa ulaşan miktardan %25 vergi (yukarı yuvarlanır) kesilir. Örnek: A 100 Fiziksel, B 100 İdeoloji verir → A 75 İdeoloji, B 75 Fiziksel alır. Bu hesap takas sayfasında oyunculara not olarak gösterilir.
-- **Mesajlaşma:** bire bir ve grup; engelleme ve şikâyet; uygulama içi bildirimler. Bire bir mesajı yalnızca arkadaşlar yazar; arkadaşlık bitince eski mesajlar okunur, yenisi gönderilemez. Mesaj en fazla 500 karakter, dakikada en fazla 20 mesaj. Sohbet son 10 mesajla açılır, yukarı kaydırınca 10'ar eski mesaj yüklenir. Mesajlar silinmez, düzenlenmez; sezon bitince sıfırlanır (Doruk, T22).
+- **Mesajlaşma:** bire bir ve grup; engelleme ve şikâyet; uygulama içi bildirimler. Bire bir mesajı yalnızca arkadaşlar yazar; arkadaşlık bitince eski mesajlar okunur, yenisi gönderilemez. Mesaj en fazla 500 karakter, dakikada en fazla 20 mesaj. Sohbet son 10 mesajla açılır, yukarı kaydırınca 10'ar eski mesaj yüklenir. Mesajlar silinmez, düzenlenmez; sezon bitince sıfırlanır (Doruk, T22). Grup: bir oyuncu adını verip en az 2 arkadaşıyla kurar, en fazla 8 kişi; kuran yöneticidir (üye çıkarır, ad değiştirir), her üye kendi arkadaşlarını ekleyebilir ve gruptan ayrılabilir; üyelerin birbirinin arkadaşı olması gerekmez (T23 🟡).
 
 ## 11. Coin ve görevler
 

@@ -10,6 +10,8 @@ export interface ChatMessage {
   hidden: boolean;
   mine: boolean;
   reportedByMe: boolean;
+  /** Engellediğin oyuncunun mesajı: grupta görünmez. */
+  fromBlocked: boolean;
   createdAt: string;
 }
 
@@ -17,9 +19,16 @@ export interface Conversation {
   id: string;
   kind: "DIRECT" | "GROUP";
   other: (Player & { harmonyPct: number | null }) | null;
+  /** Grup sohbetinin adı; bire bir sohbette null. */
+  name: string | null;
+  ownerId: string | null;
+  /** Grubun yöneticisi sen misin: üye çıkarır, adı değiştirir. */
+  isOwner: boolean;
+  /** Grubun diğer üyeleri; bire bir sohbette boş. */
+  members: (Player & { harmonyPct: number | null })[];
   lastMessage: ChatMessage | null;
   unread: number;
-  /** Yalnızca arkadaşlar yazışır; arkadaşlık bittiyse geçmiş okunur, yazılamaz. */
+  /** Bire bir sohbette yalnızca arkadaşlar yazışır; grupta her üye yazar. */
   canSend: boolean;
 }
 
@@ -31,6 +40,25 @@ export const fetchConversation = (client: AuthClient, id: string) =>
 
 export const openDirect = (client: AuthClient, playerId: string) =>
   client.request<Conversation>("POST", "/conversations/direct", { playerId });
+
+export const createGroup = (client: AuthClient, name: string, playerIds: string[]) =>
+  client.request<Conversation>("POST", "/conversations/groups", { name, playerIds });
+
+export const renameGroup = (client: AuthClient, id: string, name: string) =>
+  client.request<Conversation>("PATCH", `/conversations/${id}`, { name });
+
+export const addGroupMembers = (client: AuthClient, id: string, playerIds: string[]) =>
+  client.request<Conversation>("POST", `/conversations/${id}/members`, { playerIds });
+
+export const leaveGroup = (client: AuthClient, id: string) =>
+  client.request<{ ok: true }>("POST", `/conversations/${id}/leave`);
+
+/** Yönetici üyeyi gruptan çıkarır. */
+export const removeGroupMember = (client: AuthClient, id: string, playerId: string) =>
+  client.request<{ ok: true }>("DELETE", `/conversations/${id}/members/${playerId}`);
+
+/** Sohbet listesinde ve başlıkta görünen ad. */
+export const conversationTitle = (c: Conversation) => c.name ?? c.other?.name ?? "";
 
 export const fetchMessages = (client: AuthClient, id: string, before?: string) =>
   client.request<{ messages: ChatMessage[]; hasMore: boolean }>(
@@ -51,6 +79,9 @@ const CHAT_ERRORS = [
   "NOT_FRIENDS",
   "TOO_MANY_MESSAGES",
   "CANNOT_REPORT_OWN",
+  "NOT_GROUP_OWNER",
+  "GROUP_FULL",
+  "GROUP_TOO_SMALL",
   "CONVERSATION_NOT_FOUND",
   "VALIDATION_FAILED",
   "NETWORK",

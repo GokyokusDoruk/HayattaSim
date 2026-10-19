@@ -55,6 +55,7 @@ model Account {
   blocks           Block[]              @relation("BlockBlocker")
   blockedBy        Block[]              @relation("BlockBlocked")
   conversations    ConversationMember[]
+  ownedGroups      Conversation[]       @relation("OwnedConversations")
   messages         Message[]
   messageReports   MessageReport[]
 
@@ -489,6 +490,11 @@ model Conversation {
   kind          ConversationKind
   /// Bire bir sohbette küçük kimlik + ":" + büyük kimlik.
   pairKey       String?              @unique @map("pair_key")
+  /// Grup sohbetinin adı (3–30 karakter); bire bir sohbette yok.
+  name          String?
+  /// Grubu yöneten oyuncu: üye çıkarır, adı değiştirir. Ayrılınca en eski üyeye geçer.
+  ownerId       String?              @map("owner_id") @db.Uuid
+  owner         Account?             @relation("OwnedConversations", fields: [ownerId], references: [id], onDelete: SetNull)
   createdAt     DateTime             @map("created_at") @db.Timestamptz(3)
   /// Son mesajın anı; sohbet listesi buna göre sıralanır.
   lastMessageAt DateTime?            @map("last_message_at") @db.Timestamptz(3)

@@ -146,7 +146,9 @@ function ChatNotice({ event, onClose }: { event: ChatMessageEvent; onClose(): vo
       style={[styles.notice, styles.chat]}
     >
       <Text style={styles.noticeTitle}>
-        {t("notices.chatMessage", { name: event.message.senderName })}
+        {event.groupName
+          ? t("notices.groupMessage", { name: event.message.senderName, group: event.groupName })
+          : t("notices.chatMessage", { name: event.message.senderName })}
       </Text>
       <Text style={styles.noticeBody} numberOfLines={2}>
         {event.message.body}

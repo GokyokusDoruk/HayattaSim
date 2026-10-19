@@ -180,5 +180,10 @@ export const MESSAGE_MAX_LENGTH = 500;
 export const MESSAGES_PER_MINUTE = 20;
 /** Sohbet son 10 mesajla açılır; yukarı kaydırınca 10'ar eski mesaj yüklenir (Doruk, T22). */
 export const MESSAGE_PAGE_SIZE = 10;
+/** Grup sohbeti (T23): ad 3–30 karakter; kurucu dahil en fazla 8 kişi; kurarken en az 2 arkadaş. */
+export const GROUP_NAME_MIN_LENGTH = 3;
+export const GROUP_NAME_MAX_LENGTH = 30;
+export const GROUP_CHAT_MAX_MEMBERS = 8;
+export const GROUP_CHAT_MIN_INVITES = 2;
 /** Bu kadar farklı oyuncunun şikâyet ettiği mesaj herkesten gizlenir (OD-33). */
 export const REPORTS_TO_HIDE = 3;
