@@ -601,6 +601,24 @@ export const en: Messages = {
     reward: "+{{coins}} coins",
     hint: "Quests reset every night at 00:00. Tap Collect to get a finished quest's coins; if you forget, they are added the next day.",
   },
+  leaderboard: {
+    title: "Leaderboard",
+    open: "Leaderboard",
+    myScore: "Your profile score: {{score}} · rank {{rank}}",
+    happiness: "Happiness: {{n}}",
+    attributes: "Attribute points: {{n}}",
+    identity: "Identity points: {{n}}",
+    formula:
+      "Profile score = Happiness + your remaining Physical, Mental and Financial points (your profession's field ×1.2) + identity points invested in groups × the group's rank.",
+    scopes: { all: "Everyone", friends: "Friends" },
+    empty: "No one is on the leaderboard yet.",
+    failed: "Couldn't load the leaderboard.",
+    more: "Showing the top {{shown}} players ({{total}} in total).",
+    groups: "Group standings this season",
+    groupTotal: "{{n}} points",
+    groupsHint:
+      "By total points invested this season: the top group ×1.2, the lowest ×0.8, the one in between ×1. Standings can change during the season.",
+  },
   layout: {
     breakpoint: {
       phone: "phone",

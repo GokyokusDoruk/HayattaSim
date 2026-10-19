@@ -11,6 +11,7 @@ import { PersonalEventsModule } from "./events/personal-events.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { InfraModule } from "./infra/infra.module.js";
 import { JobsModule } from "./jobs/jobs.module.js";
+import { LeaderboardModule } from "./leaderboard/leaderboard.module.js";
 import { QuestsModule } from "./quests/quests.module.js";
 import { RealtimeModule } from "./realtime/realtime.module.js";
 import { SeasonsModule } from "./seasons/seasons.module.js";
@@ -46,6 +47,7 @@ export class AppModule {
         TradesModule,
         CoinsModule,
         QuestsModule,
+        LeaderboardModule,
         RealtimeModule,
       ],
     };

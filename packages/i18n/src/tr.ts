@@ -604,6 +604,24 @@ export const tr = {
     reward: "+{{coins}} coin",
     hint: "Görevler her gece 00:00'da yenilenir. Biten görevin coinini Topla ile al; unutursan ertesi gün kendiliğinden eklenir.",
   },
+  leaderboard: {
+    title: "Sıralama",
+    open: "Sıralama",
+    myScore: "Profil puanın: {{score}} · {{rank}}. sıra",
+    happiness: "Mutluluk Sayısı: {{n}}",
+    attributes: "Özellik Puanı: {{n}}",
+    identity: "Kimlik Puanı: {{n}}",
+    formula:
+      "Profil puanı = Mutluluk Sayısı + elde kalan Fiziksel, Zihinsel ve Finansal puan (mesleğinin alanı ×1,2) + gruplara yatırdığın kimlik puanı × grubun sırası.",
+    scopes: { all: "Herkes", friends: "Arkadaşlar" },
+    empty: "Henüz sıralamada kimse yok.",
+    failed: "Sıralama yüklenemedi.",
+    more: "İlk {{shown}} oyuncu gösteriliyor (toplam {{total}}).",
+    groups: "Grupların sezon sırası",
+    groupTotal: "{{n}} puan",
+    groupsHint:
+      "Gruba bu sezon yatırılan toplam puana göre: en çok alan grup ×1,2, en az alan ×0,8, arada kalan ×1. Sıra sezon içinde değişebilir.",
+  },
   layout: {
     breakpoint: {
       phone: "telefon",
