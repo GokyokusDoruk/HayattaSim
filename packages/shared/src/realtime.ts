@@ -15,6 +15,8 @@ export const CHAT_MESSAGE = "chat.message";
 
 export interface ChatMessageEvent {
   conversationId: string;
+  /** Grup sohbetinin adı; bire bir sohbette null. */
+  groupName: string | null;
   message: {
     id: string;
     senderId: string;

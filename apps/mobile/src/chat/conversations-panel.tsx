@@ -8,16 +8,20 @@ import { authClient } from "@/auth/auth-context";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { Screen } from "@/layout/screen";
 import { useChatMessage } from "@/realtime/realtime-context";
-import { FormError } from "@/ui/form";
+import { Button, FormError } from "@/ui/form";
 
 import {
   type ChatErrorKey,
   chatErrorKey,
   type Conversation,
+  conversationTitle,
   fetchConversations,
 } from "./chat-client";
 
-/** Sohbetler: son mesajı en yeni olan önce, okunmamış sayısıyla. Yeni mesaj gelince yenilenir. */
+/**
+ * Sohbetler (bire bir ve grup): son mesajı en yeni olan önce, okunmamış sayısıyla. Yeni mesaj
+ * gelince yenilenir. Üstte "Grup kur" düğmesi.
+ */
 export function ConversationsPanel() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -42,6 +46,14 @@ export function ConversationsPanel() {
 
   return (
     <Screen>
+      <View style={styles.action}>
+        <Button
+          testID="new-group"
+          title={t("chat.newGroup")}
+          variant="secondary"
+          onPress={() => router.push("/new-group")}
+        />
+      </View>
       {error ? <FormError>{t(`chat.errors.${error}`)}</FormError> : null}
       {conversations?.length === 0 ? (
         <Text style={styles.muted}>{t("chat.noConversations")}</Text>
@@ -49,24 +61,30 @@ export function ConversationsPanel() {
       {conversations?.map((c) => (
         <Pressable
           key={c.id}
-          testID={`conversation-${c.other?.name ?? c.id}`}
+          testID={`conversation-${conversationTitle(c) || c.id}`}
           accessibilityRole="button"
           onPress={() => router.push(`/chat/${c.id}`)}
           style={styles.row}
         >
-          <Text style={styles.avatar}>{AVATAR_EMOJI[c.other?.avatarId as AvatarId] ?? "💬"}</Text>
+          <Text style={styles.avatar}>
+            {c.kind === "GROUP" ? "👥" : (AVATAR_EMOJI[c.other?.avatarId as AvatarId] ?? "💬")}
+          </Text>
           <View style={styles.texts}>
-            <Text style={styles.name}>{c.other?.name}</Text>
+            <Text style={styles.name}>{conversationTitle(c)}</Text>
             <Text style={styles.muted} numberOfLines={1}>
               {c.lastMessage
-                ? `${c.lastMessage.mine ? t("chat.you") : ""}${
-                    c.lastMessage.body ?? t("chat.hidden")
-                  }`
+                ? `${
+                    c.lastMessage.mine
+                      ? t("chat.you")
+                      : c.kind === "GROUP"
+                        ? `${c.lastMessage.senderName}: `
+                        : ""
+                  }${c.lastMessage.body ?? t("chat.hidden")}`
                 : t("chat.empty")}
             </Text>
           </View>
           {c.unread > 0 ? (
-            <View testID={`unread-${c.other?.name ?? c.id}`} style={styles.badge}>
+            <View testID={`unread-${conversationTitle(c) || c.id}`} style={styles.badge}>
               <Text style={styles.badgeText}>{c.unread}</Text>
             </View>
           ) : null}
@@ -77,6 +95,7 @@ export function ConversationsPanel() {
 }
 
 const styles = StyleSheet.create({
+  action: { alignSelf: "flex-start" },
   row: {
     flexDirection: "row",
     alignItems: "center",

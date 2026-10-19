@@ -23,10 +23,14 @@ type MessageView = {
   hidden: boolean;
   mine: boolean;
   reportedByMe: boolean;
+  fromBlocked: boolean;
 };
 type ConversationView = {
   id: string;
   other: { name: string } | null;
+  name: string | null;
+  ownerId: string | null;
+  members: { playerId: string; name: string }[];
   lastMessage: MessageView | null;
   unread: number;
   canSend: boolean;
@@ -283,5 +287,133 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
     expect((await messages(ada.token, conversationId)).messages.map((m) => m.body)).toEqual([
       "Kasım mesajı",
     ]);
+  });
+
+  /** Ada kurar; Can ve Ece Ada'nın arkadaşı ama birbirinin değil. */
+  async function trio() {
+    const ada = await player("Ada");
+    const can = await player("Can");
+    const ece = await player("Ece");
+    await befriend(ada, can, "Can");
+    await befriend(ada, ece, "Ece");
+    const res = await http()
+      .post("/conversations/groups")
+      .set(auth(ada.token))
+      .send({ name: "  Kankalar ", playerIds: [can.id, ece.id] })
+      .expect(200);
+    return { ada, can, ece, groupId: (res.body as ConversationView).id };
+  }
+  const members = (token: string, id: string, playerIds: string[]) =>
+    http().post(`/conversations/${id}/members`).set(auth(token)).send({ playerIds });
+  const removeMember = (token: string, id: string, playerId: string) =>
+    http().delete(`/conversations/${id}/members/${playerId}`).set(auth(token));
+
+  it("grup: arkadaşlarla kurulur, arkadaş olmayan üyeler de yazışır, mesaj herkese gider", async () => {
+    const { ada, can, ece, groupId } = await trio();
+    const [group] = await list(can.token);
+    expect(group).toMatchObject({
+      name: "Kankalar",
+      ownerId: ada.id,
+      isOwner: false,
+      canSend: true,
+      other: null,
+    });
+    expect(group?.members.map((m) => m.name)).toEqual(["Ada", "Ece"]);
+
+    await send(ece.token, groupId, "Selam grup").expect(200);
+    expect([...sent[0]!.accountIds].sort()).toEqual([ada.id, can.id, ece.id].sort());
+    expect(sent[0]!.event).toMatchObject({ groupName: "Kankalar", message: { senderName: "Ece" } });
+    expect((await list(can.token))[0]).toMatchObject({
+      unread: 1,
+      lastMessage: { body: "Selam grup" },
+    });
+    // Arkadaşlık bitse de grupta yazışma sürer.
+    const friendshipId = (await http().get("/friends").set(auth(ada.token)).expect(200)).body
+      .friends[0].friendshipId;
+    await http().delete(`/friends/${friendshipId}`).set(auth(ada.token)).expect(200);
+    await send(can.token, groupId, "Hâlâ buradayım").expect(200);
+  });
+
+  it("grup kuralları: en az 2 arkadaş, yalnızca kendi arkadaşın, en fazla 8 kişi", async () => {
+    const ada = await player("Ada");
+    const can = await player("Can");
+    const ece = await player("Ece");
+    await befriend(ada, can, "Can");
+    const create = (playerIds: string[]) =>
+      http()
+        .post("/conversations/groups")
+        .set(auth(ada.token))
+        .send({ name: "Kankalar", playerIds });
+    await create([can.id]).expect(409, /GROUP_TOO_SMALL/);
+    await create([can.id, ada.id]).expect(409, /GROUP_TOO_SMALL/);
+    await create([can.id, ece.id]).expect(409, /NOT_FRIENDS/);
+    await http()
+      .post("/conversations/groups")
+      .set(auth(ada.token))
+      .send({ name: "AB", playerIds: [can.id, ece.id] })
+      .expect(400);
+
+    // Can kendi arkadaşı Ece'yi ekler; Ece Ada'nın arkadaşı olmasa da.
+    await befriend(ada, ece, "Ece");
+    const groupId = (await create([can.id, ece.id]).expect(200)).body.id as string;
+    const fen = await player("Fen");
+    await befriend(can, fen, "Fen");
+    await members(ada.token, groupId, [fen.id]).expect(409, /NOT_FRIENDS/);
+    await members(can.token, groupId, [fen.id, ada.id]).expect(200);
+    expect(await db.conversationMember.count({ where: { conversationId: groupId } })).toBe(4);
+
+    // 8 kişiyi geçemez.
+    const extra = [
+      await player("Gül"),
+      await player("Hale"),
+      await player("İpek"),
+      await player("Jale"),
+    ];
+    await db.conversationMember.createMany({
+      data: extra.map((p) => ({ conversationId: groupId, accountId: p.id, joinedAt: clock.now() })),
+    });
+    const kaan = await player("Kaan");
+    await befriend(ada, kaan, "Kaan");
+    await members(ada.token, groupId, [kaan.id]).expect(409, /GROUP_FULL/);
+  });
+
+  it("yönetim: üye çıkarma ve ad değiştirme yöneticinin; yönetici ayrılınca yönetim en eskiye geçer", async () => {
+    const { ada, can, ece, groupId } = await trio();
+    await removeMember(can.token, groupId, ece.id).expect(409, /NOT_GROUP_OWNER/);
+    await http()
+      .patch(`/conversations/${groupId}`)
+      .set(auth(can.token))
+      .send({ name: "Bizim Grup" })
+      .expect(409, /NOT_GROUP_OWNER/);
+    const renamed = await http()
+      .patch(`/conversations/${groupId}`)
+      .set(auth(ada.token))
+      .send({ name: "Bizim Grup" })
+      .expect(200);
+    expect(renamed.body.name).toBe("Bizim Grup");
+
+    await removeMember(ada.token, groupId, ece.id).expect(200);
+    await http()
+      .get(`/conversations/${groupId}/messages`)
+      .set(auth(ece.token))
+      .expect(404, /CONVERSATION_NOT_FOUND/);
+    await http().post(`/conversations/${groupId}/leave`).set(auth(ada.token)).expect(200);
+    expect((await list(can.token))[0]).toMatchObject({ ownerId: can.id, members: [] });
+    await removeMember(can.token, groupId, can.id).expect(200); // son üye: grup silinir
+    expect(await db.conversation.count({ where: { id: groupId } })).toBe(0);
+  });
+
+  it("grupta engellenen oyuncunun mesajı engelleyene görünmez ve iletilmez", async () => {
+    const { ada, can, ece, groupId } = await trio();
+    await http().post("/blocks").set(auth(can.token)).send({ playerId: ece.id }).expect(200);
+    await send(ece.token, groupId, "Can'a laf").expect(200);
+    expect([...sent[0]!.accountIds].sort()).toEqual([ada.id, ece.id].sort());
+    expect((await messages(can.token, groupId)).messages[0]).toMatchObject({
+      body: null,
+      hidden: true,
+      fromBlocked: true,
+    });
+    expect((await list(can.token))[0]?.unread).toBe(0);
+    expect((await messages(ada.token, groupId)).messages[0]?.body).toBe("Can'a laf");
   });
 });

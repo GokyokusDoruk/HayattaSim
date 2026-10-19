@@ -75,6 +75,8 @@ function AppStack() {
         <Stack.Screen name="friend-requests" options={{ title: t("friends.incoming") }} />
         <Stack.Screen name="messages" options={{ title: t("chat.listTitle") }} />
         <Stack.Screen name="chat/[id]" options={{ title: t("chat.title") }} />
+        <Stack.Screen name="new-group" options={{ title: t("chat.groupTitle") }} />
+        <Stack.Screen name="group/[id]" options={{ title: t("chat.groupInfoTitle") }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && choosing}>
         <Stack.Screen name="choose-profession" options={{ title: t("profession.title") }} />

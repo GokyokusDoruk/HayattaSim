@@ -1,16 +1,22 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Inject,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
   UseGuards,
 } from "@nestjs/common";
-import { MESSAGE_MAX_LENGTH } from "@hayattasim/shared";
+import {
+  GROUP_NAME_MAX_LENGTH,
+  GROUP_NAME_MIN_LENGTH,
+  MESSAGE_MAX_LENGTH,
+} from "@hayattasim/shared";
 import { z } from "zod";
 import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
@@ -18,9 +24,17 @@ import { type ConversationView, ChatService, type MessageView } from "./chat.ser
 
 const directSchema = z.object({ playerId: z.uuid() });
 const sendSchema = z.object({ body: z.string().trim().min(1).max(MESSAGE_MAX_LENGTH) });
+const groupName = z.string().trim().min(GROUP_NAME_MIN_LENGTH).max(GROUP_NAME_MAX_LENGTH);
+const playerIds = z.array(z.uuid()).min(1).max(20);
+const groupSchema = z.object({ name: groupName, playerIds });
+const membersSchema = z.object({ playerIds });
+const renameSchema = z.object({ name: groupName });
 const pageSchema = z.object({ before: z.uuid().optional() });
 
-/** Sohbetler ve mesajlar. Kural ihlalleri 409 (NOT_FRIENDS), hız sınırı 429 TOO_MANY_MESSAGES. */
+/**
+ * Sohbetler ve mesajlar. Kural ihlalleri 409 (NOT_FRIENDS, NOT_GROUP_OWNER, GROUP_FULL,
+ * GROUP_TOO_SMALL), hız sınırı 429 TOO_MANY_MESSAGES.
+ */
 @Controller("conversations")
 @UseGuards(AuthGuard)
 export class ConversationsController {
@@ -36,6 +50,60 @@ export class ConversationsController {
   @HttpCode(200)
   direct(@CurrentAccountId() accountId: string, @Body() body: unknown): Promise<ConversationView> {
     return this.chat.openDirect(accountId, parseBody(directSchema, body).playerId);
+  }
+
+  /** Arkadaşlarla grup kurar. */
+  @Post("groups")
+  @HttpCode(200)
+  createGroup(
+    @CurrentAccountId() accountId: string,
+    @Body() body: unknown,
+  ): Promise<ConversationView> {
+    const { name, playerIds } = parseBody(groupSchema, body);
+    return this.chat.createGroup(accountId, name, playerIds);
+  }
+
+  /** Yönetici grubun adını değiştirir. */
+  @Patch(":id")
+  rename(
+    @CurrentAccountId() accountId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ): Promise<ConversationView> {
+    return this.chat.renameGroup(accountId, id, parseBody(renameSchema, body).name);
+  }
+
+  /** Üye gruba kendi arkadaşlarını ekler. */
+  @Post(":id/members")
+  @HttpCode(200)
+  addMembers(
+    @CurrentAccountId() accountId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ): Promise<ConversationView> {
+    return this.chat.addMembers(accountId, id, parseBody(membersSchema, body).playerIds);
+  }
+
+  /** Gruptan ayrılır; yöneticiyse yönetim en eski üyeye geçer. */
+  @Post(":id/leave")
+  @HttpCode(200)
+  async leave(
+    @CurrentAccountId() accountId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+  ): Promise<{ ok: true }> {
+    await this.chat.removeMember(accountId, id, accountId);
+    return { ok: true };
+  }
+
+  /** Üyeyi çıkarır (yönetici) ya da gruptan ayrılır (kendi kimliğiyle). */
+  @Delete(":id/members/:playerId")
+  async removeMember(
+    @CurrentAccountId() accountId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("playerId", ParseUUIDPipe) playerId: string,
+  ): Promise<{ ok: true }> {
+    await this.chat.removeMember(accountId, id, playerId);
+    return { ok: true };
   }
 
   @Get(":id")
