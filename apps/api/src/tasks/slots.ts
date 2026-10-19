@@ -1,4 +1,3 @@
-import { BASE_TASK_SLOTS } from "@hayattasim/shared";
 import type { Prisma } from "../generated/prisma/client.js";
 
 export interface Slots {
@@ -23,6 +22,28 @@ export async function usedSlots(
   return runs + lobbies;
 }
 
+/** Hesabın task slotu sayısı: başta 3, coinle 4 ve 5 (görev 7.1). */
+export async function slotLimit(
+  db: Prisma.TransactionClient,
+  characterId: string,
+): Promise<number> {
+  const { account } = await db.character.findUniqueOrThrow({
+    where: { id: characterId },
+    select: { account: { select: { taskSlots: true } } },
+  });
+  return account.taskSlots;
+}
+
+/** Slotları dolu mu: yeni task, grup taskı ya da davet kabulü için. */
+export async function slotsFull(
+  db: Prisma.TransactionClient,
+  characterId: string,
+): Promise<boolean> {
+  const [used, total] = await Promise.all([usedSlots(db, characterId), slotLimit(db, characterId)]);
+  return used >= total;
+}
+
 export async function slots(db: Prisma.TransactionClient, characterId: string): Promise<Slots> {
-  return { used: await usedSlots(db, characterId), total: BASE_TASK_SLOTS };
+  const [used, total] = await Promise.all([usedSlots(db, characterId), slotLimit(db, characterId)]);
+  return { used, total };
 }

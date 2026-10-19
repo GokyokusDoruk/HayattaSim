@@ -4,6 +4,7 @@ import { AuthModule } from "./auth/auth.module.js";
 import { CharactersModule } from "./characters/characters.module.js";
 import { ChatModule } from "./chat/chat.module.js";
 import { ClockModule } from "./clock/clock.module.js";
+import { CoinsModule } from "./coins/coins.module.js";
 import type { AppConfig } from "./config.js";
 import { DailyEventsModule } from "./events/daily-events.module.js";
 import { PersonalEventsModule } from "./events/personal-events.module.js";
@@ -42,6 +43,7 @@ export class AppModule {
         SocialModule,
         ChatModule,
         TradesModule,
+        CoinsModule,
         RealtimeModule,
       ],
     };

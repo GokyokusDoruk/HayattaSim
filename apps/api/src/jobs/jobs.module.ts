@@ -30,6 +30,18 @@ export class JobsService {
       delay: Math.max(0, job.runAt.getTime() - this.clock.now().getTime()),
     });
   }
+
+  /**
+   * Kuyrukta bekleyen işin zamanını değiştirir (ör. süre kısaltınca task hemen biter); iş yoksa
+   * kuyruğa ekler. Çalışmakta ya da bitmiş işe dokunmaz.
+   */
+  async reschedule<T>(job: ScheduledJob<T>): Promise<void> {
+    const existing = await this.queue.getJob(jobId(job.name, job.key));
+    if (!existing) return this.schedule(job);
+    if (await existing.isDelayed()) {
+      await existing.changeDelay(Math.max(0, job.runAt.getTime() - this.clock.now().getTime()));
+    }
+  }
 }
 
 @Global()

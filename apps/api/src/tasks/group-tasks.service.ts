@@ -9,7 +9,6 @@ import {
   previewTask,
 } from "@hayattasim/game-engine";
 import {
-  BASE_TASK_SLOTS,
   type Difficulty,
   finishesWithinSeason,
   GROUP_TASK_MAX_MEMBERS,
@@ -32,7 +31,7 @@ import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
 import { Notifier } from "../realtime/realtime.js";
 import { FriendsService } from "../social/friends.service.js";
-import { type Slots, slots, usedSlots } from "./slots.js";
+import { type Slots, slots, slotsFull } from "./slots.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
 /** Grup taskı şablonu: kartta oyuncunun kendi kazancı ve kaybı, ortak süre ve temel şans. */
@@ -245,10 +244,10 @@ export class GroupTasksService {
       const ids = [me.character.id, ...guests.map((g) => g.id)].sort();
       for (const id of ids) await this.lockCharacter(tx, id);
       if (await this.inGroupTask(tx, me.character.id)) throw conflict("ALREADY_IN_GROUP_TASK");
-      if ((await usedSlots(tx, me.character.id)) >= BASE_TASK_SLOTS) throw conflict("SLOTS_FULL");
+      if (await slotsFull(tx, me.character.id)) throw conflict("SLOTS_FULL");
       for (const guest of guests) {
         if (await this.inGroupTask(tx, guest.id)) throw conflict("PARTNER_IN_GROUP_TASK");
-        if ((await usedSlots(tx, guest.id)) >= BASE_TASK_SLOTS) {
+        if (await slotsFull(tx, guest.id)) {
           throw conflict("PARTNER_SLOTS_FULL");
         }
       }
@@ -305,7 +304,7 @@ export class GroupTasksService {
       if (!group.template.stages.includes(me.stage)) throw conflict("TEMPLATE_STAGE_OTHER");
       await this.lockCharacter(tx, me.character.id);
       if (await this.inGroupTask(tx, me.character.id)) throw conflict("ALREADY_IN_GROUP_TASK");
-      if ((await usedSlots(tx, me.character.id)) >= BASE_TASK_SLOTS) throw conflict("SLOTS_FULL");
+      if (await slotsFull(tx, me.character.id)) throw conflict("SLOTS_FULL");
       await this.setMember(tx, group.id, me.character.id, "JOINED");
       const waiting = group.members.filter(
         (m) => m.status === "INVITED" && m.characterId !== me.character.id,
@@ -572,7 +571,7 @@ export class GroupTasksService {
         const { stage } = await playerState(this.db, character, this.clock.now());
         const busy = (await this.inGroupTask(this.db, character.id))
           ? "IN_GROUP_TASK"
-          : (await usedSlots(this.db, character.id)) >= BASE_TASK_SLOTS
+          : (await slotsFull(this.db, character.id))
             ? "SLOTS_FULL"
             : null;
         return { ...base, stage, busy };

@@ -48,6 +48,11 @@ model Account {
   updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   /// Arkadaş yeri: başta 4, coinle 5 ve 6 (görev 7.1). Sezonlar arasında korunur.
   friendSlots      Int                  @default(4) @map("friend_slots")
+  /// Aktif task slotu: başta 3, coinle 4 ve 5 (görev 7.1). Sezonlar arasında korunur.
+  taskSlots        Int                  @default(3) @map("task_slots")
+  /// Coin bakiyesi (CHECK ile eksiye inmez); her değişim `coin_ledger`'da. Sezonlar arasında korunur.
+  coins            Int                  @default(0)
+  coinLedger       CoinLedger[]
   characters       Character[]
   sessions         Session[]
   sentRequests     Friendship[]         @relation("FriendshipRequester")
@@ -650,4 +655,33 @@ model GroupTaskMember {
   @@id([groupTaskId, characterId])
   @@index([characterId, status])
   @@map("group_task_members")
+}
+
+enum CoinReason {
+  /// Görev ödülü (görev 7.1, ikinci adım).
+  quest
+  /// 4. ya da 5. task slotu.
+  task_slot
+  /// 5. ya da 6. arkadaş yeri.
+  friend_slot
+  /// Süren taskı hemen bitirmek.
+  speed_up
+}
+
+/// Coin defteri (game-rules §11): hesap düzeyinde, gerçek parayla coin alınamaz.
+model CoinLedger {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  accountId      String     @map("account_id") @db.Uuid
+  /// Kazançta artı, harcamada eksi.
+  delta          Int
+  reason         CoinReason
+  /// Değişimden sonraki bakiye (geçmiş ekranı için).
+  balanceAfter   Int        @map("balance_after")
+  /// Aynı ödül ya da harcama iki kez yazılamaz, ör. `speed-up:{runId}`.
+  idempotencyKey String     @unique @map("idempotency_key")
+  createdAt      DateTime   @map("created_at") @db.Timestamptz(3)
+  account        Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, createdAt])
+  @@map("coin_ledger")
 }

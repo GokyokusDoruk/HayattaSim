@@ -172,6 +172,7 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
 - Günlük (her gün değişir), haftalık (pazartesi yenilenir) ve sezonluk görevler coin verir. Coin **gerçek parayla satın alınamaz**.
 - Hedef: ortalama oyuncu ayda **~1000 coin** kazanır, yani ayda bir ek slot alabilir (Doruk). Şablonlar: [quests-draft.md](quests-draft.md).
 - Harcama: 4. ve 5. task slotu 1000'er coin (kalıcı); 5. ve 6. arkadaş yeri 500 / 1000 coin (kalıcı); süre kısaltma kalan her saat için 20 coin (Doruk).
+- Coin hesaptadır, sezon bitince korunur. Süre kısaltma taskı hemen bitirir: kalan her **başlamış** saat 20 coin (3 sa 36 dk → 80 coin); sonuç yine zarla belirlenir. Grup taskları hızlandırılamaz [T26].
 
 ## 12. Profil puanı ve sıralama
 
