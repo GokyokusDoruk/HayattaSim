@@ -219,13 +219,13 @@
     "id": "daily-neighbour-quarrel",
     "size": "small",
     "name": { "tr": "Komşu Kavgası", "en": "Neighbours' Quarrel" },
-    "effects": [{ "scope": "happinessTasks", "stat": "happiness", "pct": -10 }]
+    "effects": [{ "scope": "all", "stat": "happiness", "pct": -10 }]
   },
   {
     "id": "daily-good-news",
     "size": "small",
     "name": { "tr": "Güzel Haber", "en": "Good News" },
-    "effects": [{ "scope": "happinessTasks", "stat": "happiness", "pct": 10 }]
+    "effects": [{ "scope": "all", "stat": "happiness", "pct": 10 }]
   },
   {
     "id": "daily-windy-day",
@@ -529,13 +529,13 @@
     "id": "daily-happiness-day",
     "size": "medium",
     "name": { "tr": "Mutluluk Günü", "en": "Happiness Day" },
-    "effects": [{ "scope": "happinessTasks", "stat": "happiness", "pct": 25 }]
+    "effects": [{ "scope": "all", "stat": "happiness", "pct": 25 }]
   },
   {
     "id": "daily-dark-clouds",
     "size": "medium",
     "name": { "tr": "Kara Bulutlar", "en": "Dark Clouds" },
-    "effects": [{ "scope": "happinessTasks", "stat": "happiness", "pct": -25 }]
+    "effects": [{ "scope": "all", "stat": "happiness", "pct": -25 }]
   },
   {
     "id": "daily-friendship-day",

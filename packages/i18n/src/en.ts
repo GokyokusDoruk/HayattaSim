@@ -184,14 +184,13 @@ export const en: Messages = {
       ideology: "Ideology tasks",
       all: "All tasks",
       group: "Group tasks",
-      happinessTasks: "Tasks that give happiness",
     },
     stat: {
       chance: "success chance",
       gain: "gain",
       loss: "loss",
       duration: "duration",
-      happiness: "happiness",
+      happiness: "happiness gain",
     },
     effect: "{{scope}}: {{stat}} {{sign}}{{pct}}%",
     special: {

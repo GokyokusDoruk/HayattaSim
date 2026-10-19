@@ -144,13 +144,25 @@ describe("previewTask — günün eventi", () => {
     expect(base.rewards).toEqual({ physical: 60, religion: 60 });
   });
 
-  it("mutluluk etkisi yalnızca mutluluk veren tasklara ve yalnızca mutluluk ödülüne", () => {
-    const effects = [{ scope: "happinessTasks", stat: "happiness", pct: 25 }] as const;
+  it("Mutluluk Günü: tüm tasklarda mutluluk kazancı +%25; mutluluk vermeyen taska etkisi yok", () => {
+    const effects = [{ scope: "all", stat: "happiness", pct: 25 }] as const;
     const happy = task({ rewards: { physical: 40, happiness: 20 } });
     const p = previewTask({ ...happy, dailyEffects: effects });
     expect(p.rewards).toEqual({ ...previewTask(happy).rewards, happiness: 25 });
     expect(p.losses).toEqual(previewTask(happy).losses);
     expect(previewTask(task({ dailyEffects: effects }))).toEqual(plain);
+  });
+
+  it("kategoriye özel mutluluk etkisi yalnızca o kategorideki tasklara, karma taskta bir kez", () => {
+    const effects = [{ scope: "team", stat: "happiness", pct: 50 }] as const;
+    const mixed = task({
+      stage: "adulthood",
+      categories: ["team", "physical"],
+      rewards: { team: 20, physical: 20, happiness: 20 },
+    });
+    expect(previewTask({ ...mixed, dailyEffects: effects }).rewards.happiness).toBe(30);
+    const physical = task({ rewards: { physical: 40, happiness: 20 } });
+    expect(previewTask({ ...physical, dailyEffects: effects }).rewards.happiness).toBe(20);
   });
 
   it("grup etkisi yalnızca grup tasklarına", () => {
