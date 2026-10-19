@@ -7,6 +7,7 @@ import { AVATAR_EMOJI } from "@/character/avatars";
 import { useCharacter } from "@/character/character-context";
 import { LifeStrip } from "@/character/life-strip";
 import { DailyEventBanner } from "@/events/daily-event-banner";
+import { PersonalEventCard } from "@/events/personal-event-card";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { TaskSlots } from "@/tasks/task-slots";
@@ -43,6 +44,7 @@ export default function HomeScreen() {
         </Text>
       </View>
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
+      <PersonalEventCard />
       <TaskSlots />
       <View style={styles.action}>
         <Button
