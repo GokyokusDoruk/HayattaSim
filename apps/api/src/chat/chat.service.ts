@@ -7,7 +7,6 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import {
-  GROUP_CHAT_MAX_MEMBERS,
   GROUP_CHAT_MIN_INVITES,
   MESSAGE_PAGE_SIZE,
   MESSAGES_PER_MINUTE,
@@ -41,10 +40,12 @@ export interface ConversationView {
   other: PlayerView | null;
   /** Grup sohbetinin adı; bire bir sohbette null. */
   name: string | null;
-  /** Grubu yöneten oyuncu (üye çıkarır, adı değiştirir). */
+  /** Grubu kuran ve yöneten oyuncu (üye ekler, çıkarır, adı değiştirir); değişmez. */
   ownerId: string | null;
   /** Okuyan grubun yöneticisi mi. */
   isOwner: boolean;
+  /** Yönetici ayrıldı, grup dağıldı: mesajlar okunur, yazılamaz. */
+  closed: boolean;
   /** Grubun üyeleri (okuyan hariç); bire bir sohbette boş. */
   members: PlayerView[];
   lastMessage: MessageView | null;
@@ -54,7 +55,12 @@ export interface ConversationView {
 }
 
 export type ChatErrorCode =
-  "NOT_FRIENDS" | "CANNOT_REPORT_OWN" | "NOT_GROUP_OWNER" | "GROUP_FULL" | "GROUP_TOO_SMALL";
+  | "NOT_FRIENDS"
+  | "CANNOT_REPORT_OWN"
+  | "NOT_GROUP_OWNER"
+  | "GROUP_CLOSED"
+  | "GROUP_TOO_SMALL"
+  | "MEMBERS_NOT_FRIENDS";
 
 function conflict(code: ChatErrorCode) {
   return new ConflictException({ statusCode: 409, code, message: code });
@@ -71,8 +77,9 @@ const MINUTE_MS = 60_000;
  * okunur ama yeni mesaj gönderilemez. Mesaj REST ile kaydedilir, sohbetin üyelerine Socket.IO ile
  * iletilir. 3 farklı oyuncunun şikâyet ettiği mesaj herkesten gizlenir (OD-33). Mesajlar her sezon
  * sıfırlanır: yalnızca bu sezon yazılanlar görünür ve okunmamış sayılır (Doruk, T22).
- * Grubu bir oyuncu kendi arkadaşlarıyla kurar; her üye kendi arkadaşlarını ekleyebilir, üye çıkarma
- * ve ad değiştirme yöneticinindir. Üyeler birbirinin arkadaşı olmak zorunda değildir; engellenen oyuncunun mesajı engelleyene görünmez (T23).
+ * Grubu bir oyuncu kendi arkadaşlarıyla kurar ve yönetir (üye ekler, çıkarır, ad değiştirir); gruptaki
+ * herkes birbirinin arkadaşıdır, yönetici ayrılınca grup dağılır (Doruk, T23). Eski mesajlarda
+ * engellenen oyuncunun mesajı engelleyene görünmez.
  */
 @Injectable()
 export class ChatService {
@@ -179,6 +186,7 @@ export class ChatService {
       include: { members: true },
     });
     const { members } = conversation;
+    if (conversation.closedAt) throw conflict("GROUP_CLOSED");
     if (conversation.kind === "DIRECT") {
       const other = members.find((m) => m.accountId !== accountId);
       if (!other || !(await this.friends.areFriends(accountId, other.accountId))) {
@@ -208,32 +216,31 @@ export class ChatService {
     });
     const [view] = await this.messageViews(accountId, [{ ...message, reports: [] }]);
     const sent = view as MessageView;
-    // Gönderenini engellemiş üyeye iletilmez.
-    const blockers = await this.db.block.findMany({
-      where: { blockedId: accountId, blockerId: { in: members.map((m) => m.accountId) } },
-      select: { blockerId: true },
-    });
-    const recipients = members
-      .map((m) => m.accountId)
-      .filter((id) => !blockers.some((b) => b.blockerId === id));
     // Bildirim kaybolsa da mesaj kayıtlıdır; ekran açılınca yeniden okunur.
     this.notifier
-      .chatMessage(recipients, {
-        conversationId,
-        groupName: conversation.name,
-        message: {
-          id: sent.id,
-          senderId: sent.senderId,
-          senderName: sent.senderName,
-          body,
-          createdAt: sent.createdAt,
+      .chatMessage(
+        members.map((m) => m.accountId),
+        {
+          conversationId,
+          groupName: conversation.name,
+          message: {
+            id: sent.id,
+            senderId: sent.senderId,
+            senderName: sent.senderName,
+            body,
+            createdAt: sent.createdAt,
+          },
         },
-      })
+      )
       .catch((err: unknown) => this.logger.warn(`Mesaj iletilemedi: ${String(err)}`));
     return sent;
   }
 
-  /** Grup kurar: kurucu ve en az 2 arkadaşı, toplam en fazla 8 kişi. */
+  /**
+   * Grup kurar: yönetici ve en az 2 arkadaşı. Gruptaki herkes birbirinin arkadaşı olmalı; bu
+   * yüzden engelleşen oyuncular da aynı grupta olamaz (Doruk, T23). Üst sınır yöneticinin
+   * arkadaş yeri kadardır.
+   */
   async createGroup(
     accountId: string,
     name: string,
@@ -241,8 +248,8 @@ export class ChatService {
   ): Promise<ConversationView> {
     const invited = [...new Set(playerIds)].filter((id) => id !== accountId);
     if (invited.length < GROUP_CHAT_MIN_INVITES) throw conflict("GROUP_TOO_SMALL");
-    if (invited.length + 1 > GROUP_CHAT_MAX_MEMBERS) throw conflict("GROUP_FULL");
     await this.requireFriends(accountId, invited);
+    await this.requireMutualFriends(invited, []);
     const now = this.clock.now();
     const conversation = await this.db.conversation.create({
       data: {
@@ -258,22 +265,24 @@ export class ChatService {
     return this.conversation(accountId, conversation.id);
   }
 
-  /** Her üye gruba kendi arkadaşlarını ekleyebilir; grup 8 kişiyi geçemez. Üye olanlar atlanır. */
+  /** Yönetici gruba arkadaşlarını ekler; eklenen, gruptaki herkesin arkadaşı olmalı. */
   async addMembers(
     accountId: string,
     conversationId: string,
     playerIds: string[],
   ): Promise<ConversationView> {
-    await this.group(accountId, conversationId);
+    await this.ownedGroup(accountId, conversationId);
     const invited = [...new Set(playerIds)].filter((id) => id !== accountId);
     await this.requireFriends(accountId, invited);
     const now = this.clock.now();
     await this.db.$transaction(async (tx) => {
-      // Aynı anda gelen iki ekleme sınırı aşamasın.
       await tx.$queryRaw`SELECT id FROM conversations WHERE id = ${conversationId}::uuid FOR UPDATE`;
       const current = await tx.conversationMember.findMany({ where: { conversationId } });
       const fresh = invited.filter((id) => !current.some((m) => m.accountId === id));
-      if (current.length + fresh.length > GROUP_CHAT_MAX_MEMBERS) throw conflict("GROUP_FULL");
+      await this.requireMutualFriends(
+        fresh,
+        current.map((m) => m.accountId).filter((id) => id !== accountId),
+      );
       await tx.conversationMember.createMany({
         data: fresh.map((id) => ({ conversationId, accountId: id, joinedAt: now })),
         skipDuplicates: true,
@@ -282,30 +291,33 @@ export class ChatService {
     return this.conversation(accountId, conversationId);
   }
 
-  /**
-   * Üyeyi gruptan çıkarır: oyuncu kendini çıkarırsa gruptan ayrılır, başkasını yalnızca yönetici
-   * çıkarır. Yönetici ayrılınca yönetim en eski üyeye geçer; son üye ayrılınca grup silinir.
-   */
+  /** Yönetici bir üyeyi gruptan çıkarır. */
   async removeMember(accountId: string, conversationId: string, playerId: string): Promise<void> {
+    await this.ownedGroup(accountId, conversationId);
+    if (playerId === accountId) return this.leave(accountId, conversationId);
+    const removed = await this.db.conversationMember.deleteMany({
+      where: { conversationId, accountId: playerId },
+    });
+    if (removed.count === 0) throw notFound("CONVERSATION_NOT_FOUND");
+  }
+
+  /**
+   * Gruptan ayrılır. Yönetici ayrılırsa grup dağılır: kalanlar eski mesajları okur ama kimse
+   * yazamaz (Doruk, T23). Son üye de ayrılınca grup silinir.
+   */
+  async leave(accountId: string, conversationId: string): Promise<void> {
     const group = await this.group(accountId, conversationId);
-    if (playerId !== accountId && group.ownerId !== accountId) throw conflict("NOT_GROUP_OWNER");
+    const now = this.clock.now();
     await this.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM conversations WHERE id = ${conversationId}::uuid FOR UPDATE`;
-      const removed = await tx.conversationMember.deleteMany({
-        where: { conversationId, accountId: playerId },
+      await tx.conversationMember.delete({
+        where: { conversationId_accountId: { conversationId, accountId } },
       });
-      if (removed.count === 0) throw notFound("CONVERSATION_NOT_FOUND");
-      const next = await tx.conversationMember.findFirst({
-        where: { conversationId },
-        orderBy: [{ joinedAt: "asc" }, { accountId: "asc" }],
-      });
-      if (!next) {
+      const left = await tx.conversationMember.count({ where: { conversationId } });
+      if (left === 0) {
         await tx.conversation.delete({ where: { id: conversationId } });
-      } else if (group.ownerId === playerId || group.ownerId === null) {
-        await tx.conversation.update({
-          where: { id: conversationId },
-          data: { ownerId: next.accountId },
-        });
+      } else if (group.ownerId === accountId && !group.closedAt) {
+        await tx.conversation.update({ where: { id: conversationId }, data: { closedAt: now } });
       }
     });
   }
@@ -382,10 +394,27 @@ export class ChatService {
     return conversation;
   }
 
+  /** Yöneticinin açık grubu: dağılmış grupta değişiklik yapılmaz. */
   private async ownedGroup(accountId: string, conversationId: string): Promise<Conversation> {
     const group = await this.group(accountId, conversationId);
     if (group.ownerId !== accountId) throw conflict("NOT_GROUP_OWNER");
+    if (group.closedAt) throw conflict("GROUP_CLOSED");
     return group;
+  }
+
+  /** Yeni üyeler birbirinin ve gruptakilerin arkadaşı olmalı (engelleşenler arkadaş değildir). */
+  private async requireMutualFriends(fresh: string[], current: string[]): Promise<void> {
+    const pairs: [string, string][] = [];
+    fresh.forEach((a, i) => {
+      for (const b of [...fresh.slice(i + 1), ...current]) pairs.push([a, b]);
+    });
+    if (pairs.length === 0) return;
+    const accepted = await this.db.friendship.count({
+      where: { status: "ACCEPTED", pairKey: { in: pairs.map(([a, b]) => pairKey(a, b)) } },
+    });
+    if (accepted < new Set(pairs.map(([a, b]) => pairKey(a, b))).size) {
+      throw conflict("MEMBERS_NOT_FRIENDS");
+    }
   }
 
   /** Gruba yalnızca kendi arkadaşlarını ekleyebilirsin. */
@@ -455,12 +484,13 @@ export class ChatService {
           name: c.name,
           ownerId: c.ownerId,
           isOwner: c.ownerId === accountId,
+          closed: c.closedAt !== null,
           members,
           lastMessage: last ?? null,
           unread,
           canSend:
             c.kind === "GROUP"
-              ? true
+              ? c.closedAt === null
               : otherId
                 ? await this.friends.areFriends(accountId, otherId)
                 : false,

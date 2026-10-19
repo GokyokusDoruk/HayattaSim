@@ -264,7 +264,7 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
           {error ? <FormError>{t(`chat.errors.${error}`)}</FormError> : null}
           {conversation && !canSend ? (
             <Text testID="chat-cannot-send" style={styles.muted}>
-              {t("chat.cannotSend")}
+              {t(isGroup ? "chat.groupClosed" : "chat.cannotSend")}
             </Text>
           ) : (
             <View style={styles.compose}>

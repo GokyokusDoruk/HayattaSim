@@ -32,8 +32,8 @@ const renameSchema = z.object({ name: groupName });
 const pageSchema = z.object({ before: z.uuid().optional() });
 
 /**
- * Sohbetler ve mesajlar. Kural ihlalleri 409 (NOT_FRIENDS, NOT_GROUP_OWNER, GROUP_FULL,
- * GROUP_TOO_SMALL), hız sınırı 429 TOO_MANY_MESSAGES.
+ * Sohbetler ve mesajlar. Kural ihlalleri 409 (NOT_FRIENDS, NOT_GROUP_OWNER, GROUP_CLOSED,
+ * MEMBERS_NOT_FRIENDS, GROUP_TOO_SMALL), hız sınırı 429 TOO_MANY_MESSAGES.
  */
 @Controller("conversations")
 @UseGuards(AuthGuard)
@@ -73,7 +73,7 @@ export class ConversationsController {
     return this.chat.renameGroup(accountId, id, parseBody(renameSchema, body).name);
   }
 
-  /** Üye gruba kendi arkadaşlarını ekler. */
+  /** Yönetici gruba arkadaşlarını ekler. */
   @Post(":id/members")
   @HttpCode(200)
   addMembers(
@@ -84,18 +84,18 @@ export class ConversationsController {
     return this.chat.addMembers(accountId, id, parseBody(membersSchema, body).playerIds);
   }
 
-  /** Gruptan ayrılır; yöneticiyse yönetim en eski üyeye geçer. */
+  /** Gruptan ayrılır; yönetici ayrılırsa grup dağılır. */
   @Post(":id/leave")
   @HttpCode(200)
   async leave(
     @CurrentAccountId() accountId: string,
     @Param("id", ParseUUIDPipe) id: string,
   ): Promise<{ ok: true }> {
-    await this.chat.removeMember(accountId, id, accountId);
+    await this.chat.leave(accountId, id);
     return { ok: true };
   }
 
-  /** Üyeyi çıkarır (yönetici) ya da gruptan ayrılır (kendi kimliğiyle). */
+  /** Yönetici üyeyi gruptan çıkarır. */
   @Delete(":id/members/:playerId")
   async removeMember(
     @CurrentAccountId() accountId: string,

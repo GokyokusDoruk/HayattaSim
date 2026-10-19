@@ -192,13 +192,20 @@ export class FriendsService {
 
   /** Arkadaşlığı siler: arkadaşı çıkarır, gelen isteği reddeder ya da gönderilen isteği geri alır. */
   async remove(accountId: string, friendshipId: string): Promise<FriendsOverview> {
-    const { count } = await this.db.friendship.deleteMany({
-      where: {
-        id: friendshipId,
-        OR: [{ requesterId: accountId }, { addresseeId: accountId }],
-      },
+    await this.db.$transaction(async (tx) => {
+      const row = await tx.friendship.findFirst({
+        where: {
+          id: friendshipId,
+          OR: [{ requesterId: accountId }, { addresseeId: accountId }],
+        },
+      });
+      if (!row) throw notFound("REQUEST_NOT_FOUND");
+      await tx.friendship.delete({ where: { id: row.id } });
+      if (row.status === "ACCEPTED") {
+        const other = row.requesterId === accountId ? row.addresseeId : row.requesterId;
+        await this.separateInGroups(tx, accountId, other);
+      }
     });
-    if (count === 0) throw notFound("REQUEST_NOT_FOUND");
     return this.overview(accountId);
   }
 
@@ -221,18 +228,22 @@ export class FriendsService {
     };
   }
 
-  /** Oyuncuyu engeller; aradaki arkadaşlık ya da istek silinir. */
+  /**
+   * Oyuncuyu engeller; aradaki arkadaşlık ya da istek silinir ve ortak gruplarda ikisi birlikte
+   * kalmaz (T23).
+   */
   async block(accountId: string, playerId: string): Promise<BlocksOverview> {
     if (playerId === accountId) throw conflict("SELF_BLOCK");
     const target = await this.db.account.findUnique({ where: { id: playerId } });
     if (!target) throw notFound("PLAYER_NOT_FOUND");
-    await this.db.$transaction([
-      this.db.friendship.deleteMany({ where: { pairKey: pairKey(accountId, playerId) } }),
-      this.db.block.createMany({
+    await this.db.$transaction(async (tx) => {
+      await tx.friendship.deleteMany({ where: { pairKey: pairKey(accountId, playerId) } });
+      await tx.block.createMany({
         data: [{ blockerId: accountId, blockedId: playerId, createdAt: this.clock.now() }],
         skipDuplicates: true,
-      }),
-    ]);
+      });
+      await this.separateInGroups(tx, accountId, playerId);
+    });
     return this.blocks(accountId);
   }
 
@@ -258,6 +269,38 @@ export class FriendsService {
       },
     });
     return count > 0;
+  }
+
+  /**
+   * Grupta herkes birbirinin arkadaşıdır (T23): arkadaşlık bitince (çıkarma ya da engelleme) iki
+   * oyuncu ortak gruplarda birlikte kalmaz. Bitiren oyuncu gruptan çıkar; grubun yöneticisi oysa
+   * diğer oyuncu çıkarılır.
+   */
+  private async separateInGroups(
+    tx: Prisma.TransactionClient,
+    actorId: string,
+    otherId: string,
+  ): Promise<void> {
+    const shared = await tx.conversation.findMany({
+      where: {
+        kind: "GROUP",
+        AND: [
+          { members: { some: { accountId: actorId } } },
+          { members: { some: { accountId: otherId } } },
+        ],
+      },
+      select: { id: true, ownerId: true },
+    });
+    for (const group of shared) {
+      await tx.conversationMember.delete({
+        where: {
+          conversationId_accountId: {
+            conversationId: group.id,
+            accountId: group.ownerId === actorId ? otherId : actorId,
+          },
+        },
+      });
+    }
   }
 
   private friendCount(db: Prisma.TransactionClient, accountId: string): Promise<number> {

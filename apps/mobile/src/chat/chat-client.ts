@@ -24,6 +24,8 @@ export interface Conversation {
   ownerId: string | null;
   /** Grubun yöneticisi sen misin: üye çıkarır, adı değiştirir. */
   isOwner: boolean;
+  /** Yönetici ayrıldı, grup dağıldı: mesajlar okunur, yazılamaz. */
+  closed: boolean;
   /** Grubun diğer üyeleri; bire bir sohbette boş. */
   members: (Player & { harmonyPct: number | null })[];
   lastMessage: ChatMessage | null;
@@ -80,7 +82,8 @@ const CHAT_ERRORS = [
   "TOO_MANY_MESSAGES",
   "CANNOT_REPORT_OWN",
   "NOT_GROUP_OWNER",
-  "GROUP_FULL",
+  "GROUP_CLOSED",
+  "MEMBERS_NOT_FRIENDS",
   "GROUP_TOO_SMALL",
   "CONVERSATION_NOT_FOUND",
   "VALIDATION_FAILED",

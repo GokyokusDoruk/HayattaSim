@@ -289,13 +289,14 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
     ]);
   });
 
-  /** Ada kurar; Can ve Ece Ada'nın arkadaşı ama birbirinin değil. */
+  /** Ada, Can ve Ece birbirinin arkadaşı; grubu Ada kurar. */
   async function trio() {
     const ada = await player("Ada");
     const can = await player("Can");
     const ece = await player("Ece");
     await befriend(ada, can, "Can");
     await befriend(ada, ece, "Ece");
+    await befriend(can, ece, "Ece");
     const res = await http()
       .post("/conversations/groups")
       .set(auth(ada.token))
@@ -303,18 +304,30 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
       .expect(200);
     return { ada, can, ece, groupId: (res.body as ConversationView).id };
   }
+  const createGroup = (token: string, playerIds: string[]) =>
+    http().post("/conversations/groups").set(auth(token)).send({ name: "Kankalar", playerIds });
   const members = (token: string, id: string, playerIds: string[]) =>
     http().post(`/conversations/${id}/members`).set(auth(token)).send({ playerIds });
   const removeMember = (token: string, id: string, playerId: string) =>
     http().delete(`/conversations/${id}/members/${playerId}`).set(auth(token));
+  const leave = (token: string, id: string) =>
+    http().post(`/conversations/${id}/leave`).set(auth(token));
+  const friendshipWith = async (token: string, name: string) =>
+    (
+      (await http().get("/friends").set(auth(token)).expect(200)).body.friends as {
+        friendshipId: string;
+        name: string;
+      }[]
+    ).find((f) => f.name === name)!.friendshipId;
 
-  it("grup: arkadaşlarla kurulur, arkadaş olmayan üyeler de yazışır, mesaj herkese gider", async () => {
+  it("grup: arkadaşlarla kurulur, mesaj tüm üyelere gider, yazanın adı görünür", async () => {
     const { ada, can, ece, groupId } = await trio();
     const [group] = await list(can.token);
     expect(group).toMatchObject({
       name: "Kankalar",
       ownerId: ada.id,
       isOwner: false,
+      closed: false,
       canSend: true,
       other: null,
     });
@@ -327,57 +340,39 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
       unread: 1,
       lastMessage: { body: "Selam grup" },
     });
-    // Arkadaşlık bitse de grupta yazışma sürer.
-    const friendshipId = (await http().get("/friends").set(auth(ada.token)).expect(200)).body
-      .friends[0].friendshipId;
-    await http().delete(`/friends/${friendshipId}`).set(auth(ada.token)).expect(200);
-    await send(can.token, groupId, "Hâlâ buradayım").expect(200);
   });
 
-  it("grup kuralları: en az 2 arkadaş, yalnızca kendi arkadaşın, en fazla 8 kişi", async () => {
+  it("grup kuralları: en az 2 arkadaş, yalnızca yöneticinin arkadaşları, herkes birbirinin arkadaşı", async () => {
     const ada = await player("Ada");
     const can = await player("Can");
     const ece = await player("Ece");
     await befriend(ada, can, "Can");
-    const create = (playerIds: string[]) =>
-      http()
-        .post("/conversations/groups")
-        .set(auth(ada.token))
-        .send({ name: "Kankalar", playerIds });
-    await create([can.id]).expect(409, /GROUP_TOO_SMALL/);
-    await create([can.id, ada.id]).expect(409, /GROUP_TOO_SMALL/);
-    await create([can.id, ece.id]).expect(409, /NOT_FRIENDS/);
+    await createGroup(ada.token, [can.id]).expect(409, /GROUP_TOO_SMALL/);
+    await createGroup(ada.token, [can.id, ada.id]).expect(409, /GROUP_TOO_SMALL/);
+    await createGroup(ada.token, [can.id, ece.id]).expect(409, /NOT_FRIENDS/);
     await http()
       .post("/conversations/groups")
       .set(auth(ada.token))
       .send({ name: "AB", playerIds: [can.id, ece.id] })
       .expect(400);
-
-    // Can kendi arkadaşı Ece'yi ekler; Ece Ada'nın arkadaşı olmasa da.
+    // Ece, Ada'nın arkadaşı ama Can'ın değil: aynı grupta olamazlar.
     await befriend(ada, ece, "Ece");
-    const groupId = (await create([can.id, ece.id]).expect(200)).body.id as string;
-    const fen = await player("Fen");
-    await befriend(can, fen, "Fen");
-    await members(ada.token, groupId, [fen.id]).expect(409, /NOT_FRIENDS/);
-    await members(can.token, groupId, [fen.id, ada.id]).expect(200);
-    expect(await db.conversationMember.count({ where: { conversationId: groupId } })).toBe(4);
+    await createGroup(ada.token, [can.id, ece.id]).expect(409, /MEMBERS_NOT_FRIENDS/);
+    await befriend(can, ece, "Ece");
+    const groupId = (await createGroup(ada.token, [can.id, ece.id]).expect(200)).body.id as string;
 
-    // 8 kişiyi geçemez.
-    const extra = [
-      await player("Gül"),
-      await player("Hale"),
-      await player("İpek"),
-      await player("Jale"),
-    ];
-    await db.conversationMember.createMany({
-      data: extra.map((p) => ({ conversationId: groupId, accountId: p.id, joinedAt: clock.now() })),
-    });
-    const kaan = await player("Kaan");
-    await befriend(ada, kaan, "Kaan");
-    await members(ada.token, groupId, [kaan.id]).expect(409, /GROUP_FULL/);
+    // Yalnızca yönetici ekler; eklenen herkesin arkadaşı olmalı.
+    const fen = await player("Fen");
+    await befriend(ada, fen, "Fen");
+    await members(can.token, groupId, [fen.id]).expect(409, /NOT_GROUP_OWNER/);
+    await members(ada.token, groupId, [fen.id]).expect(409, /MEMBERS_NOT_FRIENDS/);
+    await befriend(can, fen, "Fen");
+    await befriend(ece, fen, "Fen");
+    await members(ada.token, groupId, [fen.id]).expect(200);
+    expect(await db.conversationMember.count({ where: { conversationId: groupId } })).toBe(4);
   });
 
-  it("yönetim: üye çıkarma ve ad değiştirme yöneticinin; yönetici ayrılınca yönetim en eskiye geçer", async () => {
+  it("yönetim: çıkarma ve ad değiştirme yöneticinin; yönetici ayrılınca grup dağılır", async () => {
     const { ada, can, ece, groupId } = await trio();
     await removeMember(can.token, groupId, ece.id).expect(409, /NOT_GROUP_OWNER/);
     await http()
@@ -392,28 +387,41 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
       .expect(200);
     expect(renamed.body.name).toBe("Bizim Grup");
 
+    await send(ada.token, groupId, "Hoş geldiniz").expect(200);
     await removeMember(ada.token, groupId, ece.id).expect(200);
     await http()
       .get(`/conversations/${groupId}/messages`)
       .set(auth(ece.token))
       .expect(404, /CONVERSATION_NOT_FOUND/);
-    await http().post(`/conversations/${groupId}/leave`).set(auth(ada.token)).expect(200);
-    expect((await list(can.token))[0]).toMatchObject({ ownerId: can.id, members: [] });
-    await removeMember(can.token, groupId, can.id).expect(200); // son üye: grup silinir
+
+    // Üye ayrılması grubu kapatmaz; yöneticinin ayrılması kapatır.
+    await leave(ada.token, groupId).expect(200);
+    expect((await list(can.token))[0]).toMatchObject({
+      ownerId: ada.id,
+      closed: true,
+      canSend: false,
+    });
+    await send(can.token, groupId, "Kimse yok mu?").expect(409, /GROUP_CLOSED/);
+    expect((await messages(can.token, groupId)).messages.map((m) => m.body)).toEqual([
+      "Hoş geldiniz",
+    ]);
+    await leave(can.token, groupId).expect(200); // son üye: grup silinir
     expect(await db.conversation.count({ where: { id: groupId } })).toBe(0);
   });
 
-  it("grupta engellenen oyuncunun mesajı engelleyene görünmez ve iletilmez", async () => {
-    const { ada, can, ece, groupId } = await trio();
-    await http().post("/blocks").set(auth(can.token)).send({ playerId: ece.id }).expect(200);
-    await send(ece.token, groupId, "Can'a laf").expect(200);
-    expect([...sent[0]!.accountIds].sort()).toEqual([ada.id, ece.id].sort());
-    expect((await messages(can.token, groupId)).messages[0]).toMatchObject({
-      body: null,
-      hidden: true,
-      fromBlocked: true,
-    });
-    expect((await list(can.token))[0]?.unread).toBe(0);
-    expect((await messages(ada.token, groupId)).messages[0]?.body).toBe("Can'a laf");
+  it("arkadaşlık biten ya da engelleşen iki oyuncu aynı grupta kalmaz", async () => {
+    const { ada, can, ece } = await trio();
+    // Can, Ece'yi arkadaşlıktan çıkarır: bitiren Can gruptan çıkar.
+    await http()
+      .delete(`/friends/${await friendshipWith(can.token, "Ece")}`)
+      .set(auth(can.token))
+      .expect(200);
+    expect((await list(ada.token))[0]?.members.map((m) => m.name)).toEqual(["Ece"]);
+
+    // Yönetici Ada, Ece'yi engeller: yönetici kalır, Ece çıkar.
+    await http().post("/blocks").set(auth(ada.token)).send({ playerId: ece.id }).expect(200);
+    expect((await list(ada.token))[0]?.members).toEqual([]);
+    expect(await list(ece.token)).toEqual([]);
+    expect(await list(can.token)).toEqual([]);
   });
 });

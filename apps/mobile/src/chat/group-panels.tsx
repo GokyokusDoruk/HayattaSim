@@ -1,4 +1,4 @@
-import { type AvatarId, GROUP_CHAT_MAX_MEMBERS, GROUP_CHAT_MIN_INVITES } from "@hayattasim/shared";
+import { type AvatarId, GROUP_CHAT_MIN_INVITES } from "@hayattasim/shared";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,7 +22,10 @@ import {
   renameGroup,
 } from "./chat-client";
 
-/** Grup kurma: ad ve en az 2 arkadaş seçilir; kurulunca grup sohbeti açılır (T23). */
+/**
+ * Grup kurma: ad ve en az 2 arkadaş seçilir; seçilenler birbirinin de arkadaşı olmalı. Kurulunca
+ * grup sohbeti açılır (Doruk, T23).
+ */
 export function NewGroupPanel() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -41,13 +44,7 @@ export function NewGroupPanel() {
   );
 
   const toggle = (id: string) =>
-    setPicked((list) =>
-      list.includes(id)
-        ? list.filter((p) => p !== id)
-        : list.length + 1 < GROUP_CHAT_MAX_MEMBERS
-          ? [...list, id]
-          : list,
-    );
+    setPicked((list) => (list.includes(id) ? list.filter((p) => p !== id) : [...list, id]));
 
   const create = async () => {
     setBusy(true);
@@ -108,8 +105,8 @@ export function NewGroupPanel() {
 }
 
 /**
- * Grup bilgisi: üyeler, arkadaş ekleme (her üye kendi arkadaşlarını), yöneticiyse üye çıkarma ve
- * ad değiştirme, gruptan ayrılma. Çıkarma ve ayrılma ikinci dokunuşla onaylanır.
+ * Grup bilgisi: üyeler; yöneticiyse arkadaş ekleme, üye çıkarma ve ad değiştirme; gruptan ayrılma.
+ * Yönetici ayrılırsa grup dağılır. Çıkarma ve ayrılma ikinci dokunuşla onaylanır.
  */
 export function GroupInfoPanel({ conversationId }: { conversationId: string }) {
   const { t } = useTranslation();
@@ -179,7 +176,12 @@ export function GroupInfoPanel({ conversationId }: { conversationId: string }) {
         <Text testID="group-title" style={styles.cardTitle}>
           {group.name}
         </Text>
-        {group.isOwner ? (
+        {group.closed ? (
+          <Text testID="group-closed" style={styles.muted}>
+            {t("chat.groupClosed")}
+          </Text>
+        ) : null}
+        {group.isOwner && !group.closed ? (
           <>
             <TextField
               testID="group-rename-input"
@@ -220,7 +222,7 @@ export function GroupInfoPanel({ conversationId }: { conversationId: string }) {
             player={m}
             badge={m.playerId === group.ownerId ? t("chat.groupOwner") : undefined}
           >
-            {group.isOwner ? (
+            {group.isOwner && !group.closed ? (
               <Button
                 testID={`group-remove-${m.name}`}
                 title={
@@ -235,29 +237,37 @@ export function GroupInfoPanel({ conversationId }: { conversationId: string }) {
         ))}
       </View>
 
-      <View testID="group-add" style={styles.card}>
-        <Text style={styles.cardTitle}>{t("chat.groupAddTitle")}</Text>
-        {addable.length === 0 ? <Text style={styles.muted}>{t("chat.groupNoneToAdd")}</Text> : null}
-        {addable.map((f) => (
-          <PlayerRow key={f.playerId} player={f}>
-            <Button
-              testID={`group-add-${f.name}`}
-              title={t("chat.groupAdd")}
-              busy={busy}
-              onPress={() =>
-                void run(async () =>
-                  setGroup(await addGroupMembers(authClient, conversationId, [f.playerId])),
-                )
-              }
-            />
-          </PlayerRow>
-        ))}
-      </View>
+      {group.isOwner && !group.closed ? (
+        <View testID="group-add" style={styles.card}>
+          <Text style={styles.cardTitle}>{t("chat.groupAddTitle")}</Text>
+          {addable.length === 0 ? (
+            <Text style={styles.muted}>{t("chat.groupNoneToAdd")}</Text>
+          ) : null}
+          {addable.map((f) => (
+            <PlayerRow key={f.playerId} player={f}>
+              <Button
+                testID={`group-add-${f.name}`}
+                title={t("chat.groupAdd")}
+                busy={busy}
+                onPress={() =>
+                  void run(async () =>
+                    setGroup(await addGroupMembers(authClient, conversationId, [f.playerId])),
+                  )
+                }
+              />
+            </PlayerRow>
+          ))}
+        </View>
+      ) : null}
 
       <View style={styles.action}>
         <Button
           testID="group-leave"
-          title={confirming === "leave" ? t("chat.sure") : t("chat.groupLeave")}
+          title={
+            confirming === "leave"
+              ? t(group.isOwner && !group.closed ? "chat.groupLeaveOwnerSure" : "chat.sure")
+              : t("chat.groupLeave")
+          }
           variant="secondary"
           busy={busy}
           onPress={confirmThen("leave", () => void leave())}
