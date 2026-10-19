@@ -4,6 +4,7 @@
 import type {
   ChatMessageEvent,
   GroupTaskInviteEvent,
+  GroupTaskUpdateEvent,
   TaskFinishedEvent,
   TradeOfferEvent,
 } from "@hayattasim/shared";
@@ -21,6 +22,8 @@ export {
   type ChatMessageEvent,
   GROUP_TASK_INVITE,
   type GroupTaskInviteEvent,
+  GROUP_TASK_UPDATE,
+  type GroupTaskUpdateEvent,
   TASK_FINISHED,
   type TaskFinishedEvent,
   TRADE_OFFER,
@@ -38,5 +41,10 @@ export abstract class Notifier {
   abstract groupTaskInvite(
     accountIds: readonly string[],
     event: GroupTaskInviteEvent,
+  ): Promise<void>;
+  /** Grup taskının başladığını ya da iptal olduğunu üyelere bildirir. */
+  abstract groupTaskUpdate(
+    accountIds: readonly string[],
+    event: GroupTaskUpdateEvent,
   ): Promise<void>;
 }

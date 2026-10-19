@@ -47,6 +47,7 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
     },
     tradeOffer: async () => {},
     groupTaskInvite: async () => {},
+    groupTaskUpdate: async () => {},
   };
   let app: INestApplication;
   const http = () => request(app.getHttpServer());

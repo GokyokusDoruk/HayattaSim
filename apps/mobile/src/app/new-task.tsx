@@ -14,7 +14,7 @@ import { authClient } from "@/auth/auth-context";
 import { useCharacter } from "@/character/character-context";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
-import { DIFFICULTY_COLORS, duration } from "@/tasks/task-model";
+import { duration, taskColors } from "@/tasks/task-model";
 import { Amounts, useTitle } from "@/tasks/task-text";
 import {
   fetchCandidates,
@@ -124,7 +124,7 @@ function Cards({
   return (
     <View style={[styles.grid, { marginHorizontal: -gutter / 2 }]}>
       {cards.map((card) => {
-        const colors = DIFFICULTY_COLORS[card.difficulty];
+        const colors = taskColors({ ...card, group: false });
         return (
           <View key={card.templateId} style={{ width, padding: gutter / 2 }}>
             <View

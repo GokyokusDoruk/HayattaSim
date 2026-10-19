@@ -12,6 +12,7 @@
 import {
   CHILDHOOD_LOCKED_CATEGORIES,
   type Difficulty,
+  GROUP_TASK_GAIN_PCT,
   LIFE_STAGE_BONUS,
   type LifeStage,
   MAX_SUCCESS_CHANCE,
@@ -125,6 +126,7 @@ export function previewTask(input: TaskInput): TaskPreview {
     ),
   );
 
+  const groupGainPct = input.kind === "group" ? GROUP_TASK_GAIN_PCT : 0;
   const rewards: PointAmounts = {};
   const losses: PointAmounts = {};
   for (const [key, base] of Object.entries(input.rewards) as [RewardKey, number][]) {
@@ -142,8 +144,9 @@ export function previewTask(input: TaskInput): TaskPreview {
       base *
         (100 + skills.gain[key] + skills.gainAll) *
         (100 + life.gainPct) *
-        (100 + (event.gain[key] ?? 0)),
-      100 * 100 * 100,
+        (100 + (event.gain[key] ?? 0)) *
+        (100 + groupGainPct),
+      100 * 100 * 100 * 100,
     );
     const reductions = [...skills.lossReductions[key], ...skills.lossReductionsAll];
     reductions.push(...life.lossReductions);

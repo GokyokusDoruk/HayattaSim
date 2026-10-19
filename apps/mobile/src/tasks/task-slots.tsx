@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
-import { useGroupTaskInvite, useTaskFinished } from "@/realtime/realtime-context";
+import { useGroupTaskEvents, useTaskFinished } from "@/realtime/realtime-context";
 import { Button, FormError } from "@/ui/form";
 
-import { DIFFICULTY_COLORS, RESULT_COLORS, remaining, slotState } from "./task-model";
+import { KIND_BACKGROUNDS, RESULT_COLORS, remaining, slotState, taskColors } from "./task-model";
 import { Amounts, useTitle } from "./task-text";
 import { fetchGroupTasks } from "./group-tasks-client";
 import {
@@ -64,7 +64,7 @@ export function TaskSlots() {
 
   // Task bitti bildirimi gelince sonuç ve Topla hemen görünür.
   useTaskFinished(() => void load());
-  useGroupTaskInvite(() => void load());
+  useGroupTaskEvents(() => void load());
 
   const waiting = runs?.some((run) => slotState(run, now) === "waiting") ?? false;
   useEffect(() => {
@@ -167,7 +167,7 @@ function Slot({
       ? RESULT_COLORS.succeeded
       : state === "failed"
         ? RESULT_COLORS.failed
-        : DIFFICULTY_COLORS[run.difficulty];
+        : taskColors({ ...run, group: run.group !== null });
   return (
     <View
       testID={`task-run-${state}`}
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 2,
     borderStyle: "dashed",
-    borderColor: "#3e63dd",
-    backgroundColor: "#eaf2fe",
+    borderColor: "#8b5a2b",
+    backgroundColor: KIND_BACKGROUNDS.group,
   },
 });

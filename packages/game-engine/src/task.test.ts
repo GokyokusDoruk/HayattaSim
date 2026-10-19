@@ -134,9 +134,11 @@ describe("previewTask — game-rules örnekleri", () => {
     expect(p.rewards.physical).toBe(47);
   });
 
-  it("grup tasklarında meslek bonusu yok, dönem bonusu var", () => {
+  it("grup tasklarında meslek bonusu yok, dönem bonusu ve %50 grup kazancı var", () => {
     const p = previewTask(task({ profession: "WHITE_COLLAR", kind: "group" }));
-    expect(p.rewards.physical).toBe(120);
+    // 80 × 1,5 dönem × 1,5 grup = 180; kayıp ve mutluluk değişmez.
+    expect(p.rewards.physical).toBe(180);
+    expect(p.losses).toEqual(previewTask(task({})).losses);
   });
 
   it("Sanatçı yetişkin: normal tasklar %10 hızlı", () => {

@@ -4,7 +4,10 @@
 //   %0–100 arası. Ortalama yuvarlanır (tam yarı yukarı).
 // - Süre zorluğa göre sabittir (4/8/12 saat); üyelerin hız bonusları uygulanmaz, yalnızca günün
 //   eventindeki süre etkisi uygulanır (T25).
-// - Kazanç ve kayıp her üye için `previewTask(kind: "group")` ile: kendi becerileri ve dönemi, meslek yok.
+// - Günün eventinden yalnızca "tüm tasklar" ve "grup taskları" etkileri uygulanır; kategoriye özel
+//   eventler (ör. "Takım tasklarında kazanç +%50") grup taskını etkilemez (Doruk, T25).
+// - Kazanç ve kayıp her üye için `previewTask(kind: "group")` ile: kendi becerileri ve dönemi, meslek
+//   yok, kazanç ayrıca %50 fazla (GROUP_TASK_GAIN_PCT).
 
 import {
   type Difficulty,

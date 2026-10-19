@@ -111,7 +111,7 @@ model Character {
   personalEventDays  PersonalEventDay[]
   tradesProposed     TradeOffer[]         @relation("TradeProposer")
   tradesReceived     TradeOffer[]         @relation("TradeReceiver")
-  groupTasksLed      GroupTask[]
+  groupTasksCreated  GroupTask[]
   groupTaskMembers   GroupTaskMember[]
 
   @@unique([seasonId, displayNameKey])
@@ -600,7 +600,7 @@ enum GroupTaskStatus {
   LOBBY
   /// Başlatıldı: her üyenin task kaydı (`task_runs.group_task_id`) var.
   STARTED
-  /// Kuran vazgeçti; slotlar boşaldı.
+  /// Biri reddetti ya da vazgeçti; slotlar boşaldı.
   CANCELLED
 }
 
@@ -608,15 +608,16 @@ enum GroupTaskMemberStatus {
   INVITED
   JOINED
   DECLINED
-  /// Başlamadan önce ayrıldı ya da grup başlarken davete cevap vermemişti.
+  /// Başlamadan önce vazgeçti.
   LEFT
 }
 
-/// Grup taskı (game-rules §10, OD-20): kuran şablonu seçip arkadaşlarını davet eder, en fazla 4 kişi.
-/// Başlayınca zar bir kez atılır (`roll`), herkes aynı sonucu alır.
+/// Grup taskı (game-rules §10, OD-20): kuran şablonu ve kişi sayısını seçip arkadaşlarını davet eder,
+/// en fazla 4 kişi. Davet edilenlerin hepsi kabul edince kendiliğinden başlar; zar bir kez atılır
+/// (`roll`), herkes aynı sonucu alır. Kuranın ayrıca bir yetkisi yoktur.
 model GroupTask {
   id         String            @id @default(uuid(7)) @db.Uuid
-  leaderId   String            @map("leader_id") @db.Uuid
+  creatorId  String            @map("creator_id") @db.Uuid
   templateId String            @map("template_id")
   status     GroupTaskStatus   @default(LOBBY)
   createdAt  DateTime          @map("created_at") @db.Timestamptz(3)
@@ -627,12 +628,12 @@ model GroupTask {
   /// Tek zar, 0–9999; bitince yazılır.
   roll       Int?
   resolvedAt DateTime?         @map("resolved_at") @db.Timestamptz(3)
-  leader     Character         @relation(fields: [leaderId], references: [id], onDelete: Cascade)
+  creator    Character         @relation(fields: [creatorId], references: [id], onDelete: Cascade)
   template   TaskTemplate      @relation(fields: [templateId], references: [id], onDelete: Restrict)
   members    GroupTaskMember[]
   runs       TaskRun[]
 
-  @@index([leaderId, status])
+  @@index([creatorId, status])
   @@map("group_tasks")
 }
 

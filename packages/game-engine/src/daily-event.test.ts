@@ -173,6 +173,16 @@ describe("previewTask — günün eventi", () => {
     );
   });
 
+  it("grup taskına kategoriye özel eventler uygulanmaz, tüm tasklar etkisi uygulanır", () => {
+    const team = [{ scope: "physical", stat: "gain", pct: 50 }] as const;
+    const all = [{ scope: "all", stat: "duration", pct: -10 }] as const;
+    const group = previewTask(task({ kind: "group" }));
+    expect(previewTask(task({ kind: "group", dailyEffects: team }))).toEqual(group);
+    expect(previewTask(task({ kind: "group", dailyEffects: all })).durationMs).toBeLessThan(
+      group.durationMs,
+    );
+  });
+
   it("Ulusal Tatil (tüm tasklarda süre −%10) dönem hızının üstüne çarpılır", () => {
     const p = previewTask(task({ dailyEffects: [{ scope: "all", stat: "duration", pct: -10 }] }));
     // 216 dk × 0,9 = 194,4 → 195 dk.

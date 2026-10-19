@@ -10,7 +10,7 @@ ALTER TABLE "task_runs" ADD COLUMN     "group_task_id" UUID;
 -- CreateTable
 CREATE TABLE "group_tasks" (
     "id" UUID NOT NULL,
-    "leader_id" UUID NOT NULL,
+    "creator_id" UUID NOT NULL,
     "template_id" TEXT NOT NULL,
     "status" "GroupTaskStatus" NOT NULL DEFAULT 'LOBBY',
     "created_at" TIMESTAMPTZ(3) NOT NULL,
@@ -35,7 +35,7 @@ CREATE TABLE "group_task_members" (
 );
 
 -- CreateIndex
-CREATE INDEX "group_tasks_leader_id_status_idx" ON "group_tasks"("leader_id", "status");
+CREATE INDEX "group_tasks_creator_id_status_idx" ON "group_tasks"("creator_id", "status");
 
 -- CreateIndex
 CREATE INDEX "group_task_members_character_id_status_idx" ON "group_task_members"("character_id", "status");
@@ -47,7 +47,7 @@ CREATE INDEX "task_runs_group_task_id_idx" ON "task_runs"("group_task_id");
 ALTER TABLE "task_runs" ADD CONSTRAINT "task_runs_group_task_id_fkey" FOREIGN KEY ("group_task_id") REFERENCES "group_tasks"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "group_tasks" ADD CONSTRAINT "group_tasks_leader_id_fkey" FOREIGN KEY ("leader_id") REFERENCES "characters"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "group_tasks" ADD CONSTRAINT "group_tasks_creator_id_fkey" FOREIGN KEY ("creator_id") REFERENCES "characters"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "group_tasks" ADD CONSTRAINT "group_tasks_template_id_fkey" FOREIGN KEY ("template_id") REFERENCES "task_templates"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -1,4 +1,4 @@
-import { DIFFICULTIES, type Difficulty } from "@hayattasim/shared";
+import { DIFFICULTIES, type Difficulty, GROUP_TASK_MAX_MEMBERS } from "@hayattasim/shared";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,51 +6,53 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
 import { Screen } from "@/layout/screen";
-import { useGroupTaskInvite } from "@/realtime/realtime-context";
-import { fetchFriends, type FriendPlayer } from "@/social/friends-client";
+import { useGroupTaskEvents } from "@/realtime/realtime-context";
 import { Chips } from "@/ui/chips";
 import { Button, FormError } from "@/ui/form";
 
 import {
   createGroupTask,
   fetchGroupTasks,
+  type GroupFriend,
   type GroupLobby,
   groupTaskAction,
   type GroupTaskErrorKey,
   groupTaskErrorKey,
   type GroupTasksOverview,
+  type GroupTemplate,
 } from "./group-tasks-client";
-import { DIFFICULTY_COLORS, duration } from "./task-model";
+import { duration, taskColors } from "./task-model";
 import { Amounts, useTitle } from "./task-text";
 
-/** Grup taskında en fazla 3 arkadaş davet edilir (kendisiyle 4 kişi). */
-const MAX_INVITES = 3;
+const SIZES = Array.from({ length: GROUP_TASK_MAX_MEMBERS - 1 }, (_, i) => String(i + 2));
+
+/** Arkadaş bu taska davet edilemiyorsa nedeni. */
+function blocker(friend: GroupFriend, template: GroupTemplate | null) {
+  if (friend.busy) return friend.busy;
+  if (template && friend.stage && !template.stages.includes(friend.stage)) return "STAGE";
+  return null;
+}
 
 /**
- * Grup taskı sayfası (game-rules §10, OD-20): kural notu, gelen davetler (katıl / reddet),
- * hazırlanan grup taskı (üyeler, ortak şans, başlat / ayrıl) ya da yeni grup taskı formu (zorluk,
- * şablon, en fazla 3 arkadaş). Davet gelince sayfa yenilenir.
+ * Grup taskı sayfası (game-rules §10, OD-20, T25): kural notu, gelen davetler (kabul / reddet),
+ * hazırlanan grup taskı (üyeler, ortak şans, vazgeç) ya da yeni grup taskı formu (zorluk, task,
+ * kişi sayısı, boş slotu olan arkadaşlar). Davet gelince, task başlayınca ya da iptal olunca yenilenir.
  */
 export function GroupTaskPanel() {
   const { t } = useTranslation();
   const title = useTitle();
   const [data, setData] = useState<GroupTasksOverview | null>(null);
-  const [friends, setFriends] = useState<FriendPlayer[]>([]);
   const [error, setError] = useState<GroupTaskErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [templateId, setTemplateId] = useState<string | null>(null);
+  const [size, setSize] = useState("2");
   const [picked, setPicked] = useState<string[]>([]);
   const [confirming, setConfirming] = useState(false);
 
   const load = useCallback(async (keepError = false) => {
     try {
-      const [overview, f] = await Promise.all([
-        fetchGroupTasks(authClient),
-        fetchFriends(authClient),
-      ]);
-      setData(overview);
-      setFriends(f.friends.filter((p) => p.activeThisSeason));
+      setData(await fetchGroupTasks(authClient));
       if (!keepError) setError(null);
     } catch (err) {
       setError(groupTaskErrorKey(err));
@@ -62,7 +64,7 @@ export function GroupTaskPanel() {
       void load();
     }, [load]),
   );
-  useGroupTaskInvite(() => void load(true));
+  useGroupTaskEvents(() => void load(true));
 
   const run = async (call: () => Promise<GroupTasksOverview>) => {
     setBusy(true);
@@ -81,16 +83,18 @@ export function GroupTaskPanel() {
   const errorText = error ? <FormError>{t(`groupTasks.errors.${error}`)}</FormError> : null;
   if (!data) return <Screen>{errorText}</Screen>;
 
+  const template = data.templates.find((tpl) => tpl.templateId === templateId) ?? null;
+  const invites = Number(size) - 1;
   const toggle = (playerId: string) =>
     setPicked((list) =>
       list.includes(playerId)
         ? list.filter((id) => id !== playerId)
-        : list.length < MAX_INVITES
+        : list.length < invites
           ? [...list, playerId]
           : list,
     );
   const invite = () => {
-    if (!templateId || picked.length === 0) {
+    if (!templateId || picked.length !== invites) {
       setError("VALIDATION_FAILED");
       return;
     }
@@ -102,6 +106,7 @@ export function GroupTaskPanel() {
     });
   };
   const templates = data.templates.filter((tpl) => tpl.difficulty === difficulty);
+  const slotsFull = data.slots.used >= data.slots.total;
 
   return (
     <Screen>
@@ -124,12 +129,19 @@ export function GroupTaskPanel() {
                 name: inv.fromName,
                 title: title(inv.title),
                 joined: inv.joined,
+                size: inv.size,
               })}
             </Text>
             <Text style={styles.muted}>
               {t(`difficulties.${inv.difficulty}`)} ·{" "}
               {inv.categories.map((c) => t(`categories.${c}`)).join(" + ")}
             </Text>
+            {inv.others.length > 0 ? (
+              <Text style={styles.muted}>
+                {t("groupTasks.inviteOthers", { names: inv.others.join(", ") })}
+              </Text>
+            ) : null}
+            <Text style={styles.muted}>{t("groupTasks.declineHint")}</Text>
             <View style={styles.buttons}>
               <Button
                 testID={`group-join-${inv.fromName}`}
@@ -154,7 +166,6 @@ export function GroupTaskPanel() {
           lobby={data.lobby}
           busy={busy}
           confirming={confirming}
-          onStart={() => void run(() => groupTaskAction(authClient, data.lobby!.id, "start"))}
           onLeave={() =>
             confirming
               ? void run(() => groupTaskAction(authClient, data.lobby!.id, "leave"))
@@ -164,7 +175,15 @@ export function GroupTaskPanel() {
       ) : (
         <View testID="group-create" style={styles.card}>
           <Text style={styles.cardTitle}>{t("groupTasks.create")}</Text>
-          {friends.length === 0 ? (
+          {data.inGroupTask ? (
+            <Text testID="group-busy" style={styles.muted}>
+              {t("groupTasks.inGroupTask")}
+            </Text>
+          ) : slotsFull ? (
+            <Text testID="group-busy" style={styles.muted}>
+              {t("groupTasks.noFreeSlot")}
+            </Text>
+          ) : data.friends.length === 0 ? (
             <Text style={styles.muted}>{t("groupTasks.noFriends")}</Text>
           ) : (
             <>
@@ -182,14 +201,17 @@ export function GroupTaskPanel() {
               <Text style={styles.label}>{t("groupTasks.pickTemplate")}</Text>
               {templates.map((tpl) => {
                 const active = tpl.templateId === templateId;
-                const colors = DIFFICULTY_COLORS[tpl.difficulty];
+                const colors = taskColors({ ...tpl, group: true });
                 return (
                   <Pressable
                     key={tpl.templateId}
                     testID={`group-template-${tpl.templateId}`}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: active }}
-                    onPress={() => setTemplateId(tpl.templateId)}
+                    onPress={() => {
+                      setTemplateId(tpl.templateId);
+                      setPicked([]);
+                    }}
                     style={[
                       styles.template,
                       { backgroundColor: colors.background, borderColor: colors.border },
@@ -215,34 +237,57 @@ export function GroupTaskPanel() {
                   </Pressable>
                 );
               })}
-              <Text style={styles.label}>{t("groupTasks.pickFriends")}</Text>
-              <View style={styles.buttons}>
-                {friends.map((f) => {
-                  const active = picked.includes(f.playerId);
-                  return (
-                    <Pressable
-                      key={f.playerId}
-                      testID={`group-friend-${f.name}`}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: active }}
-                      onPress={() => toggle(f.playerId)}
-                      style={[styles.chip, active && styles.chipActive]}
-                    >
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                        {f.name}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-              <View style={styles.buttons}>
-                <Button
-                  testID="group-invite"
-                  title={t("groupTasks.invite")}
-                  busy={busy}
-                  onPress={invite}
-                />
-              </View>
+              {template ? (
+                <>
+                  <Text style={styles.label}>{t("groupTasks.pickSize")}</Text>
+                  <Chips
+                    values={SIZES}
+                    selected={size}
+                    label={(n) => t("groupTasks.size", { count: Number(n) })}
+                    testPrefix="group-size"
+                    onSelect={(n) => {
+                      setSize(n);
+                      setPicked([]);
+                    }}
+                  />
+                  <Text style={styles.label}>
+                    {t("groupTasks.pickFriends", { picked: picked.length, count: invites })}
+                  </Text>
+                  <View style={styles.buttons}>
+                    {data.friends.map((f) => {
+                      const why = blocker(f, template);
+                      const active = picked.includes(f.playerId);
+                      return (
+                        <Pressable
+                          key={f.playerId}
+                          testID={`group-friend-${f.name}`}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: active, disabled: why !== null }}
+                          disabled={why !== null}
+                          onPress={() => toggle(f.playerId)}
+                          style={[
+                            styles.chip,
+                            active && styles.chipActive,
+                            why !== null && styles.chipDisabled,
+                          ]}
+                        >
+                          <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                            {why ? t(`groupTasks.busy.${why}`, { name: f.name }) : f.name}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  <View style={styles.buttons}>
+                    <Button
+                      testID="group-invite"
+                      title={t("groupTasks.invite")}
+                      busy={busy}
+                      onPress={invite}
+                    />
+                  </View>
+                </>
+              ) : null}
             </>
           )}
         </View>
@@ -256,20 +301,22 @@ function Lobby({
   lobby,
   busy,
   confirming,
-  onStart,
   onLeave,
 }: {
   lobby: GroupLobby;
   busy: boolean;
   confirming: boolean;
-  onStart(): void;
   onLeave(): void;
 }) {
   const { t } = useTranslation();
   const title = useTitle();
   const { preview } = lobby;
+  const colors = taskColors({ ...lobby, group: true });
   return (
-    <View testID="group-lobby" style={styles.card}>
+    <View
+      testID="group-lobby"
+      style={[styles.card, { backgroundColor: colors.background, borderColor: colors.border }]}
+    >
       <Text style={styles.cardTitle}>{t("groupTasks.lobby")}</Text>
       <Text style={styles.strong}>{title(lobby.title)}</Text>
       <Text style={styles.muted}>
@@ -277,11 +324,11 @@ function Lobby({
         {lobby.categories.map((c) => t(`categories.${c}`)).join(" + ")} ·{" "}
         {t("tasks.duration", duration(preview.durationMs))}
       </Text>
-      <Text style={styles.muted}>{t("groupTasks.leaderLine", { name: lobby.leaderName })}</Text>
+      <Text style={styles.muted}>{t("groupTasks.creatorLine", { name: lobby.creatorName })}</Text>
       {lobby.members.map((m) => (
         <Text key={m.playerId} testID={`group-member-${m.name}`} style={styles.body}>
           {m.name}
-          {m.isLeader ? ` (${t("groupTasks.leader")})` : ""}: {t(`groupTasks.status.${m.status}`)}
+          {m.isCreator ? ` (${t("groupTasks.creator")})` : ""}: {t(`groupTasks.status.${m.status}`)}
         </Text>
       ))}
       <Text testID="group-shared" style={styles.strong}>
@@ -297,29 +344,11 @@ function Lobby({
       <Amounts
         amounts={Object.fromEntries(Object.entries(preview.losses).map(([k, v]) => [k, -(v ?? 0)]))}
       />
-      <Text style={styles.muted}>
-        {lobby.isLeader
-          ? t("groupTasks.startHint")
-          : t("groupTasks.waitLeader", { name: lobby.leaderName })}
-      </Text>
+      <Text style={styles.muted}>{t("groupTasks.waitAll")}</Text>
       <View style={styles.buttons}>
-        {lobby.isLeader ? (
-          <Button
-            testID="group-start"
-            title={t("groupTasks.start")}
-            busy={busy}
-            onPress={onStart}
-          />
-        ) : null}
         <Button
           testID="group-leave"
-          title={
-            confirming
-              ? t("groupTasks.sure")
-              : lobby.isLeader
-                ? t("groupTasks.cancel")
-                : t("groupTasks.leave")
-          }
+          title={confirming ? t("groupTasks.sure") : t("groupTasks.cancel")}
           variant="secondary"
           busy={busy}
           onPress={onLeave}
@@ -358,6 +387,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
   },
   chipActive: { backgroundColor: "#11181c", borderColor: "#11181c" },
+  chipDisabled: { opacity: 0.5 },
   chipText: { fontSize: 15, color: "#11181c" },
   chipTextActive: { color: "#ffffff", fontWeight: "600" },
 });

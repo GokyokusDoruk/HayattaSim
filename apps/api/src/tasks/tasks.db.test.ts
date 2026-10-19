@@ -47,6 +47,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
     chatMessage: async () => {},
     tradeOffer: async () => {},
     groupTaskInvite: async () => {},
+    groupTaskUpdate: async () => {},
   };
   const resolver = new TaskResolveHandler(db, clock, notifier);
   // Günün eventi testlerde sabitlenir: varsayılan etkisiz "Sakin Gün", `dayEvents` ile güne göre başka.

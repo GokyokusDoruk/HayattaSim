@@ -26,7 +26,7 @@ const uuid = new ParseUUIDPipe();
 
 /**
  * Grup taskları (görev 6.5). Her istek güncel grup taskı sayfasını döner; kural ihlalleri 409 ve
- * `code` ile gelir (ör. SLOTS_FULL, ALREADY_IN_GROUP_TASK, GROUP_TOO_SMALL).
+ * `code` ile gelir (ör. SLOTS_FULL, PARTNER_SLOTS_FULL, ALREADY_IN_GROUP_TASK).
  */
 @Controller("group-tasks")
 @UseGuards(AuthGuard)
@@ -38,7 +38,7 @@ export class GroupTasksController {
     return this.groups.overview(accountId);
   }
 
-  /** Şablonu seçip arkadaşlarını davet eder. */
+  /** Şablonu seçip arkadaşlarını davet eder (davet sayısı + kuran = kişi sayısı). */
   @Post()
   @HttpCode(200)
   create(
@@ -49,28 +49,24 @@ export class GroupTasksController {
     return this.groups.create(accountId, templateId, playerIds);
   }
 
+  /** Daveti kabul eder; son davetli de kabul edince task kendiliğinden başlar. */
   @Post(":id/join")
   @HttpCode(200)
   join(@CurrentAccountId() accountId: string, @Param("id", uuid) id: string) {
     return this.groups.join(accountId, id);
   }
 
+  /** Daveti reddeder: grup taskı iptal olur. */
   @Post(":id/decline")
   @HttpCode(200)
   decline(@CurrentAccountId() accountId: string, @Param("id", uuid) id: string) {
     return this.groups.decline(accountId, id);
   }
 
-  /** Üye ayrılır; kuran ayrılırsa grup taskı iptal olur. */
+  /** Katılan biri vazgeçer: grup taskı iptal olur. */
   @Post(":id/leave")
   @HttpCode(200)
   leave(@CurrentAccountId() accountId: string, @Param("id", uuid) id: string) {
     return this.groups.leave(accountId, id);
-  }
-
-  @Post(":id/start")
-  @HttpCode(200)
-  start(@CurrentAccountId() accountId: string, @Param("id", uuid) id: string) {
-    return this.groups.start(accountId, id);
   }
 }

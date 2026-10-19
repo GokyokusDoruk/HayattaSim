@@ -45,3 +45,17 @@ export interface GroupTaskInviteEvent {
   fromName: string;
   title: { tr: string; en: string };
 }
+
+/**
+ * Grup taskı başladı (herkes kabul etti) ya da iptal oldu (biri reddetti ya da vazgeçti): üyelere
+ * ve bekleyen davetlilere kart çıkar, açık ekranlar yenilenir.
+ */
+export const GROUP_TASK_UPDATE = "group-task.update";
+
+export interface GroupTaskUpdateEvent {
+  groupTaskId: string;
+  status: "STARTED" | "CANCELLED";
+  title: { tr: string; en: string };
+  /** İptalde reddeden ya da vazgeçenin karakter adı. */
+  byName: string | null;
+}
