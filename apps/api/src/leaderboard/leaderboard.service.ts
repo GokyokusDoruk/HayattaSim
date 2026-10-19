@@ -44,6 +44,24 @@ export interface Leaderboard {
   groups: LeaderboardGroup[];
 }
 
+/** Sezon sıralamasındaki bir oyuncu. */
+export interface RankedPlayer {
+  rank: number;
+  characterId: string;
+  accountId: string;
+  name: string;
+  avatarId: string;
+  score: number;
+  detail: ProfileScore;
+}
+
+export interface SeasonBoard {
+  ranked: RankedPlayer[];
+  groups: LeaderboardGroup[];
+}
+
+const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "tr");
+
 /**
  * Canlı sıralama (game-rules §12): bu sezon oyuna başlamış bütün karakterlerin profil puanı
  * (mutluluk formülü) her istekte hesaplanır. Kimlik Puanı grupların o anki sırasıyla çarpılır
@@ -58,9 +76,48 @@ export class LeaderboardService {
 
   async leaderboard(accountId: string, scope: LeaderboardScope): Promise<Leaderboard> {
     const season = await this.seasons.current();
+    const board = await this.seasonBoard(season.id);
+    let ranked = board.ranked;
+    if (scope === "friends") {
+      const friendships = await this.db.friendship.findMany({
+        where: { status: "ACCEPTED", OR: [{ requesterId: accountId }, { addresseeId: accountId }] },
+        select: { requesterId: true, addresseeId: true },
+      });
+      const allowed = new Set([accountId]);
+      for (const f of friendships) {
+        allowed.add(f.requesterId);
+        allowed.add(f.addresseeId);
+      }
+      ranked = rankScores(
+        ranked.filter((r) => allowed.has(r.accountId)),
+        byName,
+      );
+    }
+    const mine = ranked.find((r) => r.accountId === accountId);
+    return {
+      scope,
+      players: ranked.length,
+      entries: ranked.slice(0, LEADERBOARD_SIZE).map((r) => ({
+        rank: r.rank,
+        characterId: r.characterId,
+        name: r.name,
+        avatarId: r.avatarId,
+        score: r.score,
+        me: r.accountId === accountId,
+      })),
+      me: mine ? { ...mine.detail, rank: mine.rank } : null,
+      groups: board.groups,
+    };
+  }
+
+  /**
+   * Sezonun sıralaması: oyuna başlamış bütün karakterler puana göre dizili (eşitler ada göre),
+   * grupların toplamı ve sırası. Canlı sıralama ve snapshot'lar bunu kullanır.
+   */
+  async seasonBoard(seasonId: string): Promise<SeasonBoard> {
     const [characters, groups] = await Promise.all([
       this.db.character.findMany({
-        where: { seasonId: season.id, startingPointsAt: { not: null } },
+        where: { seasonId, startingPointsAt: { not: null } },
         select: {
           id: true,
           accountId: true,
@@ -89,7 +146,7 @@ export class LeaderboardService {
     );
     const scored = characters.map((c) => {
       const balance = (kind: string) => c.wallets.find((w) => w.kind === kind)?.balance ?? 0;
-      const score = profileScore(
+      const detail = profileScore(
         {
           happiness: balance("happiness"),
           attributes: Object.fromEntries(
@@ -100,37 +157,17 @@ export class LeaderboardService {
         },
         standings,
       );
-      return { character: c, detail: score, score: score.total };
+      return {
+        characterId: c.id,
+        accountId: c.accountId,
+        name: c.displayName,
+        avatarId: c.avatarId,
+        detail,
+        score: detail.total,
+      };
     });
-    let pool = scored;
-    if (scope === "friends") {
-      const friendships = await this.db.friendship.findMany({
-        where: { status: "ACCEPTED", OR: [{ requesterId: accountId }, { addresseeId: accountId }] },
-        select: { requesterId: true, addresseeId: true },
-      });
-      const allowed = new Set([accountId]);
-      for (const f of friendships) {
-        allowed.add(f.requesterId);
-        allowed.add(f.addresseeId);
-      }
-      pool = scored.filter((s) => allowed.has(s.character.accountId));
-    }
-    const ranked = rankScores(pool, (a, b) =>
-      a.character.displayName.localeCompare(b.character.displayName, "tr"),
-    );
-    const mine = ranked.find((r) => r.character.accountId === accountId);
     return {
-      scope,
-      players: ranked.length,
-      entries: ranked.slice(0, LEADERBOARD_SIZE).map((r) => ({
-        rank: r.rank,
-        characterId: r.character.id,
-        name: r.character.displayName,
-        avatarId: r.character.avatarId,
-        score: r.score,
-        me: r.character.accountId === accountId,
-      })),
-      me: mine ? { ...mine.detail, rank: mine.rank } : null,
+      ranked: rankScores(scored, byName),
       groups: visibleGroups.map((g) => ({
         id: g.id,
         category: g.category,

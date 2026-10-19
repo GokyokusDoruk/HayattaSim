@@ -70,18 +70,19 @@ model Account {
 
 /// Sezon = İstanbul takviminde bir ay. Aynı anda yalnızca bir sezon ACTIVE olur (sezon servisi sağlar).
 model Season {
-  id          String          @id @default(uuid(7)) @db.Uuid
+  id          String                @id @default(uuid(7)) @db.Uuid
   /// İstanbul takvimine göre ay, ör. "2026-10".
-  key         String          @unique
+  key         String                @unique
   /// Ayın 1'i 00:00 İstanbul (dahil).
-  startsAt    DateTime        @map("starts_at") @db.Timestamptz(3)
+  startsAt    DateTime              @map("starts_at") @db.Timestamptz(3)
   /// Sonraki ayın 1'i 00:00 İstanbul (hariç). Bu andan sonra bitmeyecek task başlatılamaz.
-  endsAt      DateTime        @map("ends_at") @db.Timestamptz(3)
-  status      SeasonStatus    @default(ACTIVE)
-  closedAt    DateTime?       @map("closed_at") @db.Timestamptz(3)
-  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  endsAt      DateTime              @map("ends_at") @db.Timestamptz(3)
+  status      SeasonStatus          @default(ACTIVE)
+  closedAt    DateTime?             @map("closed_at") @db.Timestamptz(3)
+  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   characters  Character[]
   dailyEvents DailyEventDay[]
+  snapshots   LeaderboardSnapshot[]
 
   @@index([status])
   @@map("seasons")
@@ -734,4 +735,56 @@ model Quest {
 
   @@unique([characterId, period, periodKey, slot])
   @@map("quests")
+}
+
+enum SnapshotKind {
+  /// Her pazartesi 00:00 (İstanbul) alınan haftalık kayıt.
+  weekly
+  /// Sezonun bittiği anda alınan son kayıt.
+  final
+}
+
+/// Resmî Leaderboard Snapshot (game-rules §12, OD-18, görev 7.3): sıralamanın belli bir andaki
+/// değişmez kaydı. Veritabanı satırın değiştirilmesini ve silinmesini engeller.
+model LeaderboardSnapshot {
+  id        String                     @id @default(uuid(7)) @db.Uuid
+  seasonId  String                     @map("season_id") @db.Uuid
+  kind      SnapshotKind
+  /// Haftalıkta pazartesinin tarihi (YYYY-MM-DD), sezon sonunda sezonun anahtarı (YYYY-MM).
+  key       String
+  /// Kaydın resmî anı (pazartesi ya da sezon sonu 00:00 İstanbul).
+  takenAt   DateTime                   @map("taken_at") @db.Timestamptz(3)
+  players   Int
+  /// Grupların o anki toplamı ve sırası: [{id, category, name, total, standing}].
+  groups    Json
+  /// Kaydın gerçekten yazıldığı an (worker geç çalışırsa takenAt'ten sonra).
+  createdAt DateTime                   @map("created_at") @db.Timestamptz(3)
+  season    Season                     @relation(fields: [seasonId], references: [id])
+  entries   LeaderboardSnapshotEntry[]
+
+  @@unique([kind, key])
+  @@index([takenAt])
+  @@map("leaderboard_snapshots")
+}
+
+/// Kayıttaki bir oyuncu: ad, avatar ve puan o anki değerle kopyalanır.
+model LeaderboardSnapshotEntry {
+  snapshotId  String              @map("snapshot_id") @db.Uuid
+  characterId String              @map("character_id") @db.Uuid
+  accountId   String              @map("account_id") @db.Uuid
+  /// Listedeki yeri (1, 2, 3 …): eşit puanlılar aynı sırayı alır, yer ada göre belirlenir.
+  position    Int
+  rank        Int
+  name        String
+  avatarId    String              @map("avatar_id")
+  happiness   Int
+  attributes  Int
+  identity    Int
+  total       Int
+  snapshot    LeaderboardSnapshot @relation(fields: [snapshotId], references: [id])
+
+  @@id([snapshotId, characterId])
+  @@unique([snapshotId, position])
+  @@index([accountId])
+  @@map("leaderboard_snapshot_entries")
 }

@@ -618,6 +618,18 @@ export const en: Messages = {
     groupTotal: "{{n}} points",
     groupsHint:
       "By total points invested this season: the top group ×1.2, the lowest ×0.8, the one in between ×1. Standings can change during the season.",
+    archive: {
+      open: "Past rankings",
+      title: "Ranking archive",
+      hint: "Every Monday at 00:00 the ranking of the week that just ended is saved, and the final ranking when the season ends. Saved rankings never change.",
+      empty: "No saved rankings yet. The first one is saved on Monday at 00:00.",
+      weekly: "Week of {{from}} – {{to}}",
+      final: "{{season}} season final",
+      myRank: "Your rank: {{rank}} · {{players}} players",
+      notRanked: "You are not in this ranking · {{players}} players",
+      frozen: "Scores are as they were when the ranking was saved.",
+      groupsHint: "Group totals and multipliers when the ranking was saved.",
+    },
   },
   layout: {
     breakpoint: {

@@ -1,12 +1,10 @@
 import { Module } from "@nestjs/common";
 import { AuthModule } from "../auth/auth.module.js";
-import { SeasonsModule } from "../seasons/seasons.module.js";
+import { LeaderboardCoreModule } from "./leaderboard-core.module.js";
 import { LeaderboardController } from "./leaderboard.controller.js";
-import { LeaderboardService } from "./leaderboard.service.js";
 
 @Module({
-  imports: [AuthModule, SeasonsModule],
+  imports: [AuthModule, LeaderboardCoreModule],
   controllers: [LeaderboardController],
-  providers: [LeaderboardService],
 })
 export class LeaderboardModule {}

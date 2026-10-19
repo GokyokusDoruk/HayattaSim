@@ -621,6 +621,18 @@ export const tr = {
     groupTotal: "{{n}} puan",
     groupsHint:
       "Gruba bu sezon yatırılan toplam puana göre: en çok alan grup ×1,2, en az alan ×0,8, arada kalan ×1. Sıra sezon içinde değişebilir.",
+    archive: {
+      open: "Geçmiş sıralamalar",
+      title: "Sıralama arşivi",
+      hint: "Her pazartesi 00:00'da biten haftanın, sezon bitince de sezonun son sıralaması kaydedilir. Kayıtlar sonradan değişmez.",
+      empty: "Henüz kayıt yok. İlk kayıt pazartesi 00:00'da alınır.",
+      weekly: "{{from}} – {{to}} haftası",
+      final: "{{season}} sezon sonu",
+      myRank: "Sıran: {{rank}} · {{players}} oyuncu",
+      notRanked: "Bu kayıtta yoksun · {{players}} oyuncu",
+      frozen: "Puanlar kaydın alındığı andaki değerlerdir.",
+      groupsHint: "Grupların kaydın alındığı andaki toplamı ve çarpanı.",
+    },
   },
   layout: {
     breakpoint: {

@@ -8,6 +8,8 @@ import { Notifier } from "../realtime/realtime.js";
 import { RedisNotifier } from "../realtime/redis-notifier.js";
 import { JobsModule } from "../jobs/jobs.module.js";
 import { JOB_HANDLERS } from "../jobs/jobs.js";
+import { LeaderboardCoreModule } from "../leaderboard/leaderboard-core.module.js";
+import { LeaderboardSnapshotHandler } from "../leaderboard/leaderboard-snapshot.handler.js";
 import { SeasonsModule } from "../seasons/seasons.module.js";
 import { TaskResolveHandler } from "../tasks/task-resolve.handler.js";
 import { APP_CONFIG } from "../tokens.js";
@@ -21,16 +23,29 @@ export class WorkerModule {
     return {
       module: WorkerModule,
       global: true,
-      imports: [ClockModule, InfraModule, JobsModule, SeasonsModule, DailyEventsModule],
+      imports: [
+        ClockModule,
+        InfraModule,
+        JobsModule,
+        SeasonsModule,
+        DailyEventsModule,
+        LeaderboardCoreModule,
+      ],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: Notifier, useClass: RedisNotifier },
         SeasonTickHandler,
         DailyEventHandler,
         TaskResolveHandler,
+        LeaderboardSnapshotHandler,
         {
           provide: JOB_HANDLERS,
-          inject: [SeasonTickHandler, DailyEventHandler, TaskResolveHandler],
+          inject: [
+            SeasonTickHandler,
+            DailyEventHandler,
+            TaskResolveHandler,
+            LeaderboardSnapshotHandler,
+          ],
           useFactory: (...handlers: unknown[]) => handlers,
         },
         WorkerService,
