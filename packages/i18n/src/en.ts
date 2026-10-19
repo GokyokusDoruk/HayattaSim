@@ -262,7 +262,7 @@ export const en: Messages = {
     groupTitle: "New group",
     groupName: "Group name",
     groupNameHint: "3–30 characters",
-    groupPick: "Pick at least 2 friends (up to 8 people including you).",
+    groupPick: "Pick at least 2 of your friends. They must also be friends with each other.",
     groupCreate: "Create group",
     groupNoFriends: "You need at least 2 friends to create a group.",
     groupInfo: "👥 {{count}} people · Group info",
@@ -276,6 +276,9 @@ export const en: Messages = {
     groupNoneToAdd: "You have no other friends to add.",
     groupRename: "Rename",
     groupLeave: "Leave group",
+    groupLeaveOwnerSure: "The group will close and nobody can write. Are you sure? Tap again.",
+    groupClosed:
+      "The admin left, so the group was closed. You can read old messages but nobody can write.",
     sure: "Are you sure? Tap again.",
     fromBlocked: "Message from a player you blocked.",
     errors: {
@@ -283,7 +286,8 @@ export const en: Messages = {
       TOO_MANY_MESSAGES: "You're writing too fast. Wait a moment and try again.",
       CANNOT_REPORT_OWN: "You can't report your own message.",
       NOT_GROUP_OWNER: "Only the group admin can do this.",
-      GROUP_FULL: "The group is full: at most 8 people.",
+      GROUP_CLOSED: "This group was closed; no more messages can be sent.",
+      MEMBERS_NOT_FRIENDS: "Everyone in a group must be friends with each other.",
       GROUP_TOO_SMALL: "Pick at least 2 friends for a group.",
       CONVERSATION_NOT_FOUND: "This chat was not found.",
       VALIDATION_FAILED:

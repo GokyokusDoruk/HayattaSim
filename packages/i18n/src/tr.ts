@@ -265,7 +265,7 @@ export const tr = {
     groupTitle: "Yeni grup",
     groupName: "Grubun adı",
     groupNameHint: "3–30 karakter",
-    groupPick: "En az 2 arkadaşını seç (seninle birlikte en fazla 8 kişi).",
+    groupPick: "Arkadaşlarından en az 2 kişi seç. Seçtiklerin birbirinin de arkadaşı olmalı.",
     groupCreate: "Grubu kur",
     groupNoFriends: "Grup kurmak için en az 2 arkadaşın olmalı.",
     groupInfo: "👥 {{count}} kişi · Grup bilgisi",
@@ -279,6 +279,9 @@ export const tr = {
     groupNoneToAdd: "Ekleyebileceğin başka arkadaşın yok.",
     groupRename: "Adı değiştir",
     groupLeave: "Gruptan ayrıl",
+    groupLeaveOwnerSure: "Grup dağılacak, kimse yazamayacak. Emin misin? Tekrar dokun.",
+    groupClosed:
+      "Yönetici gruptan ayrıldı, grup dağıldı. Eski mesajları okuyabilirsin ama kimse yazamaz.",
     sure: "Emin misin? Tekrar dokun.",
     fromBlocked: "Engellediğin oyuncunun mesajı.",
     errors: {
@@ -286,7 +289,8 @@ export const tr = {
       TOO_MANY_MESSAGES: "Çok hızlı yazıyorsun. Biraz bekleyip tekrar dene.",
       CANNOT_REPORT_OWN: "Kendi mesajını şikâyet edemezsin.",
       NOT_GROUP_OWNER: "Bunu yalnızca grubun yöneticisi yapabilir.",
-      GROUP_FULL: "Grup dolu: en fazla 8 kişi olabilir.",
+      GROUP_CLOSED: "Grup dağıldı; artık mesaj gönderilemez.",
+      MEMBERS_NOT_FRIENDS: "Gruptaki herkes birbirinin arkadaşı olmalı.",
       GROUP_TOO_SMALL: "Grup için en az 2 arkadaşını seçmelisin.",
       CONVERSATION_NOT_FOUND: "Bu sohbet bulunamadı.",
       VALIDATION_FAILED:

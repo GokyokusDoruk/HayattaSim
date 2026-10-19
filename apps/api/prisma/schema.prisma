@@ -492,9 +492,11 @@ model Conversation {
   pairKey       String?              @unique @map("pair_key")
   /// Grup sohbetinin adı (3–30 karakter); bire bir sohbette yok.
   name          String?
-  /// Grubu yöneten oyuncu: üye çıkarır, adı değiştirir. Ayrılınca en eski üyeye geçer.
+  /// Grubu kuran ve yöneten oyuncu: üye ekler, çıkarır, adı değiştirir; değişmez.
   ownerId       String?              @map("owner_id") @db.Uuid
   owner         Account?             @relation("OwnedConversations", fields: [ownerId], references: [id], onDelete: SetNull)
+  /// Yönetici gruptan ayrılınca grup dağılır: mesajlar okunur, kimse yazamaz.
+  closedAt      DateTime?            @map("closed_at") @db.Timestamptz(3)
   createdAt     DateTime             @map("created_at") @db.Timestamptz(3)
   /// Son mesajın anı; sohbet listesi buna göre sıralanır.
   lastMessageAt DateTime?            @map("last_message_at") @db.Timestamptz(3)
