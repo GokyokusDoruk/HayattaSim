@@ -10,6 +10,8 @@ import { JobsModule } from "../jobs/jobs.module.js";
 import { JOB_HANDLERS } from "../jobs/jobs.js";
 import { LeaderboardCoreModule } from "../leaderboard/leaderboard-core.module.js";
 import { LeaderboardSnapshotHandler } from "../leaderboard/leaderboard-snapshot.handler.js";
+import { SeasonCloseHandler } from "../season-close/season-close.handler.js";
+import { SeasonCloseModule } from "../season-close/season-close.module.js";
 import { SeasonsModule } from "../seasons/seasons.module.js";
 import { TaskResolveHandler } from "../tasks/task-resolve.handler.js";
 import { APP_CONFIG } from "../tokens.js";
@@ -30,6 +32,7 @@ export class WorkerModule {
         SeasonsModule,
         DailyEventsModule,
         LeaderboardCoreModule,
+        SeasonCloseModule,
       ],
       providers: [
         { provide: APP_CONFIG, useValue: config },
@@ -45,6 +48,7 @@ export class WorkerModule {
             DailyEventHandler,
             TaskResolveHandler,
             LeaderboardSnapshotHandler,
+            SeasonCloseHandler,
           ],
           useFactory: (...handlers: unknown[]) => handlers,
         },

@@ -19,6 +19,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - **Sezon** = İstanbul takviminde bir ay. Her **tam sunucu günü** karakteri **3 yıl** yaşlandırır (Doruk, 2026-10-17; önceki 2 yıl kuralının yerine).
 - Sezon sonunda sıfırlanan: karakter, özellikler, beceriler, kimlik puanları, meslek, aktif tasklar, harcanmamış puanlar, mesajlar (yeni sezonda sohbetler boş başlar; Doruk, T22).
   Korunan: hesap, coin bakiyesi, coinle alınan kalıcı haklar (slot, arkadaş yeri), arkadaşlıklar, sezon sıralama arşivi ve rozetler.
+  Sezon bitince "Topla" denmemiş task ve seçimli event sonuçları sayılmaz. Eski karakterden yalnızca adı, avatarı, mesleği, son puanı ve sırası kalır, gerisi silinir; oyuncu yeni sezonda yeni karakter açar (ad başkası almadıysa yeniden alınabilir) [T32].
 
 ## 3. Puan türleri ve başlangıç
 
@@ -195,5 +196,5 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
   - Her event ve task şablonunun kataloğunda kendi **mutluluk** değeri olur (başarıda artı, başarısızlıkta eksi olabilir).
   - Meslek seçilmemişse tüm k değerleri 1'dir.
   - Haftalık snapshot'larda Kimlik Puanı o anki değerlerle hesaplanır; sezon finali snapshot'ında sezon sonundaki değerler kullanılır [OD-4].
-- Canlı sıralama sezon içinde güncellenir: ana ekrandaki "Sıralama" düğmesi oyuncunun puan ayrıntısını, herkesin ya da yalnızca arkadaşların sıralamasını (ilk 100) ve grupların sezon sırasını gösterir. Sezon ortasında grup çarpanı o anki sıraya göredir; eşit puanlılar aynı sırayı alır [T30]. Snapshot'larda coin ödülü yoktur; üst sıralara profilde görünen **rozet** verilir (Doruk): yalnızca sezon sonu kaydında 1. altın, 2–3. gümüş, 4–10. bronz; haftalık kayıtlarda rozet yoktur [T31].
+- Canlı sıralama sezon içinde güncellenir: ana ekrandaki "Sıralama" düğmesi oyuncunun puan ayrıntısını, herkesin ya da yalnızca arkadaşların sıralamasını (ilk 100) ve grupların sezon sırasını gösterir. Sezon ortasında grup çarpanı o anki sıraya göredir; eşit puanlılar aynı sırayı alır [T30]. Gruba yatırılmamış kimlik puanı sezon içinde sayılmaz, sezon sonu sıralamasında ×1 sayılır [T32]. Snapshot'larda coin ödülü yoktur; üst sıralara profilde görünen **rozet** verilir (Doruk): yalnızca sezon sonu kaydında 1. altın, 2–3. gümüş, 4–10. bronz; haftalık kayıtlarda rozet yoktur [T31].
 - **Resmî Leaderboard Snapshot:** her pazartesi 00:00 `Europe/Istanbul` anında alınır ve değiştirilemez şekilde arşivlenir. Sezon sonunda ayrıca son snapshot alınır [OD-18]. Haftalık kayıt biten haftanın (pazartesi–pazar) sıralamasıdır; ayın 1'i pazartesiyse yalnızca sezon sonu kaydı alınır. Kayıtta oyuna başlamış bütün oyuncular ad, avatar ve puan ayrıntısıyla, gruplar da o anki toplam ve çarpanla saklanır. Sıralama sayfasındaki "Geçmiş sıralamalar" düğmesi bütün sezonların kayıtlarını ve oyuncunun her kayıttaki sırasını gösterir [T31].

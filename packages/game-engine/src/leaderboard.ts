@@ -53,6 +53,11 @@ export interface ProfileInput {
   profession: Profession | null;
   /** Gruplara yatırılan kimlik puanları. */
   investments: readonly { groupId: string; amount: number }[];
+  /**
+   * Gruba yatırılmamış (cepteki) Din + Takım + İdeoloji puanı. Yalnızca sezon sonu sıralamasında
+   * ×1 sayılır (Doruk, T32); canlı sıralamada ve haftalık kayıtta verilmez.
+   */
+  pocketIdentity?: number;
 }
 
 export interface ProfileScore {
@@ -60,7 +65,7 @@ export interface ProfileScore {
   happiness: number;
   /** Özellik Puanı: Fiziksel + Zihinsel + Finansal, mesleğin alanı ×1,2. */
   attributes: number;
-  /** Kimlik Puanı: yatırılan her puan × grubun sezon sırası çarpanı. */
+  /** Kimlik Puanı: yatırılan her puan × grubun sezon sırası çarpanı (+ sezon sonunda cepteki ×1). */
   identity: number;
   total: number;
 }
@@ -68,7 +73,7 @@ export interface ProfileScore {
 /**
  * Profil puanı = Mutluluk Sayısı + Özellik Puanı + Kimlik Puanı (game-rules §12). Özellik ve kimlik
  * puanı ayrı ayrı yarım yukarı yuvarlanır; toplam bu üçünün toplamıdır. Harcanmamış kimlik puanı
- * sayılmaz.
+ * sezon içinde sayılmaz, sezon sonunda ×1 sayılır (`pocketIdentity`).
  */
 export function profileScore(
   input: ProfileInput,
@@ -85,6 +90,7 @@ export function profileScore(
     const standing = standings.get(inv.groupId) ?? "middle";
     identityTenths += inv.amount * tenths(AFFILIATION_HAPPINESS_MULTIPLIER[standing]);
   }
+  identityTenths += (input.pocketIdentity ?? 0) * 10;
   const attributes = roundHalfUp(attributeTenths, 10);
   const identity = roundHalfUp(identityTenths, 10);
   return {

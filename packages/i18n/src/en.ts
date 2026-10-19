@@ -630,6 +630,12 @@ export const en: Messages = {
       frozen: "Scores are as they were when the ranking was saved.",
       groupsHint: "Group totals and multipliers when the ranking was saved.",
     },
+    lastSeason: {
+      title: "A new season has started!",
+      result:
+        "You finished the {{season}} season in place {{rank}} of {{players}} players, with {{score}} points.",
+      hint: "Your coins, purchased slots and friends stay with you. You start the new season with a new character.",
+    },
   },
   layout: {
     breakpoint: {

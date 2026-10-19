@@ -77,6 +77,25 @@ describe("profileScore", () => {
     );
     expect(half.identity).toBe(7);
   });
+
+  it("sezon sonunda cepteki kimlik puanı ×1 eklenir", () => {
+    const standings = groupStandings([
+      { groupId: "a", category: "religion", total: 10 },
+      { groupId: "b", category: "religion", total: 0 },
+    ]);
+    // 300 baskın gruba (×1,2 = 360) + cepte 200 Din (×1) = 560.
+    const score = profileScore(
+      {
+        happiness: 50,
+        attributes: { physical: 1000, mental: 0, financial: 0 },
+        profession: null,
+        investments: [{ groupId: "a", amount: 300 }],
+        pocketIdentity: 200,
+      },
+      standings,
+    );
+    expect(score).toEqual({ happiness: 50, attributes: 1000, identity: 560, total: 1610 });
+  });
 });
 
 describe("rankScores", () => {

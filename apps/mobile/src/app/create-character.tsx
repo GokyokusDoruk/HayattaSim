@@ -14,6 +14,7 @@ import { AVATAR_EMOJI } from "@/character/avatars";
 import { type CreateErrorKey, createErrorKey } from "@/character/character-client";
 import { useCharacter } from "@/character/character-context";
 import { Screen } from "@/layout/screen";
+import { LastSeasonCard } from "@/leaderboard/last-season";
 import { authStyles } from "@/ui/auth-styles";
 import { Button, FormError, TextField } from "@/ui/form";
 
@@ -56,6 +57,7 @@ export default function CreateCharacterScreen() {
   return (
     <Screen>
       <View style={authStyles.form}>
+        <LastSeasonCard />
         <Text style={authStyles.title}>{t("character.create.title")}</Text>
         <Text style={authStyles.note}>{t("character.create.intro")}</Text>
         {formError ? <FormError>{message(formError)}</FormError> : null}

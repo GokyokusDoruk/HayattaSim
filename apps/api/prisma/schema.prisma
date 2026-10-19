@@ -79,6 +79,9 @@ model Season {
   endsAt      DateTime              @map("ends_at") @db.Timestamptz(3)
   status      SeasonStatus          @default(ACTIVE)
   closedAt    DateTime?             @map("closed_at") @db.Timestamptz(3)
+  /// Sezon sonu işlemleri bittiğinde (görev 7.4): toplanmamış sonuçlar eklendi, son sıralama
+  /// kaydı alınabilir.
+  settledAt   DateTime?             @map("settled_at") @db.Timestamptz(3)
   createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   characters  Character[]
   dailyEvents DailyEventDay[]
@@ -105,6 +108,10 @@ model Character {
   professionChosenAt DateTime?            @map("profession_chosen_at") @db.Timestamptz(3)
   /// Başlangıç 2000 puanının dağıtıldığı an; boşsa oyuncu önce bu adımı tamamlar (game-rules §3).
   startingPointsAt   DateTime?            @map("starting_points_at") @db.Timestamptz(3)
+  /// Sezon kapanınca kalan özet (Doruk, T32): son sıralamadaki puanı ve sırası. Karakterin diğer
+  /// verileri (puanlar, beceriler, tasklar, eventler, görevler) kapanışta silinir.
+  finalScore         Int?                 @map("final_score")
+  finalRank          Int?                 @map("final_rank")
   createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   account            Account              @relation(fields: [accountId], references: [id], onDelete: Cascade)

@@ -1,4 +1,4 @@
-import type { AvatarId } from "@hayattasim/shared";
+import { type AvatarId, seasonBounds } from "@hayattasim/shared";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 
 import { authClient, useAuth } from "@/auth/auth-context";
@@ -20,6 +20,9 @@ interface CharacterContextValue {
   replace(character: Character): void;
   reload(): void;
 }
+
+/** Sezonun bitip bitmediği bu aralıkla denetlenir. */
+const SEASON_CHECK_MS = 30_000;
 
 const CharacterContext = createContext<CharacterContextValue | null>(null);
 
@@ -49,6 +52,17 @@ export function CharacterProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [accountId, attempt]);
+
+  // Sezon bitince karakter yeniden yüklenir: yeni sezonda karakter yoktur, oluşturma ekranı açılır.
+  const seasonKey = state.status === "ready" ? state.character.seasonKey : null;
+  useEffect(() => {
+    if (!seasonKey) return;
+    const endsAt = seasonBounds(seasonKey).endsAt.getTime();
+    const timer = setInterval(() => {
+      if (Date.now() >= endsAt) setAttempt((n) => n + 1);
+    }, SEASON_CHECK_MS);
+    return () => clearInterval(timer);
+  }, [seasonKey]);
 
   const value = useMemo<CharacterContextValue>(
     () => ({

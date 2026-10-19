@@ -153,7 +153,8 @@ export class QuestsService {
 }
 
 /** Tamamlanmış, toplanmamış (ve kilitli) görevin coinini ekler; `quest:{id}` anahtarıyla bir kez. */
-async function collectQuest(
+/** Tamamlanan görevin coinini hesaba ekler (satır kilitli olmalı). */
+export async function collectQuest(
   tx: Prisma.TransactionClient,
   accountId: string,
   questId: string,

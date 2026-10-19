@@ -6,7 +6,11 @@ import {
   type ProfileScore,
   rankScores,
 } from "@hayattasim/game-engine";
-import { ATTRIBUTE_CATEGORIES, type IdentityCategory } from "@hayattasim/shared";
+import {
+  ATTRIBUTE_CATEGORIES,
+  IDENTITY_CATEGORIES,
+  type IdentityCategory,
+} from "@hayattasim/shared";
 import { Database } from "../infra/infra.module.js";
 import { SeasonsService } from "../seasons/seasons.service.js";
 
@@ -112,9 +116,10 @@ export class LeaderboardService {
 
   /**
    * Sezonun sıralaması: oyuna başlamış bütün karakterler puana göre dizili (eşitler ada göre),
-   * grupların toplamı ve sırası. Canlı sıralama ve snapshot'lar bunu kullanır.
+   * grupların toplamı ve sırası. Canlı sıralama ve snapshot'lar bunu kullanır. `final` sezon sonu
+   * sıralamasıdır: gruba yatırılmamış kimlik puanı da ×1 sayılır (Doruk, T32).
    */
-  async seasonBoard(seasonId: string): Promise<SeasonBoard> {
+  async seasonBoard(seasonId: string, options: { final?: boolean } = {}): Promise<SeasonBoard> {
     const [characters, groups] = await Promise.all([
       this.db.character.findMany({
         where: { seasonId, startingPointsAt: { not: null } },
@@ -154,6 +159,9 @@ export class LeaderboardService {
           ) as Record<(typeof ATTRIBUTE_CATEGORIES)[number], number>,
           profession: c.profession,
           investments: c.investments,
+          pocketIdentity: options.final
+            ? IDENTITY_CATEGORIES.reduce((sum, kind) => sum + balance(kind), 0)
+            : 0,
         },
         standings,
       );
