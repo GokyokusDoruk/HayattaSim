@@ -91,6 +91,7 @@ function AppStack() {
         <Stack.Screen name="chat/[id]" options={{ title: t("chat.title") }} />
         <Stack.Screen name="new-group" options={{ title: t("chat.groupTitle") }} />
         <Stack.Screen name="group/[id]" options={{ title: t("chat.groupInfoTitle") }} />
+        <Stack.Screen name="account" options={{ title: t("account.title") }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && choosing}>
         <Stack.Screen name="choose-profession" options={{ title: t("profession.title") }} />
@@ -100,10 +101,6 @@ function AppStack() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn && !hasCharacter}>
         <Stack.Screen name="create-character" options={{ title: t("character.create.title") }} />
-      </Stack.Protected>
-      {/* Hesap sayfası karakteri olmayan (yeni sezon) oyuncuya da açıktır. */}
-      <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="account" options={{ title: t("account.title") }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ title: t("auth.login.title") }} />

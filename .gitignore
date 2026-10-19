@@ -9,3 +9,6 @@ coverage
 *.log
 .DS_Store
 apps/api/src/generated
+# Playwright çıktıları
+apps/e2e/test-results/
+apps/e2e/playwright-report/

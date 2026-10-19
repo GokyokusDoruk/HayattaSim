@@ -47,6 +47,23 @@ pnpm --version
 aç. Gerçek e-posta için bir SMTP hesabının adresini `SMTP_URL` olarak yaz (ör.
 `smtps://kullanici:sifre@smtp.ornek.com:465`).
 
+### Web smoke testleri (`pnpm test:e2e`)
+
+Oyunun ana yollarını gerçek tarayıcıda baştan sona dener (kayıt, giriş, task, arkadaşlık ve mesaj,
+sıralama ve görevler, şifremi unuttum, hesap silme). Önce bir kez:
+
+```
+pnpm services:up
+pnpm db:migrate:deploy
+pnpm db:seed
+pnpm --filter @hayattasim/e2e exec playwright install chromium
+```
+
+Sonra her seferinde `pnpm build` ve `pnpm test:e2e`. API ve web sunucusu kendiliğinden açılır;
+`pnpm dev:web` açıksa onlar kullanılır. Test kendi oyuncularını açar, var olan hesaplara dokunmaz.
+Hata olursa `apps/e2e/playwright-report` klasöründe ekran görüntüsü ve iz kaydı kalır. CI her
+PR'da bu testleri de çalıştırır.
+
 ## 2. iPhone'da deneme (Windows'tan, Mac olmadan)
 
 | Gereksinim | Durum | Not |

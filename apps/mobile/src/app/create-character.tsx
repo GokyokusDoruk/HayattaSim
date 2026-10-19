@@ -5,7 +5,6 @@ import {
   CHARACTER_NAME_MIN_LENGTH,
   validateCharacterName,
 } from "@hayattasim/shared";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -23,7 +22,6 @@ type ErrorKey = CreateErrorKey | "avatarRequired";
 
 export default function CreateCharacterScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
   const { logout } = useAuth();
   const { create } = useCharacter();
   const [name, setName] = useState("");
@@ -114,12 +112,6 @@ export default function CreateCharacterScreen() {
           title={t("character.create.submit")}
           busy={busy}
           onPress={() => void submit()}
-        />
-        <Button
-          testID="open-account"
-          title={t("account.open")}
-          variant="secondary"
-          onPress={() => router.push("/account")}
         />
         <Button
           testID="logout"
