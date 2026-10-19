@@ -84,7 +84,11 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
             { provide: JobsService, useValue: jobs },
             {
               provide: APP_CONFIG,
-              useValue: loadConfig({ DATABASE_URL: url, REDIS_URL: "redis://unused" }),
+              useValue: loadConfig({
+                DATABASE_URL: url,
+                REDIS_URL: "redis://unused",
+                RATE_LIMIT: "off",
+              }),
             },
           ],
           exports: [Database, Clock, JobsService, APP_CONFIG],

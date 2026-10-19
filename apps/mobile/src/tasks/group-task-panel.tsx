@@ -207,7 +207,7 @@ export function GroupTaskPanel() {
                     key={tpl.templateId}
                     testID={`group-template-${tpl.templateId}`}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: active }}
+                    accessibilityState={{ checked: active }}
                     onPress={() => {
                       setTemplateId(tpl.templateId);
                       setPicked([]);

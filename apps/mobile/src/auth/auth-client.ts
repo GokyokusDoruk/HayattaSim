@@ -90,6 +90,16 @@ export class AuthClient {
     if (refreshToken) await this.send("POST", "/auth/logout", { refreshToken }).catch(() => {});
   }
 
+  /**
+   * Hesabı şifreyle onaylayıp kalıcı olarak siler; başarılıysa cihazdaki oturum da silinir.
+   * Şifre yanlışsa `WRONG_PASSWORD` hatası verir ve oturum sürer.
+   */
+  async deleteAccount(password: string): Promise<void> {
+    await this.request("POST", "/me/delete", { password });
+    this.accessToken = null;
+    await this.storage.clear();
+  }
+
   updateLanguage(language: Language): Promise<Account> {
     return this.request("PATCH", "/me", { language });
   }

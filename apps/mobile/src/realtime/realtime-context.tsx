@@ -207,6 +207,8 @@ function ChatNotice({ event, onClose }: { event: ChatMessageEvent; onClose(): vo
     <Pressable
       testID="chat-notice"
       accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      accessibilityHint={t("notices.dismissHint")}
       onPress={onClose}
       style={[styles.notice, styles.chat]}
     >
@@ -228,6 +230,8 @@ function TradeNotice({ event, onClose }: { event: TradeOfferEvent; onClose(): vo
     <Pressable
       testID="trade-notice"
       accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      accessibilityHint={t("notices.dismissHint")}
       onPress={onClose}
       style={[styles.notice, styles.trade]}
     >
@@ -244,6 +248,8 @@ function GroupInviteNotice({ event, onClose }: { event: GroupTaskInviteEvent; on
     <Pressable
       testID="group-invite-notice"
       accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      accessibilityHint={t("notices.dismissHint")}
       onPress={onClose}
       style={[styles.notice, styles.group]}
     >
@@ -265,6 +271,8 @@ function GroupUpdateNotice({ event, onClose }: { event: GroupTaskUpdateEvent; on
     <Pressable
       testID="group-update-notice"
       accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      accessibilityHint={t("notices.dismissHint")}
       onPress={onClose}
       style={[styles.notice, started ? styles.group : styles.failure]}
     >
@@ -285,6 +293,8 @@ function Notice({ event, onClose }: { event: TaskFinishedEvent; onClose(): void 
     <Pressable
       testID="notice"
       accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      accessibilityHint={t("notices.dismissHint")}
       onPress={onClose}
       style={[styles.notice, succeeded ? styles.success : styles.failure]}
     >

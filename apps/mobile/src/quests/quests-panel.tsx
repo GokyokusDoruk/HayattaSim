@@ -101,7 +101,9 @@ export function QuestsPanel({
     <View testID="quests" style={styles.section}>
       {periods.map((period) => (
         <View key={period} testID={`quests-${period}`} style={styles.section}>
-          <Text style={styles.title}>{t(`quests.${period}`)}</Text>
+          <Text style={styles.title} accessibilityRole="header">
+            {t(`quests.${period}`)}
+          </Text>
           {period === "daily"
             ? notes.map((note, i) => (
                 <Text key={i} testID="quests-note" style={styles.note}>

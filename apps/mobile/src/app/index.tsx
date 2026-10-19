@@ -49,7 +49,7 @@ export default function HomeScreen() {
     >
       <View style={styles.header}>
         {character ? <Text style={styles.avatar}>{AVATAR_EMOJI[character.avatarId]}</Text> : null}
-        <Text testID="greeting" style={styles.title}>
+        <Text testID="greeting" style={styles.title} accessibilityRole="header">
           {t("home.greeting", { name: character?.name ?? firstName })}
         </Text>
       </View>
@@ -122,7 +122,13 @@ export default function HomeScreen() {
           </View>
         ))}
       </View>
-      <View style={styles.logout}>
+      <View style={styles.action}>
+        <Button
+          testID="open-account"
+          title={t("account.open")}
+          variant="secondary"
+          onPress={() => router.push("/account")}
+        />
         <Button
           testID="logout"
           title={t("auth.logout")}
@@ -153,5 +159,4 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 18, fontWeight: "600", color: "#11181c" },
   cardBody: { fontSize: 15, color: "#60646c" },
   action: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  logout: { alignSelf: "flex-start" },
 });

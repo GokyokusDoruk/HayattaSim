@@ -123,7 +123,9 @@ export function GroupStandings({ groups, hint }: { groups: LeaderboardGroup[]; h
   const lang = i18n.language === "en" ? "en" : "tr";
   return (
     <View testID="leaderboard-groups" style={styles.list}>
-      <Text style={styles.title}>{t("leaderboard.groups")}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {t("leaderboard.groups")}
+      </Text>
       {IDENTITY_CATEGORIES.map((category) => (
         <View key={category} style={styles.card}>
           <Text style={styles.rowTitle}>{t(`categories.${category}`)}</Text>

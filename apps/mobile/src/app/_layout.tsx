@@ -11,7 +11,11 @@ import { initI18n } from "@/i18n";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 import { Screen } from "@/layout/screen";
 import { RealtimeProvider } from "@/realtime/realtime-context";
+import { ErrorScreen } from "@/ui/error-screen";
 import { Button, FormError } from "@/ui/form";
+
+/** Bir ekran beklenmedik bir hatayla çökerse uygulama yerine hata ekranı görünür. */
+export const ErrorBoundary = ErrorScreen;
 
 export default function RootLayout() {
   const [i18nReady, setI18nReady] = useState(false);
@@ -96,6 +100,10 @@ function AppStack() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn && !hasCharacter}>
         <Stack.Screen name="create-character" options={{ title: t("character.create.title") }} />
+      </Stack.Protected>
+      {/* Hesap sayfası karakteri olmayan (yeni sezon) oyuncuya da açıktır. */}
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="account" options={{ title: t("account.title") }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ title: t("auth.login.title") }} />

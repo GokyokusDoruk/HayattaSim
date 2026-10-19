@@ -75,7 +75,11 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
             { provide: JobsService, useValue: jobs },
             {
               provide: APP_CONFIG,
-              useValue: loadConfig({ DATABASE_URL: url, REDIS_URL: "redis://unused" }),
+              useValue: loadConfig({
+                DATABASE_URL: url,
+                REDIS_URL: "redis://unused",
+                RATE_LIMIT: "off",
+              }),
             },
           ],
           exports: [Database, Clock, JobsService, APP_CONFIG],

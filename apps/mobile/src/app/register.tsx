@@ -62,7 +62,9 @@ export default function RegisterScreen() {
   return (
     <Screen>
       <View style={styles.form}>
-        <Text style={styles.title}>{t("auth.register.title")}</Text>
+        <Text style={styles.title} accessibilityRole="header">
+          {t("auth.register.title")}
+        </Text>
         {formError ? <FormError>{t(`auth.errors.${formError}`)}</FormError> : null}
         <TextField
           testID="register-first-name"

@@ -8,6 +8,8 @@ export interface AppConfig {
   jwtSecret: string;
   /** API'yi tarayıcıdan çağırabilecek adresler (Expo web). */
   corsOrigins: string[];
+  /** Hız sınırları açık mı; yalnızca testlerde `RATE_LIMIT=off` ile kapatılır. */
+  rateLimit: boolean;
 }
 
 export class AppConfigError extends Error {}
@@ -52,5 +54,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     queuePrefix: env.QUEUE_PREFIX || "hayattasim",
     jwtSecret,
     corsOrigins,
+    rateLimit: env.RATE_LIMIT !== "off",
   };
 }

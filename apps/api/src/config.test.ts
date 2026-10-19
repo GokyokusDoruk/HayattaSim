@@ -40,3 +40,10 @@ describe("loadConfig: kimlik doğrulama", () => {
     ).toEqual(["http://a.test", "http://b.test"]);
   });
 });
+
+describe("loadConfig: hız sınırı", () => {
+  it("varsayılan açık, yalnızca RATE_LIMIT=off kapatır", () => {
+    expect(loadConfig(base).rateLimit).toBe(true);
+    expect(loadConfig({ ...base, RATE_LIMIT: "off" }).rateLimit).toBe(false);
+  });
+});

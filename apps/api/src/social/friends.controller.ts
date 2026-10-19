@@ -14,6 +14,7 @@ import { CHARACTER_NAME_MAX_LENGTH } from "@hayattasim/shared";
 import { z } from "zod";
 import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
+import { RateLimit } from "../rate-limit/rate-limit.js";
 import { type BlocksOverview, type FriendsOverview, FriendsService } from "./friends.service.js";
 
 const requestSchema = z.object({
@@ -42,6 +43,7 @@ export class FriendsController {
 
   /** Bu sezonki karakter adıyla arkadaşlık isteği gönderir. */
   @Post("requests")
+  @RateLimit("friendRequest")
   @HttpCode(200)
   request(@CurrentAccountId() accountId: string, @Body() body: unknown): Promise<FriendsOverview> {
     return this.friends.request(accountId, parseBody(requestSchema, body).name);
