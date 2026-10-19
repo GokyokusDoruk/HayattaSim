@@ -8,10 +8,11 @@ import { useCharacter } from "@/character/character-context";
 import { LifeStrip } from "@/character/life-strip";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
+import { TaskSlots } from "@/tasks/task-slots";
 import { Button } from "@/ui/form";
 
-// Geçici ana ekran: giriş yapan oyuncuyu karşılar; asıl içerik sonraki fazlarda gelecek.
-const PLACEHOLDER_CARDS = ["character", "tasks", "social"] as const;
+// Ana ekran: task slotları; diğer bölümler sonraki fazlarda gelecek.
+const PLACEHOLDER_CARDS = ["character", "social"] as const;
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -32,6 +33,7 @@ export default function HomeScreen() {
         </Text>
       </View>
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
+      <TaskSlots />
       <View style={styles.action}>
         <Button
           testID="open-skills"

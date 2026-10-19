@@ -1,0 +1,89 @@
+import type { PointAmounts } from "@hayattasim/game-engine";
+import type { Difficulty, TaskCategory } from "@hayattasim/shared";
+
+import { ApiError, type AuthClient } from "../auth/auth-client";
+
+export interface Localized {
+  tr: string;
+  en: string;
+}
+
+/** Aday kartı: tüm bonuslar uygulanmış (`GET /tasks/candidates`). */
+export interface TaskCard {
+  templateId: string;
+  title: Localized;
+  categories: TaskCategory[];
+  difficulty: Difficulty;
+  mixed: boolean;
+  durationMs: number;
+  successPct: number;
+  rewards: PointAmounts;
+  losses: PointAmounts;
+  endsAt: string;
+  /** Sezon bitmeden bitmiyorsa başlatılamaz. */
+  fitsSeason: boolean;
+}
+
+/** Slottaki task: sürüyor ya da bitti ve "Topla"yı bekliyor. */
+export interface TaskRun {
+  id: string;
+  templateId: string;
+  title: Localized;
+  categories: TaskCategory[];
+  difficulty: Difficulty;
+  successPct: number;
+  rewards: PointAmounts;
+  losses: PointAmounts;
+  status: "RUNNING" | "SUCCEEDED" | "FAILED";
+  startedAt: string;
+  endsAt: string;
+  /** Bittiyse Topla ile gelecek değişim (başarısızlıkta eksi). */
+  result: PointAmounts | null;
+  /** Toplandıysa gerçekten uygulanan değişim. */
+  collected: PointAmounts | null;
+}
+
+export interface Slots {
+  used: number;
+  total: number;
+}
+
+export const fetchCandidates = (
+  client: AuthClient,
+  category: TaskCategory,
+  difficulty: Difficulty,
+) =>
+  client.request<{ candidates: TaskCard[]; slots: Slots }>(
+    "GET",
+    `/tasks/candidates?category=${category}&difficulty=${difficulty}`,
+  );
+
+export const startTask = (
+  client: AuthClient,
+  choice: { category: TaskCategory; difficulty: Difficulty; templateId: string },
+) => client.request<{ run: TaskRun; slots: Slots }>("POST", "/tasks/start", choice);
+
+export const fetchActive = (client: AuthClient) =>
+  client.request<{ runs: TaskRun[]; slots: Slots }>("GET", "/tasks/active");
+
+export const collectTask = (client: AuthClient, runId: string) =>
+  client.request<{ run: TaskRun; slots: Slots }>("POST", `/tasks/${runId}/collect`);
+
+/** Sunucunun döndürebildiği kural hataları; metinleri `tasks.errors.<kod>`. */
+const KNOWN_ERRORS = [
+  "CATEGORY_LOCKED",
+  "NOT_OFFERED",
+  "SEASON_ENDING",
+  "SLOTS_FULL",
+  "TASK_RUNNING",
+  "ALREADY_COLLECTED",
+  "NETWORK",
+] as const;
+export type TaskErrorKey = (typeof KNOWN_ERRORS)[number] | "UNKNOWN";
+
+export function taskErrorKey(err: unknown): TaskErrorKey {
+  if (!(err instanceof ApiError)) return "UNKNOWN";
+  return (KNOWN_ERRORS as readonly string[]).includes(err.code)
+    ? (err.code as TaskErrorKey)
+    : "UNKNOWN";
+}
