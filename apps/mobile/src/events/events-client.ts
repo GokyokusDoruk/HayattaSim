@@ -50,7 +50,16 @@ export interface PersonalEvent {
   eventId: string;
   situation: Localized;
   options: [PersonalOption, PersonalOption];
-  result: { choice: 0 | 1; succeeded: boolean | null; outcome: PointAmounts } | null;
+  /** Bugün ilk kez mi gösteriliyor: gece yarısından sonraki ilk açılışta pencerede karşılanır. */
+  isNew: boolean;
+  result: {
+    choice: 0 | 1;
+    succeeded: boolean | null;
+    /** "Topla" ile gelecek değişim. */
+    change: PointAmounts;
+    /** Toplandıysa bakiyelere uygulanan değişim; toplanmadıysa null. */
+    collected: PointAmounts | null;
+  } | null;
 }
 
 export async function fetchPersonalEvent(client: AuthClient): Promise<PersonalEvent | null> {
@@ -74,7 +83,21 @@ export async function choosePersonalOption(
   return res.event;
 }
 
-const PERSONAL_ERRORS = ["ALREADY_CHOSEN", "EVENT_EXPIRED", "NETWORK"] as const;
+export async function collectPersonalEvent(client: AuthClient, id: string): Promise<PersonalEvent> {
+  const res = await client.request<{ event: PersonalEvent }>(
+    "POST",
+    `/events/personal/${id}/collect`,
+  );
+  return res.event;
+}
+
+const PERSONAL_ERRORS = [
+  "ALREADY_CHOSEN",
+  "EVENT_EXPIRED",
+  "NOT_CHOSEN",
+  "ALREADY_COLLECTED",
+  "NETWORK",
+] as const;
 export type PersonalErrorKey = (typeof PERSONAL_ERRORS)[number] | "UNKNOWN";
 
 export function personalErrorKey(err: unknown): PersonalErrorKey {

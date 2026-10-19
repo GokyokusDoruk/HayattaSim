@@ -238,7 +238,8 @@ model PersonalEvent {
   @@map("personal_events")
 }
 
-/// Oyuncunun o günkü seçimli eventi: gün başına bir tane, bir kez seçilir. Seçilmeyen gün yanar.
+/// Oyuncunun o günkü seçimli eventi: gün başına bir tane, bir kez seçilir, sonucu "Topla" ile alınır.
+/// Seçilmeyen gün yanar.
 model PersonalEventDay {
   id          String        @id @default(uuid(7)) @db.Uuid
   characterId String        @map("character_id") @db.Uuid
@@ -251,9 +252,15 @@ model PersonalEventDay {
   roll        Int?
   /// Riskli seçenekte sonuç; güvenli seçenekte null.
   succeeded   Boolean?
-  /// Bakiyelere gerçekten uygulanan değişim (bakiye eksiye düşmez).
+  /// Seçimle belirlenen değişim, ör. { physical: -60 }; "Topla" ile bakiyelere uygulanır.
+  change      Json?
+  /// Toplarken bakiyelere gerçekten uygulanan değişim (bakiye eksiye düşmez).
   outcome     Json?
   chosenAt    DateTime?     @map("chosen_at") @db.Timestamptz(3)
+  /// Oyuncunun "Topla"ya bastığı an.
+  collectedAt DateTime?     @map("collected_at") @db.Timestamptz(3)
+  /// Oyuncunun eventi ilk gördüğü an: gün değişince ilk açılışta event pencerede karşılar.
+  seenAt      DateTime?     @map("seen_at") @db.Timestamptz(3)
   createdAt   DateTime      @map("created_at") @db.Timestamptz(3)
   character   Character     @relation(fields: [characterId], references: [id], onDelete: Cascade)
   event       PersonalEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)

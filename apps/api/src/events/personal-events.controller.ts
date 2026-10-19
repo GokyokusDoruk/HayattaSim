@@ -28,7 +28,7 @@ export class PersonalEventsController {
     return { event: await this.events.today(accountId) };
   }
 
-  /** Ör. `POST /events/personal/{id}/choose { "choice": 0 }` → sonuç hemen bakiyelere uygulanır. */
+  /** Ör. `POST /events/personal/{id}/choose { "choice": 0 }` → sonuç hemen çıkar, puanlar Topla ile gelir. */
   @Post(":id/choose")
   @HttpCode(200)
   async choose(
@@ -38,5 +38,12 @@ export class PersonalEventsController {
   ) {
     const { choice } = parseBody(chooseSchema, body);
     return { event: await this.events.choose(accountId, id, choice) };
+  }
+
+  /** "Topla": seçimin kazancı ya da kaybı bakiyelere uygulanır. */
+  @Post(":id/collect")
+  @HttpCode(200)
+  async collect(@CurrentAccountId() accountId: string, @Param("id", ParseUUIDPipe) id: string) {
+    return { event: await this.events.collect(accountId, id) };
   }
 }
