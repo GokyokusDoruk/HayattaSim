@@ -29,6 +29,8 @@ const loginSchema = z.object({
 });
 
 const refreshSchema = z.object({ refreshToken: z.string().min(1).max(200) });
+const resetRequestSchema = z.object({ email: z.string().trim().min(1).max(EMAIL_MAX_LENGTH) });
+const resetSchema = z.object({ token: z.string().min(1).max(200), password });
 
 @Controller("auth")
 export class AuthController {
@@ -57,5 +59,20 @@ export class AuthController {
   @HttpCode(204)
   async logout(@Body() body: unknown): Promise<void> {
     await this.auth.logout(parseBody(refreshSchema, body).refreshToken);
+  }
+
+  /** Şifre sıfırlama bağlantısını e-postaya gönderir; e-posta kayıtlı olmasa da 204 döner. */
+  @Post("password-reset/request")
+  @HttpCode(204)
+  async requestPasswordReset(@Body() body: unknown): Promise<void> {
+    await this.auth.requestPasswordReset(parseBody(resetRequestSchema, body).email);
+  }
+
+  /** Bağlantıdaki belirteçle yeni şifreyi yazar ve oturum açar; 400 INVALID_RESET_TOKEN. */
+  @Post("password-reset/confirm")
+  @HttpCode(200)
+  resetPassword(@Body() body: unknown): Promise<AuthResult> {
+    const { token, password } = parseBody(resetSchema, body);
+    return this.auth.resetPassword(token, password);
   }
 }

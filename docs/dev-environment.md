@@ -40,6 +40,13 @@ pnpm --version
 
 > Yürütme ilkesini değiştirmek istemezsen tüm komutları `cmd` içinde veya VS Code'da terminal profili olarak "Command Prompt" seçerek çalıştırabilirsin.
 
+### Şifre sıfırlama e-postası (geliştirme)
+
+`.env` içinde `SMTP_URL` boşsa e-posta gönderilmez; "Şifremi unuttum" deyince API'nin terminal
+çıktısında "E-posta (gönderilmedi, SMTP_URL yok)" satırı ve bağlantı görünür. Bağlantıyı tarayıcıda
+aç. Gerçek e-posta için bir SMTP hesabının adresini `SMTP_URL` olarak yaz (ör.
+`smtps://kullanici:sifre@smtp.ornek.com:465`).
+
 ## 2. iPhone'da deneme (Windows'tan, Mac olmadan)
 
 | Gereksinim | Durum | Not |

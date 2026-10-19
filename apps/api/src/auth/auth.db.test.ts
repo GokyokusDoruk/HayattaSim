@@ -8,6 +8,7 @@ import { AccountsModule } from "../accounts/accounts.module.js";
 import { Clock, FakeClock } from "../clock/clock.js";
 import { loadConfig } from "../config.js";
 import { Database } from "../infra/infra.module.js";
+import { LogMailer, Mailer } from "../mail/mailer.js";
 import { APP_CONFIG } from "../tokens.js";
 import { AuthModule } from "./auth.module.js";
 
@@ -29,6 +30,7 @@ describe.skipIf(!url)("kayıt, giriş, oturum", () => {
   const db = new Database({ adapter: new PrismaPg({ connectionString: url }) });
   const clock = new FakeClock("2026-10-18T10:00:00Z");
   let app: INestApplication;
+  let mailer: LogMailer;
   const http = () => request(app.getHttpServer());
 
   beforeAll(async () => {
@@ -55,6 +57,7 @@ describe.skipIf(!url)("kayıt, giriş, oturum", () => {
         AccountsModule,
       ],
     }).compile();
+    mailer = moduleRef.get(Mailer, { strict: false }) as LogMailer;
     app = moduleRef.createNestApplication();
     await app.init();
   });
@@ -235,6 +238,68 @@ describe.skipIf(!url)("kayıt, giriş, oturum", () => {
       const { body } = await register().expect(201);
       await db.account.delete({ where: { id: body.account.id } });
       expect(await db.session.count()).toBe(0);
+    });
+  });
+
+  describe("şifre sıfırlama (T33)", () => {
+    const requestReset = (email: string) =>
+      http().post("/auth/password-reset/request").send({ email });
+    const resetWith = (token: string, password: string) =>
+      http().post("/auth/password-reset/confirm").send({ token, password });
+    const lastLinkToken = () => {
+      const text = mailer.sent.at(-1)?.text ?? "";
+      return /reset-password\?token=([\w-]+)/.exec(text)?.[1] ?? "";
+    };
+
+    beforeEach(() => {
+      mailer.sent.length = 0;
+    });
+
+    it("bağlantı e-postaya gider; yeni şifreyle oturum açılır, eski şifre ve oturumlar geçmez", async () => {
+      const { body } = await register().expect(201);
+      await requestReset("ADA@example.com ").expect(204);
+      expect(mailer.sent).toHaveLength(1);
+      expect(mailer.sent[0]).toMatchObject({ to: "ada@example.com" });
+      expect(mailer.sent[0]?.text).toContain("http://localhost:8081/reset-password?token=");
+      const token = lastLinkToken();
+
+      const res = await resetWith(token, "yeni-sifre-456").expect(200);
+      expect(res.body.account.email).toBe("ada@example.com");
+      expect(res.body.accessToken).toEqual(expect.any(String));
+      await http().post("/auth/refresh").send({ refreshToken: body.refreshToken }).expect(401);
+      await login("ada@example.com", "gizli-sifre-123").expect(401);
+      await login("ada@example.com", "yeni-sifre-456").expect(200);
+      // Bağlantı bir kez kullanılır.
+      const again = await resetWith(token, "baska-sifre-789").expect(400);
+      expect(again.body.code).toBe("INVALID_RESET_TOKEN");
+    });
+
+    it("kayıtlı olmayan e-postaya da 204 döner ama e-posta gitmez", async () => {
+      await requestReset("yok@example.com").expect(204);
+      expect(mailer.sent).toHaveLength(0);
+    });
+
+    it("dakikada bir e-posta; bağlantı 30 dakika sonra geçmez", async () => {
+      await register().expect(201);
+      await requestReset("ada@example.com").expect(204);
+      await requestReset("ada@example.com").expect(204);
+      expect(mailer.sent).toHaveLength(1);
+      const token = lastLinkToken();
+      clock.advance(30 * MINUTE + 1000);
+      expect((await resetWith(token, "yeni-sifre-456").expect(400)).body.code).toBe(
+        "INVALID_RESET_TOKEN",
+      );
+      await requestReset("ada@example.com").expect(204);
+      expect(mailer.sent).toHaveLength(2);
+    });
+
+    it("kısa şifreyi ve geçersiz belirteci reddeder", async () => {
+      await register().expect(201);
+      await requestReset("ada@example.com").expect(204);
+      expect((await resetWith(lastLinkToken(), "kisa").expect(400)).body.fields).toEqual({
+        password: "too_small",
+      });
+      await resetWith("uydurma", "yeni-sifre-456").expect(400);
     });
   });
 });

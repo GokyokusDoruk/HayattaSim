@@ -39,16 +39,25 @@ export function validateRegister(form: RegisterForm): RegisterErrors {
     firstName: nameError(form.firstName),
     lastName: nameError(form.lastName),
     email: emailError(form.email),
-    password: !form.password
-      ? "required"
-      : form.password.length < PASSWORD_MIN_LENGTH
-        ? "passwordTooShort"
-        : form.password.length > PASSWORD_MAX_LENGTH
-          ? "tooLong"
-          : undefined,
+    password: passwordError(form.password),
     ageConfirmed: form.ageConfirmed ? undefined : "ageRequired",
   };
   return compact(errors);
+}
+
+function passwordError(value: string): FieldError | undefined {
+  if (!value) return "required";
+  if (value.length < PASSWORD_MIN_LENGTH) return "passwordTooShort";
+  return value.length > PASSWORD_MAX_LENGTH ? "tooLong" : undefined;
+}
+
+/** Şifre sıfırlama: e-posta ya da yeni şifre. */
+export function validateResetEmail(email: string): FieldError | undefined {
+  return emailError(email);
+}
+
+export function validateNewPassword(password: string): FieldError | undefined {
+  return passwordError(password);
 }
 
 export function validateLogin(form: { email: string; password: string }): LoginErrors {

@@ -30,6 +30,11 @@ Varsayılanlar open-decisions T33'te.
 - [x] Aynı e-postayla üst üste 3 hatalı şifre: giriş 15 dakika kapanır (doğru şifre de kabul
       edilmez), ekranda "3 kez hatalı şifre girdin. 15 dakika sonra tekrar giriş yapabilirsin."
       (`login-locked.png`, `login-attempts.test.ts`). Doğru şifre sayacı sıfırlar.
+- [x] "Şifremi unuttum": e-postaya şifre sıfırlama bağlantısı gider (`forgot-sent.png`); bağlantı
+      30 dakika geçerli ve bir kez kullanılır, aynı hesaba dakikada bir e-posta. Yeni şifre
+      kaydedilince oturum açılır, eski şifre ve diğer cihazlardaki oturumlar geçmez
+      (`reset-password.png`, `auth.db.test.ts`). Bozuk bağlantıda "Bu bağlantı geçersiz ya da
+      süresi dolmuş." ve "Yeni bağlantı iste".
 - [x] Arkadaşlık isteği: hesap başına saatte 20. Mesaj şikâyeti: hesap başına saatte 10.
       Hesap silme denemesi: hesap başına 15 dakikada 5.
 - [x] Sohbet mesajı sınırı (dakikada 20) olduğu gibi kaldı.

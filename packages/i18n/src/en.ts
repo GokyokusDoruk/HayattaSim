@@ -14,6 +14,21 @@ export const en: Messages = {
       submit: "Sign in",
       noAccount: "Don't have an account?",
       toRegister: "Sign up",
+      forgot: "Forgot password",
+    },
+    forgot: {
+      title: "Forgot password",
+      intro: "Enter your email and we'll send you a link to set a new password.",
+      submit: "Send link",
+      sent: "If this email is registered, we've sent a password reset link. It's valid for {{minutes}} minutes. If you can't see it, check your spam folder.",
+      back: "Back to sign in",
+    },
+    reset: {
+      title: "Set a new password",
+      intro: "Enter your new password; saving it signs you in and signs out your other devices.",
+      password: "New password",
+      submit: "Save password",
+      requestNew: "Ask for a new link",
     },
     register: {
       title: "Sign up",
@@ -38,7 +53,9 @@ export const en: Messages = {
       ageRequired: "You must be at least {{age}} to sign up.",
       emailTaken: "An account with this email already exists.",
       invalidCredentials: "Incorrect email or password.",
-      loginLocked: "You entered a wrong password 3 times. You can sign in again in 15 minutes.",
+      loginLocked:
+        'You entered a wrong password 3 times. Try again in 15 minutes, or use "Forgot password" to set a new one from the link we email you.',
+      invalidResetToken: "This link is invalid or has expired. Ask for a new one.",
       network: "Couldn't reach the server. Check your connection and try again.",
       unknown: "Something went wrong, please try again.",
     },

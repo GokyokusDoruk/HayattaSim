@@ -25,6 +25,9 @@ describe("loadConfig: kimlik doğrulama", () => {
   it("production'da JWT_SECRET zorunlu ve geliştirme anahtarı olamaz", () => {
     expect(() => loadConfig({ ...base, NODE_ENV: "production" })).toThrow(/JWT_SECRET/);
     expect(() =>
+      loadConfig({ ...base, NODE_ENV: "production", JWT_SECRET: "x".repeat(32) }),
+    ).toThrow(/SMTP_URL, APP_URL/);
+    expect(() =>
       loadConfig({ ...base, NODE_ENV: "production", JWT_SECRET: DEV_JWT_SECRET }),
     ).toThrow(AppConfigError);
   });
@@ -45,5 +48,14 @@ describe("loadConfig: hız sınırı", () => {
   it("varsayılan açık, yalnızca RATE_LIMIT=off kapatır", () => {
     expect(loadConfig(base).rateLimit).toBe(true);
     expect(loadConfig({ ...base, RATE_LIMIT: "off" }).rateLimit).toBe(false);
+  });
+});
+
+describe("loadConfig: e-posta", () => {
+  it("SMTP yoksa e-posta gönderilmez; oyun adresi sondaki / olmadan", () => {
+    expect(loadConfig(base)).toMatchObject({ smtpUrl: null, appUrl: "http://localhost:8081" });
+    expect(
+      loadConfig({ ...base, SMTP_URL: "smtp://mail.test:25", APP_URL: "https://oyun.test/" }),
+    ).toMatchObject({ smtpUrl: "smtp://mail.test:25", appUrl: "https://oyun.test" });
   });
 });
