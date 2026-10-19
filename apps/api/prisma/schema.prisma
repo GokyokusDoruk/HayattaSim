@@ -727,8 +727,8 @@ model Quest {
   /// İlerlemeye ek bilgi (ör. görülen kategoriler).
   state       Json        @default("{}")
   completedAt DateTime?   @map("completed_at") @db.Timestamptz(3)
-  /// Tamamlandığı oyuncuya gösterildi mi.
-  seenAt      DateTime?   @map("seen_at") @db.Timestamptz(3)
+  /// Coini "Topla" ile alındığında (Doruk, T27).
+  collectedAt DateTime?   @map("collected_at") @db.Timestamptz(3)
   createdAt   DateTime    @map("created_at") @db.Timestamptz(3)
   character   Character   @relation(fields: [characterId], references: [id], onDelete: Cascade)
 

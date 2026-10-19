@@ -8,7 +8,6 @@ import {
 } from "@hayattasim/game-engine";
 import { DAILY_QUEST_COUNT, DAILY_QUESTS, gameDayAt, questDefinition } from "@hayattasim/shared";
 import type { PointAmounts } from "@hayattasim/game-engine";
-import { changeCoins } from "../coins/coin-wallet.js";
 import type { Prisma, Quest, TaskRun } from "../generated/prisma/client.js";
 
 type Tx = Prisma.TransactionClient;
@@ -73,7 +72,7 @@ export async function dailyQuests(tx: Tx, characterId: string, now: Date): Promi
 
 /**
  * Oyun olayını oyuncunun bugünkü görevlerine işler; işlem içinde, olayı yazan işlemle birlikte
- * çağrılır. Hedefe ulaşan görevin coini hemen hesaba eklenir (quests-draft.md).
+ * çağrılır. Hedefe ulaşan görev tamamlanır; coini oyuncu "Topla" ile alır (Doruk, T27).
  */
 export async function recordQuestEvent(
   tx: Tx,
@@ -89,7 +88,6 @@ export async function recordQuestEvent(
   const locked = await tx.quest.findMany({
     where: { id: { in: open.map((q) => q.id) }, completedAt: null },
   });
-  let accountId: string | null = null;
   for (const quest of locked) {
     const def = questDefinition(quest.templateId);
     if (!def) continue;
@@ -113,19 +111,6 @@ export async function recordQuestEvent(
         ...(completed ? { completedAt: now } : {}),
       },
     });
-    if (completed) {
-      accountId ??= (
-        await tx.character.findUniqueOrThrow({
-          where: { id: characterId },
-          select: { accountId: true },
-        })
-      ).accountId;
-      await changeCoins(tx, accountId, quest.coins, {
-        reason: "quest",
-        idempotencyKey: `quest:${quest.id}`,
-        at: now,
-      });
-    }
   }
 }
 

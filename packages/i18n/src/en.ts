@@ -588,10 +588,12 @@ export const en: Messages = {
   quests: {
     daily: "Daily quests",
     loginReward: "You logged in today: +{{coins}} coins",
-    completedNote: "Quest complete: {{title}} (+{{coins}} coins)",
+    completed: "Quest complete",
+    collect: "Collect",
+    collected: "Collected",
     progress: "{{progress}}/{{target}}",
     reward: "+{{coins}} coins",
-    hint: "Quests renew every night at 00:00. Coins for a finished quest are added automatically.",
+    hint: "Quests reset every night at 00:00. Tap Collect to get a finished quest's coins; if you forget, they are added the next day.",
   },
   layout: {
     breakpoint: {

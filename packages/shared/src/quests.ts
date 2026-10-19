@@ -9,12 +9,14 @@ export const LOGIN_REWARD_COINS = 5;
 export const DAILY_QUEST_COUNT = 3;
 /** Günlük görev ödülü. */
 export const DAILY_QUEST_COINS = 5;
+/** "Toplam {n} puan kazan" görevinin hedefi (Doruk T27: 100 az; 200 ≈ 5 Kolay ya da 2–3 Orta task). */
+export const DAILY_POINTS_QUEST_TARGET = 200;
 
 export type QuestPeriod = "daily" | "weekly" | "seasonal";
 
 /** Görevin neyi saydığı. */
 export type QuestMetric =
-  /** Toplanan task (başarılı ya da başarısız); `succeeded` ile yalnızca başarılılar. */
+  /** Başarıyla toplanan task; başarısız task görevi ilerletmez (Doruk, T27). */
   | {
       kind: "taskCollected";
       categories?: TaskCategory[];
@@ -23,7 +25,6 @@ export type QuestMetric =
       type?: "pure" | "mixed" | "group";
       /** Mutluluk eki (★) olan task. */
       star?: boolean;
-      succeeded?: boolean;
     }
   /** Başlatılan task (normal ya da grup); `beforeHour` İstanbul saatiyle o saatten önce. */
   | { kind: "taskStarted"; difficulty?: Difficulty; beforeHour?: number }
@@ -37,7 +38,10 @@ export type QuestMetric =
   | { kind: "startAfterFailure" }
   /** Seçimli event: seçim yapmak; `risky` riskli seçenek, `succeeded` riskli seçeneği başarmak. */
   | { kind: "personalEvent"; risky?: boolean; succeeded?: boolean }
-  /** Task ve seçimli eventlerden kazanılan Mutluluk dışı puanların toplamı. */
+  /**
+   * Taskların (normal ve grup) ve seçimli eventlerin kazandırdığı Mutluluk dışı puanların toplamı;
+   * kaybedilen puan düşülmez (Doruk, T27).
+   */
   | { kind: "pointsGained" }
   /** Task ve seçimli eventlerden kazanılan mutluluk toplamı. */
   | { kind: "happinessGained" }
@@ -127,7 +131,7 @@ export const DAILY_QUESTS: readonly QuestDefinition[] = [
   daily(
     "succeed",
     { tr: "{n} task başarıyla tamamla", en: "Complete {n} tasks successfully" },
-    { kind: "taskCollected", succeeded: true },
+    { kind: "taskCollected" },
     3,
   ),
   daily(
@@ -138,12 +142,12 @@ export const DAILY_QUESTS: readonly QuestDefinition[] = [
   daily(
     "succeed-medium",
     { tr: "{n} Orta task başarıyla tamamla", en: "Complete {n} Medium task successfully" },
-    { kind: "taskCollected", difficulty: "medium", succeeded: true },
+    { kind: "taskCollected", difficulty: "medium" },
   ),
   daily(
     "succeed-easy",
     { tr: "{n} Kolay task başarıyla tamamla", en: "Complete {n} Easy tasks successfully" },
-    { kind: "taskCollected", difficulty: "easy", succeeded: true },
+    { kind: "taskCollected", difficulty: "easy" },
     2,
   ),
   daily(
@@ -176,7 +180,7 @@ export const DAILY_QUESTS: readonly QuestDefinition[] = [
     "points",
     { tr: "Toplam {n} puan kazan", en: "Earn {n} points in total" },
     { kind: "pointsGained" },
-    100,
+    DAILY_POINTS_QUEST_TARGET,
   ),
   daily(
     "happiness",

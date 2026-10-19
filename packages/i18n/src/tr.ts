@@ -591,10 +591,12 @@ export const tr = {
   quests: {
     daily: "Günlük görevler",
     loginReward: "Bugün oyuna girdin: +{{coins}} coin",
-    completedNote: "Görev tamamlandı: {{title}} (+{{coins}} coin)",
+    completed: "Görev tamamlandı",
+    collect: "Topla",
+    collected: "Toplandı",
     progress: "{{progress}}/{{target}}",
     reward: "+{{coins}} coin",
-    hint: "Görevler her gece 00:00'da yenilenir. Biten görevin coini kendiliğinden eklenir.",
+    hint: "Görevler her gece 00:00'da yenilenir. Biten görevin coinini Topla ile al; unutursan ertesi gün kendiliğinden eklenir.",
   },
   layout: {
     breakpoint: {

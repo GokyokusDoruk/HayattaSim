@@ -61,7 +61,7 @@ function step(def: QuestDefinition, current: QuestProgress, event: QuestEvent): 
   switch (metric.kind) {
     case "taskCollected": {
       if (event.kind !== "taskCollected") return current;
-      if (metric.succeeded && !event.succeeded) return current;
+      if (!event.succeeded) return current;
       if (metric.difficulty && metric.difficulty !== event.difficulty) return current;
       if (metric.star && !event.star) return current;
       if (metric.categories && !event.categories.some((c) => metric.categories?.includes(c))) {

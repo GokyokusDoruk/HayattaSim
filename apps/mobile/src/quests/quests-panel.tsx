@@ -4,13 +4,15 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
+import { Button } from "@/ui/form";
 
-import { fetchQuests, type Quest, type QuestsOverview } from "./quests-client";
+import { collectQuest, fetchQuests, type Quest, type QuestsOverview } from "./quests-client";
 
 /**
  * Ana ekrandaki günlük görevler (game-rules §11): her görevin ilerlemesi ve ödülü. Günün ilk
- * açılışındaki giriş ödülü ve yeni tamamlanan görevler bir kez not olarak görünür; coin kendiliğinden
- * eklenir. `refreshKey` değişince (ör. task toplanınca) yenilenir.
+ * açılışındaki giriş ödülü bir kez not olarak görünür. Biten görevde "Görev tamamlandı" ve Topla
+ * düğmesi çıkar; coin Topla ile alınır (Doruk, T27). `refreshKey` değişince (ör. task toplanınca)
+ * yenilenir.
  */
 export function QuestsPanel({
   refreshKey,
@@ -19,8 +21,9 @@ export function QuestsPanel({
   refreshKey: number;
   onCoins(coins: number): void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [overview, setOverview] = useState<QuestsOverview | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
 
   const load = useCallback(async () => {
@@ -28,19 +31,34 @@ export function QuestsPanel({
       const res = await fetchQuests(authClient);
       setOverview(res);
       onCoins(res.coins);
-      const lang = i18n.language === "en" ? "en" : "tr";
-      const fresh = [
-        ...(res.loginReward.new ? [t("quests.loginReward", { coins: res.loginReward.coins })] : []),
-        ...res.newlyCompleted.map((q) =>
-          t("quests.completedNote", { title: q.title[lang], coins: q.coins }),
-        ),
-      ];
-      if (fresh.length > 0) setNotes((old) => [...old, ...fresh]);
+      if (res.loginReward.new) {
+        const note = t("quests.loginReward", { coins: res.loginReward.coins });
+        setNotes((old) => [...old, note]);
+      }
     } catch {
       // Görevler okunamazsa (ör. henüz karakter yok) bölüm gizli kalır.
       setOverview(null);
     }
-  }, [i18n.language, onCoins, t]);
+  }, [onCoins, t]);
+
+  const collect = useCallback(
+    async (id: string) => {
+      setBusy(id);
+      try {
+        const res = await collectQuest(authClient, id);
+        onCoins(res.coins);
+        setOverview((old) =>
+          old ? { ...old, daily: old.daily.map((q) => (q.id === id ? res.quest : q)) } : old,
+        );
+      } catch {
+        // Ör. başka cihazdan toplandıysa: listeyi yeniden oku.
+        void load();
+      } finally {
+        setBusy(null);
+      }
+    },
+    [load, onCoins],
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -61,19 +79,25 @@ export function QuestsPanel({
         </Text>
       ))}
       {overview.daily.map((quest) => (
-        <QuestRow key={quest.id} quest={quest} />
+        <QuestRow
+          key={quest.id}
+          quest={quest}
+          busy={busy === quest.id}
+          onCollect={() => void collect(quest.id)}
+        />
       ))}
       <Text style={styles.hint}>{t("quests.hint")}</Text>
     </View>
   );
 }
 
-function QuestRow({ quest }: { quest: Quest }) {
+function QuestRow({ quest, busy, onCollect }: { quest: Quest; busy: boolean; onCollect(): void }) {
   const { t, i18n } = useTranslation();
   const title = i18n.language === "en" ? quest.title.en : quest.title.tr;
+  const ready = quest.completed && !quest.collected;
   return (
     <View
-      testID={quest.completed ? "quest-done" : "quest-open"}
+      testID={quest.collected ? "quest-collected" : ready ? "quest-done" : "quest-open"}
       style={[styles.row, quest.completed && styles.done]}
     >
       <Text style={styles.rowTitle}>
@@ -83,7 +107,19 @@ function QuestRow({ quest }: { quest: Quest }) {
       <Text style={styles.rowMeta}>
         {t("quests.progress", { progress: quest.progress, target: quest.target })} ·{" "}
         {t("quests.reward", { coins: quest.coins })}
+        {quest.collected ? ` · ${t("quests.collected")}` : ""}
       </Text>
+      {ready ? (
+        <>
+          <Text style={styles.ready}>{t("quests.completed")}</Text>
+          <Button
+            testID="quest-collect"
+            title={t("quests.collect")}
+            busy={busy}
+            onPress={onCollect}
+          />
+        </>
+      ) : null}
     </View>
   );
 }
@@ -112,5 +148,6 @@ const styles = StyleSheet.create({
   done: { backgroundColor: "#e5f6ea", borderColor: "#2f9e57" },
   rowTitle: { fontSize: 16, fontWeight: "600", color: "#11181c" },
   rowMeta: { fontSize: 14, color: "#60646c" },
+  ready: { fontSize: 15, fontWeight: "700", color: "#2f9e57" },
   hint: { fontSize: 13, color: "#60646c" },
 });

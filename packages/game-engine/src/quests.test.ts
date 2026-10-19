@@ -56,9 +56,10 @@ describe("günlük görev havuzu", () => {
 });
 
 describe("advanceQuest", () => {
-  it("kategori görevi: başarısız toplanan task da sayılır, başka kategori sayılmaz", () => {
+  it("kategori görevi: yalnızca başarılı task sayılır, başka kategori sayılmaz", () => {
     const def = quest("physical");
-    expect(run(def, collected({ succeeded: false })).progress).toBe(1);
+    expect(run(def, collected({ succeeded: false })).progress).toBe(0);
+    expect(run(quest("star"), collected({ star: true, succeeded: false })).progress).toBe(0);
     expect(run(def, collected({ categories: ["mental"] })).progress).toBe(0);
     // Karma Fiziksel + Din taskı da Fiziksel sayılır; sayaç hedefi geçmez.
     expect(
@@ -118,7 +119,8 @@ describe("advanceQuest", () => {
         .progress,
     ).toBe(1);
     const points = { kind: "pointsCollected", points: 60, happiness: 15 } as const;
-    expect(run(quest("points"), points, points)).toMatchObject({ progress: 100 });
+    expect(run(quest("points"), points, points).progress).toBe(120);
+    expect(run(quest("points"), points, points, points, points)).toMatchObject({ progress: 200 });
     expect(run(quest("happiness"), points).progress).toBe(15);
     expect(run(quest("trade"), { kind: "tradeCompleted" }).progress).toBe(1);
     expect(run(quest("trade"), { kind: "chatMessage" }).progress).toBe(0);

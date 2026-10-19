@@ -7,6 +7,8 @@ export interface Quest {
   target: number;
   coins: number;
   completed: boolean;
+  /** Coini "Topla" ile alındı mı. */
+  collected: boolean;
 }
 
 /** `GET /quests`: bugünün görevleri; günün ilk açılışında giriş ödülü verilir. */
@@ -14,9 +16,11 @@ export interface QuestsOverview {
   date: string;
   loginReward: { coins: number; new: boolean };
   daily: Quest[];
-  /** Son bakıştan beri tamamlanan görevler (bir kez gelir). */
-  newlyCompleted: Quest[];
   coins: number;
 }
 
 export const fetchQuests = (client: AuthClient) => client.request<QuestsOverview>("GET", "/quests");
+
+/** Tamamlanan görevin coinini alır; yeni bakiyeyi döner. */
+export const collectQuest = (client: AuthClient, id: string) =>
+  client.request<{ quest: Quest; coins: number }>("POST", `/quests/${id}/collect`);

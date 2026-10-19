@@ -16,8 +16,8 @@ Hedef: **ortalama oyuncu ayda ~1000 coin** (bir ek task slotu).
 
 Her şeyi eksiksiz yapan oyuncu ~1390, ortalama oyuncu (görevlerin ~%75–80'i) ~1100 coin kazanır.
 
-- `{n}` sayıları oyuncunun dönemine göre ayarlanır (çocuklukta kimlik görevleri gelmez).
-- Görev ilerlemesi sunucuda sayılır; görev bitince coin otomatik eklenir, ekranda bildirim çıkar.
+- `{n}` sayıları her dönemde aynıdır; çocuklukta kimlik görevleri gelmez (Doruk, T27).
+- Görev ilerlemesi sunucuda sayılır; görev bitince "Görev tamamlandı" ve Topla düğmesi çıkar, coin Topla ile alınır (toplanmayan ertesi gün kendiliğinden eklenir). Task görevlerini yalnızca başarılı task ilerletir (Doruk, T27).
 
 ## Günlük görevler (5 coin) — 30 şablon
 
@@ -38,7 +38,7 @@ Her şeyi eksiksiz yapan oyuncu ~1390, ortalama oyuncu (görevlerin ~%75–80'i)
 | G13 | 1 karma task tamamla |
 | G14 | 1 saf task tamamla |
 | G15 | Aynı anda 3 task çalıştır |
-| G16 | Toplam {n=100} puan kazan |
+| G16 | Toplam {n=200} puan kazan (task + seçimli event kazancı; kayıp düşülmez; Doruk T27: 100 az) |
 | G17 | Toplam {n=20} mutluluk kazan |
 | G18 | Bir arkadaşına mesaj gönder |
 | G19 | Bir grup taskına katıl |

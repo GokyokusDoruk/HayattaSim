@@ -32,12 +32,12 @@ type Quest = {
   progress: number;
   target: number;
   completed: boolean;
+  collected: boolean;
 };
 type Overview = {
   date: string;
   loginReward: { coins: number; new: boolean };
   daily: Quest[];
-  newlyCompleted: Quest[];
   coins: number;
 };
 
@@ -218,30 +218,34 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
     expect((await db.account.findUniqueOrThrow({ where: { id: p.id } })).coins).toBe(5);
   });
 
-  it("task başlatma ve toplama görevleri ilerletir; biten görevin coini hemen eklenir", async () => {
+  it("task başlatma ve toplama görevleri ilerletir; biten görevin coini Topla ile alınır", async () => {
     clock.set("2026-10-18T06:00:00Z"); // İstanbul 09:00
     const p = await player(0);
     await quests(p);
     await setQuests(p, [
       ["daily-physical", 2],
       ["daily-morning", 1],
-      ["daily-points", 100],
+      ["daily-points", 200],
     ]);
     const run = await startTask(p);
     let view = await quests(p);
-    expect(view.daily.map((q) => [q.progress, q.completed])).toEqual([
-      [0, false],
-      [1, true],
-      [0, false],
+    expect(view.daily.map((q) => [q.progress, q.completed, q.collected])).toEqual([
+      [0, false, false],
+      [1, true, false],
+      [0, false, false],
     ]);
-    expect(view.newlyCompleted.map((q) => q.title.tr)).toEqual([
-      "Sabah 10:00'dan önce bir task başlat",
-    ]);
-    expect(view.coins).toBe(10); // 5 giriş + 5 görev
-    // Tamamlandı kartı bir kez gösterilir.
-    expect((await quests(p)).newlyCompleted).toEqual([]);
+    expect(view.coins).toBe(5); // yalnızca giriş ödülü; görev coini toplanmadı
+    const morning = view.daily[1]!;
+    const collect = (id: string) => http().post(`/quests/${id}/collect`).set(auth(p.token));
+    expect((await collect(view.daily[0]!.id).expect(409)).body.code).toBe("QUEST_NOT_COMPLETED");
+    const collected = await collect(morning.id).expect(200);
+    expect(collected.body).toMatchObject({ coins: 10, quest: { collected: true } });
+    expect((await collect(morning.id).expect(409)).body.code).toBe("ALREADY_COLLECTED");
 
     await finish(p, run.id);
+    // Başarısız task görevleri ilerletmez; kaybedilen puan da puan görevinden düşmez.
+    const failed = await startTask(p);
+    await finish(p, failed.id, false);
     view = await quests(p);
     // Çocuklukta Kolay Fiziksel +40.
     expect(view.daily.map((q) => q.progress)).toEqual([1, 1, 40]);
@@ -253,11 +257,33 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
       [1, true],
       [80, false],
     ]);
-    expect(view.coins).toBe(15);
+    expect(view.coins).toBe(10);
+    await collect(view.daily[0]!.id).expect(200);
     const reasons = (await db.coinLedger.findMany({ where: { accountId: p.id } })).map(
       (l) => l.reason,
     );
     expect(reasons.sort()).toEqual(["login_reward", "quest", "quest"]);
+  });
+
+  it("dünden toplanmamış görevin coini ertesi gün ilk açılışta eklenir", async () => {
+    const p = await player(0);
+    await quests(p);
+    await setQuests(p, [["daily-morning", 1]]);
+    const character = await db.character.findFirstOrThrow({ where: { accountId: p.id } });
+    await db.quest.updateMany({
+      where: { characterId: character.id },
+      data: { progress: 1, completedAt: clock.now() },
+    });
+    clock.set("2026-10-19T10:00:00Z");
+    await http()
+      .post("/auth/login")
+      .send({ email: `qu${accounts}@example.com`, password: "gizli-sifre-123" })
+      .expect(200)
+      .then((r) => (p.token = r.body.accessToken as string));
+    const both = await Promise.all([quests(p), quests(p)]);
+    expect(both.every((o) => o.coins === 15)).toBe(true); // 2 giriş + 1 görev
+    const old = await db.quest.findFirstOrThrow({ where: { periodKey: "2026-10-18" } });
+    expect(old.collectedAt).not.toBeNull();
   });
 
   it("başarısız task arka arkaya başarı sayacını sıfırlar, sonraki başlatma görevi bitirir", async () => {
