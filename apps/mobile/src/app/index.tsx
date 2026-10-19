@@ -6,6 +6,7 @@ import { useAuth } from "@/auth/auth-context";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { useCharacter } from "@/character/character-context";
 import { LifeStrip } from "@/character/life-strip";
+import { DailyEventBanner } from "@/events/daily-event-banner";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { TaskSlots } from "@/tasks/task-slots";
@@ -25,7 +26,16 @@ export default function HomeScreen() {
   const character = characterState.status === "ready" ? characterState.character : null;
 
   return (
-    <Screen header={character ? <LifeStrip character={character} /> : null}>
+    <Screen
+      header={
+        character ? (
+          <>
+            <LifeStrip character={character} />
+            <DailyEventBanner />
+          </>
+        ) : null
+      }
+    >
       <View style={styles.header}>
         {character ? <Text style={styles.avatar}>{AVATAR_EMOJI[character.avatarId]}</Text> : null}
         <Text testID="greeting" style={styles.title}>

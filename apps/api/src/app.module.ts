@@ -4,6 +4,7 @@ import { AuthModule } from "./auth/auth.module.js";
 import { CharactersModule } from "./characters/characters.module.js";
 import { ClockModule } from "./clock/clock.module.js";
 import type { AppConfig } from "./config.js";
+import { DailyEventsModule } from "./events/daily-events.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { InfraModule } from "./infra/infra.module.js";
 import { JobsModule } from "./jobs/jobs.module.js";
@@ -26,6 +27,7 @@ export class AppModule {
         InfraModule,
         JobsModule,
         HealthModule,
+        DailyEventsModule,
         AuthModule,
         AccountsModule,
         SeasonsModule,

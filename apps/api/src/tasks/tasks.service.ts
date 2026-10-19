@@ -3,6 +3,7 @@ import { ConflictException, Inject, Injectable, Logger, NotFoundException } from
 import { fillTitle, type Localized, templateRewards } from "@hayattasim/content";
 import {
   affiliation,
+  type DailyEffect,
   lifeStatus,
   type OwnedSkill,
   pickCandidates,
@@ -34,11 +35,12 @@ import type {
   TaskRun,
   TaskTemplate,
 } from "../generated/prisma/client.js";
+import { DailyEventsService, eventEffects } from "../events/daily-events.service.js";
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
-/** Kartta görülen aday: tüm bonuslar uygulanmış (game-rules §8 "Task kartı"). */
+/** Kartta görülen aday: tüm bonuslar ve günün eventi uygulanmış (game-rules §8 "Task kartı"). */
 export interface TaskCard {
   templateId: string;
   title: Localized;
@@ -129,6 +131,8 @@ interface PlayerState {
   stage: LifeStage;
   skills: OwnedSkill[];
   groups: Partial<Record<IdentityCategory, Localized>>;
+  /** Bugünün ortak eventi: o gün başlatılan tasklara uygulanır. */
+  dailyEvent: { id: string; effects: DailyEffect[] };
 }
 
 /**
@@ -145,6 +149,7 @@ export class TasksService {
     @Inject(Clock) private readonly clock: Clock,
     @Inject(CharactersService) private readonly characters: CharactersService,
     @Inject(JobsService) private readonly jobs: JobsService,
+    @Inject(DailyEventsService) private readonly dailyEvents: DailyEventsService,
   ) {}
 
   async candidates(
@@ -195,6 +200,7 @@ export class TasksService {
           successPct: card.successPct,
           rewards: card.rewards,
           losses: card.losses,
+          dailyEventId: player.dailyEvent.id,
           startedAt: now,
           endsAt: new Date(now.getTime() + card.durationMs),
         },
@@ -261,12 +267,13 @@ export class TasksService {
   private async player(accountId: string): Promise<PlayerState> {
     const { character, season } = await this.characters.characterForTaskStart(accountId);
     if (!character.startingPointsAt) throw conflict("START_PENDING");
-    const [skills, investments] = await Promise.all([
+    const [skills, investments, today] = await Promise.all([
       this.db.skillUnlock.findMany({ where: { characterId: character.id } }),
       this.db.identityInvestment.findMany({
         where: { characterId: character.id },
         include: { group: true },
       }),
+      this.dailyEvents.today(),
     ]);
     const groups: Partial<Record<IdentityCategory, Localized>> = {};
     for (const category of IDENTITY_CATEGORIES) {
@@ -285,6 +292,7 @@ export class TasksService {
         upgraded: s.upgradedAt !== null,
       })),
       groups,
+      dailyEvent: { id: today.event.id, effects: eventEffects(today.event) },
     };
   }
 
@@ -337,6 +345,7 @@ export class TasksService {
       stage: player.stage,
       profession: player.character.profession,
       skills: player.skills,
+      dailyEffects: player.dailyEvent.effects,
     });
     const endsAt = new Date(this.clock.now().getTime() + preview.durationMs);
     return {

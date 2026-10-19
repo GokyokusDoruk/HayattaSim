@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   finishesWithinSeason,
+  gameDayAt,
   isSeasonKey,
   msUntilSeasonEnd,
   seasonAt,
@@ -82,5 +83,25 @@ describe("sezon bitişi", () => {
     const finish = (hours: number) => new Date(start.getTime() + hours * 60 * 60 * 1000);
     expect(finishesWithinSeason(october, finish(8))).toBe(true);
     expect(finishesWithinSeason(october, finish(12))).toBe(false);
+  });
+});
+
+describe("gameDayAt", () => {
+  it("gün İstanbul gece yarısında (UTC 21:00) değişir", () => {
+    expect(gameDayAt(new Date("2026-10-18T20:59:59Z"))).toEqual({
+      date: "2026-10-18",
+      startsAt: new Date("2026-10-17T21:00:00Z"),
+      endsAt: new Date("2026-10-18T21:00:00Z"),
+    });
+    expect(gameDayAt(new Date("2026-10-18T21:00:00Z")).date).toBe("2026-10-19");
+  });
+
+  it("ay ve yıl sonunda ertesi gün doğru bulunur", () => {
+    expect(gameDayAt(new Date("2026-10-31T12:00:00Z")).endsAt).toEqual(
+      new Date("2026-10-31T21:00:00Z"),
+    );
+    expect(gameDayAt(new Date("2026-12-31T12:00:00Z")).endsAt).toEqual(
+      new Date("2026-12-31T21:00:00Z"),
+    );
   });
 });

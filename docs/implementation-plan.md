@@ -50,13 +50,13 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 | 4.2 | Task adayı üretme (1 saf + 2 karma) + başlatma + 3 slot + sezon bitimi kontrolü | API testleri | ✅ |
 | 4.3 | Task bitişi: sunucu zarı, bonuslar, ödül/kayıp, **idempotency** | Aynı işi 2 kez çalıştır → tek ödül testi | ✅ |
 | 4.4 | Task ekranları: renkli aday kartları (mavi/sarı/kırmızı, tüm bonuslar hesaplı), geri sayım, slotta sonuç (başarılıysa yeşil, kazanç/kayıp dökümü) + Topla butonu | Web'de uçtan uca task | ✅ |
-| 4.5 | Socket.IO gateway + uygulama içi bildirimler (task bitti) | Bildirim canlı geliyor | ⏳ |
+| 4.5 | Socket.IO gateway + uygulama içi bildirimler (task bitti) | Bildirim canlı geliyor | ✅ |
 
 ## Faz 5 — Eventler
 
 | # | Görev | Doğrulama | Durum |
 |---|---|---|---|
-| 5.1 | Ortak günlük event işi (00:00 İstanbul, `unique(date)`) + ekran | Sahte saatle gün geçişi testi | ⬜ |
+| 5.1 | Ortak günlük event işi (00:00 İstanbul, `unique(date)`) + ekran | Sahte saatle gün geçişi testi | ⏳ |
 | 5.2 | Kişisel seçimli event (günde bir, yaş/meslek filtresi, %50→%100) | Testler + ekran | ⬜ |
 
 ## Faz 6 — Sosyal
@@ -133,3 +133,5 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-19 — Görev 4.4 PR olarak açıldı (ana ekranda task slotları: geri sayım, başarılıysa yeşil / başarısızsa kırmızı slot, kazanç/kayıp, Topla; `new-task` ekranında kategori + zorluk seçimi ve zorluğa göre renkli 3 aday kartı; varsayılanlar open-decisions T17'de), onay bekleniyor.
 - 2026-10-19 — Görev 4.4 PR #30 ile main'e girdi ✅ (T17 ✅).
 - 2026-10-19 — Görev 4.5 PR olarak açıldı (Socket.IO + Redis adaptörü, worker `task.finished` yayınlar, uygulamada bildirim kartı ve slot kendiliğinden yenilenir; varsayılanlar open-decisions T18'de), onay bekleniyor.
+- 2026-10-19 — Görev 4.5 PR #31 ile main'e girdi ✅ (T18 onay bekliyor).
+- 2026-10-19 — Görev 5.1 PR olarak açıldı (her gün 00:00 İstanbul `daily-event` işi günün eventini seçer, `daily_event_days` tablosunda gün başına tek satır; etkiler o gün başlatılan taskların kartına uygulanır, task başladığı günün eventini taşır; `GET /events/today`; ana ekranda yaşam şeridinin altında "Günün eventi"; varsayılanlar open-decisions T19'da), onay bekleniyor.

@@ -97,7 +97,7 @@ hayattasim/
 
 | İş | Tetik | Benzersiz anahtar |
 |---|---|---|
-| Günlük ortak event üretimi | Her gün 00:00 İstanbul (repeatable) | `daily-event:{YYYY-MM-DD}` |
+| Günlük ortak event üretimi | Her gün 00:00 İstanbul (repeatable `daily-event`); gün başına tek satır `daily_event_days(date PK)`, iş çalışmasa da günün ilk isteği seçer | `daily-event` |
 | Kişisel event günlük sıfırlama | Aynı | (kayıt bazlı unique) |
 | Task bitişi | Task başlarken `delay` ile | `task-resolve:{taskRunId}` |
 | Grup task bitişi | Aynı | `group-task-resolve:{groupRunId}` |
