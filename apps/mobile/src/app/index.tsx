@@ -52,6 +52,12 @@ export default function HomeScreen() {
           title={t("skills.open")}
           onPress={() => router.push("/skills")}
         />
+        <Button
+          testID="open-friends"
+          title={t("friends.open")}
+          variant="secondary"
+          onPress={() => router.push("/friends")}
+        />
       </View>
       <Text testID="layout-info" style={styles.meta}>
         {t("home.layoutInfo", {
@@ -105,6 +111,6 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: 18, fontWeight: "600", color: "#11181c" },
   cardBody: { fontSize: 15, color: "#60646c" },
-  action: { alignSelf: "flex-start" },
+  action: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   logout: { alignSelf: "flex-start" },
 });

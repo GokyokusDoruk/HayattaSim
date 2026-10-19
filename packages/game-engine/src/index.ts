@@ -5,4 +5,5 @@ export * from "./personal-event.js";
 export * from "./points.js";
 export * from "./profession.js";
 export * from "./skills.js";
+export * from "./social.js";
 export * from "./task.js";
