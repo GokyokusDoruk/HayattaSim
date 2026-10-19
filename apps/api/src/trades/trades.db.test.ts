@@ -32,6 +32,7 @@ type Overview = {
   incoming: TradeView[];
   outgoing: TradeView | null;
   completed: TradeView | null;
+  friendsTradedToday: string[];
 };
 
 describe.skipIf(!url)("puan takası (görev 6.4)", () => {
@@ -196,13 +197,13 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
     expect(await balances(can)).toMatchObject({ ideology: 270, mental: 7 });
   });
 
-  it("aynı tür, Mutluluk Sayısı ve 2'den az puan takas edilmez", async () => {
+  it("aynı tür, Mutluluk Sayısı ve 4'ten az puan takas edilmez", async () => {
     const { ada, can } = await pair();
     expect(
       (await propose(ada, can, ["physical", 100], ["physical", 100]).expect(409)).body.code,
     ).toBe("TRADE_SAME_KIND");
     await propose(ada, can, ["happiness", 100], ["ideology", 100]).expect(400);
-    await propose(ada, can, ["physical", 1], ["ideology", 100]).expect(400);
+    await propose(ada, can, ["physical", 3], ["ideology", 100]).expect(400);
   });
 
   it("yalnızca arkadaşla takas edilir", async () => {
@@ -250,6 +251,8 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
     );
 
     await accept(can, fromAda.id).expect(200);
+    // Ece, iki arkadaşının da bugünkü hakkının bittiğini görür.
+    expect((await overview(ece)).friendsTradedToday.sort()).toEqual([ada.id, can.id].sort());
     // Ece'nin Ada'ya teklifi iptal oldu; Ada bugün başka takas yapamaz.
     expect((await overview(ada)).incoming).toEqual([]);
     expect((await accept(ada, fromEce.id).expect(404)).body.code).toBe("TRADE_NOT_FOUND");
@@ -265,6 +268,7 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
     ada.token = await login(ada.email);
     ece.token = await login(ece.email);
     expect((await overview(ada)).remainingToday).toBe(1);
+    expect((await overview(ece)).friendsTradedToday).toEqual([]);
     await propose(ece, ada, ["team", 10], ["physical", 10]).expect(200);
   });
 

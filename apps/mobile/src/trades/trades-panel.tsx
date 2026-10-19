@@ -90,6 +90,10 @@ export function TradesPanel({ to }: { to?: string | undefined }) {
       setError("VALIDATION_FAILED");
       return;
     }
+    if (trades?.friendsTradedToday.includes(partner)) {
+      setError("TRADE_DAILY_LIMIT_OTHER");
+      return;
+    }
     if (giveKind === wantKind) {
       setError("TRADE_SAME_KIND");
       return;
@@ -198,7 +202,12 @@ export function TradesPanel({ to }: { to?: string | undefined }) {
               <Chips
                 values={friends.map((f) => f.playerId)}
                 selected={partner}
-                label={(id) => friends.find((f) => f.playerId === id)?.name ?? ""}
+                label={(id) => {
+                  const name = friends.find((f) => f.playerId === id)?.name ?? "";
+                  return trades.friendsTradedToday.includes(id)
+                    ? t("trades.friendNoRight", { name })
+                    : name;
+                }}
                 testPrefix="trade-friend"
                 onSelect={setPartner}
               />

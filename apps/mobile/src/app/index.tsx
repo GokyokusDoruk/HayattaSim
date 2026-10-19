@@ -12,6 +12,7 @@ import { PersonalEventCard } from "@/events/personal-event-card";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { TaskSlots } from "@/tasks/task-slots";
+import { useTradesLeft } from "@/trades/use-trades-left";
 import { Button } from "@/ui/form";
 
 // Ana ekran: task slotları; diğer bölümler sonraki fazlarda gelecek.
@@ -27,6 +28,7 @@ export default function HomeScreen() {
   const firstName = state.status === "signedIn" ? state.account.firstName : "";
   const character = characterState.status === "ready" ? characterState.character : null;
   const unread = useUnreadTotal();
+  const tradesLeft = useTradesLeft();
 
   return (
     <Screen
@@ -62,7 +64,13 @@ export default function HomeScreen() {
         />
         <Button
           testID="open-trades"
-          title={t("trades.open")}
+          title={
+            tradesLeft === null
+              ? t("trades.open")
+              : tradesLeft > 0
+                ? t("trades.openRemaining", { count: tradesLeft })
+                : t("trades.openNoneLeft")
+          }
           variant="secondary"
           onPress={() => router.push("/trades")}
         />

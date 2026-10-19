@@ -52,6 +52,8 @@ export interface TradesOverview {
   outgoing: TradeView | null;
   /** Bugün yapılan takas. */
   completed: TradeView | null;
+  /** Bugünkü takas hakkını kullanmış arkadaşlar (oyuncu kimlikleri): onlara teklif verilemez. */
+  friendsTradedToday: string[];
 }
 
 export interface TradeProposal {
@@ -92,7 +94,7 @@ const dateColumn = (date: string) => new Date(`${date}T00:00:00Z`);
 /**
  * Puan takası (game-rules §10, OD-16). İki arkadaş harcanmamış puanlarını karşılıklı ve farklı
  * türden takas eder; her iki tarafa ulaşan miktardan %25 vergi (yukarı yuvarlanır) kesilir. Her
- * oyuncu günde en fazla bir takas yapar. Teklif puanı ayırmaz: bakiyeler kabulde kontrol edilir.
+ * oyuncu günde en fazla bir takas yapar; takas olunca iki tarafın da günlük hakkı biter (T24). Teklif puanı ayırmaz: bakiyeler kabulde kontrol edilir.
  * Teklif yalnızca verildiği gün kabul edilir. Kabulde iki karakter kilitlenir; aynı anda gelen
  * kabuller ve teklifler günlük hakkı aşamaz. Takas olunca iki tarafın o günkü öteki teklifleri iptal olur.
  */
@@ -110,13 +112,14 @@ export class TradesService {
     const character = await this.playing(accountId);
     const { date } = gameDayAt(this.clock.now());
     const day = dateColumn(date);
-    const [rows, wallets] = await Promise.all([
+    const [rows, wallets, friendsTradedToday] = await Promise.all([
       this.db.tradeOffer.findMany({
         where: { day, OR: [{ proposerId: character.id }, { receiverId: character.id }] },
         include: { proposer: true, receiver: true },
         orderBy: { createdAt: "asc" },
       }),
       this.db.pointWallet.findMany({ where: { characterId: character.id } }),
+      this.friendsTradedOn(accountId, character.seasonId, day),
     ]);
     const otherAccount = (r: (typeof rows)[number]) =>
       r.proposerId === character.id ? r.receiver.accountId : r.proposer.accountId;
@@ -139,7 +142,31 @@ export class TradesService {
         .map(view),
       outgoing: outgoing ? view(outgoing) : null,
       completed: completed ? view(completed) : null,
+      friendsTradedToday,
     };
+  }
+
+  /** Arkadaşlardan bu sezon o gün takas yapmış olanlar. */
+  private async friendsTradedOn(accountId: string, seasonId: string, day: Date): Promise<string[]> {
+    const friendships = await this.db.friendship.findMany({
+      where: { status: "ACCEPTED", OR: [{ requesterId: accountId }, { addresseeId: accountId }] },
+    });
+    const friendIds = friendships.map((f) =>
+      f.requesterId === accountId ? f.addresseeId : f.requesterId,
+    );
+    if (friendIds.length === 0) return [];
+    const characters = await this.db.character.findMany({
+      where: {
+        seasonId,
+        accountId: { in: friendIds },
+        OR: [
+          { tradesProposed: { some: { day, status: "ACCEPTED" } } },
+          { tradesReceived: { some: { day, status: "ACCEPTED" } } },
+        ],
+      },
+      select: { accountId: true },
+    });
+    return characters.map((c) => c.accountId);
   }
 
   /** Arkadaşa teklif verir. Verilen puan şimdi bakiyede olmalı; ayrılmaz, kabulde yeniden bakılır. */

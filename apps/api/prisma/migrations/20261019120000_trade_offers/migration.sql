@@ -35,11 +35,11 @@ ALTER TABLE "trade_offers" ADD CONSTRAINT "trade_offers_receiver_id_fkey" FOREIG
 
 
 -- Takas kuralları (game-rules §10, OD-16): farklı türden puan, Mutluluk Sayısı takas edilmez,
--- karşıya en az 1 puan ulaşsın diye en az 2 puan (vergi yukarı yuvarlanır), kendine teklif yok.
+-- en az 4 puan (Doruk, T24; 4 verene vergiden sonra 3 ulaşır), kendine teklif yok.
 ALTER TABLE "trade_offers" ADD CONSTRAINT "trade_offers_kinds_check"
   CHECK ("give_kind" <> "want_kind" AND "give_kind" <> 'happiness' AND "want_kind" <> 'happiness');
 ALTER TABLE "trade_offers" ADD CONSTRAINT "trade_offers_amounts_check"
-  CHECK ("give_amount" >= 2 AND "want_amount" >= 2);
+  CHECK ("give_amount" >= 4 AND "want_amount" >= 4);
 ALTER TABLE "trade_offers" ADD CONSTRAINT "trade_offers_parties_check"
   CHECK ("proposer_id" <> "receiver_id");
 ALTER TABLE "trade_offers" ADD CONSTRAINT "trade_offers_decided_check"

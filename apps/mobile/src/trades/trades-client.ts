@@ -31,6 +31,8 @@ export interface TradesOverview {
   incoming: Trade[];
   outgoing: Trade | null;
   completed: Trade | null;
+  /** Bugünkü takas hakkını kullanmış arkadaşlar (oyuncu kimlikleri). */
+  friendsTradedToday: string[];
 }
 
 export interface TradeProposal {
