@@ -111,3 +111,19 @@ export function gameDayAt(instant: Date): GameDayBounds {
     endsAt: gameMidnight(year, month, day + 1),
   };
 }
+
+/**
+ * Verilen anın düştüğü oyun haftası: pazartesi 00:00 İstanbul (dahil) ile sonraki pazartesi 00:00
+ * (hariç). `date` haftanın pazartesisi; haftalık görevler bu anahtarla yenilenir.
+ */
+export function gameWeekAt(instant: Date): GameDayBounds {
+  const [year, month, day] = toGameDate(instant).split("-").map(Number) as [number, number, number];
+  // 0 = pazar … 6 = cumartesi; pazartesiye kaç gün geri gidileceği.
+  const back = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
+  const startsAt = gameMidnight(year, month, day - back);
+  return {
+    date: toGameDate(startsAt),
+    startsAt,
+    endsAt: gameMidnight(year, month, day - back + 7),
+  };
+}

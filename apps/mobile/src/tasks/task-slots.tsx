@@ -212,6 +212,7 @@ function Slot({
   const { t } = useTranslation();
   const title = useTitle();
   const state = slotState(run, now);
+  const speedCost = speedUpCost(new Date(run.endsAt).getTime() - now.getTime());
   const colors =
     state === "succeeded"
       ? RESULT_COLORS.succeeded
@@ -249,9 +250,9 @@ function Slot({
               />
               <Text style={styles.hint}>{t("tasks.speedUpGroup")}</Text>
             </>
-          ) : (
+          ) : speedCost !== null ? (
             <SpeedUp
-              cost={speedUpCost(new Date(run.endsAt).getTime() - now.getTime())}
+              cost={speedCost}
               coins={coins}
               busy={busy}
               confirming={confirming}
@@ -259,7 +260,7 @@ function Slot({
               onCancel={onCancelSpeedUp}
               onConfirm={onSpeedUp}
             />
-          )}
+          ) : null}
         </>
       ) : state === "waiting" ? (
         <Text style={styles.status}>{t("tasks.waiting")}</Text>
@@ -284,7 +285,10 @@ function Slot({
   );
 }
 
-/** "Hemen bitir" düğmesi ve onayı; ücret kalan her tam saat için sabit coin, task başarılı biter. */
+/**
+ * "Hemen bitir" düğmesi ve onayı; ücret kalan her tam saat için sabit coin, task başarılı biter.
+ * 1 saatten az kalan taskta düğme yoktur (Doruk, T28).
+ */
 function SpeedUp({
   cost,
   coins,
@@ -307,7 +311,7 @@ function SpeedUp({
     return (
       <Button
         testID="task-speed-up"
-        title={cost > 0 ? t("tasks.speedUp", { cost }) : t("tasks.speedUpFree")}
+        title={t("tasks.speedUp", { cost })}
         variant="secondary"
         onPress={onAsk}
       />
@@ -315,11 +319,7 @@ function SpeedUp({
   }
   return (
     <View testID="task-speed-up-confirm" style={styles.confirm}>
-      <Text style={styles.meta}>
-        {cost > 0
-          ? t("tasks.speedUpConfirm", { cost, coins: coins ?? 0 })
-          : t("tasks.speedUpConfirmFree")}
-      </Text>
+      <Text style={styles.meta}>{t("tasks.speedUpConfirm", { cost, coins: coins ?? 0 })}</Text>
       <Button
         testID="task-speed-up-yes"
         title={t("tasks.speedUpYes")}

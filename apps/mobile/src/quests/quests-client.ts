@@ -11,11 +11,17 @@ export interface Quest {
   collected: boolean;
 }
 
-/** `GET /quests`: bugünün görevleri; günün ilk açılışında giriş ödülü verilir. */
+/** `GET /quests`: günlük, haftalık ve sezonluk görevler; günün ilk açılışında giriş ödülü verilir. */
 export interface QuestsOverview {
   date: string;
   loginReward: { coins: number; new: boolean };
   daily: Quest[];
+  weekly: Quest[];
+  seasonal: Quest[];
+  /** Haftalık görevlerin yenileneceği an. */
+  weekEndsAt: string;
+  /** Sezonluk görevlerin bittiği an (sezon sonu). */
+  seasonEndsAt: string;
   coins: number;
 }
 

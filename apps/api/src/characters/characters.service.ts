@@ -11,6 +11,7 @@ import { Clock } from "../clock/clock.js";
 import { type Character, Prisma, type Season } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { SeasonsService } from "../seasons/seasons.service.js";
+import { recordQuestEvent } from "../quests/quest-progress.js";
 
 /** Karakterin oyunculara gösterilebilen hâli; hesabın özel bilgilerini içermez. */
 export interface PublicCharacter {
@@ -112,11 +113,14 @@ export class CharactersService {
       now,
     );
     if (blocker) throw conflict(blocker);
-    const { count } = await this.db.character.updateMany({
-      where: { id: character.id, profession: null },
-      data: { profession, professionChosenAt: now },
+    await this.db.$transaction(async (tx) => {
+      const { count } = await tx.character.updateMany({
+        where: { id: character.id, profession: null },
+        data: { profession, professionChosenAt: now },
+      });
+      if (count === 0) throw conflict("PROFESSION_ALREADY_CHOSEN");
+      await recordQuestEvent(tx, character.id, { kind: "professionChosen" }, now);
     });
-    if (count === 0) throw conflict("PROFESSION_ALREADY_CHOSEN");
     return toPublicCharacter({ ...character, profession, professionChosenAt: now }, season);
   }
 

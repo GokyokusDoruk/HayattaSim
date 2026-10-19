@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   finishesWithinSeason,
   gameDayAt,
+  gameWeekAt,
   isSeasonKey,
   msUntilSeasonEnd,
   seasonAt,
@@ -103,5 +104,21 @@ describe("gameDayAt", () => {
     expect(gameDayAt(new Date("2026-12-31T12:00:00Z")).endsAt).toEqual(
       new Date("2026-12-31T21:00:00Z"),
     );
+  });
+});
+
+describe("gameWeekAt", () => {
+  it("hafta pazartesi 00:00 İstanbul'da başlar", () => {
+    // 2026-10-19 pazartesi; İstanbul 00:00 = 2026-10-18T21:00Z.
+    const week = {
+      date: "2026-10-19",
+      startsAt: new Date("2026-10-18T21:00:00Z"),
+      endsAt: new Date("2026-10-25T21:00:00Z"),
+    };
+    expect(gameWeekAt(new Date("2026-10-18T21:00:00Z"))).toEqual(week);
+    expect(gameWeekAt(new Date("2026-10-25T20:59:59Z"))).toEqual(week);
+    expect(gameWeekAt(new Date("2026-10-18T20:59:59Z")).date).toBe("2026-10-12");
+    // Ay sınırını aşan hafta: 2026-11-01 pazar → 26 Ekim haftası.
+    expect(gameWeekAt(new Date("2026-11-01T10:00:00Z")).date).toBe("2026-10-26");
   });
 });

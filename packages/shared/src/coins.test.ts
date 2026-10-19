@@ -19,7 +19,8 @@ describe("coin fiyatları", () => {
     expect(speedUpCost((3 * 60 + 15) * minute)).toBe(30);
     expect(speedUpCost((3 * 60 + 59) * minute)).toBe(30);
     expect(speedUpCost(4 * 60 * minute)).toBe(40);
-    expect(speedUpCost(59 * minute)).toBe(0);
-    expect(speedUpCost(0)).toBe(0);
+    expect(speedUpCost(60 * minute)).toBe(10);
+    expect(speedUpCost(59 * minute)).toBeNull();
+    expect(speedUpCost(0)).toBeNull();
   });
 });

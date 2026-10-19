@@ -1,6 +1,6 @@
 # HayattaSim — Görev (Quest) Şablonları Taslağı
 
-Durum: **günlük görevler oyunda (görev 7.1b, T27); haftalık ve sezonluk görevler görev 7.1c'de.** G22, G23 ve G24 ilgili özellikler gelince eklenecek.
+Durum: **günlük (7.1b, T27), haftalık ve sezonluk (7.1c, T29) görevler oyunda.** Henüz olmayan özelliklere bağlı görevler (G22–G24, H17, H18, S9–S12, S22, S23) o özellikler gelince eklenecek.
 
 ## Coin bütçesi
 
@@ -63,7 +63,7 @@ Her şeyi eksiksiz yapan oyuncu ~1390, ortalama oyuncu (görevlerin ~%75–80'i)
 | H3 | Bu hafta 6 kategorinin hepsinde en az 1 task tamamla | 40 |
 | H4 | 7 günün en az 5'inde seçimli event oyna | 30 |
 | H5 | Bu hafta {n=3} grup taskı tamamla | 40 |
-| H6 | Bu hafta toplam {n=800} puan kazan | 30 |
+| H6 | Bu hafta toplam {n=1400} puan kazan (günlük 200 × 7; T29) | 30 |
 | H7 | Bu hafta toplam {n=150} mutluluk kazan | 30 |
 | H8 | Bu hafta 2 beceri aç veya geliştir | 40 |
 | H9 | Bu hafta bir gruba en az {n=500} kimlik puanı yatır | 20 |
@@ -81,7 +81,7 @@ Her şeyi eksiksiz yapan oyuncu ~1390, ortalama oyuncu (görevlerin ~%75–80'i)
 
 ## Sezonluk görevler (toplam 400 coin) — 24 şablon havuzu
 
-Her sezon başında havuzdan 8 görev seçilir (ör. 4 × 25, 2 × 50, 1 × 75, 1 × 100 = 400).
+Her sezon başında havuzdan 8 görev seçilir: 1 × 100, 2 × 75, 1 × 50, 4 × 25 = 400 (T29; eski örnek 4 × 25 + 2 × 50 + 1 × 75 + 1 × 100 aslında 375 ediyordu).
 
 | # | Görev | Coin |
 |---|---|---|
