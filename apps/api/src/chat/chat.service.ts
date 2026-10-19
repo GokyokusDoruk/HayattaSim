@@ -6,7 +6,12 @@ import {
   Logger,
   NotFoundException,
 } from "@nestjs/common";
-import { MESSAGES_PER_MINUTE, REPORTS_TO_HIDE } from "@hayattasim/shared";
+import {
+  MESSAGE_PAGE_SIZE,
+  MESSAGES_PER_MINUTE,
+  REPORTS_TO_HIDE,
+  seasonAt,
+} from "@hayattasim/shared";
 import { Clock } from "../clock/clock.js";
 import type { Message } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
@@ -46,13 +51,13 @@ function notFound(code: "CONVERSATION_NOT_FOUND" | "MESSAGE_NOT_FOUND") {
   return new NotFoundException({ statusCode: 404, code, message: code });
 }
 
-const PAGE_SIZE = 50;
 const MINUTE_MS = 60_000;
 
 /**
  * Bire bir mesajlaşma (game-rules §10). Yalnızca arkadaşlar yazışır; arkadaşlık bitince geçmiş
  * okunur ama yeni mesaj gönderilemez. Mesaj REST ile kaydedilir, sohbetin üyelerine Socket.IO ile
- * iletilir. 3 farklı oyuncunun şikâyet ettiği mesaj herkesten gizlenir (OD-33).
+ * iletilir. 3 farklı oyuncunun şikâyet ettiği mesaj herkesten gizlenir (OD-33). Mesajlar her sezon
+ * sıfırlanır: yalnızca bu sezon yazılanlar görünür ve okunmamış sayılır (Doruk, T22).
  */
 @Injectable()
 export class ChatService {
@@ -112,7 +117,7 @@ export class ChatService {
     return view as ConversationView;
   }
 
-  /** Mesajlar eskiden yeniye; `before` verilirse o mesajdan önceki sayfa. */
+  /** Bu sezonun mesajları eskiden yeniye, 10'ar; `before` verilirse o mesajdan önceki sayfa. */
   async messages(
     accountId: string,
     conversationId: string,
@@ -125,23 +130,26 @@ export class ChatService {
     const rows = await this.db.message.findMany({
       where: {
         conversationId,
+        createdAt: { gte: this.seasonStart() },
         ...(cursor
           ? {
-              OR: [
-                { createdAt: { lt: cursor.createdAt } },
-                { createdAt: cursor.createdAt, id: { lt: cursor.id } },
-              ],
+              AND: {
+                OR: [
+                  { createdAt: { lt: cursor.createdAt } },
+                  { createdAt: cursor.createdAt, id: { lt: cursor.id } },
+                ],
+              },
             }
           : {}),
       },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: PAGE_SIZE + 1,
+      take: MESSAGE_PAGE_SIZE + 1,
       include: { reports: { where: { reporterId: accountId }, select: { reporterId: true } } },
     });
-    const page = rows.slice(0, PAGE_SIZE).reverse();
+    const page = rows.slice(0, MESSAGE_PAGE_SIZE).reverse();
     return {
       messages: await this.messageViews(accountId, page),
-      hasMore: rows.length > PAGE_SIZE,
+      hasMore: rows.length > MESSAGE_PAGE_SIZE,
     };
   }
 
@@ -249,12 +257,19 @@ export class ChatService {
     if (!member) throw notFound("CONVERSATION_NOT_FOUND");
   }
 
+  /** Geçmiş sezonların mesajları görünmez. */
+  private seasonStart(): Date {
+    return seasonAt(this.clock.now()).startsAt;
+  }
+
   private async views(accountId: string, conversationIds: string[]): Promise<ConversationView[]> {
+    const seasonStart = this.seasonStart();
     const conversations = await this.db.conversation.findMany({
       where: { id: { in: conversationIds } },
       include: {
         members: true,
         messages: {
+          where: { createdAt: { gte: seasonStart } },
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           take: 1,
           include: { reports: { where: { reporterId: accountId }, select: { reporterId: true } } },
@@ -273,7 +288,10 @@ export class ChatService {
           where: {
             conversationId: c.id,
             senderId: { not: accountId },
-            ...(me?.lastReadAt ? { createdAt: { gt: me.lastReadAt } } : {}),
+            createdAt: {
+              gte: seasonStart,
+              ...(me?.lastReadAt ? { gt: me.lastReadAt } : {}),
+            },
           },
         });
         const [last] = await this.messageViews(accountId, c.messages);

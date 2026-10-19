@@ -252,7 +252,7 @@ export const en: Messages = {
     you: "You: ",
     placeholder: "Write a message",
     send: "Send",
-    older: "Older messages",
+    loadingOlder: "Loading older messages…",
     hidden: "This message was hidden after reports.",
     reportedHidden: "You reported this message; it is hidden.",
     report: "Report",
