@@ -82,7 +82,9 @@ function specialText(t: ReturnType<typeof useTranslation>["t"], special: DailySp
         amount: special.amount,
       });
     case "riskyOptionChance":
-      return t("dailyEvent.special.riskyOptionChance", { pct: special.pct });
+    case "rareAppearPct":
+    case "legendaryAppearPct":
+      return t(`dailyEvent.special.${special.type}`, { pct: special.pct });
     default:
       return t(`dailyEvent.special.${special.type}`, { amount: special.amount });
   }

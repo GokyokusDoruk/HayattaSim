@@ -1,12 +1,12 @@
 // Ortak günlük event (daily-events-draft): her gün 00:00 İstanbul'da herkes için tek event seçilir;
 // etkisi o gün başlatılan tasklara uygulanır.
 
-import type { TaskCategory } from "@hayattasim/shared";
+import type { TaskCategory, TaskRarity } from "@hayattasim/shared";
 import type { RandomInt } from "./candidates.js";
 
 export type DailyEventSize = "small" | "medium" | "large";
-/** Etkinin hangi tasklara uygulandığı: bir kategori, tümü ya da grup (ortak) taskları. */
-export type DailyEffectScope = TaskCategory | "all" | "group";
+/** Etkinin hangi tasklara uygulandığı: bir kategori, tümü, grup (ortak), nadir ya da efsanevi tasklar. */
+export type DailyEffectScope = TaskCategory | "all" | "group" | "rare" | "legendary";
 /**
  * chance = başarı şansı (yüzde puan), gain = kazanç, loss = kayıp, duration = süre,
  * happiness = kazançtaki mutluluk (mutluluk vermeyen taska etkisi yok).
@@ -65,11 +65,16 @@ export function pickDailyEvent<T extends DailyEventCandidate>(
 export interface EffectTarget {
   categories: readonly TaskCategory[];
   kind: "normal" | "group";
+  /** Nadir/efsanevi taskta türü; verilmezse sıradan. */
+  rarity?: TaskRarity;
 }
 
 /** Etki bu taska (kategoriden bağımsız olarak, bütün olarak) uygulanıyor mu: tümü / grup. */
 function appliesWhole(effect: DailyEffect, target: EffectTarget): boolean {
   if (effect.scope === "all") return true;
+  if (effect.scope === "rare" || effect.scope === "legendary") {
+    return target.rarity === effect.scope;
+  }
   return effect.scope === "group" && target.kind === "group";
 }
 

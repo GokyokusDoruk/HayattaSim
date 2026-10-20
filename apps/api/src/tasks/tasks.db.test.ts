@@ -219,6 +219,8 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         const rare = cards[3]!;
         expect(["rare", "legendary"]).toContain(rare.rarity);
         // Çocukluk Kolay: 2 ya da 4 saatlik nadir/efsanevi; Mutluluk her zaman var, kayıp küçük.
+        // T46: temel şans 15 puan arttı (nadir 4 sa %60, efsanevi 4 sa %37; 2 sa 75 / 45); yetenek yok.
+        expect([75, 60, 45, 37]).toContain(rare.successPct);
         expect(rare.rewards.happiness).toBeGreaterThan(0);
         expect(rare.losses.happiness).toBeGreaterThan(0);
         const sum = (a: Record<string, number>) => Object.values(a).reduce((x, y) => x + y, 0);

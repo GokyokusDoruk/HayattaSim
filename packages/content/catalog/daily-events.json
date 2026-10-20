@@ -650,5 +650,31 @@
     "name": { "tr": "Festival Ayı Açılışı", "en": "Festival Month Opening" },
     "effects": [],
     "specials": [{ "type": "riskyOptionChance", "pct": 25 }]
+  },
+  {
+    "id": "daily-rare-hunt-day",
+    "size": "medium",
+    "name": { "tr": "Nadir Av Günü", "en": "Rare Hunt Day" },
+    "effects": [],
+    "specials": [{ "type": "rareAppearPct", "pct": 50 }]
+  },
+  {
+    "id": "daily-legend-rumor-day",
+    "size": "medium",
+    "name": { "tr": "Efsane Söylentisi Günü", "en": "Legend Rumor Day" },
+    "effects": [],
+    "specials": [{ "type": "legendaryAppearPct", "pct": 50 }]
+  },
+  {
+    "id": "daily-rare-luck-day",
+    "size": "medium",
+    "name": { "tr": "Nadir Şans Günü", "en": "Rare Luck Day" },
+    "effects": [{ "scope": "rare", "stat": "chance", "pct": 10 }]
+  },
+  {
+    "id": "daily-legend-luck-day",
+    "size": "medium",
+    "name": { "tr": "Efsanevi Şans Günü", "en": "Legendary Luck Day" },
+    "effects": [{ "scope": "legendary", "stat": "chance", "pct": 10 }]
   }
 ]

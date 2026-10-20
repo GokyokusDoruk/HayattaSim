@@ -41,8 +41,8 @@ export const CATALOG_TARGETS = {
   /** Her dönemde 10 nadir + 5 efsanevi (T45). */
   rareTasks: { count: 45, enforced: true },
   dailyEvents: {
-    count: 100,
-    bySize: { small: 45, medium: 45, large: 10 } satisfies Record<EventSize, number>,
+    count: 104,
+    bySize: { small: 45, medium: 49, large: 10 } satisfies Record<EventSize, number>,
     enforced: true,
   },
   personalEvents: { count: 100, enforced: true },

@@ -25,12 +25,28 @@ export interface RareTemplate {
 export function rollRarity(
   randomInt: RandomInt,
   demo: boolean,
+  boost: AppearBoost = {},
 ): Exclude<TaskRarity, "common"> | null {
   const roll = randomInt(10_000);
   if (demo) return roll < RARITY_DEMO_LEGENDARY_PER_10000 ? "legendary" : "rare";
-  if (roll < RARITY_APPEAR_PER_10000.legendary) return "legendary";
-  if (roll < RARITY_APPEAR_PER_10000.legendary + RARITY_APPEAR_PER_10000.rare) return "rare";
+  const legendary = scaled(RARITY_APPEAR_PER_10000.legendary, boost.legendaryPct);
+  const rare = scaled(RARITY_APPEAR_PER_10000.rare, boost.rarePct);
+  if (roll < legendary) return "legendary";
+  if (roll < legendary + rare) return "rare";
   return null;
+}
+
+/**
+ * Günün özel eventleri (T46) çıkma olasılığını göreli artırır: `rarePct` 50 ise nadir %10 → %15,
+ * `legendaryPct` 50 ise efsanevi %2 → %3.
+ */
+export interface AppearBoost {
+  rarePct?: number;
+  legendaryPct?: number;
+}
+
+function scaled(perTenThousand: number, pct = 0): number {
+  return Math.round((perTenThousand * (100 + pct)) / 100);
 }
 
 /**
@@ -43,8 +59,9 @@ export function pickRareCandidate<T extends RareTemplate>(
   request: { stage: LifeStage; difficulty: Difficulty },
   randomInt: RandomInt,
   demo: boolean,
+  boost: AppearBoost = {},
 ): T | null {
-  const rarity = rollRarity(randomInt, demo);
+  const rarity = rollRarity(randomInt, demo, boost);
   if (!rarity) return null;
   const eligible = pool.filter(
     (t) =>

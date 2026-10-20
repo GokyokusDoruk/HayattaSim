@@ -8,6 +8,8 @@ export type DailySpecial =
   | { type: "safeOptionHappiness"; amount: number }
   | { type: "riskyOptionChance"; pct: number }
   | { type: "dominantGroupHappiness"; category: "religion" | "team" | "ideology"; amount: number }
+  | { type: "rareAppearPct"; pct: number }
+  | { type: "legendaryAppearPct"; pct: number }
   | { type: "successCoins"; amount: number };
 
 /** Günün ortak eventi (`GET /events/today`). */
