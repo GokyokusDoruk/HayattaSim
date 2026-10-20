@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { effectParts, untilChange } from "./daily-event-model";
+import { effectParts, eventTone, untilChange } from "./daily-event-model";
 
 describe("effectParts", () => {
   it("artı ve eksi etkiler", () => {
@@ -32,5 +32,34 @@ describe("untilChange", () => {
   it("istemci saati 10 dk gerideyse sunucu saatine göre hesaplanır", () => {
     const client = new Date("2026-10-19T20:40:00Z"); // sunucuda 20:50
     expect(untilChange(endsAt, client, 10 * 60_000)).toMatchObject({ h: 0, m: 10 });
+  });
+});
+
+describe("eventTone", () => {
+  it("kazanç ve şans artışı avantajlı, kayıp artışı dezavantajlı", () => {
+    expect(eventTone({ effects: [{ scope: "all", stat: "chance", pct: 5 }], specials: [] })).toBe(
+      "good",
+    );
+    expect(eventTone({ effects: [{ scope: "all", stat: "loss", pct: 10 }], specials: [] })).toBe(
+      "bad",
+    );
+  });
+
+  it("süre uzaması dezavantajlı, kısalması avantajlı", () => {
+    expect(
+      eventTone({ effects: [{ scope: "all", stat: "duration", pct: 20 }], specials: [] }),
+    ).toBe("bad");
+    expect(
+      eventTone({ effects: [{ scope: "all", stat: "duration", pct: -20 }], specials: [] }),
+    ).toBe("good");
+  });
+
+  it("karışık eventte net etki belirler; özel etki lehinedir", () => {
+    const mixed = [
+      { scope: "physical", stat: "gain", pct: 5 },
+      { scope: "mental", stat: "loss", pct: 10 },
+    ] as const;
+    expect(eventTone({ effects: mixed, specials: [] })).toBe("bad");
+    expect(eventTone({ effects: [], specials: [{ type: "successCoins" }] })).toBe("good");
   });
 });

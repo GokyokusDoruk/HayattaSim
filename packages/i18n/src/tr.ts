@@ -1,6 +1,7 @@
 // Arayüz metinlerinin kaynağı Türkçedir; diğer diller bu yapıya birebir uymak zorundadır (bkz. en.ts).
 export const tr = {
   common: {
+    back: "Geri",
     appName: "HayattaSim",
     retry: "Tekrar dene",
   },
@@ -158,7 +159,8 @@ export const tr = {
     title: "Tasklar",
     slots: "Slotlar {{used}}/{{total}}",
     emptySlot: "Boş slot",
-    new: "Yeni task",
+    emptySlotTap: "Task başlatmak için dokun",
+    runningTap: "Hemen bitirmek için dokun",
     pickTitle: "Yeni task",
     category: "Kategori",
     difficulty: "Zorluk",
@@ -184,11 +186,14 @@ export const tr = {
     lobbyCard: "Grup taskı hazırlanıyor: {{title}}",
     lobbyJoined: "Katılanlar: {{names}}",
     groupNew: "Grup taskı",
-    speedUp: "Hemen bitir ({{cost}} coin)",
-    speedUpShort: "Hemen bitir",
+    speedUpTitle: "Taskı hemen bitir",
+    speedUpAsk: "Taskı anında bitirmek ister misin?",
     speedUpGroup: "Grup taskları hemen bitirilemez.",
     speedUpConfirm:
-      "Bu task {{cost}} coin karşılığında hemen ve başarılı bitsin mi? Elinde {{coins}} coin var.",
+      "Bu task {{cost}} coin karşılığında hemen ve başarılı biter. Elinde {{coins}} coin var.",
+    speedUpNoCoins: "Coin yetersizdir.",
+    speedUpUnderHour: "Bu taskın bitmesine 1 saatten az kaldı; hemen bitirilemez.",
+    speedUpOk: "Tamam",
     spedUp: "Hemen bitirildi: başarılı",
     speedUpYes: "Evet, bitir",
     speedUpNo: "Vazgeç",
@@ -267,7 +272,8 @@ export const tr = {
     },
   },
   dailyEvent: {
-    label: "Günün eventi",
+    label: "Günün Eventi",
+    tone: { good: "Avantajlı", bad: "Dezavantajlı", mixed: "Karışık" },
     size: { small: "Küçük event", medium: "Orta event", large: "Büyük event" },
     scope: {
       physical: "Fiziksel tasklarda",
@@ -444,7 +450,7 @@ export const tr = {
     },
   },
   personalEvent: {
-    title: "Bugünün seçimi",
+    title: "Günün Seçimli Eventi",
     risky: "🎲 Riskli · şans %{{pct}}",
     safe: "✅ Kesin sonuç",
     onSuccess: "Başarıda",
@@ -487,7 +493,12 @@ export const tr = {
   },
   tabs: {
     skills: "Yetenek Ağacı",
+    tasks: "Tasklar",
     home: "Ana Sayfa",
+    events: "Eventler",
+  },
+  events: {
+    title: "Eventler",
   },
   intro: {
     title: "Hoş geldin",

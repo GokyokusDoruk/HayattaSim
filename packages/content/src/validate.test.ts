@@ -47,21 +47,22 @@ describe("paketle gelen katalog", () => {
     expect(() => loadCatalog()).not.toThrow();
   });
 
-  it("150 task, hepsi zorunlu kontrollerden uyarısız geçer", () => {
+  it("204 task, hepsi zorunlu kontrollerden uyarısız geçer", () => {
     restoreTargets();
     expect(ENFORCED.tasks).toBe(true);
     const result = validateCatalogDir();
-    expect(result.catalog.tasks).toHaveLength(150);
+    expect(result.catalog.tasks).toHaveLength(204);
     expect(result.issues.filter((i) => i.file === "tasks.json")).toEqual([]);
   });
 
-  it("task dağılımı: çocukluk 36, saf 54, karma 60; her hücrede seçenek var", () => {
+  it("task dağılımı: çocukluk 63 (36 saf + 27 karma), sonrası 54 saf + 87 karma; her hücrede seçenek var", () => {
     const { tasks } = validateCatalogDir().catalog;
     const kids = tasks.filter((t) => t.stages.includes("childhood"));
     const later = tasks.filter((t) => !t.stages.includes("childhood"));
-    expect(kids).toHaveLength(36);
+    expect(kids).toHaveLength(63);
+    expect(kids.filter((t) => t.categories.length === 1)).toHaveLength(36);
     expect(later.filter((t) => t.categories.length === 1)).toHaveLength(54);
-    expect(later.filter((t) => t.pattern === "C")).toHaveLength(60);
+    expect(later.filter((t) => t.pattern === "C")).toHaveLength(87);
     // Her kalıp ve zorlukta ★ olan ve olmayan şablon bulunur (çocukluk da dahil).
     const groups = [
       kids,
@@ -172,11 +173,21 @@ describe("task şablonu", () => {
     expect(errorsOf({ tasks: [task({ pattern: "B" })] })).toEqual([
       "task-walk/categories: B kalıbı tek kimlik kategorisi ister",
     ]);
+    // Karma taskta ikinci kategori bir özellik olmalı ve ana kategoriden farklı olmalı.
+    const shape =
+      "task-walk/categories: C kalıbı ana kategori ve ardından farklı bir özellik kategorisi ister";
+    expect(
+      errorsOf({ tasks: [task({ pattern: "C", categories: ["physical", "religion"] })] }),
+    ).toEqual([shape]);
+    expect(
+      errorsOf({ tasks: [task({ pattern: "C", categories: ["physical", "physical"] })] }),
+    ).toEqual([shape]);
     expect(
       errorsOf({ tasks: [task({ pattern: "C", categories: ["religion", "physical"] })] }),
-    ).toEqual([
-      "task-walk/categories: C kalıbı bir özellik ve ardından bir kimlik kategorisi ister",
-    ]);
+    ).toEqual([]);
+    expect(
+      errorsOf({ tasks: [task({ pattern: "C", categories: ["physical", "mental"] })] }),
+    ).toEqual([]);
   });
 
   it("kimlik taskı çocuklukta açılamaz", () => {
@@ -240,10 +251,10 @@ describe("katalog geneli", () => {
       const warn = validateCatalog({ tasks: [task()] });
       expect(warn.errors).toBe(0);
       expect(warn.issues).toContainEqual(
-        expect.objectContaining({ level: "warning", message: "task sayısı: 1 / hedef 150" }),
+        expect.objectContaining({ level: "warning", message: "task sayısı: 1 / hedef 204" }),
       );
       CATALOG_TARGETS.tasks.enforced = true;
-      expect(errorsOf({ tasks: [task()] })).toContain(": task sayısı: 1 / hedef 150");
+      expect(errorsOf({ tasks: [task()] })).toContain(": task sayısı: 1 / hedef 204");
     });
 
     it("aday çıkmayan task hücresi: uyarı, zorunlu olunca hata", () => {
@@ -251,7 +262,7 @@ describe("katalog geneli", () => {
       const mixed = task({
         id: "task-c",
         pattern: "C",
-        categories: ["physical", "team"],
+        categories: ["team", "physical"],
         stages: ["adulthood"],
         title: { tr: "{team} koşusu", en: "The {team} run" },
       });
@@ -262,9 +273,10 @@ describe("katalog geneli", () => {
           )
           .map((i) => `${i.where}: ${i.message}`);
       const warnings = where("warning");
-      // Fiziksel kolay: 1 saf var ama karma 1; Takım kolay: karma var, saf yok.
+      // Fiziksel kolay: 1 saf var ama karma yok (karma ana kategorisi Takım); Takım kolay: karma
+      // var, saf yok.
       expect(warnings).toContain(
-        "adulthood/physical/easy: aday çıkmaz: 1 saf, 1 karma (en az 1 saf + 2 karma)",
+        "adulthood/physical/easy: aday çıkmaz: 1 saf, 0 karma (en az 1 saf + 2 karma)",
       );
       expect(warnings).toContain(
         "adulthood/team/easy: aday çıkmaz: 0 saf, 1 karma (en az 1 saf + 2 karma)",
@@ -273,7 +285,7 @@ describe("katalog geneli", () => {
       expect(where("error")).toEqual(warnings);
     });
 
-    it("çocuklukta yalnızca özellik kategorileri ve 3 saf aday aranır", () => {
+    it("çocuklukta yalnızca özellik kategorileri için aday aranır", () => {
       CATALOG_TARGETS.tasks.enforced = true;
       const kids = [1, 2].map((n) =>
         task({
@@ -284,7 +296,7 @@ describe("katalog geneli", () => {
       );
       const childhood = errorsOf({ tasks: kids }).filter((m) => m.startsWith("childhood/"));
       expect(childhood).toContain(
-        "childhood/physical/easy: aday çıkmaz: 2 saf, 0 karma (en az 3 saf + 0 karma)",
+        "childhood/physical/easy: aday çıkmaz: 2 saf, 0 karma (en az 1 saf + 2 karma)",
       );
       expect(childhood.some((m) => m.startsWith("childhood/religion"))).toBe(false);
       expect(childhood).toHaveLength(9);
@@ -414,22 +426,30 @@ describe("dosya okuma", () => {
 });
 
 describe("şablon ödülü", () => {
-  it("kalıplara göre temel ödül", () => {
-    expect(
-      templateRewards({ categories: ["mental"], difficulty: "medium", happiness: false }),
-    ).toEqual({
-      mental: 80,
+  const rewards = (
+    categories: ["physical"] | ["physical", "mental"] | ["religion", "physical"],
+    difficulty: "easy" | "medium" | "hard",
+    happiness: boolean,
+  ) => templateRewards({ categories, difficulty, happiness });
+
+  it("kolay task toplamı 60: saf 60, saf ★ 50 + 10, karma 50 + 10, karma ★ 40 + 10 + 10", () => {
+    expect(rewards(["physical"], "easy", false)).toEqual({ physical: 60 });
+    expect(rewards(["physical"], "easy", true)).toEqual({ physical: 50, happiness: 10 });
+    expect(rewards(["physical", "mental"], "easy", false)).toEqual({ physical: 50, mental: 10 });
+    expect(rewards(["religion", "physical"], "easy", true)).toEqual({
+      religion: 40,
+      physical: 10,
+      happiness: 10,
     });
-    expect(
-      templateRewards({
-        categories: ["physical", "religion"],
-        difficulty: "easy",
-        happiness: true,
-      }),
-    ).toEqual({ physical: 20, religion: 20, happiness: 10 });
-    expect(templateRewards({ categories: ["team"], difficulty: "hard", happiness: true })).toEqual({
-      team: 120,
-      happiness: 30,
+  });
+
+  it("orta ×2, zor ×3", () => {
+    expect(rewards(["physical", "mental"], "medium", true)).toEqual({
+      physical: 80,
+      mental: 20,
+      happiness: 20,
     });
+    expect(rewards(["physical"], "hard", false)).toEqual({ physical: 180 });
+    expect(rewards(["physical", "mental"], "hard", false)).toEqual({ physical: 150, mental: 30 });
   });
 });

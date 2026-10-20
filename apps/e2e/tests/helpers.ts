@@ -61,6 +61,6 @@ export async function login(page: Page, player: Pick<Player, "email">): Promise<
   await page.getByTestId("login-email").fill(player.email);
   await page.getByTestId("login-password").fill(PASSWORD);
   await page.getByTestId("login-submit").click();
-  await expect(page.getByTestId("task-slots")).toBeVisible();
+  await expect(page.getByTestId("greeting")).toBeVisible();
   await dismissWelcome(page);
 }

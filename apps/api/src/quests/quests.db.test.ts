@@ -200,7 +200,7 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
       .set(auth(p.token))
       .send({ category, difficulty: "easy", templateId: res.body.candidates[0].templateId })
       .expect(201);
-    return started.body.run as { id: string };
+    return started.body.run as { id: string; rewards: { physical: number } };
   }
   /** Taskı başarıyla bitirip toplar. */
   async function finish(p: Player, runId: string, succeed = true) {
@@ -271,15 +271,15 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
     const failed = await startTask(p);
     await finish(p, failed.id, false);
     view = await quests(p);
-    // Çocuklukta Kolay Fiziksel +40.
-    expect(view.daily.map((q) => q.progress)).toEqual([1, 1, 40]);
+    // Kolay saf Fiziksel task 60 (★ ise 50) puan verir; ilk başarılı task sayılır.
+    expect(view.daily.map((q) => q.progress)).toEqual([1, 1, run.rewards.physical]);
     const second = await startTask(p);
     await finish(p, second.id);
     view = await quests(p);
     expect(view.daily.map((q) => [q.progress, q.completed])).toEqual([
       [2, true],
       [1, true],
-      [80, false],
+      [run.rewards.physical + second.rewards.physical, false],
     ]);
     expect(view.coins).toBe(10);
     await collect(view.daily[0]!.id).expect(200);

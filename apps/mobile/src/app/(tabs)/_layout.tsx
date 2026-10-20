@@ -7,7 +7,7 @@ import { LanguageSwitcher } from "@/i18n/language-switcher";
 export const unstable_settings = { initialRouteName: "index" };
 
 /**
- * Ana ekranın alt sekmeleri: en solda Yetenek Ağacı, yanında Ana Sayfa (Doruk, T35). Diğer
+ * Ana ekranın alt sekmeleri: soldan sağa Yetenek Ağacı, Tasklar, Ana Sayfa, Eventler (Doruk, T35/T36). Diğer
  * ekranlar (task seçimi, arkadaşlar, sohbet...) sekmelerin üstüne açılır.
  */
 export default function TabsLayout() {
@@ -31,12 +31,29 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="tasks"
+        options={{
+          title: t("tabs.tasks"),
+          tabBarButtonTestID: "tab-tasks",
+          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>📋</Text>,
+        }}
+      />
+      <Tabs.Screen
         name="index"
         options={{
           title: t("tabs.home"),
           headerTitle: t("common.appName"),
           tabBarButtonTestID: "tab-home",
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🏠</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="events"
+        options={{
+          lazy: false,
+          title: t("tabs.events"),
+          tabBarButtonTestID: "tab-events",
+          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🎲</Text>,
         }}
       />
     </Tabs>

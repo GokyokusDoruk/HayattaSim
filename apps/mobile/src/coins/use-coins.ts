@@ -6,7 +6,7 @@ import { authClient } from "@/auth/auth-context";
 import { fetchCoins } from "./coins-client";
 
 /**
- * Coin bakiyesi; ekrana dönünce yenilenir. Okunamazsa null (düğme sayısız kalır). Harcama yapan
+ * Coin bakiyesi; ekrana dönünce yenilenir. Hiç okunamadıysa null (düğme sayısız kalır). Harcama yapan
  * bileşen yeni bakiyeyi ikinci değerle bildirir.
  */
 export function useCoins(): [number | null, Dispatch<SetStateAction<number | null>>] {
@@ -15,7 +15,7 @@ export function useCoins(): [number | null, Dispatch<SetStateAction<number | nul
     try {
       setCoins((await fetchCoins(authClient)).coins);
     } catch {
-      setCoins(null);
+      // Bakiye bir an okunamazsa son bilinen değer kalır; düğme yazısı zıplamasın.
     }
   }, []);
   useFocusEffect(

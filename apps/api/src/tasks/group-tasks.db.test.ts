@@ -203,9 +203,9 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
     const templates = (await overview(ada)).templates;
     expect(templates.map((t) => t.templateId)).toContain("group-picnic");
     expect(templates.every((t) => t.templateId.startsWith("group-"))).toBe(true);
-    // Grup kazancı %50 fazla, mutluluk dahil: çocuklukta Kolay Fiziksel 40 → 60, mutluluk 10 → 15.
+    // Grup kazancı %50 fazla, mutluluk dahil: çocuklukta Kolay Fiziksel ★ 50 → 75, mutluluk 10 → 15.
     expect(templates.find((t) => t.templateId === "group-picnic")?.rewards).toEqual({
-      physical: 60,
+      physical: 75,
       happiness: 15,
     });
 
@@ -260,7 +260,7 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
       templateId: "group-picnic",
       successPct: 75,
       status: "RUNNING",
-      rewards: { physical: 60, happiness: 15 },
+      rewards: { physical: 75, happiness: 15 },
       group: { members: expect.arrayContaining(["Ada", "Can", "Ece"]) },
     });
     // Grup taskı sürerken ikinci bir grup taskı kurulamaz.

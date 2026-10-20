@@ -81,7 +81,11 @@ const identityCategory = z.enum(IDENTITY_CATEGORIES);
 const isAttribute = (c: TaskCategory) => (ATTRIBUTE_CATEGORIES as readonly string[]).includes(c);
 const isIdentity = (c: TaskCategory): c is IdentityCategory => !isAttribute(c);
 
-/** Ödül paketi kalıbı (task-catalog-draft): A saf özellik, B saf kimlik, C özellik + kimlik. */
+/**
+ * Ödül paketi kalıbı (task-catalog-draft): A saf özellik, B saf kimlik, C karma: ilk kategori ana
+ * kategori (oyuncunun seçtiği, daha çok puan veren), ikincisi bir özellik (özellik + özellik ya da
+ * kimlik + özellik).
+ */
 export const TASK_PATTERNS = ["A", "B", "C"] as const;
 export type TaskPattern = (typeof TASK_PATTERNS)[number];
 
@@ -90,7 +94,7 @@ function makeTaskTemplateSchema(prefix: string) {
     .strictObject({
       id: idSchema(prefix),
       pattern: z.enum(TASK_PATTERNS),
-      /** A ve B'de tek kategori; C'de önce özellik, sonra kimlik kategorisi. */
+      /** A ve B'de tek kategori; C'de önce ana kategori, sonra ikinci bir özellik kategorisi. */
       categories: z.union([z.tuple([taskCategory]), z.tuple([taskCategory, taskCategory])]),
       difficulty: z.enum(DIFFICULTIES),
       /** Taskın aday olarak çıkabileceği yaşam dönemleri. */
@@ -104,12 +108,12 @@ function makeTaskTemplateSchema(prefix: string) {
       const shapeOk =
         (t.pattern === "A" && !second && isAttribute(first)) ||
         (t.pattern === "B" && !second && isIdentity(first)) ||
-        (t.pattern === "C" && !!second && isAttribute(first) && isIdentity(second));
+        (t.pattern === "C" && !!second && first !== second && isAttribute(second));
       if (!shapeOk) {
         const expected = {
           A: "tek özellik kategorisi",
           B: "tek kimlik kategorisi",
-          C: "bir özellik ve ardından bir kimlik kategorisi",
+          C: "ana kategori ve ardından farklı bir özellik kategorisi",
         }[t.pattern];
         ctx.addIssue({
           code: "custom",

@@ -1,20 +1,15 @@
 import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { useCharacter } from "@/character/character-context";
-import { useCoins } from "@/coins/use-coins";
 import { useUnreadTotal } from "@/chat/use-unread";
-import { LifeStrip } from "@/character/life-strip";
-import { DailyEventBanner } from "@/events/daily-event-banner";
-import { PersonalEventCard } from "@/events/personal-event-card";
+import { useCoins } from "@/coins/use-coins";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { QuestsPanel } from "@/quests/quests-panel";
-import { TaskSlots } from "@/tasks/task-slots";
 import { useTradesLeft } from "@/trades/use-trades-left";
 import { Button } from "@/ui/form";
 
@@ -33,20 +28,9 @@ export default function HomeScreen() {
   const unread = useUnreadTotal();
   const tradesLeft = useTradesLeft();
   const [coins, setCoins] = useCoins();
-  const [questsKey, setQuestsKey] = useState(0);
-  const refreshQuests = useCallback(() => setQuestsKey((k) => k + 1), []);
 
   return (
-    <Screen
-      header={
-        character ? (
-          <>
-            <LifeStrip character={character} />
-            <DailyEventBanner />
-          </>
-        ) : null
-      }
-    >
+    <Screen>
       <View style={styles.header}>
         {character ? <Text style={styles.avatar}>{AVATAR_EMOJI[character.avatarId]}</Text> : null}
         <Text testID="greeting" style={styles.title} accessibilityRole="header">
@@ -54,9 +38,7 @@ export default function HomeScreen() {
         </Text>
       </View>
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
-      <PersonalEventCard onActivity={refreshQuests} />
-      <TaskSlots coins={coins} onCoins={setCoins} onActivity={refreshQuests} />
-      <QuestsPanel refreshKey={questsKey} onCoins={setCoins} />
+      <QuestsPanel onCoins={setCoins} />
       <View style={styles.action}>
         <Button
           testID="open-friends"

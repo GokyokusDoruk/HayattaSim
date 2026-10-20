@@ -31,6 +31,8 @@ test("kayıt, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
   await page.getByTestId("start-game").click();
 
   await expect(page.getByTestId("greeting")).toContainText(name);
+  await dismissWelcome(page);
+  await page.getByTestId("tab-tasks").click();
   await expect(page.getByTestId("task-slots")).toBeVisible();
   await expect(page.getByTestId("task-slot-count")).toBeVisible();
 });
@@ -75,13 +77,30 @@ test("hatalı şifre uyarısı, giriş ve çıkış", async ({ page }) => {
 test("task başlatma", async ({ page }) => {
   const player = await createPlayer("Task");
   await login(page, player);
-  await page.getByTestId("task-new").click();
+  await page.getByTestId("tab-tasks").click();
+  await page.getByTestId("task-empty-slot").first().click();
   await page.getByTestId("task-category-physical").click();
   await page.getByTestId("task-difficulty-easy").click();
   await expect(page.getByTestId("task-card-easy").first()).toBeVisible();
   await page.getByTestId("task-start").first().click();
   await expect(page.getByTestId("task-run-running")).toBeVisible();
   await expect(page.getByTestId("task-remaining")).toBeVisible();
+
+  // Süren slota dokununca "hemen bitir" penceresi açılır; coin yoksa uyarı verir.
+  await page.getByTestId("task-run-running").click();
+  await expect(page.getByTestId("task-speed-up-dialog")).toBeVisible();
+  await page.getByTestId("task-speed-up-yes").click();
+  await expect(page.getByTestId("task-speed-up-no-coins")).toHaveText("Coin yetersizdir.");
+  await page.getByTestId("task-speed-up-no").click();
+  await expect(page.getByTestId("task-speed-up-dialog")).toHaveCount(0);
+});
+
+test("eventler sekmesi: günün eventi ve seçimli event", async ({ page }) => {
+  const player = await createPlayer("Event");
+  await login(page, player);
+  await page.getByTestId("tab-events").click();
+  await expect(page.getByTestId("daily-event")).toBeVisible();
+  await expect(page.getByTestId("personal-event")).toBeVisible();
 });
 
 test("arkadaşlık isteği ve mesaj", async ({ browser }) => {

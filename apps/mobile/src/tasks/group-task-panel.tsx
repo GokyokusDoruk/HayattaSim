@@ -1,5 +1,5 @@
 import { DIFFICULTIES, type Difficulty, GROUP_TASK_MAX_MEMBERS } from "@hayattasim/shared";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -40,6 +40,7 @@ function blocker(friend: GroupFriend, template: GroupTemplate | null) {
  */
 export function GroupTaskPanel() {
   const { t } = useTranslation();
+  const router = useRouter();
   const title = useTitle();
   const [data, setData] = useState<GroupTasksOverview | null>(null);
   const [error, setError] = useState<GroupTaskErrorKey | null>(null);
@@ -110,6 +111,15 @@ export function GroupTaskPanel() {
 
   return (
     <Screen>
+      <View style={styles.back}>
+        <Button
+          testID="group-back"
+          title={`← ${t("common.back")}`}
+          variant="secondary"
+          // Sayfa doğrudan açıldıysa (yenileme, bağlantı) geri gidilecek yığın olmayabilir.
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/tasks"))}
+        />
+      </View>
       <View testID="group-rule" style={[styles.card, styles.note]}>
         <Text style={styles.body}>{t("groupTasks.rule")}</Text>
         <Text style={styles.strong}>
@@ -359,6 +369,7 @@ function Lobby({
 }
 
 const styles = StyleSheet.create({
+  back: { alignSelf: "flex-start" },
   card: {
     padding: 16,
     borderRadius: 12,

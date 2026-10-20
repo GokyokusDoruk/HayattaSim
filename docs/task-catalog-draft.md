@@ -1,6 +1,6 @@
 # HayattaSim — Task Kalıpları ve Örnek Taslağı
 
-Durum: **kataloğa dönüştürüldü (görev 3.2).** 150 şablonun tamamı tr + en olarak `packages/content/catalog/tasks.json` dosyasındadır; asıl kaynak artık o dosyadır, bu belge kalıpları anlatır. Puanlar ×10 ölçektedir.
+Durum: **kataloğa dönüştürüldü (görev 3.2).** 204 şablonun tamamı tr + en olarak `packages/content/catalog/tasks.json` dosyasındadır; asıl kaynak artık o dosyadır, bu belge kalıpları anlatır. Puanlar ×10 ölçektedir.
 
 ## Kart renkleri
 
@@ -16,12 +16,12 @@ Kayıp her zaman ödülün yarısıdır.
 
 | Kalıp | Ne zaman açık | Kolay | Orta | Zor |
 |---|---|---|---|---|
-| **A. Saf özellik** (Fiziksel / Zihinsel / Finansal) | Her dönem | +40 / −20 | +80 / −40 | +120 / −60 |
-| **B. Saf kimlik** (Din / Takım / İdeoloji) | Yetişkinlik ve sonrası | +40 / −20 | +80 / −40 | +120 / −60 |
-| **C. Karma** (özellik + kimlik, 9 kombinasyon) | Yetişkinlik ve sonrası | +20 +20 / −10 −10 | +40 +40 / −20 −20 | +60 +60 / −30 −30 |
-| **★ Mutluluk eki** (bazı tasklarda, A/B/C'ye eklenir) | — | +10 / −5 | +20 / −10 | +30 / −15 |
+| **A. Saf özellik** (Fiziksel / Zihinsel / Finansal) | Her dönem | +60 / −30 | +120 / −60 | +180 / −90 |
+| **B. Saf kimlik** (Din / Takım / İdeoloji) | Yetişkinlik ve sonrası | +60 / −30 | +120 / −60 | +180 / −90 |
+| **C. Karma** (ana kategori + ikinci özellik: özellik + özellik ya da kimlik + özellik) | Her dönem (kimlik olanlar yetişkinlik ve sonrası) | +50 ana +10 ikinci | +100 +20 | +150 +30 |
+| **★ Mutluluk eki** (A/B ve C'ye bağlı) | — | A/B: 50 + 10 mutluluk · C: 40 + 10 + 10 mutluluk | ×2 | ×3 |
 
-- C kalıbında iki alanın toplamı A/B ile aynıdır, böylece karma tasklar saf tasklardan otomatik olarak daha güçlü olmaz (soru 1'e bakın).
+- Her task toplamda aynı puanı verir (60 / 120 / 180); karma ve ★ yalnızca payları böler. Ana kategori (`categories[0]`, oyuncunun seçtiği) her zaman daha çok verir; karma task yalnızca ana kategorisinin altında aday olur (Doruk, T37).
 - `{din}`, `{takım}`, `{ideoloji}` yerine oyuncunun mensup olduğu grubun adı yazılır (ör. "Mezopotamya Kökü için dağlara çık"). Mensubiyeti yoksa genel bir ad kullanılır.
 
 ## Çocukluk (yalnızca kalıp A, bazılarında ★)
