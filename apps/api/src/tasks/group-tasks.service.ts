@@ -15,6 +15,7 @@ import {
   GROUP_TASK_MAX_MEMBERS,
   type GroupTaskUpdateEvent,
   type LifeStage,
+  type Profession,
   type TaskCategory,
   TASK_DIFFICULTY,
 } from "@hayattasim/shared";
@@ -458,7 +459,10 @@ export class GroupTasksService {
     // Kazanç ve kayıp da tüm katılımcıların ortalama becerileriyle hesaplanır (T48).
     const averaged = groupSkillBonuses(categories[0], averageSkills(memberSkills, categories[0]));
     const members = new Map(
-      states.map((s) => [s.character.id, this.own(template, s.stage, averaged, effects)]),
+      states.map((s) => [
+        s.character.id,
+        this.own(template, s.stage, s.character.profession, averaged, effects),
+      ]),
     );
     const durationMs = taskDurationMs(
       this.config.fastTasks,
@@ -469,10 +473,11 @@ export class GroupTasksService {
     return { ...shared, durationMs, members };
   }
 
-  /** Üyenin kendi kazancı ve kaybı: kendi becerileri ve dönemi, meslek bonusu yok. */
+  /** Üyenin kendi kazancı ve kaybı: kendi dönemi ve mesleği, ortalama beceriler, günün eventi. */
   private own(
     template: TaskTemplate,
     stage: LifeStage,
+    profession: Profession | null,
     skillsOverride: SkillBonuses,
     effects: DailyEffect[],
   ) {
@@ -486,7 +491,7 @@ export class GroupTasksService {
         happiness: template.happiness,
       }),
       stage,
-      profession: null,
+      profession,
       skills: [],
       skillsOverride,
       kind: "group",
@@ -509,6 +514,7 @@ export class GroupTasksService {
     const own = this.own(
       template,
       me.stage,
+      me.character.profession,
       groupSkillBonuses(categories[0], solo.skills),
       effects,
     );

@@ -90,17 +90,16 @@ export function isTaskCategoryOpen(stage: LifeStage, category: TaskCategory): bo
 
 /**
  * Dönem ve meslek bonusları: kazanç ve hız toplanır, kayıp azaltmaları ayrı ayrı (çarpılmak üzere).
- * Meslek bonusu grup tasklarında geçerli değildir; normal tasklarda ve seçimli eventlerde geçerlidir.
+ * Meslek bonusu normal tasklarda, grup tasklarında ve seçimli eventlerde geçerlidir (T55).
  */
 export function lifeBonuses(
   stage: LifeStage,
   profession: Profession | null,
-  kind: "normal" | "group" = "normal",
   enabled: { stage?: boolean; profession?: boolean } = {},
 ) {
   const sources: TaskBonus[] = [];
   if (enabled.stage ?? true) sources.push(LIFE_STAGE_BONUS[stage]);
-  if (profession && kind === "normal" && (enabled.profession ?? true)) {
+  if (profession && (enabled.profession ?? true)) {
     sources.push(PROFESSION_BONUS[profession]);
   }
   return {
@@ -136,7 +135,7 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
   const skills = enabled.skills
     ? (input.skillsOverride ?? skillBonuses(input.skills))
     : skillBonuses([]);
-  const life = lifeBonuses(input.stage, input.profession, input.kind, {
+  const life = lifeBonuses(input.stage, input.profession, {
     stage: enabled.stage,
     profession: enabled.profession,
   });

@@ -181,11 +181,13 @@ describe("previewTask — günün eventi", () => {
     );
   });
 
-  it("grup taskına kategoriye özel eventler uygulanmaz, tüm tasklar etkisi uygulanır", () => {
+  it("grup taskına kategoriye özel eventler de, tüm tasklar etkisi de uygulanır (T55)", () => {
     const team = [{ scope: "physical", stat: "gain", pct: 50 }] as const;
     const all = [{ scope: "all", stat: "duration", pct: -10 }] as const;
     const group = previewTask(task({ kind: "group" }));
-    expect(previewTask(task({ kind: "group", dailyEffects: team }))).toEqual(group);
+    expect(
+      previewTask(task({ kind: "group", dailyEffects: team })).rewards.physical,
+    ).toBeGreaterThan(group.rewards.physical ?? 0);
     expect(previewTask(task({ kind: "group", dailyEffects: all })).durationMs).toBeLessThan(
       group.durationMs,
     );
