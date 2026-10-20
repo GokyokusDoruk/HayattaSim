@@ -13,6 +13,7 @@ import { Button, FormError } from "@/ui/form";
 import {
   KIND_BACKGROUNDS,
   progressPercent,
+  rarityGlow,
   RESULT_COLORS,
   remaining,
   slotState,
@@ -331,6 +332,14 @@ function Slot({
           },
         ]}
       />
+      {run.rarity !== "common" ? (
+        <Text
+          testID={`task-rarity-${run.rarity}`}
+          style={[styles.badge, run.rarity === "legendary" && styles.badgeLegendary]}
+        >
+          {t(`tasks.rarity.${run.rarity}`)}
+        </Text>
+      ) : null}
       <Text style={styles.slotTitle}>{title(run.title)}</Text>
       <Text style={styles.meta}>
         {t(`difficulties.${run.difficulty}`)} · {t("tasks.success", { pct: run.successPct })}
@@ -368,7 +377,11 @@ function Slot({
       )}
     </>
   );
-  const style = [styles.slot, { backgroundColor: colors.background, borderColor: colors.border }];
+  const style = [
+    styles.slot,
+    { backgroundColor: colors.background, borderColor: colors.border },
+    rarityGlow(run.rarity),
+  ];
   // Süren taska dokununca "hemen bitir" penceresi açılır; biten slotta Topla düğmesi vardır.
   return state === "running" ? (
     <Pressable
@@ -398,6 +411,8 @@ const styles = StyleSheet.create({
   slot: { gap: 6, padding: 14, borderRadius: 14, borderWidth: 2, overflow: "hidden" },
   progress: { position: "absolute", top: 0, bottom: 0, left: 0 },
   slotTitle: { fontSize: 17, fontWeight: "700", color: "#11181c" },
+  badge: { fontSize: 13, fontWeight: "800", color: "#1d4ed8" },
+  badgeLegendary: { color: "#a16207" },
   meta: { fontSize: 14, color: "#3c3f45" },
   status: { fontSize: 16, fontWeight: "600", color: "#11181c" },
   hint: { fontSize: 13, color: "#60646c" },

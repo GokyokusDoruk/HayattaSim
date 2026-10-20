@@ -1,5 +1,5 @@
 import type { PointAmounts, RewardKey } from "@hayattasim/game-engine";
-import { type Difficulty, TASK_CATEGORIES } from "@hayattasim/shared";
+import { type Difficulty, TASK_CATEGORIES, type TaskRarity } from "@hayattasim/shared";
 
 import type { TaskRun } from "./tasks-client";
 
@@ -23,6 +23,27 @@ export function taskColors(task: {
 }): { background: string; border: string } {
   const kind = task.group ? "group" : task.categories.length > 1 ? "mixed" : "pure";
   return { background: KIND_BACKGROUNDS[kind], border: DIFFICULTY_BORDERS[task.difficulty] };
+}
+
+/**
+ * Nadir task kartı etrafı hafif mavi, efsanevi altın parlar (Doruk, T45). Sıradan taskta parıltı yok.
+ * Stil gölge olarak verilir (mobilde gölge, web'de box-shadow olur).
+ */
+export const RARITY_GLOW = {
+  rare: { color: "#3b82f6", radius: 14, opacity: 0.75 },
+  legendary: { color: "#f5b301", radius: 18, opacity: 0.95 },
+} as const;
+
+export function rarityGlow(rarity: TaskRarity) {
+  if (rarity === "common") return null;
+  const glow = RARITY_GLOW[rarity];
+  return {
+    shadowColor: glow.color,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: glow.opacity,
+    shadowRadius: glow.radius,
+    elevation: 10,
+  } as const;
 }
 
 /** Slottaki taskın sonuca göre rengi (Doruk, T16): başarılı yeşil, başarısız kırmızı. */

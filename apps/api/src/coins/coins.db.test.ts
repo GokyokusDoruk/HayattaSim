@@ -80,6 +80,7 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
                 DATABASE_URL: url,
                 REDIS_URL: "redis://unused",
                 RATE_LIMIT: "off",
+                RARE_TASKS: "off",
               }),
             },
           ],

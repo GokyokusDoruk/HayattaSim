@@ -169,7 +169,8 @@ export const tr = {
     category: "Kategori",
     difficulty: "Zorluk",
     pickIntro:
-      "Kategori ve zorluk seç; sana 3 aday çıkar. Adaylar sen birini başlatana kadar değişmez.",
+      "Kategori ve zorluk seç; sana 3 aday çıkar, nadiren 4. aday olarak nadir ya da efsanevi bir task da gelir. Adaylar sen birini başlatana kadar değişmez.",
+    rarity: { rare: "✦ Nadir task", legendary: "★ Efsanevi task" },
     mixed: "Karma",
     duration: "{{h}} sa {{m}} dk {{s}} sn",
     durationMin: "{{m}} dk {{s}} sn",

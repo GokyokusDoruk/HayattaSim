@@ -168,7 +168,8 @@ export const en: Messages = {
     category: "Category",
     difficulty: "Difficulty",
     pickIntro:
-      "Pick a category and difficulty to get 3 candidates. They stay the same until you start one.",
+      "Pick a category and difficulty to get 3 candidates; now and then a rare or legendary task shows up as a 4th. They stay the same until you start one.",
+    rarity: { rare: "✦ Rare task", legendary: "★ Legendary task" },
     mixed: "Mixed",
     duration: "{{h}} h {{m}} min {{s}} s",
     durationMin: "{{m}} min {{s}} s",

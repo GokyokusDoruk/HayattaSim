@@ -5,6 +5,7 @@
 
 import {
   ATTRIBUTE_CATEGORIES,
+  RARE_TASK_HOURS,
   DIFFICULTIES,
   IDENTITY_CATEGORIES,
   LIFE_STAGES,
@@ -146,6 +147,64 @@ export const taskTemplateSchema = makeTaskTemplateSchema("task");
 export const groupTaskTemplateSchema = makeTaskTemplateSchema("group");
 export type TaskTemplate = z.infer<typeof taskTemplateSchema>;
 export type GroupTaskTemplate = z.infer<typeof groupTaskTemplateSchema>;
+
+/**
+ * Nadir ve efsanevi task (T45): 1-4 farklı kategori (ilki ana kategori), her zaman Mutluluk verir.
+ * Süre (2/4/8/12 saat) ve tür ödülü, kaybı ve başarı şansını belirler; zorluk seçimi süreden gelir.
+ */
+export const RARE_RARITIES = ["rare", "legendary"] as const;
+export const rareTaskTemplateSchema = z
+  .strictObject({
+    id: z
+      .string()
+      .regex(/^(rare|legend)-[a-z0-9]+(-[a-z0-9]+)*$/, '"rare-" ya da "legend-" ile başlamalı'),
+    rarity: z.enum(RARE_RARITIES),
+    categories: z
+      .array(taskCategory)
+      .min(1)
+      .max(4)
+      .refine((list) => new Set(list).size === list.length, "aynı kategori iki kez yazılmış"),
+    hours: z.union(
+      RARE_TASK_HOURS.map((h) => z.literal(h)) as [
+        z.ZodLiteral<2>,
+        z.ZodLiteral<4>,
+        z.ZodLiteral<8>,
+        z.ZodLiteral<12>,
+      ],
+    ),
+    /** Task tek bir yaşam döneminde çıkar (çocukluk, yetişkinlik ve yaşlılık ayrı yazılır). */
+    stages: uniqueList(lifeStage),
+    title: localizedSchema,
+  })
+  .superRefine((t, ctx) => {
+    if (!t.id.startsWith(t.rarity === "rare" ? "rare-" : "legend-")) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["id"],
+        message:
+          t.rarity === "rare"
+            ? 'nadir task kimliği "rare-" ile başlar'
+            : 'efsanevi task kimliği "legend-" ile başlar',
+      });
+    }
+    if (t.categories.some(isIdentity) && t.stages.includes("childhood")) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["stages"],
+        message: "Din, Takım ve İdeoloji taskları çocuklukta açık değildir",
+      });
+    }
+    for (const p of placeholdersOf(t.title.tr)) {
+      if (!t.categories.includes(p as TaskCategory)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["title"],
+          message: `{${p}} yer tutucusu bu taskın kategorilerinde yok`,
+        });
+      }
+    }
+  });
+export type RareTaskTemplate = z.infer<typeof rareTaskTemplateSchema>;
 
 // --- Ortak günlük event (daily-events-draft) ---
 

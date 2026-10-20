@@ -67,6 +67,7 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
                 DATABASE_URL: url,
                 REDIS_URL: "redis://unused",
                 RATE_LIMIT: "off",
+                RARE_TASKS: "off",
               }),
             },
           ],

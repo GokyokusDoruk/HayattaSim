@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type RawCatalog, readCatalogFiles } from "./catalog.js";
-import { templateRewards } from "./rewards.js";
+import { rareLosses, rareRewards, templateRewards } from "./rewards.js";
 import { CATALOG_TARGETS, loadCatalog, validateCatalog, validateCatalogDir } from "./validate.js";
 
 const task = (over: Record<string, unknown> = {}) => ({
@@ -84,6 +84,7 @@ describe("paketle gelen event ve grup katalogları", () => {
     expect(ENFORCED).toEqual({
       tasks: true,
       groupTasks: true,
+      rareTasks: true,
       dailyEvents: true,
       personalEvents: true,
       identityGroups: true,
@@ -417,6 +418,7 @@ describe("dosya okuma", () => {
     expect(issues.map((i) => i.file)).toEqual([
       "tasks.json",
       "group-tasks.json",
+      "rare-tasks.json",
       "daily-events.json",
       "personal-events.json",
       "identity-groups.json",
@@ -451,5 +453,85 @@ describe("şablon ödülü", () => {
     });
     expect(rewards(["physical"], "hard", false)).toEqual({ physical: 180 });
     expect(rewards(["physical", "mental"], "hard", false)).toEqual({ physical: 150, mental: 30 });
+  });
+});
+
+describe("nadir ve efsanevi tasklar (T45)", () => {
+  it("45 task: her dönemde 10 nadir + 5 efsanevi; süre dağılımı 2/4/8/12 = 2/3/3/2 ve 1/1/1/2", () => {
+    const { rareTasks } = validateCatalogDir().catalog;
+    expect(rareTasks).toHaveLength(45);
+    for (const stage of ["childhood", "adulthood", "oldAge"] as const) {
+      const own = rareTasks.filter((t) => t.stages.includes(stage));
+      expect(own.filter((t) => t.rarity === "rare")).toHaveLength(10);
+      expect(own.filter((t) => t.rarity === "legendary")).toHaveLength(5);
+      const hours = (rarity: string) =>
+        [2, 4, 8, 12].map((h) => own.filter((t) => t.rarity === rarity && t.hours === h).length);
+      expect(hours("rare")).toEqual([2, 3, 3, 2]);
+      expect(hours("legendary")).toEqual([1, 1, 1, 2]);
+    }
+    expect(
+      rareTasks.filter(
+        (t) =>
+          t.stages.includes("childhood") &&
+          t.categories.some((c) => ["religion", "ideology", "team"].includes(c)),
+      ),
+    ).toEqual([]);
+  });
+
+  it("ödül ve kayıp: 4 saatlik nadir 100/20 + 10 Mutluluk, kayıp 25/5/2; efsanevi 400/80/40", () => {
+    const base = { categories: ["physical", "mental"] } as const;
+    expect(rareRewards({ ...base, rarity: "rare", hours: 4 })).toEqual({
+      physical: 100,
+      mental: 20,
+      happiness: 10,
+    });
+    expect(rareRewards({ ...base, rarity: "legendary", hours: 4 })).toEqual({
+      physical: 400,
+      mental: 80,
+      happiness: 40,
+    });
+    expect(rareLosses({ ...base, rarity: "rare", hours: 4 })).toEqual({
+      physical: 25,
+      mental: 5,
+      happiness: 2,
+    });
+    expect(rareLosses({ ...base, rarity: "legendary", hours: 4 })).toEqual({
+      physical: 25,
+      mental: 5,
+      happiness: 2,
+    });
+    // 12 saatlik nadir 3 katı.
+    expect(rareRewards({ ...base, rarity: "rare", hours: 12 })).toEqual({
+      physical: 300,
+      mental: 60,
+      happiness: 30,
+    });
+    expect(rareLosses({ ...base, rarity: "rare", hours: 12 })).toEqual({
+      physical: 75,
+      mental: 15,
+      happiness: 6,
+    });
+    // 2 saatlik nadir 4 saatlik sıradan taskın (50 + 10) üstünde kazandırır, kaybı onun yarısı.
+    expect(rareRewards({ ...base, rarity: "rare", hours: 2 })).toEqual({
+      physical: 75,
+      mental: 15,
+      happiness: 8,
+    });
+    expect(rareLosses({ ...base, rarity: "rare", hours: 2 })).toEqual({
+      physical: 13,
+      mental: 3,
+      happiness: 1,
+    });
+    // 2 saatlik efsanevi 12 saatlik sıradan task kadar (150 + 30) kazandırır, kaybı 4 saatlik gibi.
+    expect(rareRewards({ ...base, rarity: "legendary", hours: 2 })).toEqual({
+      physical: 150,
+      mental: 30,
+      happiness: 15,
+    });
+    expect(rareLosses({ ...base, rarity: "legendary", hours: 2 })).toEqual({
+      physical: 25,
+      mental: 5,
+      happiness: 2,
+    });
   });
 });

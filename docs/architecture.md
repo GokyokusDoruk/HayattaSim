@@ -138,7 +138,7 @@ Zar (rastgelelik) sunucuda `crypto.randomInt` ile atılır ve sonuçla birlikte 
 
 ## 10. İçerik katalogları
 
-- `packages/content/catalog/` altında ayrı dosyalar: `daily-events.json` (100: 45 küçük / 45 orta / 10 büyük), `personal-events.json` (100), `tasks.json` (227), `group-tasks.json` (24), `identity-groups.json` (din/takım/ideoloji, her alanda 3).
+- `packages/content/catalog/` altında ayrı dosyalar: `daily-events.json` (100: 45 küçük / 45 orta / 10 büyük), `personal-events.json` (100), `tasks.json` (227), `group-tasks.json` (24), `rare-tasks.json` (45 nadir/efsanevi), `identity-groups.json` (din/takım/ideoloji, her alanda 3).
 - Şemalar `packages/content/src/schema.ts`; ödül sayıları katalogda yazılmaz, kalıp ve zorluktan hesaplanır (`templateRewards`). Grup adı metinlerde `{religion}` / `{team}` / `{ideology}` yer tutucusudur.
 - Veritabanı: `task_templates` (normal + grup, `kind`), `daily_events`, `personal_events`, `identity_groups`. Katalogdan çıkan öğe silinmez, `retired_at` alır.
 - Her öğede sabit `id`, `tr` ve `en` metinleri, uygunluk koşulları (yaş dönemi, meslek), etki tanımları.

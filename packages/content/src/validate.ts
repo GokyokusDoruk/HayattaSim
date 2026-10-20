@@ -7,6 +7,7 @@ import {
   DIFFICULTIES,
   IDENTITY_CATEGORIES,
   LIFE_STAGES,
+  rareDifficulty,
   TASK_CATEGORIES,
 } from "@hayattasim/shared";
 import {
@@ -25,6 +26,8 @@ import {
   type EventSize,
   type GroupTaskTemplate,
   type PersonalEvent,
+  RARE_RARITIES,
+  type RareTaskTemplate,
   type TaskTemplate,
 } from "./schema.js";
 
@@ -35,6 +38,8 @@ import {
 export const CATALOG_TARGETS = {
   tasks: { count: 227, enforced: true },
   groupTasks: { count: 24, enforced: true },
+  /** Her dönemde 10 nadir + 5 efsanevi (T45). */
+  rareTasks: { count: 45, enforced: true },
   dailyEvents: {
     count: 100,
     bySize: { small: 45, medium: 45, large: 10 } satisfies Record<EventSize, number>,
@@ -110,6 +115,31 @@ function groupCoverageIssues(tasks: GroupTaskTemplate[], enforced: boolean): Cat
       message: "bu dönem ve zorlukta grup taskı yok",
     })),
   );
+}
+
+/** Her dönem × tür × zorlukta (Kolay: 2 ve 4 saat, Orta: 8, Zor: 12) en az bir nadir/efsanevi task. */
+function rareCoverageIssues(tasks: RareTaskTemplate[], enforced: boolean): CatalogIssue[] {
+  const issues: CatalogIssue[] = [];
+  for (const stage of LIFE_STAGES) {
+    for (const rarity of RARE_RARITIES) {
+      for (const difficulty of DIFFICULTIES) {
+        const found = tasks.some(
+          (t) =>
+            t.stages.includes(stage) &&
+            t.rarity === rarity &&
+            rareDifficulty(t.hours) === difficulty,
+        );
+        if (found) continue;
+        issues.push({
+          level: enforced ? "error" : "warning",
+          file: CATALOG_FILES.rareTasks.file,
+          where: `${stage}/${rarity}/${difficulty}`,
+          message: "4. aday çıkmaz: bu dönem, tür ve zorlukta nadir/efsanevi task yok",
+        });
+      }
+    }
+  }
+  return issues;
 }
 
 export interface ValidationResult {
@@ -198,6 +228,14 @@ export function validateCatalog(raw: Partial<RawCatalog>): ValidationResult {
       "grup task sayısı",
     ),
     ...groupCoverageIssues(catalog.groupTasks, t.groupTasks.enforced),
+    ...countIssue(
+      "rareTasks",
+      t.rareTasks.enforced,
+      catalog.rareTasks.length,
+      t.rareTasks.count,
+      "nadir/efsanevi task sayısı",
+    ),
+    ...rareCoverageIssues(catalog.rareTasks, t.rareTasks.enforced),
     ...countIssue(
       "personalEvents",
       t.personalEvents.enforced,

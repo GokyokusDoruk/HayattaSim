@@ -45,6 +45,7 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
                 DATABASE_URL: url,
                 REDIS_URL: "redis://unused",
                 RATE_LIMIT: "off",
+                RARE_TASKS: "off",
               }),
             },
           ],

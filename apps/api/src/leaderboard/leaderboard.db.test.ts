@@ -53,6 +53,7 @@ describe.skipIf(!url)("canlı sıralama (görev 7.2)", () => {
                 DATABASE_URL: url,
                 REDIS_URL: "redis://unused",
                 RATE_LIMIT: "off",
+                RARE_TASKS: "off",
               }),
             },
           ],

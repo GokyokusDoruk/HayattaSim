@@ -1,10 +1,17 @@
 import { randomInt } from "node:crypto";
 import { ConflictException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { fillTitle, type Localized, templateRewards } from "@hayattasim/content";
+import {
+  fillTitle,
+  type Localized,
+  rareLosses,
+  rareRewards,
+  templateRewards,
+} from "@hayattasim/content";
 import {
   type DailyEffect,
   type OwnedSkill,
   pickCandidates,
+  pickRareCandidate,
   type PointAmounts,
   previewTask,
   TaskRuleViolation,
@@ -15,8 +22,11 @@ import {
   finishesWithinSeason,
   type IdentityCategory,
   type LifeStage,
+  RARITY_BASE_SUCCESS_PCT,
+  type RareTaskHours,
   speedUpCost,
   type TaskCategory,
+  type TaskRarity,
 } from "@hayattasim/shared";
 import { CharactersService } from "../characters/characters.service.js";
 import { playerState } from "../characters/player-state.js";
@@ -40,7 +50,9 @@ export interface TaskCard {
   title: Localized;
   categories: TaskCategory[];
   difficulty: Difficulty;
-  /** İki kategorili (karma) task mı. */
+  /** Sıradan, nadir (mavi parıltı) ya da efsanevi. */
+  rarity: TaskRarity;
+  /** İki ya da daha çok kategorili (karma) task mı. */
   mixed: boolean;
   durationMs: number;
   successPct: number;
@@ -58,6 +70,7 @@ export interface PublicTaskRun {
   title: Localized;
   categories: TaskCategory[];
   difficulty: Difficulty;
+  rarity: TaskRarity;
   successPct: number;
   rewards: PointAmounts;
   losses: PointAmounts;
@@ -119,6 +132,7 @@ export function toPublicRun(run: TaskRun, groupMembers?: string[]): PublicTaskRu
     title: run.title as Localized,
     categories: run.categories,
     difficulty: run.difficulty,
+    rarity: run.rarity,
     successPct: run.successPct,
     rewards: run.rewards as PointAmounts,
     losses: run.losses as PointAmounts,
@@ -204,6 +218,7 @@ export class TasksService {
           templateId,
           categories: card.categories,
           difficulty,
+          rarity: card.rarity,
           title: card.title,
           successPct: card.successPct,
           rewards: card.rewards,
@@ -411,13 +426,19 @@ export class TasksService {
   ): Promise<TaskTemplate[]> {
     const characterId = player.character.id;
     const key = { characterId_category_difficulty: { characterId, category, difficulty } };
-    const pool = await this.db.taskTemplate.findMany({
-      where: { kind: "normal", retiredAt: null, difficulty, stages: { has: player.stage } },
+    const all = await this.db.taskTemplate.findMany({
+      where: {
+        kind: { in: ["normal", "rare", "legendary"] },
+        retiredAt: null,
+        difficulty,
+        stages: { has: player.stage },
+      },
       orderBy: { id: "asc" },
     });
+    const pool = all.filter((t) => t.kind === "normal");
     const saved = await this.db.taskOffer.findUnique({ where: key });
     if (saved) {
-      const kept = saved.templateIds.flatMap((id) => pool.filter((t) => t.id === id));
+      const kept = saved.templateIds.flatMap((id) => all.filter((t) => t.id === id));
       if (kept.length === saved.templateIds.length) return kept;
     }
     let picked: TaskTemplate[];
@@ -427,6 +448,25 @@ export class TasksService {
       if (err instanceof TaskRuleViolation) throw conflict(err.code);
       throw err;
     }
+    // Nadiren 4. aday: nadir ya da efsanevi task (ikisi aynı anda çıkmaz, T45).
+    const rare =
+      this.config.rareTasks === "off"
+        ? null
+        : pickRareCandidate(
+            all
+              .filter((t) => t.kind === "rare" || t.kind === "legendary")
+              .map((t) => ({
+                template: t,
+                id: t.id,
+                difficulty: t.difficulty,
+                stages: t.stages,
+                rarity: t.kind as "rare" | "legendary",
+              })),
+            { stage: player.stage, difficulty },
+            randomInt,
+            this.config.rareTasks === "demo",
+          );
+    if (rare) picked.push(rare.template);
     const templateIds = picked.map((t) => t.id);
     await this.db.taskOffer.upsert({
       where: key,
@@ -437,15 +477,30 @@ export class TasksService {
   }
 
   private card(player: PlayerState, template: TaskTemplate): TaskCard {
-    const categories = template.categories as [TaskCategory] | [TaskCategory, TaskCategory];
+    const categories = template.categories as TaskCategory[];
+    const rarity: TaskRarity =
+      template.kind === "rare" || template.kind === "legendary" ? template.kind : "common";
+    const rareTemplate =
+      rarity !== "common"
+        ? { categories, rarity, hours: (template.hours ?? 4) as RareTaskHours }
+        : null;
     const preview = previewTask({
       difficulty: template.difficulty,
       categories,
-      rewards: templateRewards({
-        categories,
-        difficulty: template.difficulty,
-        happiness: template.happiness,
-      }),
+      rewards: rareTemplate
+        ? rareRewards(rareTemplate)
+        : templateRewards({
+            categories: categories as [TaskCategory] | [TaskCategory, TaskCategory],
+            difficulty: template.difficulty,
+            happiness: template.happiness,
+          }),
+      ...(rareTemplate
+        ? {
+            hours: rareTemplate.hours,
+            baseSuccessPct: RARITY_BASE_SUCCESS_PCT[rareTemplate.rarity][rareTemplate.hours],
+            baseLosses: rareLosses(rareTemplate),
+          }
+        : {}),
       stage: player.stage,
       profession: player.character.profession,
       skills: player.skills,
@@ -462,7 +517,8 @@ export class TasksService {
       title: fillTitle(template.title as Localized, player.groups),
       categories,
       difficulty: template.difficulty,
-      mixed: categories.length === 2,
+      rarity,
+      mixed: categories.length > 1,
       ...preview,
       endsAt: endsAt.toISOString(),
       fitsSeason: finishesWithinSeason(player.season, endsAt),

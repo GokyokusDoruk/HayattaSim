@@ -48,6 +48,7 @@ describe.skipIf(!url)("kayıt, giriş, oturum", () => {
                 DATABASE_URL: url,
                 REDIS_URL: "redis://unused",
                 RATE_LIMIT: "off",
+                RARE_TASKS: "off",
               }),
             },
           ],

@@ -1,4 +1,5 @@
 import type { Catalog, CatalogName } from "@hayattasim/content";
+import { rareDifficulty } from "@hayattasim/shared";
 import type { Prisma, PrismaClient } from "../generated/prisma/client.js";
 
 /** Katalog başına yazılan (eklenen ya da güncellenen) ve kullanımdan kaldırılan öğe sayısı. */
@@ -49,6 +50,37 @@ export async function seedCatalog(
         });
         summary[kind === "normal" ? "tasks" : "groupTasks"] = { upserted: items.length, retired };
       }
+
+      for (const t of catalog.rareTasks) {
+        const data = {
+          kind: t.rarity,
+          pattern: "C" as const,
+          categories: [...t.categories],
+          difficulty: rareDifficulty(t.hours),
+          stages: t.stages,
+          happiness: true,
+          hours: t.hours,
+          title: t.title,
+          retiredAt: null,
+        };
+        await tx.taskTemplate.upsert({
+          where: { id: t.id },
+          create: { id: t.id, ...data },
+          update: data,
+        });
+      }
+      summary.rareTasks = {
+        upserted: catalog.rareTasks.length,
+        retired: (
+          await tx.taskTemplate.updateMany({
+            where: {
+              kind: { in: ["rare", "legendary"] },
+              ...missing(catalog.rareTasks.map((t) => t.id)),
+            },
+            data: { retiredAt: now },
+          })
+        ).count,
+      };
 
       for (const e of catalog.dailyEvents) {
         const data = {
