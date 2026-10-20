@@ -1,13 +1,14 @@
 import { professionRequired } from "@hayattasim/game-engine";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, useAuth } from "@/auth/auth-context";
 import { CharacterProvider, useCharacter } from "@/character/character-context";
 import { initI18n } from "@/i18n";
+import { IntroProvider, useIntro } from "@/intro/intro-context";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 import { Screen } from "@/layout/screen";
 import { RealtimeProvider } from "@/realtime/realtime-context";
@@ -31,13 +32,25 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <AuthProvider>
-        <CharacterProvider>
-          <RealtimeProvider>
-            <AppStack />
-          </RealtimeProvider>
-        </CharacterProvider>
+        <IntroGate>
+          <CharacterProvider>
+            <RealtimeProvider>
+              <AppStack />
+            </RealtimeProvider>
+          </CharacterProvider>
+        </IntroGate>
       </AuthProvider>
     </SafeAreaProvider>
+  );
+}
+
+/** Tanıtım kaydı hesaba göre tutulur; oturum açık hesabın kimliğini sağlayıcıya verir. */
+function IntroGate({ children }: { children: ReactNode }) {
+  const { state } = useAuth();
+  return (
+    <IntroProvider accountId={state.status === "signedIn" ? state.account.id : null}>
+      {children}
+    </IntroProvider>
   );
 }
 
@@ -45,11 +58,12 @@ function AppStack() {
   const { t } = useTranslation();
   const { state } = useAuth();
   const { state: character, reload } = useCharacter();
+  const { seen: introSeen } = useIntro();
 
   // Kayıtlı oturum ya da karakter sunucuya sorulurken boş ekran: yanlış ekran bir anlığına görünmesin.
   if (state.status === "loading") return null;
   const signedIn = state.status === "signedIn";
-  if (signedIn && character.status === "loading") return null;
+  if (signedIn && (character.status === "loading" || introSeen === null)) return null;
   if (signedIn && character.status === "error") {
     return (
       <Screen>
@@ -59,6 +73,8 @@ function AppStack() {
     );
   }
   const hasCharacter = character.status === "ready";
+  // Karakteri olmayan yeni oyuncu önce oyunu tanıtan ekranı görür, sonra karakterini oluşturur.
+  const introducing = signedIn && !hasCharacter && !introSeen;
   const starting = hasCharacter && character.character.startingPointsPending;
   // 11. gün ve sonrasında meslek seçmemiş oyuncu ilk girişte meslek seçer (game-rules §5).
   const choosing =
@@ -72,8 +88,7 @@ function AppStack() {
   return (
     <Stack screenOptions={{ headerTitleAlign: "center", headerRight: () => <LanguageSwitcher /> }}>
       <Stack.Protected guard={signedIn && hasCharacter && !starting && !choosing}>
-        <Stack.Screen name="index" options={{ title: t("common.appName") }} />
-        <Stack.Screen name="skills" options={{ title: t("skills.title") }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="new-task" options={{ title: t("tasks.pickTitle") }} />
         <Stack.Screen name="friends" options={{ title: t("friends.title") }} />
         <Stack.Screen name="friend-requests" options={{ title: t("friends.incoming") }} />
@@ -99,7 +114,10 @@ function AppStack() {
       <Stack.Protected guard={signedIn && starting}>
         <Stack.Screen name="start-points" options={{ title: t("skills.start.title") }} />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && !hasCharacter}>
+      <Stack.Protected guard={introducing}>
+        <Stack.Screen name="intro" options={{ title: t("intro.title") }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !hasCharacter && !introducing}>
         <Stack.Screen name="create-character" options={{ title: t("character.create.title") }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
