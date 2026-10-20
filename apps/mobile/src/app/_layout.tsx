@@ -11,6 +11,7 @@ import { initI18n } from "@/i18n";
 import { IntroProvider, useIntro } from "@/intro/intro-context";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 import { Screen } from "@/layout/screen";
+import { SocialProvider } from "@/social/social-context";
 import { QuestsProvider } from "@/quests/quests-context";
 import { RealtimeProvider } from "@/realtime/realtime-context";
 import { ErrorScreen } from "@/ui/error-screen";
@@ -37,7 +38,9 @@ export default function RootLayout() {
           <CharacterProvider>
             <RealtimeProvider>
               <QuestsProvider>
-                <AppStack />
+                <SocialProvider>
+                  <AppStack />
+                </SocialProvider>
               </QuestsProvider>
             </RealtimeProvider>
           </CharacterProvider>
@@ -93,8 +96,7 @@ function AppStack() {
       <Stack.Protected guard={signedIn && hasCharacter && !starting && !choosing}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="new-task" options={{ title: t("tasks.pickTitle") }} />
-        <Stack.Screen name="friends" options={{ title: t("friends.title") }} />
-        <Stack.Screen name="friend-requests" options={{ title: t("friends.incoming") }} />
+        <Stack.Screen name="friend/[playerId]" options={{ title: t("friends.pageTitle") }} />
         <Stack.Screen name="group-task" options={{ title: t("groupTasks.title") }} />
         <Stack.Screen name="trades" options={{ title: t("trades.title") }} />
         <Stack.Screen name="coins" options={{ title: t("coins.title") }} />
@@ -104,7 +106,6 @@ function AppStack() {
           options={{ title: t("leaderboard.archive.title") }}
         />
         <Stack.Screen name="snapshot/[id]" options={{ title: t("leaderboard.archive.title") }} />
-        <Stack.Screen name="messages" options={{ title: t("chat.listTitle") }} />
         <Stack.Screen name="chat/[id]" options={{ title: t("chat.title") }} />
         <Stack.Screen name="new-group" options={{ title: t("chat.groupTitle") }} />
         <Stack.Screen name="group/[id]" options={{ title: t("chat.groupInfoTitle") }} />

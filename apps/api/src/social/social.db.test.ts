@@ -152,6 +152,47 @@ describe.skipIf(!url)("arkadaşlık ve engelleme (görev 6.1)", () => {
     expect((await overview(ada.token)).friends[0]?.harmonyPct).toBe(67);
   });
 
+  it("arkadaş sayfası: dönem, sezon puanı ve sırası, uyum; arkadaş olmayan görünmez; yetenek puanı yok", async () => {
+    const ada = await player("Ada");
+    const can = await player("Can Işık");
+    const eda = await player("Eda");
+    await befriend(ada, can, "Can Işık");
+    const profile = (token: string, id: string) =>
+      http().get(`/friends/profile/${id}`).set(auth(token));
+
+    // Can oyuna başladı ve 70 mutluluk puanı var; Ada henüz başlamadı.
+    const character = await db.character.findFirstOrThrow({ where: { accountId: can.id } });
+    await db.character.update({
+      where: { id: character.id },
+      data: { startingPointsAt: clock.now() },
+    });
+    await db.pointWallet.create({
+      data: { characterId: character.id, kind: "happiness", balance: 70 },
+    });
+    const res = await profile(ada.token, can.id).expect(200);
+    expect(res.body).toMatchObject({
+      playerId: can.id,
+      name: "Can Işık",
+      avatarId: "owl",
+      activeThisSeason: true,
+      harmonyPct: 0,
+      stage: "childhood",
+      score: 70,
+      rank: 1,
+      players: 1,
+    });
+    expect(JSON.stringify(res.body)).not.toMatch(/physical|mental|financial|Gizli|example\.com/);
+
+    // Oyuna başlamamış arkadaşın puanı ve sırası yok.
+    expect((await profile(can.token, ada.id).expect(200)).body).toMatchObject({
+      score: null,
+      rank: null,
+    });
+    // Arkadaş olmayan ve kendisi bulunamaz.
+    await profile(ada.token, eda.id).expect(404);
+    await profile(ada.token, ada.id).expect(404);
+  });
+
   it("bulunamayan ad, kendine istek, tekrar istek, zaten arkadaş; karşılıklı istek kabul sayılır", async () => {
     const ada = await player("Ada");
     const can = await player("Can");

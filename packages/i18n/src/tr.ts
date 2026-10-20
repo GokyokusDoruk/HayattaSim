@@ -69,7 +69,6 @@ export const tr = {
     layoutInfo: "Ekran: {{width}} px · {{breakpoint}} düzeni · {{columns}} sütun",
     cards: {
       character: { title: "Karakterin", body: "{{name}} · sezon {{season}}" },
-      social: { title: "Sosyal", body: "Arkadaşların ve uyum yüzdeniz. Mesajlar yakında." },
     },
   },
   lifeStrip: {
@@ -320,7 +319,20 @@ export const tr = {
     nameLabel: "Oyuncu adı",
     nameHint: "Arkadaşının bu sezonki karakter adını yaz.",
     send: "İstek gönder",
-    requests: "Arkadaşlık istekleri ({{count}})",
+    pageTitle: "Arkadaş",
+    tabs: { friends: "Arkadaşlar", requests: "İstekler ({{count}})", blocked: "Engellenenler" },
+    openHint: "Mesaj, takas ve diğer işlemler için arkadaşına dokun.",
+    groupTask: "Grup taskı",
+    removeFriend: "Arkadaşlıktan çıkar",
+    profile: {
+      gone: "Bu oyuncu artık arkadaşın değil.",
+      score: "Sezon puanı: {{score}} · {{rank}}. sıra",
+      noScore: "Henüz oyuna başlamadı.",
+      removeTitle: "Arkadaşlıktan çıkar",
+      removeAsk: "{{name}} arkadaşlarından çıkarılsın mı?",
+      blockTitle: "Oyuncuyu engelle",
+      blockAsk: "{{name}} engellensin mi? Arkadaşlığınız biter, birbirinize ulaşamazsınız.",
+    },
     noRequests: "Bekleyen arkadaşlık isteğin yok.",
     noBlocked: "Engellediğin kimse yok.",
     incoming: "Arkadaşlık istekleri",
@@ -491,6 +503,8 @@ export const tr = {
   },
   notices: {
     dismissHint: "Kapatmak için dokun.",
+    friendRequest: "{{name}} sana arkadaşlık isteği gönderdi",
+    friendRequestOpen: "Arkadaşlar sekmesinden cevapla.",
     quest: {
       daily: "Günlük görevi bitirdin!",
       weekly: "Haftalık görevi bitirdin!",
@@ -515,6 +529,8 @@ export const tr = {
     home: "Ana Sayfa",
     events: "Eventler",
     quests: "Görevler",
+    friends: "Arkadaşlar",
+    messages: "Mesajlar",
   },
   events: {
     title: "Eventler",

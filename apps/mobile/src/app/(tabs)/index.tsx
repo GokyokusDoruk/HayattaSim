@@ -5,7 +5,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@/auth/auth-context";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { useCharacter } from "@/character/character-context";
-import { useUnreadTotal } from "@/chat/use-unread";
 import { useCoins } from "@/coins/use-coins";
 import { PersonalEventCard } from "@/events/personal-event-card";
 import { Screen } from "@/layout/screen";
@@ -14,7 +13,7 @@ import { useTradesLeft } from "@/trades/use-trades-left";
 import { Button } from "@/ui/form";
 
 // Ana ekran: task slotları; diğer bölümler sonraki fazlarda gelecek.
-const PLACEHOLDER_CARDS = ["character", "social"] as const;
+const PLACEHOLDER_CARDS = ["character"] as const;
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -25,7 +24,6 @@ export default function HomeScreen() {
   const { state: characterState } = useCharacter();
   const firstName = state.status === "signedIn" ? state.account.firstName : "";
   const character = characterState.status === "ready" ? characterState.character : null;
-  const unread = useUnreadTotal();
   const tradesLeft = useTradesLeft();
   const [coins] = useCoins();
 
@@ -40,12 +38,6 @@ export default function HomeScreen() {
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
       <PersonalEventCard resultOnly />
       <View style={styles.action}>
-        <Button
-          testID="open-friends"
-          title={t("friends.open")}
-          variant="secondary"
-          onPress={() => router.push("/friends")}
-        />
         <Button
           testID="open-trades"
           title={
@@ -69,12 +61,6 @@ export default function HomeScreen() {
           title={t("leaderboard.open")}
           variant="secondary"
           onPress={() => router.push("/leaderboard")}
-        />
-        <Button
-          testID="open-messages"
-          title={unread > 0 ? t("chat.openUnread", { count: unread }) : t("chat.open")}
-          variant="secondary"
-          onPress={() => router.push("/messages")}
         />
       </View>
       <Text testID="layout-info" style={styles.meta}>

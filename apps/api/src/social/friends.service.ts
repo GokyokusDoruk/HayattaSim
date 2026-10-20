@@ -1,5 +1,5 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { affiliation, type Affiliations, harmonyPct } from "@hayattasim/game-engine";
+import { affiliation, type Affiliations, harmonyPct, lifeStatus } from "@hayattasim/game-engine";
 import {
   characterNameKey,
   IDENTITY_CATEGORIES,
@@ -10,6 +10,7 @@ import { CharactersService } from "../characters/characters.service.js";
 import { Clock } from "../clock/clock.js";
 import { type Friendship, Prisma } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
+import { LeaderboardService } from "../leaderboard/leaderboard.service.js";
 import { SeasonsService } from "../seasons/seasons.service.js";
 import { recordAccountQuestEvent } from "../quests/quest-progress.js";
 
@@ -36,6 +37,23 @@ export interface FriendsOverview {
   friends: (PlayerView & { friendshipId: string })[];
   incoming: FriendRequestView[];
   outgoing: FriendRequestView[];
+}
+
+/** Arkadaş sayfası: yaşam dönemi, sezon puanı ve sırası, uyum. Yetenek ve kimlik puanları gösterilmez. */
+export interface FriendProfile {
+  playerId: string;
+  friendshipId: string;
+  name: string;
+  avatarId: string;
+  activeThisSeason: boolean;
+  harmonyPct: number | null;
+  /** Yaşam dönemi; arkadaş bu sezon oynamıyorsa null. */
+  stage: "childhood" | "adulthood" | "oldAge" | null;
+  /** Sezon profil puanı ve sırası; oyuna henüz başlamamışsa null. */
+  score: number | null;
+  rank: number | null;
+  /** Sıralamadaki oyuncu sayısı. */
+  players: number;
 }
 
 export interface BlocksOverview {
@@ -75,7 +93,39 @@ export class FriendsService {
     @Inject(Clock) private readonly clock: Clock,
     @Inject(SeasonsService) private readonly seasons: SeasonsService,
     @Inject(CharactersService) private readonly characters: CharactersService,
+    @Inject(LeaderboardService) private readonly leaderboard: LeaderboardService,
   ) {}
+
+  /** Bir arkadaşın sayfası; arkadaş olmayan oyuncu "bulunamadı" görünür. */
+  async profile(accountId: string, playerId: string): Promise<FriendProfile> {
+    const friendship = await this.db.friendship.findUnique({
+      where: { pairKey: pairKey(accountId, playerId) },
+    });
+    if (!friendship || friendship.status !== "ACCEPTED") throw notFound("PLAYER_NOT_FOUND");
+    const player = (await this.players(accountId, [playerId])).get(playerId) as PlayerView;
+    const season = await this.seasons.current();
+    const [character, board] = await Promise.all([
+      this.db.character.findUnique({
+        where: { accountId_seasonId: { accountId: playerId, seasonId: season.id } },
+      }),
+      this.leaderboard.seasonBoard(season.id),
+    ]);
+    const ranked = board.ranked.find((r) => r.accountId === playerId);
+    return {
+      playerId,
+      friendshipId: friendship.id,
+      name: player.name,
+      avatarId: player.avatarId,
+      activeThisSeason: player.activeThisSeason,
+      harmonyPct: player.harmonyPct,
+      stage: character
+        ? lifeStatus(character.birthDate.toISOString().slice(0, 10), this.clock.now()).stage
+        : null,
+      score: ranked?.score ?? null,
+      rank: ranked?.rank ?? null,
+      players: board.ranked.length,
+    };
+  }
 
   async overview(accountId: string): Promise<FriendsOverview> {
     const [account, rows] = await Promise.all([
