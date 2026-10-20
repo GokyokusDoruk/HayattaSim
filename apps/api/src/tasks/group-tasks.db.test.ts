@@ -178,7 +178,7 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
           categories: ["physical"],
           difficulty: "easy",
           title: { tr: "x", en: "x" },
-          successPct: 75,
+          successPct: 65,
           rewards: {},
           losses: {},
           startedAt: clock.now(),
@@ -241,7 +241,7 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
     });
     // Kolay temel %75; beceri ve mensubiyet yok.
     expect((await overview(ada)).lobby!.preview).toMatchObject({
-      successPct: 75,
+      successPct: 65,
       harmonyPct: 0,
       skillBonusPct: 0,
     });
@@ -259,7 +259,7 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
     expect(active.runs).toHaveLength(1);
     expect(active.runs[0]).toMatchObject({
       templateId: "group-picnic",
-      successPct: 75,
+      successPct: 65,
       status: "RUNNING",
       rewards: { physical: 75, happiness: 15 },
       group: { members: expect.arrayContaining(["Ada", "Can", "Ece"]) },
@@ -299,7 +299,7 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
     const { lobby } = (await create(ada, "group-picnic", [can]).expect(200)).body as Overview;
     await action(can, lobby!.id, "join").expect(200);
     const group = await db.groupTask.findUniqueOrThrow({ where: { id: lobby!.id } });
-    expect(group).toMatchObject({ status: "STARTED", successPct: 78, harmonyPct: 0 });
+    expect(group).toMatchObject({ status: "STARTED", successPct: 68, harmonyPct: 0 });
   });
 
   it("kurallar: yalnızca arkadaşlar, en fazla 4 kişi, boş slotu olan ve grup taskında olmayanlar", async () => {

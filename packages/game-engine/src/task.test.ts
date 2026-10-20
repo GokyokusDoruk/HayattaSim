@@ -33,11 +33,11 @@ const skill = (branch: OwnedSkill["branch"], upTo: number, upgraded = false): Ow
   }));
 
 describe("previewTask — game-rules örnekleri", () => {
-  it("bonussuz kolay task: 4 saat, %75, +40 / −20", () => {
+  it("bonussuz kolay task: 4 saat, %65, +40 / −20", () => {
     const p = previewTask(
       task({ difficulty: "easy", stage: "childhood", rewards: { physical: 40 } }),
     );
-    expect(p.successPct).toBe(75);
+    expect(p.successPct).toBe(65);
     expect(p.rewards).toEqual({ physical: 40 });
     expect(p.losses).toEqual({ physical: 20 });
   });
@@ -89,36 +89,40 @@ describe("previewTask — game-rules örnekleri", () => {
     const skills = [...skill("strength", 3, true), ...skill("health", 3, true)];
     const p = previewTask(task({ difficulty: "easy", rewards: { physical: 40 }, skills }));
     expect(p.successPct).toBe(100);
-    expect(previewTask(task({ skills: skill("strength", 3) })).successPct).toBe(65);
+    expect(previewTask(task({ skills: skill("strength", 3) })).successPct).toBe(55);
   });
 
-  it("§4: karma task — başarıya iki kategorinin becerileri eklenir, kazanç bonusu yalnızca kendi kısmına", () => {
-    const p = previewTask(
-      task({
-        categories: ["religion", "physical"],
-        rewards: { physical: 40, religion: 40, happiness: 20 },
-        skills: [...skill("faith", 1), ...skill("strength", 2)],
-      }),
+  it("T48: karma task — şans ve kazanç yalnız ana kategorinin becerilerinden gelir", () => {
+    const skills = [...skill("faith", 1), ...skill("strength", 2)];
+    const rewards = { physical: 40, religion: 40, happiness: 20 };
+    // Ana kategori Din: Güç (fiziksel) becerileri etkilemez. Şans 40 + 5; kazanç yalnız dönem ×1,5.
+    const religionMain = previewTask(
+      task({ categories: ["religion", "physical"], rewards, skills }),
     );
-    expect(p.successPct).toBe(50 + 5 + 10);
-    // Fiziksel: 40 × 1,25 × 1,5 = 75; Din: 40 × 1,5 = 60.
-    // Mutluluk: beceri kazancı iki kategorinin ortalaması (%25 + 0) / 2 = %12,5; 20 × 1,125 × 1,5 = 33,75 → 34.
-    expect(p.rewards).toEqual({ physical: 75, religion: 60, happiness: 34 });
-    expect(p.losses).toEqual({ physical: 20, religion: 20, happiness: 10 });
+    expect(religionMain.successPct).toBe(40 + 5);
+    expect(religionMain.rewards).toEqual({ physical: 60, religion: 60, happiness: 30 });
+    // Ana kategori Fiziksel: Güç S2 (+10 şans, +%25 kazanç) ikinci kategorinin puanını da artırır.
+    const physicalMain = previewTask(
+      task({ categories: ["physical", "religion"], rewards, skills }),
+    );
+    expect(physicalMain.successPct).toBe(40 + 10);
+    // 40 × 1,25 × 1,5 = 75 (iki kategori de); Mutluluk 20 × 1,25 × 1,5 = 37,5 → 38.
+    expect(physicalMain.rewards).toEqual({ physical: 75, religion: 75, happiness: 38 });
+    expect(physicalMain.losses).toEqual({ physical: 20, religion: 20, happiness: 10 });
   });
 
-  it("karma taskta kategoriye özel hız taskın yarısına uygulanır, 'tüm tasklar' hızı tamamına", () => {
-    const halfHealth = previewTask(
-      task({ categories: ["religion", "physical"], skills: skill("health", 2) }),
-    );
-    expect(halfHealth.durationMs).toBe(8 * HOUR_MS * 0.95);
-    const allHealth = previewTask(
-      task({ categories: ["religion", "physical"], skills: skill("health", 3) }),
-    );
-    expect(allHealth.durationMs).toBe(8 * HOUR_MS * 0.85);
+  it("T48: süre yalnız ana kategorinin hızından ve 'tüm tasklar' hızından gelir", () => {
+    const other = (n: 2 | 3) =>
+      previewTask(task({ categories: ["religion", "physical"], skills: skill("health", n) }));
+    expect(other(2).durationMs).toBe(8 * HOUR_MS);
+    expect(other(3).durationMs).toBe(8 * HOUR_MS * 0.9); // yalnız "tüm tasklar" hızı (%10)
+    const main = (n: 2 | 3) =>
+      previewTask(task({ categories: ["physical", "religion"], skills: skill("health", n) }));
+    expect(main(2).durationMs).toBe(8 * HOUR_MS * 0.9);
+    expect(main(3).durationMs).toBe(8 * HOUR_MS * 0.8); // kategori %10 + tüm tasklar %10 (hızlar toplanır)
   });
 
-  it("'tüm tasklarda kazanç' her kısma, kategori kazancı yalnızca kendine", () => {
+  it("T48: 'tüm tasklarda kazanç' her puana uygulanır, ikinci kategorinin kazanç becerisi uygulanmaz", () => {
     const p = previewTask(
       task({
         categories: ["mental", "financial"],
@@ -126,8 +130,9 @@ describe("previewTask — game-rules örnekleri", () => {
         skills: [...skill("economy", 3)],
       }),
     );
-    // Zihinsel: 40 × 1,10 × 1,5 = 66; Finansal: 40 × 1,35 × 1,5 = 81.
-    expect(p.rewards).toEqual({ mental: 66, financial: 81 });
+    // Ana kategori Zihinsel: ekonomi (finansal) kategori kazancı etkisiz, "tüm tasklar" +%10 geçerli.
+    // Her puan: 40 × 1,10 × 1,5 = 66.
+    expect(p.rewards).toEqual({ mental: 66, financial: 66 });
   });
 
   it("kazanç küsüratlıysa en yakın tama yuvarlanır (34,5 → 35)", () => {
@@ -236,7 +241,7 @@ describe("explainTask — bonusların kaynağa göre dökümü (T47)", () => {
 
   it("şans yetenek ve eventten; kazanç dönem, meslek ve eventten gelir", () => {
     const { base, parts } = explainTask(full);
-    expect(base.successPct).toBe(75);
+    expect(base.successPct).toBe(65);
     const bySource = Object.fromEntries(parts.map((p) => [p.source, p]));
     expect(bySource.skills?.successPct).toBeGreaterThan(0);
     expect(bySource.event?.successPct).toBe(5);

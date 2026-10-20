@@ -114,37 +114,44 @@ export function progressFraction(
   return Math.min(1, Math.max(0, (nowMs - start) / (end - start)));
 }
 
-export interface BonusTerm {
-  source: BonusSource;
-  /** Bu kaynağın kattığı fark; kayıpta eksi = azaltma. */
-  value: number;
-}
-
-/** Kaynakların bir değere katkıları (sıfırlar atılır), ör. şans için [{skills, 15}, {event, 5}]. */
-export function bonusTerms(
+/** Bir değere kaynakların toplam katkısı ve katkısı olan kaynaklar (sabit sıra). */
+export function bonusSummary(
   parts: readonly BonusPart[],
   pick: (part: BonusPart) => number,
-): BonusTerm[] {
-  return parts.flatMap((part) => {
+): { delta: number; sources: BonusSource[] } {
+  let delta = 0;
+  const sources: BonusSource[] = [];
+  for (const part of parts) {
     const value = pick(part);
-    return value === 0 ? [] : [{ source: part.source, value }];
-  });
+    if (value === 0) continue;
+    delta += value;
+    sources.push(part.source);
+  }
+  return { delta, sources };
 }
 
 /**
- * "75 + 15 (yetenek ağacından) − 5 (Çocukluk döneminden)" biçiminde döküm; bonus yoksa boş metin.
- * `format` sayıyı yazıya çevirir (süre için "3 sa 36 dk"), `label` kaynağın adını verir.
+ * "+50+10=60 (Yetenek ağacı + Günlük event)" biçimli döküm (Doruk, T48). Bonus yoksa boş metin.
+ * `prefix` işareti her iki sayının önüne koyar (kayıpta "−"), `format` sayıyı yazıya çevirir.
  */
-export function formatTerms(
-  base: number,
-  terms: readonly BonusTerm[],
-  label: (source: BonusSource) => string,
-  format: (value: number) => string = String,
-): string {
-  if (terms.length === 0) return "";
-  const tail = terms.map(
-    (term) =>
-      `${term.value < 0 ? "−" : "+"} ${format(Math.abs(term.value))} (${label(term.source)})`,
+export function formatEquation(opts: {
+  base: number;
+  delta: number;
+  final: number;
+  labels: readonly string[];
+  prefix?: string;
+  /** Sonucun önüne konan işaret; verilmezse `prefix`. */
+  finalPrefix?: string;
+  format?: (value: number) => string;
+  spaced?: boolean;
+}): string {
+  if (opts.delta === 0 || opts.labels.length === 0) return "";
+  const format = opts.format ?? String;
+  const prefix = opts.prefix ?? "";
+  const gap = opts.spaced ? " " : "";
+  const sign = opts.delta < 0 ? "−" : "+";
+  return (
+    `${prefix}${format(opts.base)}${gap}${sign}${gap}${format(Math.abs(opts.delta))}${gap}=${gap}` +
+    `${opts.finalPrefix ?? prefix}${format(opts.final)} (${opts.labels.join(" + ")})`
   );
-  return [format(base), ...tail].join(" ");
 }

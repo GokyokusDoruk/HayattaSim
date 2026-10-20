@@ -23,14 +23,14 @@ export const RARITY_DEMO_LEGENDARY_PER_10000 = 3000;
 
 /**
  * Başarı şansı (temel, %). T45'te nadir sıradan tasklarla aynı (60/45/30/15), efsanevi yarısıydı;
- * Doruk (2026-10-20, T46) hepsini 15 puan artırdı. Yetenekler bu tasklara etki etmez.
+ * T46'da hepsi +15 oldu, T48'de tüm tasklardan 10 puan düşüldü (Doruk, 2026-10-20).
  */
 export const RARITY_BASE_SUCCESS_PCT: Record<
   Exclude<TaskRarity, "common">,
   Record<RareTaskHours, number>
 > = {
-  rare: { 2: 75, 4: 60, 8: 45, 12: 30 },
-  legendary: { 2: 45, 4: 37, 8: 30, 12: 22 },
+  rare: { 2: 65, 4: 50, 8: 35, 12: 20 },
+  legendary: { 2: 35, 4: 27, 8: 20, 12: 12 },
 };
 
 /**

@@ -86,11 +86,11 @@ function appliesWhole(effect: DailyEffect, target: EffectTarget): boolean {
  * Mutluluk etkisi taskın mutluluk kazancına bir kez uygulanır (karma taskta da).
  */
 export function dailyEffectTotals(effects: readonly DailyEffect[], target: EffectTarget) {
-  const n = target.categories.length;
+  const main = target.categories[0];
   const totals = {
     chancePct: 0,
-    /** Süre değişimi × kategori sayısı (karma taskta kategoriye özel etki yarıya uygulanır). */
-    durationPctTimesN: 0,
+    /** Süre değişimi (yüzde): "tüm tasklar" ya da ana kategoriye özel etkiler (T48). */
+    durationPct: 0,
     happinessPct: 0,
     gain: {} as Partial<Record<TaskCategory, number>>,
     loss: {} as Partial<Record<TaskCategory, number>>,
@@ -105,11 +105,12 @@ export function dailyEffectTotals(effects: readonly DailyEffect[], target: Effec
     if (!whole && (own.length === 0 || target.kind === "group")) continue;
     const parts = whole ? target.categories : own;
     switch (effect.stat) {
+      // Şans ve süre yalnızca ana kategoriye (ilk kategori) bağlıdır (Doruk, T48).
       case "chance":
-        totals.chancePct += whole ? effect.pct : effect.pct * own.length;
+        totals.chancePct += whole || effect.scope === main ? effect.pct : 0;
         break;
       case "duration":
-        totals.durationPctTimesN += whole ? n * effect.pct : effect.pct * own.length;
+        totals.durationPct += whole || effect.scope === main ? effect.pct : 0;
         break;
       case "gain":
         for (const c of parts) add(totals.gain, c, effect.pct);

@@ -63,7 +63,6 @@ export function previewGroupTask(input: GroupTaskInput): GroupTaskPreview {
       Math.round(difficulty.baseSuccess * 100) + skillBonusPct + harmonyBonusPct + event.chancePct,
     ),
   );
-  const n = input.categories.length;
-  const minutes = ceilDiv(difficulty.hours * 60 * (100 * n + event.durationPctTimesN), 100 * n);
+  const minutes = ceilDiv(difficulty.hours * 60 * (100 + event.durationPct), 100);
   return { durationMs: minutes * MINUTE_MS, successPct, skillBonusPct, harmonyBonusPct };
 }

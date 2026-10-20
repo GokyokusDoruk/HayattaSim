@@ -96,7 +96,7 @@ describe("previewTask — günün eventi", () => {
     expect(previewTask(task({ difficulty: "hard", dailyEffects: down })).successPct).toBe(0);
   });
 
-  it("süre: Sağanak Yağmur Fiziksel +%10; karma taskta yarısına (+%5)", () => {
+  it("süre: Fiziksel +%10 yalnız ana kategorisi Fiziksel olan taskı etkiler (T48)", () => {
     const effects = [{ scope: "physical", stat: "duration", pct: 10 }] as const;
     // Çocukluk: 4 saat × 0,9 = 216 dk; × 1,10 = 237,6 → 238 dk (yukarı yuvarlanır).
     expect(plain.durationMs).toBe(216 * MINUTE_MS);
@@ -105,8 +105,13 @@ describe("previewTask — günün eventi", () => {
       categories: ["mental", "physical"],
       rewards: { mental: 40, physical: 40 },
     });
-    // Karma: 216 × 1,05 = 226,8 → 227 dk.
-    expect(previewTask({ ...mixed, dailyEffects: effects }).durationMs).toBe(227 * MINUTE_MS);
+    // Ana kategori Zihinsel: Fiziksel süre etkisi uygulanmaz.
+    expect(previewTask({ ...mixed, dailyEffects: effects }).durationMs).toBe(216 * MINUTE_MS);
+    // Ana kategori Fiziksel (karma): tam %10 uygulanır, yarısı değil.
+    const physicalMain = { ...mixed, categories: ["physical", "mental"] } as const;
+    expect(previewTask({ ...physicalMain, dailyEffects: effects }).durationMs).toBe(
+      238 * MINUTE_MS,
+    );
   });
 
   it("kazanç ve kayıp yalnızca kendi kategorisinin puanına; mutluluğa ortalamayla", () => {
