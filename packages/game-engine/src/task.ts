@@ -13,7 +13,6 @@
 import {
   CHILDHOOD_LOCKED_CATEGORIES,
   type Difficulty,
-  GROUP_TASK_GAIN_PCT,
   LIFE_STAGE_BONUS,
   type LifeStage,
   MAX_SUCCESS_CHANCE,
@@ -25,7 +24,7 @@ import {
   type TaskRarity,
 } from "@hayattasim/shared";
 import { type DailyEffect, dailyEffectTotals } from "./daily-event.js";
-import { type OwnedSkill, skillBonuses } from "./skills.js";
+import { type OwnedSkill, type SkillBonuses, skillBonuses } from "./skills.js";
 
 /** Bir taskın ödül verebildiği alanlar: altı kategori ve mutluluk. */
 export type RewardKey = TaskCategory | "happiness";
@@ -56,6 +55,11 @@ export interface TaskInput {
    * meslek ve günün eventi etkileri sürer; nadir/efsanevi event etkisi de bu alanla eşleşir.
    */
   rarity?: TaskRarity;
+  /**
+   * Hazır beceri bonusları (grup taskında üyelerin ortalaması, T48); verilirse `skills` yerine
+   * kullanılır. Grup taskında kategori ve "tüm tasklar" kazancı toplanmaz, çarpılır.
+   */
+  skillsOverride?: SkillBonuses;
 }
 
 export interface TaskPreview {
@@ -107,7 +111,7 @@ export function lifeBonuses(
 }
 
 /** Bonus kaynakları: yetenek ağacı, dönem, meslek, günün eventi, grup taskı kazancı. */
-export const BONUS_SOURCES = ["skills", "stage", "profession", "event", "group"] as const;
+export const BONUS_SOURCES = ["skills", "stage", "profession", "event"] as const;
 export type BonusSource = (typeof BONUS_SOURCES)[number];
 type EnabledSources = Readonly<Record<BonusSource, boolean>>;
 const ALL_SOURCES: EnabledSources = {
@@ -115,7 +119,6 @@ const ALL_SOURCES: EnabledSources = {
   stage: true,
   profession: true,
   event: true,
-  group: true,
 };
 
 /** Taskın kartta gösterilecek ve sunucuda kullanılacak hâli; tüm bonuslar uygulanmış. */
@@ -131,7 +134,10 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
   }
   const difficulty = TASK_DIFFICULTY[input.difficulty];
   const rareTask = input.rarity !== undefined && input.rarity !== "common";
-  const skills = skillBonuses(rareTask || !enabled.skills ? [] : input.skills);
+  const skills =
+    rareTask || !enabled.skills
+      ? skillBonuses([])
+      : (input.skillsOverride ?? skillBonuses(input.skills));
   const life = lifeBonuses(input.stage, input.profession, input.kind, {
     stage: enabled.stage,
     profession: enabled.profession,
@@ -144,13 +150,15 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
 
   // Ana kategori (ilk kategori): şans, süre ve kazanç/kayıp becerileri yalnız ondan ve "tüm tasklar"
   // becerilerinden gelir; karma taskın ikinci kategorisinin becerileri etkilemez (Doruk, T48).
+  // Grup taskında süre ortaktır: üyelerin kendi dönem hızı uygulanmaz.
+  const speedPct = input.kind === "group" ? 0 : life.speedPct;
   const n = input.categories.length;
   const main = input.categories[0] as TaskCategory;
   const minutes = ceilDiv(
     (input.hours ?? difficulty.hours) *
       60 *
       (100 - skills.speed[main] - skills.speedAll) *
-      (100 - life.speedPct) *
+      (100 - speedPct) *
       (100 + event.durationPct),
     100 * 100 * 100,
   );
@@ -165,7 +173,13 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
     ),
   );
 
-  const groupGainPct = input.kind === "group" && enabled.group ? GROUP_TASK_GAIN_PCT : 0;
+  // Beceri kazancı: tek taskta kategori ve "tüm tasklar" artışı toplanır; grup taskında ortalamalar
+  // çarpılır (Doruk, T48: %115 × %105).
+  const group = input.kind === "group";
+  const gainNum = group
+    ? (100 + skills.gain[main]) * (100 + skills.gainAll)
+    : 100 + skills.gain[main] + skills.gainAll;
+  const gainDen = group ? 100 * 100 : 100;
   const rewards: PointAmounts = {};
   const losses: PointAmounts = {};
   for (const [key, base] of Object.entries(input.rewards) as [RewardKey, number][]) {
@@ -177,30 +191,24 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
       // Kazancı artıran her bonus mutluluk kazancını da artırır (Doruk, T25). Beceri kazancı ana
       // kategoriden gelir; kategoriye özel event kazancı karma taskta iki kategorinin ortalamasıyla
       // uygulanır; kayıp değişmez.
-      const skillPct = skills.gain[main] + skills.gainAll;
       const eventTimesN = input.categories.reduce((sum, c) => sum + (event.gain[c] ?? 0), 0);
       rewards.happiness = Math.max(
         1,
         roundHalfUp(
           base *
-            (100 + skillPct) *
+            gainNum *
             (100 + life.gainPct) *
             (100 * n + eventTimesN) *
-            (100 + event.happinessPct) *
-            (100 + groupGainPct),
-          100 * 100 * 100 * n * 100 * 100,
+            (100 + event.happinessPct),
+          gainDen * 100 * 100 * n * 100,
         ),
       );
       losses.happiness = baseLoss;
       continue;
     }
     rewards[key] = roundHalfUp(
-      base *
-        (100 + skills.gain[main] + skills.gainAll) *
-        (100 + life.gainPct) *
-        (100 + (event.gain[key] ?? 0)) *
-        (100 + groupGainPct),
-      100 * 100 * 100 * 100,
+      base * gainNum * (100 + life.gainPct) * (100 + (event.gain[key] ?? 0)),
+      gainDen * 100 * 100,
     );
     const reductions = [...skills.lossReductions[main], ...skills.lossReductionsAll];
     reductions.push(...life.lossReductions);
@@ -269,7 +277,6 @@ export function explainTask(input: TaskInput): TaskBreakdown {
     stage: false,
     profession: false,
     event: false,
-    group: false,
   };
   const base = previewWith(input, { ...enabled });
   let previous = base;

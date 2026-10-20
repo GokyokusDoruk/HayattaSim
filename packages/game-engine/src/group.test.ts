@@ -1,37 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { previewGroupTask } from "./group.js";
+import { averageSkills, groupSkillBonuses, previewGroupTask } from "./group.js";
+import { previewTask } from "./task.js";
 
 const s1 = { branch: "strength", level: 1, upgraded: false } as const;
 const s2 = { branch: "strength", level: 2, upgraded: false } as const;
 
 describe("previewGroupTask", () => {
-  it("şans = temel + beceri bonuslarının ortalaması + uyum bonusu", () => {
-    // Ada Güç S1 (+5), Can beceri yok: ortalama 2,5 → 3. Uyum %67 → +5. 65 + 3 + 5 = 73.
+  it("şans = temel + üyelerin ortalama şans bonusu (uyum bonusu yok)", () => {
+    // Ada Güç S1 (+5), Can beceri yok: ortalama 2,5 → 3. 65 + 3 = 68.
     const preview = previewGroupTask({
       difficulty: "easy",
       categories: ["physical"],
       memberSkills: [[s1], []],
-      harmonyPct: 67,
     });
-    expect(preview).toEqual({
-      durationMs: 4 * 60 * 60_000,
-      successPct: 73,
-      skillBonusPct: 3,
-      harmonyBonusPct: 5,
-    });
+    expect(preview.durationMs).toBe(4 * 60 * 60_000);
+    expect(preview.successPct).toBe(68);
+    expect(preview.skills.successPct).toBe(3);
   });
 
-  it("süre zorluğa göre sabit, yalnızca günün eventi değiştirir; şans 0–100 arası", () => {
+  it("ortalama tam sayıya yuvarlanır (Doruk örneği: +15 ve +35 → +25)", () => {
+    const avg = averageSkills([[s1, s2], [s1]], "physical");
+    expect(avg.successPct).toBe(Math.round((10 + 5) / 2));
+  });
+
+  it("şans 0–100 arası, süreyi günün eventi değiştirir", () => {
     const hard = previewGroupTask({
       difficulty: "hard",
       categories: ["physical"],
       memberSkills: [
         [s1, s2],
         [s1, s2],
-        [s1, s2],
-        [s1, s2],
       ],
-      harmonyPct: 0,
       dailyEffects: [{ scope: "group", stat: "duration", pct: -25 }],
     });
     expect(hard.durationMs).toBe(9 * 60 * 60_000);
@@ -41,20 +40,39 @@ describe("previewGroupTask", () => {
       difficulty: "easy",
       categories: ["physical"],
       memberSkills: [[s1, s2]],
-      harmonyPct: 100,
-      dailyEffects: [{ scope: "group", stat: "chance", pct: 20 }],
+      dailyEffects: [{ scope: "group", stat: "chance", pct: 40 }],
     });
     expect(capped.successPct).toBe(100);
   });
 
-  it("karma taskta iki kategorinin beceri bonusları toplanır", () => {
+  it("karma taskta yalnızca ana kategorinin yetenekleri sayılır", () => {
     const mixed = previewGroupTask({
       difficulty: "medium",
       categories: ["physical", "team"],
       memberSkills: [[s1, { branch: "fanaticism", level: 1, upgraded: false }], [s1]],
-      harmonyPct: 33,
     });
-    // (10 + 5) / 2 = 7,5 → 8; uyum %33 → +3. 40 + 8 + 3 = 51.
-    expect(mixed.successPct).toBe(51);
+    expect(mixed.successPct).toBe(40 + 5);
+  });
+
+  it("previewTask(kind: group, skillsOverride) ile aynı şansı verir", () => {
+    const memberSkills = [[s1, s2], [s1]];
+    const group = previewGroupTask({
+      difficulty: "medium",
+      categories: ["physical"],
+      memberSkills,
+    });
+    const avg = averageSkills(memberSkills, "physical");
+    const solo = previewTask({
+      kind: "group",
+      difficulty: "medium",
+      categories: ["physical"],
+      rewards: { physical: 80 },
+      stage: "adulthood",
+      profession: null,
+      skills: [],
+      skillsOverride: groupSkillBonuses("physical", avg),
+    });
+    expect(solo.successPct).toBe(group.successPct);
+    expect(solo.durationMs).toBe(group.durationMs);
   });
 });

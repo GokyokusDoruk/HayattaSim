@@ -38,9 +38,7 @@ export interface GroupLobby {
   preview: {
     durationMs: number;
     successPct: number;
-    harmonyPct: number;
     skillBonusPct: number;
-    harmonyBonusPct: number;
     rewards: PointAmounts;
     losses: PointAmounts;
   };

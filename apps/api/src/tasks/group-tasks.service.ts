@@ -1,12 +1,13 @@
 import { ConflictException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { fillTitle, type Localized, templateRewards } from "@hayattasim/content";
 import {
-  type Affiliations,
+  averageSkills,
   type DailyEffect,
-  groupHarmonyPct,
+  groupSkillBonuses,
   type PointAmounts,
   previewGroupTask,
   previewTask,
+  type SkillBonuses,
 } from "@hayattasim/game-engine";
 import {
   type Difficulty,
@@ -73,9 +74,7 @@ export interface LobbyView {
   preview: {
     durationMs: number;
     successPct: number;
-    harmonyPct: number;
     skillBonusPct: number;
-    harmonyBonusPct: number;
     rewards: PointAmounts;
     losses: PointAmounts;
   };
@@ -352,7 +351,8 @@ export class GroupTasksService {
         data: {
           status: "STARTED",
           startedAt: now,
-          harmonyPct: plan.harmonyPct,
+          // Uyum artık şansı etkilemez (T48); sütun şemada zorunlu olduğu için 0 yazılır.
+          harmonyPct: 0,
           successPct: plan.successPct,
         },
       });
@@ -447,30 +447,31 @@ export class GroupTasksService {
   /** Katılan üyelerle ortak şans, süre ve her üyenin kendi kazancı ile kaybı. */
   private plan(template: TaskTemplate, states: MemberState[], effects: DailyEffect[]) {
     const categories = categoriesOf(template);
-    const harmony = groupHarmonyPct(states.map((s) => s.affiliations as Affiliations));
+    const memberSkills = states.map((s) => s.skills);
     const shared = previewGroupTask({
       difficulty: template.difficulty,
       categories,
-      memberSkills: states.map((s) => s.skills),
-      harmonyPct: harmony,
+      memberSkills,
       dailyEffects: effects,
     });
+    // Kazanç ve kayıp da tüm katılımcıların ortalama becerileriyle hesaplanır (T48).
+    const averaged = groupSkillBonuses(categories[0], averageSkills(memberSkills, categories[0]));
     const members = new Map(
-      states.map((s) => [s.character.id, this.own(template, s.stage, s.skills, effects)]),
+      states.map((s) => [s.character.id, this.own(template, s.stage, averaged, effects)]),
     );
     const durationMs = taskDurationMs(
       this.config.fastTasks,
       template.difficulty,
       shared.durationMs,
     );
-    return { ...shared, durationMs, harmonyPct: harmony, members };
+    return { ...shared, durationMs, members };
   }
 
   /** Üyenin kendi kazancı ve kaybı: kendi becerileri ve dönemi, meslek bonusu yok. */
   private own(
     template: TaskTemplate,
     stage: LifeStage,
-    skills: MemberState["skills"],
+    skillsOverride: SkillBonuses,
     effects: DailyEffect[],
   ) {
     const categories = categoriesOf(template);
@@ -484,7 +485,8 @@ export class GroupTasksService {
       }),
       stage,
       profession: null,
-      skills,
+      skills: [],
+      skillsOverride,
       kind: "group",
       dailyEffects: effects,
     });
@@ -495,14 +497,19 @@ export class GroupTasksService {
     template: TaskTemplate,
     effects: DailyEffect[],
   ): GroupTemplateView {
-    const own = this.own(template, me.stage, me.skills, effects);
+    const categories = categoriesOf(template);
     const solo = previewGroupTask({
       difficulty: template.difficulty,
-      categories: categoriesOf(template),
+      categories,
       memberSkills: [me.skills],
-      harmonyPct: 0,
       dailyEffects: effects,
     });
+    const own = this.own(
+      template,
+      me.stage,
+      groupSkillBonuses(categories[0], solo.skills),
+      effects,
+    );
     return {
       templateId: template.id,
       stages: template.stages,
@@ -553,9 +560,7 @@ export class GroupTasksService {
       preview: {
         durationMs: plan.durationMs,
         successPct: plan.successPct,
-        harmonyPct: plan.harmonyPct,
-        skillBonusPct: plan.skillBonusPct,
-        harmonyBonusPct: plan.harmonyBonusPct,
+        skillBonusPct: plan.skills.successPct,
         rewards: own.rewards,
         losses: own.losses,
       },
