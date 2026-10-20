@@ -68,7 +68,6 @@ export const en: Messages = {
     layoutInfo: "Screen: {{width}} px · {{breakpoint}} layout · {{columns}} columns",
     cards: {
       character: { title: "Your character", body: "{{name}} · season {{season}}" },
-      social: { title: "Social", body: "Your friends and your harmony. Messages coming soon." },
     },
   },
   lifeStrip: {
@@ -317,7 +316,20 @@ export const en: Messages = {
     nameLabel: "Player name",
     nameHint: "Type your friend's character name for this season.",
     send: "Send request",
-    requests: "Friend requests ({{count}})",
+    pageTitle: "Friend",
+    tabs: { friends: "Friends", requests: "Requests ({{count}})", blocked: "Blocked" },
+    openHint: "Tap a friend to message, trade and more.",
+    groupTask: "Group task",
+    removeFriend: "Remove friend",
+    profile: {
+      gone: "This player is no longer your friend.",
+      score: "Season score: {{score}} · rank {{rank}}",
+      noScore: "Has not started playing yet.",
+      removeTitle: "Remove friend",
+      removeAsk: "Remove {{name}} from your friends?",
+      blockTitle: "Block player",
+      blockAsk: "Block {{name}}? Your friendship ends and you can no longer reach each other.",
+    },
     noRequests: "You have no pending friend requests.",
     noBlocked: "You haven't blocked anyone.",
     incoming: "Friend requests",
@@ -486,6 +498,8 @@ export const en: Messages = {
   },
   notices: {
     dismissHint: "Tap to dismiss.",
+    friendRequest: "{{name}} sent you a friend request",
+    friendRequestOpen: "Answer it in the Friends tab.",
     quest: {
       daily: "You finished a daily quest!",
       weekly: "You finished a weekly quest!",
@@ -510,6 +524,8 @@ export const en: Messages = {
     home: "Home",
     events: "Events",
     quests: "Quests",
+    friends: "Friends",
+    messages: "Messages",
   },
   events: {
     title: "Events",

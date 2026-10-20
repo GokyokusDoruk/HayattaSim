@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 
 import { PersonalGateProvider, usePersonalGate } from "@/events/personal-gate";
+import { useUnreadTotal } from "@/chat/use-unread";
+import { useSocial } from "@/social/social-context";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 
 export const unstable_settings = { initialRouteName: "index" };
 
 /**
- * Ana ekranın alt sekmeleri: soldan sağa Yetenek Ağacı, Tasklar, Ana Sayfa, Eventler, Görevler (Doruk, T35/T36/T39). Diğer
+ * Ana ekranın alt sekmeleri: soldan sağa Yetenek Ağacı, Tasklar, Ana Sayfa, Eventler, Görevler, Arkadaşlar, Mesajlar (Doruk, T35/T36/T39/T40). Diğer
  * ekranlar (task seçimi, arkadaşlar, sohbet...) sekmelerin üstüne açılır.
  */
 export default function TabsLayout() {
@@ -29,6 +31,8 @@ function TabBar() {
   const router = useRouter();
   const segments = useSegments();
   const { pending } = usePersonalGate();
+  const unread = useUnreadTotal();
+  const { incoming } = useSocial();
   const onEvents = segments[segments.length - 1] === "events";
   useEffect(() => {
     if (pending && !onEvents) router.replace("/events");
@@ -44,7 +48,7 @@ function TabBar() {
       screenOptions={{
         headerTitleAlign: "center",
         headerRight: () => <LanguageSwitcher />,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: "700" },
+        tabBarLabelStyle: { fontSize: 9, fontWeight: "700" },
         tabBarActiveTintColor: "#11181c",
         tabBarStyle: { height: 64, paddingTop: 6, paddingBottom: 8 },
       }}
@@ -97,6 +101,28 @@ function TabBar() {
           title: t("tabs.quests"),
           tabBarButtonTestID: "tab-quests",
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🎯</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="friends"
+        listeners={lock("friends")}
+        options={{
+          tabBarItemStyle: itemStyle,
+          title: t("tabs.friends"),
+          tabBarButtonTestID: "tab-friends",
+          tabBarBadge: incoming > 0 ? incoming : undefined,
+          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>👫</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="messages"
+        listeners={lock("messages")}
+        options={{
+          tabBarItemStyle: itemStyle,
+          title: t("tabs.messages"),
+          tabBarButtonTestID: "tab-messages",
+          tabBarBadge: unread > 0 ? unread : undefined,
+          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>💬</Text>,
         }}
       />
     </Tabs>

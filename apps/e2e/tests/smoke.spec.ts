@@ -139,17 +139,23 @@ test("arkadaşlık isteği ve mesaj", async ({ browser }) => {
   await login(adaPage, ada);
   await login(canPage, can);
 
-  await adaPage.getByTestId("open-friends").click();
+  await adaPage.getByTestId("tab-friends").click();
   await adaPage.getByTestId("friend-name").fill(can.name);
   await adaPage.getByTestId("friend-send").click();
   await expect(adaPage.getByTestId("friend-outgoing")).toBeVisible();
 
-  await canPage.getByTestId("open-friends").click();
-  await canPage.getByTestId("open-friend-requests").click();
+  await canPage.getByTestId("tab-friends").click();
+  await canPage.getByTestId("friends-tab-requests").click();
   await canPage.getByTestId(`friend-accept-${ada.name}`).click();
 
   await adaPage.reload();
-  await adaPage.getByTestId(`friend-message-${can.name}`).click();
+  await adaPage.getByTestId("tab-friends").click();
+  await adaPage.getByTestId(`friend-open-${can.name}`).click();
+  // Arkadaş sayfası: ad, dönem, uyum; yetenek puanı yok.
+  await expect(adaPage.getByTestId("friend-profile-name")).toHaveText(can.name);
+  await expect(adaPage.getByTestId("friend-profile-stage")).toBeVisible();
+  await expect(adaPage.getByTestId("friend-profile-harmony")).toContainText("Uyum");
+  await adaPage.getByTestId("friend-profile-message").click();
   await adaPage.getByTestId("chat-input").fill("Selam, nasılsın?");
   await adaPage.getByTestId("chat-send").click();
   await expect(adaPage.getByTestId("chat-messages")).toContainText("Selam, nasılsın?");
@@ -157,6 +163,14 @@ test("arkadaşlık isteği ve mesaj", async ({ browser }) => {
   await canPage.goto("/messages");
   await canPage.getByTestId(`conversation-${ada.name}`).click();
   await expect(canPage.getByTestId("chat-messages")).toContainText("Selam, nasılsın?");
+
+  // Arkadaş sayfasından çıkarma onay penceresiyle sorulur.
+  await canPage.goto("/friends");
+  await canPage.getByTestId(`friend-open-${ada.name}`).click();
+  await canPage.getByTestId("friend-profile-remove").click();
+  await expect(canPage.getByTestId("friend-profile-dialog")).toBeVisible();
+  await canPage.getByTestId("friend-profile-yes").click();
+  await expect(canPage.getByTestId("friend-list").last()).toContainText("Henüz arkadaşın yok");
 });
 
 test("sıralama sayfası ve görevler sekmesi açılır", async ({ page }) => {

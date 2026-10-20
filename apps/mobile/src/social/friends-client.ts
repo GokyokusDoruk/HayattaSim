@@ -29,6 +29,23 @@ export interface FriendsOverview {
   outgoing: FriendRequest[];
 }
 
+/** `GET /friends/profile/:playerId`: arkadaş sayfası. Yetenek ve kimlik puanları gelmez. */
+export interface FriendProfile {
+  playerId: string;
+  friendshipId: string;
+  name: string;
+  avatarId: string;
+  activeThisSeason: boolean;
+  harmonyPct: number | null;
+  stage: "childhood" | "adulthood" | "oldAge" | null;
+  score: number | null;
+  rank: number | null;
+  players: number;
+}
+
+export const fetchFriendProfile = (client: AuthClient, playerId: string) =>
+  client.request<FriendProfile>("GET", `/friends/profile/${playerId}`);
+
 export const fetchFriends = (client: AuthClient) =>
   client.request<FriendsOverview>("GET", "/friends");
 

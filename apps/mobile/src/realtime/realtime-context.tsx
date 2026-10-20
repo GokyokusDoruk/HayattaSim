@@ -33,6 +33,8 @@ interface Realtime {
   activeConversation: { current: string | null };
   /** Bir görev bitince üstte kart çıkarır (görevler sağlayıcısı çağırır). */
   showQuest(event: QuestNoticeEvent): void;
+  /** Yeni arkadaşlık isteği kartı (arkadaş sağlayıcısı çağırır). */
+  showFriendRequest(name: string): void;
 }
 
 /** Biten görevin kartı: dönemi ve başlığı. */
@@ -47,7 +49,8 @@ type NoticeState =
   | { kind: "trade"; event: TradeOfferEvent }
   | { kind: "groupInvite"; event: GroupTaskInviteEvent }
   | { kind: "groupUpdate"; event: GroupTaskUpdateEvent }
-  | { kind: "quest"; event: QuestNoticeEvent };
+  | { kind: "quest"; event: QuestNoticeEvent }
+  | { kind: "friendRequest"; name: string };
 
 /** Bildirim kartı ekranda bu kadar kalır (dokununca hemen kapanır). */
 const NOTICE_MS = 6000;
@@ -69,9 +72,11 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     groupTasks: new Set(),
     activeConversation: { current: null },
     showQuest: () => {},
+    showFriendRequest: () => {},
   }).current;
   const [notice, setNotice] = useState<NoticeState | null>(null);
   realtime.showQuest = (event) => setNotice({ kind: "quest", event });
+  realtime.showFriendRequest = (name) => setNotice({ kind: "friendRequest", name });
   const accountId = state.status === "signedIn" ? state.account.id : null;
   const signedIn = state.status === "signedIn";
 
@@ -133,6 +138,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
           <GroupInviteNotice event={notice.event} onClose={() => setNotice(null)} />
         ) : notice?.kind === "groupUpdate" ? (
           <GroupUpdateNotice event={notice.event} onClose={() => setNotice(null)} />
+        ) : notice?.kind === "friendRequest" ? (
+          <FriendRequestNotice name={notice.name} onClose={() => setNotice(null)} />
         ) : notice?.kind === "quest" ? (
           <QuestNotice event={notice.event} onClose={() => setNotice(null)} />
         ) : null}
@@ -207,6 +214,12 @@ export function useShowQuestNotice(): (event: QuestNoticeEvent) => void {
   return (event) => realtime?.showQuest(event);
 }
 
+/** Yeni arkadaşlık isteği kartını çıkaran işlev. */
+export function useShowFriendRequestNotice(): (name: string) => void {
+  const realtime = useContext(RealtimeContext);
+  return (name) => realtime?.showFriendRequest(name);
+}
+
 /** Sohbet ekranı açıkken o sohbetin mesajları için kart çıkmaz. */
 export function useActiveConversation(conversationId: string | null): void {
   const realtime = useContext(RealtimeContext);
@@ -240,6 +253,26 @@ function ChatNotice({ event, onClose }: { event: ChatMessageEvent; onClose(): vo
       <Text style={styles.noticeBody} numberOfLines={2}>
         {event.message.body}
       </Text>
+    </Pressable>
+  );
+}
+
+function FriendRequestNotice({ name, onClose }: { name: string; onClose(): void }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <Pressable
+      testID="friend-request-notice"
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      onPress={() => {
+        onClose();
+        router.navigate("/friends");
+      }}
+      style={[styles.notice, styles.chat]}
+    >
+      <Text style={styles.noticeTitle}>{t("notices.friendRequest", { name })}</Text>
+      <Text style={styles.noticeBody}>{t("notices.friendRequestOpen")}</Text>
     </Pressable>
   );
 }

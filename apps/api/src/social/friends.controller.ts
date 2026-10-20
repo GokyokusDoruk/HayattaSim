@@ -15,7 +15,12 @@ import { z } from "zod";
 import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
 import { RateLimit } from "../rate-limit/rate-limit.js";
-import { type BlocksOverview, type FriendsOverview, FriendsService } from "./friends.service.js";
+import {
+  type BlocksOverview,
+  type FriendProfile,
+  type FriendsOverview,
+  FriendsService,
+} from "./friends.service.js";
 
 const requestSchema = z.object({
   name: z
@@ -39,6 +44,15 @@ export class FriendsController {
   @Get()
   overview(@CurrentAccountId() accountId: string): Promise<FriendsOverview> {
     return this.friends.overview(accountId);
+  }
+
+  /** Bir arkadaşın sayfası (yaşam dönemi, sezon puanı ve sırası, uyum). */
+  @Get("profile/:playerId")
+  profile(
+    @CurrentAccountId() accountId: string,
+    @Param("playerId", uuid) playerId: string,
+  ): Promise<FriendProfile> {
+    return this.friends.profile(accountId, playerId);
   }
 
   /** Bu sezonki karakter adıyla arkadaşlık isteği gönderir. */
