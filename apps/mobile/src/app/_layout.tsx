@@ -11,6 +11,7 @@ import { initI18n } from "@/i18n";
 import { IntroProvider, useIntro } from "@/intro/intro-context";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 import { Screen } from "@/layout/screen";
+import { QuestsProvider } from "@/quests/quests-context";
 import { RealtimeProvider } from "@/realtime/realtime-context";
 import { ErrorScreen } from "@/ui/error-screen";
 import { Button, FormError } from "@/ui/form";
@@ -35,7 +36,9 @@ export default function RootLayout() {
         <IntroGate>
           <CharacterProvider>
             <RealtimeProvider>
-              <AppStack />
+              <QuestsProvider>
+                <AppStack />
+              </QuestsProvider>
             </RealtimeProvider>
           </CharacterProvider>
         </IntroGate>
@@ -95,7 +98,6 @@ function AppStack() {
         <Stack.Screen name="group-task" options={{ title: t("groupTasks.title") }} />
         <Stack.Screen name="trades" options={{ title: t("trades.title") }} />
         <Stack.Screen name="coins" options={{ title: t("coins.title") }} />
-        <Stack.Screen name="quests" options={{ title: t("quests.title") }} />
         <Stack.Screen name="leaderboard" options={{ title: t("leaderboard.title") }} />
         <Stack.Screen
           name="leaderboard-archive"
