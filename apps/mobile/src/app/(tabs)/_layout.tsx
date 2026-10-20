@@ -11,7 +11,7 @@ import { LanguageSwitcher } from "@/i18n/language-switcher";
 export const unstable_settings = { initialRouteName: "index" };
 
 /**
- * Ana ekranın alt sekmeleri: soldan sağa Yetenek Ağacı, Tasklar, Ana Sayfa, Eventler, Görevler, Arkadaşlar, Mesajlar (Doruk, T35/T36/T39/T40). Diğer
+ * Ana ekranın alt sekmeleri: soldan sağa Yetenek Ağacı, Tasklar, Ana Sayfa, Eventler, Görevler, Arkadaşlar, Takas, Mesajlar (Doruk, T35/T36/T39/T40). Diğer
  * ekranlar (task seçimi, arkadaşlar, sohbet...) sekmelerin üstüne açılır.
  */
 export default function TabsLayout() {
@@ -59,6 +59,7 @@ function TabBar() {
         options={{
           tabBarItemStyle: itemStyle,
           title: t("tabs.skills"),
+          tabBarLabel: t("tabs.short.skills"),
           tabBarButtonTestID: "tab-skills",
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🌳</Text>,
         }}
@@ -79,6 +80,7 @@ function TabBar() {
         options={{
           tabBarItemStyle: itemStyle,
           title: t("tabs.home"),
+          tabBarLabel: t("tabs.short.home"),
           headerTitle: t("common.appName"),
           tabBarButtonTestID: "tab-home",
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🏠</Text>,
@@ -109,9 +111,20 @@ function TabBar() {
         options={{
           tabBarItemStyle: itemStyle,
           title: t("tabs.friends"),
+          tabBarLabel: t("tabs.short.friends"),
           tabBarButtonTestID: "tab-friends",
           tabBarBadge: incoming > 0 ? incoming : undefined,
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>👫</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="trades"
+        listeners={lock("trades")}
+        options={{
+          tabBarItemStyle: itemStyle,
+          title: t("tabs.trades"),
+          tabBarButtonTestID: "tab-trades",
+          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🔁</Text>,
         }}
       />
       <Tabs.Screen
@@ -120,6 +133,7 @@ function TabBar() {
         options={{
           tabBarItemStyle: itemStyle,
           title: t("tabs.messages"),
+          tabBarLabel: t("tabs.short.messages"),
           tabBarButtonTestID: "tab-messages",
           tabBarBadge: unread > 0 ? unread : undefined,
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>💬</Text>,

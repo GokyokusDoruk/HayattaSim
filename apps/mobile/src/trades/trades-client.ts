@@ -20,7 +20,7 @@ export interface Trade {
   give: TradeSide;
   /** Teklifi verenin istediği puan. */
   want: TradeSide;
-  status: "PENDING" | "ACCEPTED" | "DECLINED" | "CANCELLED";
+  status: "PENDING" | "ACCEPTED" | "DECLINED" | "CANCELLED" | "COUNTERED";
 }
 
 /** `GET /trades`: bugünün takas sayfası. */
@@ -37,12 +37,15 @@ export interface TradesOverview {
   friendsTradedToday: string[];
 }
 
-export interface TradeProposal {
-  playerId: string;
+export interface TradeTerms {
   giveKind: TradableKind;
   giveAmount: number;
   wantKind: TradableKind;
   wantAmount: number;
+}
+
+export interface TradeProposal extends TradeTerms {
+  playerId: string;
 }
 
 export const fetchTrades = (client: AuthClient) => client.request<TradesOverview>("GET", "/trades");
@@ -52,6 +55,9 @@ export const proposeTrade = (client: AuthClient, proposal: TradeProposal) =>
 
 export const acceptTrade = (client: AuthClient, id: string) =>
   client.request<TradesOverview>("POST", `/trades/${id}/accept`);
+
+export const counterTrade = (client: AuthClient, id: string, terms: TradeTerms) =>
+  client.request<TradesOverview>("POST", `/trades/${id}/counter`, terms);
 
 export const declineTrade = (client: AuthClient, id: string) =>
   client.request<TradesOverview>("POST", `/trades/${id}/decline`);

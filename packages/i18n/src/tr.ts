@@ -372,6 +372,18 @@ export const tr = {
     openNoneLeft: "Takas (bugünkü hakkın kullanıldı)",
     friendNoRight: "{{name}} (bugün hakkı yok)",
     newOffer: "Yeni teklif",
+    counter: "Karşı teklif",
+    counterTitle: "{{name}} için karşı teklif",
+    counterHint:
+      "{{name}}: {{give}} veriyor, {{want}} istiyor. Değerleri değiştirip karşı teklif gönderebilirsin; teklif {{name}}'e gider, o kabul edince takas olur.",
+    sendCounter: "Karşı teklifi gönder",
+    close: "Vazgeç",
+    taxTitle: "%25 vergi kesilir",
+    taxGive: "Verdiğin {{amount}}: {{name}} {{get}} alır (vergi: {{tax}}).",
+    taxGiveEmpty:
+      "Verdiğin puanın miktarını yaz (en az 4); karşıya ulaşacak miktar burada görünür.",
+    taxWant: "İstediğin {{amount}}: sen {{get}} alırsın (vergi: {{tax}}).",
+    taxWantEmpty: "İstediğin puanın miktarını yaz (en az 4); sana ulaşacak miktar burada görünür.",
     friend: "Arkadaş",
     noFriends: "Takas için bu sezon oynayan bir arkadaşın olmalı.",
     give: "Vereceğin puan",
@@ -525,6 +537,8 @@ export const tr = {
     events: "Eventler",
     quests: "Görevler",
     friends: "Arkadaşlar",
+    trades: "Takas",
+    short: { skills: "Yetenek", home: "Ana", friends: "Arkadaş", messages: "Mesaj" },
     messages: "Mesajlar",
   },
   events: {

@@ -24,6 +24,7 @@ const proposalSchema = z.object({
   wantKind: z.enum(TRADABLE_KINDS),
   wantAmount: amount,
 });
+const termsSchema = proposalSchema.omit({ playerId: true });
 const uuid = new ParseUUIDPipe();
 
 /**
@@ -54,6 +55,17 @@ export class TradesController {
     @Param("id", uuid) id: string,
   ): Promise<TradesOverview> {
     return this.trades.accept(accountId, id);
+  }
+
+  /** Karşı teklif: ben bunu veririm, şunu isterim. İlk teklif kapanır, yerine yenisi açılır. */
+  @Post(":id/counter")
+  @HttpCode(200)
+  counter(
+    @CurrentAccountId() accountId: string,
+    @Param("id", uuid) id: string,
+    @Body() body: unknown,
+  ): Promise<TradesOverview> {
+    return this.trades.counter(accountId, id, parseBody(termsSchema, body));
   }
 
   @Post(":id/decline")

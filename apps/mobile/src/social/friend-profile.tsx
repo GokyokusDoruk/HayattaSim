@@ -127,7 +127,12 @@ export function FriendProfileView({ playerId }: { playerId: string }) {
             testID="friend-profile-trade"
             title={t("friends.trade")}
             variant="secondary"
-            onPress={() => router.push({ pathname: "/trades", params: { to: profile.playerId } })}
+            onPress={() =>
+              router.push({
+                pathname: "/trades",
+                params: { to: profile.playerId, open: String(Date.now()) },
+              })
+            }
           />
         ) : null}
         {profile.activeThisSeason ? (

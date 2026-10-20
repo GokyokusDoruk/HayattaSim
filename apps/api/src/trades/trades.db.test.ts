@@ -219,6 +219,48 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
     expect(await balances(can)).toMatchObject({ ideology: 270, mental: 7 });
   });
 
+  it("karşı teklif: ilk teklif kapanır, yerine ilk oyuncuya yeni teklif gider; kabulde takas olur", async () => {
+    const { ada, can } = await pair();
+    const first = (await propose(ada, can, ["physical", 100], ["ideology", 100]).expect(200))
+      .body as Overview;
+    const counter = (id: string, p: Player, give: [string, number], want: [string, number]) =>
+      http().post(`/trades/${id}/counter`).set(auth(p.token)).send({
+        giveKind: give[0],
+        giveAmount: give[1],
+        wantKind: want[0],
+        wantAmount: want[1],
+      });
+    // Aynı türü ver-iste ve teklif sahibinin kendi teklifine karşılık vermesi reddedilir.
+    await counter(first.outgoing!.id, can, ["ideology", 50], ["ideology", 50]).expect(409);
+    await counter(first.outgoing!.id, ada, ["physical", 50], ["ideology", 50]).expect(404);
+
+    offers.length = 0;
+    const back = (
+      await counter(first.outgoing!.id, can, ["ideology", 80], ["physical", 60]).expect(200)
+    ).body as Overview;
+    expect(back.incoming).toHaveLength(0);
+    expect(back.outgoing).toMatchObject({
+      mine: true,
+      give: { kind: "ideology", amount: 80, received: 60 },
+      want: { kind: "physical", amount: 60, received: 45 },
+    });
+    expect(offers).toEqual([
+      { accountId: ada.id, event: { tradeId: back.outgoing!.id, fromName: "Can" } },
+    ]);
+    expect(
+      await db.tradeOffer.findUniqueOrThrow({ where: { id: first.outgoing!.id } }),
+    ).toMatchObject({ status: "COUNTERED" });
+    // İlk teklif artık kabul edilemez.
+    await accept(can, first.outgoing!.id).expect(404);
+
+    const adaView = await overview(ada);
+    expect(adaView.incoming).toHaveLength(1);
+    const done = (await accept(ada, adaView.incoming[0]!.id).expect(200)).body as Overview;
+    expect(done.completed?.status).toBe("ACCEPTED");
+    expect(await balances(ada)).toEqual({ physical: 440, mental: 50, ideology: 60 });
+    expect(await balances(can)).toEqual({ ideology: 220, physical: 45 });
+  });
+
   it("aynı tür, Mutluluk Sayısı ve 4'ten az puan takas edilmez", async () => {
     const { ada, can } = await pair();
     expect(
