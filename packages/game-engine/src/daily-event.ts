@@ -101,8 +101,7 @@ export function dailyEffectTotals(effects: readonly DailyEffect[], target: Effec
   for (const effect of effects) {
     const whole = appliesWhole(effect, target);
     const own = target.categories.filter((c) => c === effect.scope);
-    // Grup taskı ayrıdır (Doruk, T25): kategoriye özel eventler ona uygulanmaz.
-    if (!whole && (own.length === 0 || target.kind === "group")) continue;
+    if (!whole && own.length === 0) continue;
     const parts = whole ? target.categories : own;
     switch (effect.stat) {
       // Şans ve süre yalnızca ana kategoriye (ilk kategori) bağlıdır (Doruk, T48).
