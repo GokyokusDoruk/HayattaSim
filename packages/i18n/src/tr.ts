@@ -290,6 +290,8 @@ export const tr = {
       ideology: "İdeoloji tasklarında",
       all: "Tüm tasklarda",
       group: "Grup tasklarında",
+      rare: "Nadir tasklarda",
+      legendary: "Efsanevi tasklarda",
     },
     stat: {
       chance: "şans",
@@ -304,6 +306,8 @@ export const tr = {
       riskyOptionChance: "Seçimli eventte riskli seçeneklerin şansı +%{{pct}}",
       dominantGroupHappiness:
         "{{category}} alanında baskın gruba mensup olanlara +{{amount}} Mutluluk",
+      rareAppearPct: "Nadir task çıkma olasılığı +%{{pct}}",
+      legendaryAppearPct: "Efsanevi task çıkma olasılığı +%{{pct}}",
       successCoins: "Bugün başarıyla biten her task +{{amount}} coin",
     },
     hint: "Bugün başlattığın tasklara uygulanır. {{h}} sa {{m}} dk sonra değişir.",

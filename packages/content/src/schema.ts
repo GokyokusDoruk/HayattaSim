@@ -215,7 +215,7 @@ export type EventSize = (typeof EVENT_SIZES)[number];
  * Etkinin hangi tasklara uygulandığı: bir kategori, tümü ya da grup (ortak) taskları. Mutluluk ayrı
  * bir task türü değildir; taskların kazancında ya da kaybında yer alan bir puandır (Doruk, T19).
  */
-export const EVENT_SCOPES = [...TASK_CATEGORIES, "all", "group"] as const;
+export const EVENT_SCOPES = [...TASK_CATEGORIES, "all", "group", "rare", "legendary"] as const;
 /** gain = kazanç, loss = kayıp, duration = süre, happiness = kazançtaki mutluluk. */
 export const EVENT_STATS = ["chance", "gain", "loss", "duration", "happiness"] as const;
 export type EventStat = (typeof EVENT_STATS)[number];
@@ -254,6 +254,9 @@ const dailySpecialSchema = z.discriminatedUnion("type", [
     category: identityCategory,
     amount: z.number().int().positive(),
   }),
+  /** Bugün nadir ya da efsanevi 4. task adayının çıkma olasılığı göreli artar (T46). */
+  z.strictObject({ type: z.literal("rareAppearPct"), pct: z.number().int().positive() }),
+  z.strictObject({ type: z.literal("legendaryAppearPct"), pct: z.number().int().positive() }),
   /** Bugün başarıyla biten her task için coin (B9). */
   z.strictObject({ type: z.literal("successCoins"), amount: z.number().int().positive() }),
 ]);

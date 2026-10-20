@@ -21,6 +21,7 @@ import {
   TASK_DIFFICULTY,
   type TaskBonus,
   type TaskCategory,
+  type TaskRarity,
 } from "@hayattasim/shared";
 import { type DailyEffect, dailyEffectTotals } from "./daily-event.js";
 import { type OwnedSkill, skillBonuses } from "./skills.js";
@@ -49,6 +50,11 @@ export interface TaskInput {
   hours?: number;
   baseSuccessPct?: number;
   baseLosses?: PointAmounts;
+  /**
+   * Nadir ya da efsanevi task (T46): yetenekler süreyi, şansı, kazancı ve kaybı etkilemez. Dönem,
+   * meslek ve günün eventi etkileri sürer; nadir/efsanevi event etkisi de bu alanla eşleşir.
+   */
+  rarity?: TaskRarity;
 }
 
 export interface TaskPreview {
@@ -103,11 +109,13 @@ export function previewTask(input: TaskInput): TaskPreview {
     }
   }
   const difficulty = TASK_DIFFICULTY[input.difficulty];
-  const skills = skillBonuses(input.skills);
+  const rareTask = input.rarity !== undefined && input.rarity !== "common";
+  const skills = skillBonuses(rareTask ? [] : input.skills);
   const life = lifeBonuses(input.stage, input.profession, input.kind);
   const event = dailyEffectTotals(input.dailyEffects ?? [], {
     categories: input.categories,
     kind: input.kind ?? "normal",
+    rarity: input.rarity ?? "common",
   });
 
   // Süre: karma taskta kategoriye özel hız, taskın yarısına (kendi kısmına) uygulanır.

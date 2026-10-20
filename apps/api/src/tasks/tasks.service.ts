@@ -11,6 +11,7 @@ import {
   type DailyEffect,
   type OwnedSkill,
   pickCandidates,
+  type AppearBoost,
   pickRareCandidate,
   type PointAmounts,
   previewTask,
@@ -32,7 +33,11 @@ import { CharactersService } from "../characters/characters.service.js";
 import { playerState } from "../characters/player-state.js";
 import { Clock } from "../clock/clock.js";
 import type { Character, Season, TaskRun, TaskTemplate } from "../generated/prisma/client.js";
-import { DailyEventsService, eventEffects } from "../events/daily-events.service.js";
+import {
+  DailyEventsService,
+  type DailySpecial,
+  eventEffects,
+} from "../events/daily-events.service.js";
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
 import { changeCoins } from "../coins/coin-wallet.js";
@@ -154,7 +159,7 @@ interface PlayerState {
   skills: OwnedSkill[];
   groups: Partial<Record<IdentityCategory, Localized>>;
   /** Bugünün ortak eventi: o gün başlatılan tasklara uygulanır. */
-  dailyEvent: { id: string; effects: DailyEffect[] };
+  dailyEvent: { id: string; effects: DailyEffect[]; specials: DailySpecial[] };
 }
 
 /**
@@ -411,7 +416,11 @@ export class TasksService {
       stage,
       skills,
       groups,
-      dailyEvent: { id: today.event.id, effects: eventEffects(today.event) },
+      dailyEvent: {
+        id: today.event.id,
+        effects: eventEffects(today.event),
+        specials: today.event.specials as unknown as DailySpecial[],
+      },
     };
   }
 
@@ -465,6 +474,7 @@ export class TasksService {
             { stage: player.stage, difficulty },
             randomInt,
             this.config.rareTasks === "demo",
+            appearBoost(player.dailyEvent.specials),
           );
     if (rare) picked.push(rare.template);
     const templateIds = picked.map((t) => t.id);
@@ -505,6 +515,7 @@ export class TasksService {
       profession: player.character.profession,
       skills: player.skills,
       dailyEffects: player.dailyEvent.effects,
+      rarity,
     });
     preview.durationMs = taskDurationMs(
       this.config.fastTasks,
@@ -528,4 +539,11 @@ export class TasksService {
   private slots(characterId: string): Promise<Slots> {
     return slots(this.db, characterId);
   }
+}
+
+/** Günün özel eventlerinden nadir ve efsanevi 4. adayın çıkma artışı (T46). */
+function appearBoost(specials: readonly DailySpecial[]): AppearBoost {
+  const pct = (type: string) =>
+    specials.reduce((sum, s) => (s.type === type ? sum + Number(s.pct) : sum), 0);
+  return { rarePct: pct("rareAppearPct"), legendaryPct: pct("legendaryAppearPct") };
 }

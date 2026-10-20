@@ -111,10 +111,25 @@ describe("paketle gelen event ve grup katalogları", () => {
     }
   });
 
-  it("ortak eventler 45 küçük, 45 orta, 10 büyük", () => {
+  it("ortak eventler 45 küçük, 49 orta (4 nadir/efsanevi özel event dahil), 10 büyük", () => {
     const { dailyEvents } = validateCatalogDir().catalog;
     const bySize = (size: string) => dailyEvents.filter((e) => e.size === size).length;
-    expect([bySize("small"), bySize("medium"), bySize("large")]).toEqual([45, 45, 10]);
+    expect([bySize("small"), bySize("medium"), bySize("large")]).toEqual([45, 49, 10]);
+  });
+
+  it("nadir ve efsanevi özel eventler: 2 çıkma artışı +%50, 2 şans +%10 (T46)", () => {
+    const { dailyEvents } = validateCatalogDir().catalog;
+    const find = (id: string) => dailyEvents.find((e) => e.id === id);
+    expect(find("daily-rare-hunt-day")?.specials).toEqual([{ type: "rareAppearPct", pct: 50 }]);
+    expect(find("daily-legend-rumor-day")?.specials).toEqual([
+      { type: "legendaryAppearPct", pct: 50 },
+    ]);
+    expect(find("daily-rare-luck-day")?.effects).toEqual([
+      { scope: "rare", stat: "chance", pct: 10 },
+    ]);
+    expect(find("daily-legend-luck-day")?.effects).toEqual([
+      { scope: "legendary", stat: "chance", pct: 10 },
+    ]);
   });
 
   it("seçimli eventler: çocukluk 30, yetişkinlik 25 + meslek 15 (5'er), yaşlılık 30", () => {

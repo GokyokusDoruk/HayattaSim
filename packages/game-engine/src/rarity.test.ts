@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pickRareCandidate, type RareTemplate, rollRarity } from "./rarity.js";
+import type { OwnedSkill } from "./skills.js";
 import { previewTask } from "./task.js";
 
 const fixed = (values: number[]) => {
@@ -87,5 +88,55 @@ describe("nadir task kartı (previewTask geçersiz kılmaları)", () => {
     expect(card.successPct).toBe(60);
     expect(Object.keys(card.rewards)).toHaveLength(5);
     expect(card.durationMs).toBe(2 * 3_600_000);
+  });
+});
+
+describe("günün özel eventleri ve yetenekler (T46)", () => {
+  it("nadir +%50: nadir %10 → %15 (aralık 200–1700), efsanevi aynı", () => {
+    expect(rollRarity(() => 1699, false, { rarePct: 50 })).toBe("rare");
+    expect(rollRarity(() => 1700, false, { rarePct: 50 })).toBeNull();
+    expect(rollRarity(() => 199, false, { rarePct: 50 })).toBe("legendary");
+  });
+
+  it("efsanevi +%50: efsanevi %2 → %3, nadir aralığı kayar ama aynı genişlikte kalır", () => {
+    expect(rollRarity(() => 299, false, { legendaryPct: 50 })).toBe("legendary");
+    expect(rollRarity(() => 300, false, { legendaryPct: 50 })).toBe("rare");
+    expect(rollRarity(() => 1299, false, { legendaryPct: 50 })).toBe("rare");
+    expect(rollRarity(() => 1300, false, { legendaryPct: 50 })).toBeNull();
+  });
+
+  const strong: OwnedSkill[] = [
+    { branch: "strength", level: 1, upgraded: true },
+    { branch: "strength", level: 2, upgraded: true },
+    { branch: "strength", level: 3, upgraded: true },
+  ] as OwnedSkill[];
+  const input = {
+    stage: "adulthood",
+    profession: null,
+    difficulty: "easy",
+    categories: ["physical"],
+    rewards: { physical: 100 },
+    hours: 4,
+    baseSuccessPct: 60,
+    baseLosses: { physical: 25 },
+  } as const;
+
+  it("yetenekler nadir ve efsanevi taskın süresini, şansını, kazancını ve kaybını değiştirmez", () => {
+    const plain = previewTask({ ...input, skills: [], rarity: "rare" });
+    expect(previewTask({ ...input, skills: strong, rarity: "rare" })).toEqual(plain);
+    expect(previewTask({ ...input, skills: strong, rarity: "legendary" })).toEqual(plain);
+    // sıradan task aynı yeteneklerden etkilenir (kontrol)
+    expect(previewTask({ ...input, skills: strong }).successPct).toBeGreaterThan(plain.successPct);
+  });
+
+  it("nadir/efsanevi event şansı yalnız o türe uygulanır", () => {
+    const effects = [{ scope: "rare", stat: "chance", pct: 10 }] as const;
+    expect(
+      previewTask({ ...input, skills: [], rarity: "rare", dailyEffects: effects }).successPct,
+    ).toBe(70);
+    expect(
+      previewTask({ ...input, skills: [], rarity: "legendary", dailyEffects: effects }).successPct,
+    ).toBe(60);
+    expect(previewTask({ ...input, skills: [], dailyEffects: effects }).successPct).toBe(60);
   });
 });

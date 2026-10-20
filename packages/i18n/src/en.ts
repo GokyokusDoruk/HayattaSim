@@ -288,6 +288,8 @@ export const en: Messages = {
       ideology: "Ideology tasks",
       all: "All tasks",
       group: "Group tasks",
+      rare: "Rare tasks",
+      legendary: "Legendary tasks",
     },
     stat: {
       chance: "success chance",
@@ -301,6 +303,8 @@ export const en: Messages = {
       safeOptionHappiness: "Choice events: safe options give +{{amount}} Happiness",
       riskyOptionChance: "Choice events: risky options +{{pct}}% chance",
       dominantGroupHappiness: "Members of the leading {{category}} group get +{{amount}} Happiness",
+      rareAppearPct: "Rare task appearance chance +{{pct}}%",
+      legendaryAppearPct: "Legendary task appearance chance +{{pct}}%",
       successCoins: "Every task that succeeds today gives +{{amount}} coins",
     },
     hint: "Applies to tasks you start today. Changes in {{h}} h {{m}} min.",

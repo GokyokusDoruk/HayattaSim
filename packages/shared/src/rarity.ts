@@ -21,13 +21,16 @@ export function rareDifficulty(hours: RareTaskHours): Difficulty {
 export const RARITY_APPEAR_PER_10000 = { legendary: 200, rare: 1000 } as const;
 export const RARITY_DEMO_LEGENDARY_PER_10000 = 3000;
 
-/** Başarı şansı (temel, %): nadir sıradan tasklarla aynı, efsanevi yarısı; 2 saatlik daha yüksek. */
+/**
+ * Başarı şansı (temel, %). T45'te nadir sıradan tasklarla aynı (60/45/30/15), efsanevi yarısıydı;
+ * Doruk (2026-10-20, T46) hepsini 15 puan artırdı. Yetenekler bu tasklara etki etmez.
+ */
 export const RARITY_BASE_SUCCESS_PCT: Record<
   Exclude<TaskRarity, "common">,
   Record<RareTaskHours, number>
 > = {
-  rare: { 2: 60, 4: 45, 8: 30, 12: 15 },
-  legendary: { 2: 30, 4: 22, 8: 15, 12: 7 },
+  rare: { 2: 75, 4: 60, 8: 45, 12: 30 },
+  legendary: { 2: 45, 4: 37, 8: 30, 12: 22 },
 };
 
 /**
