@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { pickRareCandidate, type RareTemplate, rollRarity } from "./rarity.js";
+import {
+  pickRareCandidate,
+  pickRareTemplate,
+  stableIndex,
+  type RareTemplate,
+  rollRarity,
+} from "./rarity.js";
 import type { OwnedSkill } from "./skills.js";
 import { previewTask } from "./task.js";
 
@@ -86,6 +92,18 @@ describe("nadir ve efsanevi 4. aday (T45)", () => {
     expect(
       pickRareCandidate(pool, { ...request, category: "financial" }, fixed([5000]), true),
     ).toBeNull();
+  });
+
+  it("önceden atılmış zarla seçim kararlıdır: aynı tohum aynı şablonu verir (T53)", () => {
+    const request = { stage: "adulthood", difficulty: "easy", category: "physical" } as const;
+    const first = pickRareTemplate(pool, "rare", request, "zar-1");
+    expect(first?.rarity).toBe("rare");
+    for (let i = 0; i < 5; i += 1) {
+      expect(pickRareTemplate(pool, "rare", request, "zar-1")?.id).toBe(first?.id);
+    }
+    expect(pickRareTemplate(pool, "legendary", { ...request, category: "mental" }, "x")).toBeNull();
+    expect(stableIndex("a", 7)).toBe(stableIndex("a", 7));
+    expect(stableIndex("a", 1)).toBe(0);
   });
 
   it("zar tutmazsa ya da tür/zorluk/dönemde şablon yoksa null", () => {

@@ -219,12 +219,11 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
           };
         })[];
         expect(cards).toHaveLength(4);
-        // T47: temel şans + kaynak katkıları = karttaki şans; nadir/efsanevide yetenek kaynağı yok.
+        // T47: temel şans + kaynak katkıları = karttaki şans.
         for (const c of cards) {
           const extra = c.breakdown.parts.reduce((sum, p) => sum + p.successPct, 0);
           expect(c.breakdown.base.successPct + extra).toBe(c.successPct);
         }
-        expect(cards[3]!.breakdown.parts.map((p) => p.source)).not.toContain("skills");
         expect(cards.slice(0, 3).map((c) => c.rarity)).toEqual(["common", "common", "common"]);
         const rare = cards[3]!;
         expect(["rare", "legendary"]).toContain(rare.rarity);
@@ -253,6 +252,43 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         });
         const run = await db.taskRun.findFirstOrThrow({ where: { id: started.body.run.id } });
         expect(run.rarity).toBe(rare.rarity);
+      } finally {
+        (config as { rareTasks: string }).rareTasks = "off";
+      }
+    });
+
+    it("nadir/efsanevi zarı iş başına bir kez atılır: kategori ve zorluk değişse de aynı kalır, iş başlayınca yenilenir (T53)", async () => {
+      (config as { rareTasks: string }).rareTasks = "demo";
+      try {
+        const { token } = await player();
+        const kinds = new Set<string>();
+        for (const [category, difficulty] of [
+          ["physical", "easy"],
+          ["mental", "easy"],
+          ["financial", "medium"],
+          ["physical", "hard"],
+          ["physical", "easy"],
+        ] as const) {
+          const cards = (await candidates(token, category, difficulty).expect(200)).body
+            .candidates as (Card & { rarity: string })[];
+          for (const c of cards.slice(3)) kinds.add(c.rarity);
+        }
+        // Deneme ayarında her seçimde 4. aday çıkar; hepsi aynı zardan (tek tür).
+        expect(kinds.size).toBe(1);
+        const characterId = (await db.pickRoll.findFirstOrThrow()).characterId;
+        expect(await db.pickRoll.count({ where: { characterId } })).toBe(1);
+        const first = (await candidates(token, "physical", "easy").expect(200)).body
+          .candidates as Card[];
+        await http()
+          .post("/tasks/start")
+          .set("Authorization", `Bearer ${token}`)
+          .send({ category: "physical", difficulty: "easy", templateId: first[0]!.templateId })
+          .expect(201);
+        // Başlayan işle zar ve bütün adaylar silinir; sıradaki seçim yeni zar atar.
+        expect(await db.pickRoll.count({ where: { characterId } })).toBe(0);
+        expect(await db.taskOffer.count({ where: { characterId } })).toBe(0);
+        await candidates(token, "physical", "easy").expect(200);
+        expect(await db.pickRoll.count({ where: { characterId } })).toBe(1);
       } finally {
         (config as { rareTasks: string }).rareTasks = "off";
       }

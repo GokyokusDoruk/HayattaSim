@@ -14,7 +14,8 @@ import {
   type OwnedSkill,
   pickCandidates,
   type AppearBoost,
-  pickRareCandidate,
+  pickRareTemplate,
+  rollRarity,
   type PointAmounts,
   previewTask,
   type TaskInput,
@@ -245,9 +246,9 @@ export class TasksService {
           endsAt: new Date(now.getTime() + card.durationMs),
         },
       });
-      await tx.taskOffer.delete({
-        where: { characterId_category_difficulty: { characterId, category, difficulty } },
-      });
+      // İş başlayınca bu seçimin zarı ve bütün adayları biter; sıradaki seçim yeni zar atar (T53).
+      await tx.taskOffer.deleteMany({ where: { characterId } });
+      await tx.pickRoll.deleteMany({ where: { characterId } });
       const running = await tx.taskRun.count({ where: { characterId, collectedAt: null } });
       await recordQuestEvent(
         tx,
@@ -437,6 +438,33 @@ export class TasksService {
   }
 
   /**
+   * Bir sonraki iş seçiminin nadir/efsanevi zarı: yoksa bir kez atılır, iş başlayana kadar aynı kalır
+   * (T53). Dönen `rarity` null ise bu seçimde 4. aday çıkmaz.
+   */
+  private async pickRoll(
+    player: PlayerState,
+  ): Promise<{ rarity: "rare" | "legendary"; rolledAt: number } | null> {
+    const characterId = player.character.id;
+    let row = await this.db.pickRoll.findUnique({ where: { characterId } });
+    if (!row) {
+      const rolled = rollRarity(
+        randomInt,
+        this.config.rareTasks === "demo",
+        appearBoost(player.dailyEvent.specials),
+      );
+      // Eşzamanlı iki istek aynı zarı görsün: ilk yazan kazanır.
+      await this.db.pickRoll.createMany({
+        data: [{ characterId, rarity: rolled, createdAt: this.clock.now() }],
+        skipDuplicates: true,
+      });
+      row = await this.db.pickRoll.findUniqueOrThrow({ where: { characterId } });
+    }
+    return row.rarity === "rare" || row.rarity === "legendary"
+      ? { rarity: row.rarity, rolledAt: row.createdAt.getTime() }
+      : null;
+  }
+
+  /**
    * Kayıtlı adaylar hâlâ geçerliyse (şablon kaldırılmamış, oyuncunun dönemine uygun) onlar döner;
    * değilse yeni adaylar seçilip kaydedilir.
    */
@@ -469,11 +497,13 @@ export class TasksService {
       if (err instanceof TaskRuleViolation) throw conflict(err.code);
       throw err;
     }
-    // Nadiren 4. aday: nadir ya da efsanevi task (ikisi aynı anda çıkmaz, T45).
+    // Nadiren 4. aday: nadir ya da efsanevi task (ikisi aynı anda çıkmaz, T45). Zar iş başına bir
+    // kez atılır ve iş başlayana kadar sabit kalır (T53).
+    const roll = this.config.rareTasks === "off" ? null : await this.pickRoll(player);
     const rare =
-      this.config.rareTasks === "off"
+      roll === null
         ? null
-        : pickRareCandidate(
+        : pickRareTemplate(
             all
               .filter((t) => t.kind === "rare" || t.kind === "legendary")
               .map((t) => ({
@@ -484,10 +514,9 @@ export class TasksService {
                 categories: t.categories as TaskCategory[],
                 rarity: t.kind as "rare" | "legendary",
               })),
+            roll.rarity,
             { stage: player.stage, difficulty, category },
-            randomInt,
-            this.config.rareTasks === "demo",
-            appearBoost(player.dailyEvent.specials),
+            `${characterId}:${roll.rolledAt}`,
           );
     if (rare) picked.push(rare.template);
     const templateIds = picked.map((t) => t.id);
