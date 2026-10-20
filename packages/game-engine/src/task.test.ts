@@ -257,8 +257,8 @@ describe("explainTask — bonusların kaynağa göre dökümü (T47)", () => {
     expect(base.rewards.physical).toBe(40);
   });
 
-  it("nadir taskta yetenek kaynağı yoktur", () => {
+  it("nadir taskta da yetenek kaynağı vardır (T51)", () => {
     const { parts } = explainTask({ ...full, rarity: "rare" });
-    expect(parts.map((p) => p.source)).not.toContain("skills");
+    expect(parts.map((p) => p.source)).toContain("skills");
   });
 });

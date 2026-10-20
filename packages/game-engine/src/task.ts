@@ -51,8 +51,8 @@ export interface TaskInput {
   baseSuccessPct?: number;
   baseLosses?: PointAmounts;
   /**
-   * Nadir ya da efsanevi task (T46): yetenekler süreyi, şansı, kazancı ve kaybı etkilemez. Dönem,
-   * meslek ve günün eventi etkileri sürer; nadir/efsanevi event etkisi de bu alanla eşleşir.
+   * Nadir ya da efsanevi task: ana kategorisinin ve "tüm tasklar" yetenekleri, dönem, meslek ve
+   * günün eventi sıradan task gibi uygulanır (T51); nadir/efsanevi event etkisi bu alanla eşleşir.
    */
   rarity?: TaskRarity;
   /**
@@ -133,11 +133,9 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
     }
   }
   const difficulty = TASK_DIFFICULTY[input.difficulty];
-  const rareTask = input.rarity !== undefined && input.rarity !== "common";
-  const skills =
-    rareTask || !enabled.skills
-      ? skillBonuses([])
-      : (input.skillsOverride ?? skillBonuses(input.skills));
+  const skills = enabled.skills
+    ? (input.skillsOverride ?? skillBonuses(input.skills))
+    : skillBonuses([]);
   const life = lifeBonuses(input.stage, input.profession, input.kind, {
     stage: enabled.stage,
     profession: enabled.profession,

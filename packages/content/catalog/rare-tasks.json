@@ -493,5 +493,555 @@
       "tr": "Yüzüncü yaş koşusunu bitirip rekor kırmak",
       "en": "Finishing the centenary run and setting the record"
     }
+  },
+  {
+    "id": "rare-saving-up-for-a-whole-summer-to-buy-a-telescope",
+    "rarity": "rare",
+    "categories": ["financial", "mental"],
+    "hours": 8,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Teleskop almak için bütün yaz harçlık biriktirmek",
+      "en": "Saving up for a whole summer to buy a telescope"
+    }
+  },
+  {
+    "id": "rare-running-the-school-lemonade-stand-empire",
+    "rarity": "rare",
+    "categories": ["financial", "mental"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Okulun limonata tezgâhı imparatorluğunu yönetmek",
+      "en": "Running the school lemonade stand empire"
+    }
+  },
+  {
+    "id": "rare-solving-a-stubborn-bug-that-stumped-the-whole-office",
+    "rarity": "rare",
+    "categories": ["mental", "financial"],
+    "hours": 2,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Bütün ofisi uğraştıran inatçı bir hatayı çözmek",
+      "en": "Solving a stubborn bug that stumped the whole office"
+    }
+  },
+  {
+    "id": "rare-finishing-a-doctorate-in-a-single-sprint-of-a-year",
+    "rarity": "rare",
+    "categories": ["mental", "physical"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Bir yılda doktora tezini bitirmek",
+      "en": "Finishing a doctorate in a single sprint of a year"
+    }
+  },
+  {
+    "id": "rare-closing-a-surprise-deal-at-the-biggest-fair-of-the-year",
+    "rarity": "rare",
+    "categories": ["financial", "mental"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Yılın en büyük fuarında sürpriz bir anlaşma imzalamak",
+      "en": "Closing a surprise deal at the biggest fair of the year"
+    }
+  },
+  {
+    "id": "rare-leading-the-pilgrimage-preparations-of-religion",
+    "rarity": "rare",
+    "categories": ["religion", "mental"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{religion} hac hazırlıklarına önderlik etmek",
+      "en": "Leading the pilgrimage preparations of {religion}"
+    }
+  },
+  {
+    "id": "rare-building-a-community-hall-for-religion",
+    "rarity": "rare",
+    "categories": ["religion", "financial"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{religion} için bir cemaat salonu inşa ettirmek",
+      "en": "Building a community hall for {religion}"
+    }
+  },
+  {
+    "id": "rare-carrying-the-team-youth-side-through-a-whole-season",
+    "rarity": "rare",
+    "categories": ["team", "physical"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{team} genç takımını bir sezon boyunca taşımak",
+      "en": "Carrying the {team} youth side through a whole season"
+    }
+  },
+  {
+    "id": "rare-winning-a-long-debate-for-ideology-on-live-television",
+    "rarity": "rare",
+    "categories": ["ideology", "mental"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{ideology} adına canlı yayında uzun bir tartışma kazanmak",
+      "en": "Winning a long debate for {ideology} on live television"
+    }
+  },
+  {
+    "id": "rare-funding-a-year-of-ideology-workshops",
+    "rarity": "rare",
+    "categories": ["ideology", "financial"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Bir yıllık {ideology} atölyelerini finanse etmek",
+      "en": "Funding a year of {ideology} workshops"
+    }
+  },
+  {
+    "id": "rare-selling-the-family-workshop-at-a-record-price",
+    "rarity": "rare",
+    "categories": ["financial", "mental"],
+    "hours": 4,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Aile atölyesini rekor fiyata satmak",
+      "en": "Selling the family workshop at a record price"
+    }
+  },
+  {
+    "id": "rare-setting-up-a-pension-fund-for-the-neighborhood",
+    "rarity": "rare",
+    "categories": ["financial", "team"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Mahalle için emeklilik fonu kurmak",
+      "en": "Setting up a pension fund for the neighborhood"
+    }
+  },
+  {
+    "id": "rare-turning-a-lifetime-of-savings-into-a-scholarship",
+    "rarity": "rare",
+    "categories": ["financial", "mental"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Bir ömürlük birikimi burs fonuna çevirmek",
+      "en": "Turning a lifetime of savings into a scholarship"
+    }
+  },
+  {
+    "id": "rare-teaching-the-young-the-stories-of-religion",
+    "rarity": "rare",
+    "categories": ["religion", "mental"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Gençlere {religion} hikâyelerini öğretmek",
+      "en": "Teaching the young the stories of {religion}"
+    }
+  },
+  {
+    "id": "rare-restoring-the-old-house-of-worship-of-religion",
+    "rarity": "rare",
+    "categories": ["religion", "team"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{religion} eski ibadethanesini restore ettirmek",
+      "en": "Restoring the old house of worship of {religion}"
+    }
+  },
+  {
+    "id": "rare-throwing-the-ceremonial-first-ball-for-team",
+    "rarity": "rare",
+    "categories": ["team", "physical"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{team} için açılış vuruşunu yapmak",
+      "en": "Throwing the ceremonial first ball for {team}"
+    }
+  },
+  {
+    "id": "rare-naming-the-new-stadium-stand-after-team-veterans",
+    "rarity": "rare",
+    "categories": ["team", "financial"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Yeni tribünün adını {team} emektarlarına vermek",
+      "en": "Naming the new stadium stand after {team} veterans"
+    }
+  },
+  {
+    "id": "rare-writing-a-short-letter-that-moves-the-ideology-circle",
+    "rarity": "rare",
+    "categories": ["ideology", "mental"],
+    "hours": 2,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{ideology} çevresini etkileyen kısa bir mektup yazmak",
+      "en": "Writing a short letter that moves the {ideology} circle"
+    }
+  },
+  {
+    "id": "rare-publishing-the-memoirs-of-a-life-with-ideology",
+    "rarity": "rare",
+    "categories": ["ideology", "mental"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{ideology} ile geçen bir ömrün anılarını yayımlamak",
+      "en": "Publishing the memoirs of a life with {ideology}"
+    }
+  },
+  {
+    "id": "legend-winning-the-great-treehouse-expedition-of-the-summer",
+    "rarity": "legendary",
+    "categories": ["physical", "mental"],
+    "hours": 8,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Yazın büyük ağaç ev keşif gezisini kazanmak",
+      "en": "Winning the great treehouse expedition of the summer"
+    }
+  },
+  {
+    "id": "legend-solving-the-riddle-hidden-in-the-old-library",
+    "rarity": "legendary",
+    "categories": ["mental", "physical"],
+    "hours": 2,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Eski kütüphanede saklı bilmeceyi çözmek",
+      "en": "Solving the riddle hidden in the old library"
+    }
+  },
+  {
+    "id": "legend-inventing-a-game-the-whole-country-starts-playing",
+    "rarity": "legendary",
+    "categories": ["mental", "financial"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Bütün ülkenin oynamaya başladığı bir oyun icat etmek",
+      "en": "Inventing a game the whole country starts playing"
+    }
+  },
+  {
+    "id": "legend-finding-a-forgotten-coin-collection-in-the-attic",
+    "rarity": "legendary",
+    "categories": ["financial", "mental"],
+    "hours": 4,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Tavanarasında unutulmuş bir madeni para koleksiyonu bulmak",
+      "en": "Finding a forgotten coin collection in the attic"
+    }
+  },
+  {
+    "id": "legend-opening-a-pocket-money-bank-for-the-whole-street",
+    "rarity": "legendary",
+    "categories": ["financial", "mental"],
+    "hours": 8,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Bütün sokak için harçlık bankası açmak",
+      "en": "Opening a pocket-money bank for the whole street"
+    }
+  },
+  {
+    "id": "legend-breaking-the-city-record-in-a-single-sprint",
+    "rarity": "legendary",
+    "categories": ["physical", "mental"],
+    "hours": 4,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Şehir rekorunu tek koşuda kırmak",
+      "en": "Breaking the city record in a single sprint"
+    }
+  },
+  {
+    "id": "legend-winning-the-national-triathlon-on-a-borrowed-bike",
+    "rarity": "legendary",
+    "categories": ["physical", "team"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Ödünç bir bisikletle ulusal triatlonu kazanmak",
+      "en": "Winning the national triathlon on a borrowed bike"
+    }
+  },
+  {
+    "id": "legend-cracking-an-impossible-puzzle-in-front-of-the-whole-country",
+    "rarity": "legendary",
+    "categories": ["mental", "financial"],
+    "hours": 2,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Bütün ülkenin önünde imkânsız bir bulmacayı çözmek",
+      "en": "Cracking an impossible puzzle in front of the whole country"
+    }
+  },
+  {
+    "id": "legend-delivering-the-lecture-of-the-decade",
+    "rarity": "legendary",
+    "categories": ["mental", "physical"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "On yılın konferansını vermek",
+      "en": "Delivering the lecture of the decade"
+    }
+  },
+  {
+    "id": "legend-turning-a-garage-idea-into-a-company-worth-a-fortune",
+    "rarity": "legendary",
+    "categories": ["financial", "mental"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Garajdaki bir fikri servet değerinde bir şirkete çevirmek",
+      "en": "Turning a garage idea into a company worth a fortune"
+    }
+  },
+  {
+    "id": "legend-saving-the-city-s-biggest-company-from-collapse",
+    "rarity": "legendary",
+    "categories": ["financial", "team"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Şehrin en büyük şirketini çöküşten kurtarmak",
+      "en": "Saving the city's biggest company from collapse"
+    }
+  },
+  {
+    "id": "legend-reciting-the-sacred-text-of-religion-flawlessly-in-front-of-thousands",
+    "rarity": "legendary",
+    "categories": ["religion", "mental"],
+    "hours": 2,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{religion} kutsal metnini binlerce kişinin önünde kusursuz okumak",
+      "en": "Reciting the sacred text of {religion} flawlessly in front of thousands"
+    }
+  },
+  {
+    "id": "legend-founding-a-worldwide-aid-network-in-the-name-of-religion",
+    "rarity": "legendary",
+    "categories": ["religion", "financial"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{religion} adına dünya çapında bir yardım ağı kurmak",
+      "en": "Founding a worldwide aid network in the name of {religion}"
+    }
+  },
+  {
+    "id": "legend-scoring-the-unforgettable-goal-for-team",
+    "rarity": "legendary",
+    "categories": ["team", "physical"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{team} için unutulmaz golü atmak",
+      "en": "Scoring the unforgettable goal for {team}"
+    }
+  },
+  {
+    "id": "legend-bringing-team-back-from-the-brink-of-bankruptcy",
+    "rarity": "legendary",
+    "categories": ["team", "financial"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{team} iflasın eşiğinden geri getirmek",
+      "en": "Bringing {team} back from the brink of bankruptcy"
+    }
+  },
+  {
+    "id": "legend-delivering-the-speech-of-a-lifetime-for-ideology",
+    "rarity": "legendary",
+    "categories": ["ideology", "mental"],
+    "hours": 2,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{ideology} için hayatın konuşmasını yapmak",
+      "en": "Delivering the speech of a lifetime for {ideology}"
+    }
+  },
+  {
+    "id": "legend-launching-a-global-movement-for-ideology",
+    "rarity": "legendary",
+    "categories": ["ideology", "financial"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{ideology} için küresel bir hareket başlatmak",
+      "en": "Launching a global movement for {ideology}"
+    }
+  },
+  {
+    "id": "legend-writing-the-manifesto-that-defines-ideology",
+    "rarity": "legendary",
+    "categories": ["ideology", "mental"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{ideology} fikrini tanımlayan bildiriyi yazmak",
+      "en": "Writing the manifesto that defines {ideology}"
+    }
+  },
+  {
+    "id": "legend-crossing-a-mountain-pass-the-whole-village-watched",
+    "rarity": "legendary",
+    "categories": ["physical", "mental"],
+    "hours": 4,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Bütün köyün izlediği bir dağ geçidini aşmak",
+      "en": "Crossing a mountain pass the whole village watched"
+    }
+  },
+  {
+    "id": "legend-solving-the-riddle-that-stumped-scholars-for-a-century",
+    "rarity": "legendary",
+    "categories": ["mental", "financial"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Bir asırdır bilginleri uğraştıran bilmeceyi çözmek",
+      "en": "Solving the riddle that stumped scholars for a century"
+    }
+  },
+  {
+    "id": "legend-winning-a-fortune-at-the-town-raffle-and-giving-it-away",
+    "rarity": "legendary",
+    "categories": ["financial", "mental"],
+    "hours": 2,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Kasaba çekilişinde servet kazanıp hepsini bağışlamak",
+      "en": "Winning a fortune at the town raffle and giving it away"
+    }
+  },
+  {
+    "id": "legend-leaving-an-inheritance-that-feeds-the-whole-town",
+    "rarity": "legendary",
+    "categories": ["financial", "team"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Bütün kasabayı doyuran bir miras bırakmak",
+      "en": "Leaving an inheritance that feeds the whole town"
+    }
+  },
+  {
+    "id": "legend-turning-an-old-shop-into-a-famous-landmark",
+    "rarity": "legendary",
+    "categories": ["financial", "mental"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Eski bir dükkânı ünlü bir simgeye dönüştürmek",
+      "en": "Turning an old shop into a famous landmark"
+    }
+  },
+  {
+    "id": "legend-guiding-the-grand-gathering-of-religion",
+    "rarity": "legendary",
+    "categories": ["religion", "mental"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{religion} büyük buluşmasına rehberlik etmek",
+      "en": "Guiding the grand gathering of {religion}"
+    }
+  },
+  {
+    "id": "legend-healing-an-old-rift-inside-the-religion-community",
+    "rarity": "legendary",
+    "categories": ["religion", "team"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{religion} cemaatindeki eski bir kırgınlığı gidermek",
+      "en": "Healing an old rift inside the {religion} community"
+    }
+  },
+  {
+    "id": "legend-lighting-the-cauldron-at-the-team-centenary",
+    "rarity": "legendary",
+    "categories": ["team", "physical"],
+    "hours": 2,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{team} yüzüncü yıl törenini meşaleyle açmak",
+      "en": "Lighting the cauldron at the {team} centenary"
+    }
+  },
+  {
+    "id": "legend-leading-the-team-centenary-parade-through-the-city",
+    "rarity": "legendary",
+    "categories": ["team", "financial"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{team} yüzüncü yıl yürüyüşüne şehir boyunca önderlik etmek",
+      "en": "Leading the {team} centenary parade through the city"
+    }
+  },
+  {
+    "id": "legend-handing-the-team-legacy-to-the-next-generation",
+    "rarity": "legendary",
+    "categories": ["team", "mental"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{team} mirasını yeni nesle devretmek",
+      "en": "Handing the {team} legacy to the next generation"
+    }
+  },
+  {
+    "id": "legend-answering-the-one-question-ideology-followers-asked-for-decades",
+    "rarity": "legendary",
+    "categories": ["ideology", "mental"],
+    "hours": 2,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{ideology} takipçilerinin on yıllardır sorduğu soruyu yanıtlamak",
+      "en": "Answering the one question {ideology} followers asked for decades"
+    }
+  },
+  {
+    "id": "legend-opening-a-lasting-academy-for-ideology",
+    "rarity": "legendary",
+    "categories": ["ideology", "financial"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{ideology} için kalıcı bir akademi açmak",
+      "en": "Opening a lasting academy for {ideology}"
+    }
+  },
+  {
+    "id": "legend-seeing-the-dream-of-ideology-come-true-after-a-lifetime",
+    "rarity": "legendary",
+    "categories": ["ideology", "mental"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{ideology} hayalinin bir ömür sonra gerçekleştiğini görmek",
+      "en": "Seeing the dream of {ideology} come true after a lifetime"
+    }
   }
 ]
