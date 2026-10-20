@@ -1,4 +1,4 @@
-import type { PointAmounts, RewardKey } from "@hayattasim/game-engine";
+import type { BonusPart, BonusSource, PointAmounts, RewardKey } from "@hayattasim/game-engine";
 import { type Difficulty, TASK_CATEGORIES, type TaskRarity } from "@hayattasim/shared";
 
 import type { TaskRun } from "./tasks-client";
@@ -101,4 +101,50 @@ export function amountRows(amounts: PointAmounts): [RewardKey, number][] {
     const value = amounts[key];
     return value ? [[key, value] as [RewardKey, number]] : [];
   });
+}
+
+/** Geçen sürenin toplama oranı, 0–1 (akıcı ilerleme çizgisi için; yüzdeye yuvarlanmaz). */
+export function progressFraction(
+  run: Pick<TaskRun, "startedAt" | "endsAt">,
+  nowMs: number,
+): number {
+  const start = new Date(run.startedAt).getTime();
+  const end = new Date(run.endsAt).getTime();
+  if (!(end > start)) return 1;
+  return Math.min(1, Math.max(0, (nowMs - start) / (end - start)));
+}
+
+export interface BonusTerm {
+  source: BonusSource;
+  /** Bu kaynağın kattığı fark; kayıpta eksi = azaltma. */
+  value: number;
+}
+
+/** Kaynakların bir değere katkıları (sıfırlar atılır), ör. şans için [{skills, 15}, {event, 5}]. */
+export function bonusTerms(
+  parts: readonly BonusPart[],
+  pick: (part: BonusPart) => number,
+): BonusTerm[] {
+  return parts.flatMap((part) => {
+    const value = pick(part);
+    return value === 0 ? [] : [{ source: part.source, value }];
+  });
+}
+
+/**
+ * "75 + 15 (yetenek ağacından) − 5 (Çocukluk döneminden)" biçiminde döküm; bonus yoksa boş metin.
+ * `format` sayıyı yazıya çevirir (süre için "3 sa 36 dk"), `label` kaynağın adını verir.
+ */
+export function formatTerms(
+  base: number,
+  terms: readonly BonusTerm[],
+  label: (source: BonusSource) => string,
+  format: (value: number) => string = String,
+): string {
+  if (terms.length === 0) return "";
+  const tail = terms.map(
+    (term) =>
+      `${term.value < 0 ? "−" : "+"} ${format(Math.abs(term.value))} (${label(term.source)})`,
+  );
+  return [format(base), ...tail].join(" ");
 }

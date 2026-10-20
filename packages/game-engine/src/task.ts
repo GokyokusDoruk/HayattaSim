@@ -91,9 +91,13 @@ export function lifeBonuses(
   stage: LifeStage,
   profession: Profession | null,
   kind: "normal" | "group" = "normal",
+  enabled: { stage?: boolean; profession?: boolean } = {},
 ) {
-  const sources: TaskBonus[] = [LIFE_STAGE_BONUS[stage]];
-  if (profession && kind === "normal") sources.push(PROFESSION_BONUS[profession]);
+  const sources: TaskBonus[] = [];
+  if (enabled.stage ?? true) sources.push(LIFE_STAGE_BONUS[stage]);
+  if (profession && kind === "normal" && (enabled.profession ?? true)) {
+    sources.push(PROFESSION_BONUS[profession]);
+  }
   return {
     gainPct: sources.reduce((sum, b) => sum + (b.gainPct ?? 0), 0),
     speedPct: sources.reduce((sum, b) => sum + (b.speedPct ?? 0), 0),
@@ -101,8 +105,24 @@ export function lifeBonuses(
   };
 }
 
+/** Bonus kaynakları: yetenek ağacı, dönem, meslek, günün eventi, grup taskı kazancı. */
+export const BONUS_SOURCES = ["skills", "stage", "profession", "event", "group"] as const;
+export type BonusSource = (typeof BONUS_SOURCES)[number];
+type EnabledSources = Readonly<Record<BonusSource, boolean>>;
+const ALL_SOURCES: EnabledSources = {
+  skills: true,
+  stage: true,
+  profession: true,
+  event: true,
+  group: true,
+};
+
 /** Taskın kartta gösterilecek ve sunucuda kullanılacak hâli; tüm bonuslar uygulanmış. */
 export function previewTask(input: TaskInput): TaskPreview {
+  return previewWith(input, ALL_SOURCES);
+}
+
+function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
   for (const category of input.categories) {
     if (!isTaskCategoryOpen(input.stage, category)) {
       throw new RangeError(`${category} taskları çocuklukta kapalı`);
@@ -110,9 +130,12 @@ export function previewTask(input: TaskInput): TaskPreview {
   }
   const difficulty = TASK_DIFFICULTY[input.difficulty];
   const rareTask = input.rarity !== undefined && input.rarity !== "common";
-  const skills = skillBonuses(rareTask ? [] : input.skills);
-  const life = lifeBonuses(input.stage, input.profession, input.kind);
-  const event = dailyEffectTotals(input.dailyEffects ?? [], {
+  const skills = skillBonuses(rareTask || !enabled.skills ? [] : input.skills);
+  const life = lifeBonuses(input.stage, input.profession, input.kind, {
+    stage: enabled.stage,
+    profession: enabled.profession,
+  });
+  const event = dailyEffectTotals(enabled.event ? (input.dailyEffects ?? []) : [], {
     categories: input.categories,
     kind: input.kind ?? "normal",
     rarity: input.rarity ?? "common",
@@ -141,7 +164,7 @@ export function previewTask(input: TaskInput): TaskPreview {
     ),
   );
 
-  const groupGainPct = input.kind === "group" ? GROUP_TASK_GAIN_PCT : 0;
+  const groupGainPct = input.kind === "group" && enabled.group ? GROUP_TASK_GAIN_PCT : 0;
   const rewards: PointAmounts = {};
   const losses: PointAmounts = {};
   for (const [key, base] of Object.entries(input.rewards) as [RewardKey, number][]) {
@@ -218,4 +241,68 @@ export function settleOutcome(change: PointAmounts, balances: PointAmounts): Poi
     if (applied !== 0) settled[key] = applied;
   }
   return settled;
+}
+
+/** Bir bonus kaynağının taskın değerlerine kattığı fark (kayıpta eksi = azaltma). */
+export interface BonusPart {
+  source: BonusSource;
+  successPct: number;
+  durationMs: number;
+  rewards: PointAmounts;
+  losses: PointAmounts;
+}
+
+export interface TaskBreakdown {
+  /** Hiçbir bonus olmadan değerler. */
+  base: TaskPreview;
+  /** Yalnız etkisi olan kaynaklar, sabit sırada; temel + farkların toplamı = `previewTask` sonucu. */
+  parts: BonusPart[];
+}
+
+/**
+ * Bonusları kaynağa göre ayırır: kaynaklar sırayla (yetenek, dönem, meslek, event, grup) tek tek
+ * açılır ve her adımda değerlerin artışı o kaynağa yazılır. Çarpımsal birleşimde sıra payı belirler;
+ * toplam her zaman gerçek sonuca eşittir.
+ */
+export function explainTask(input: TaskInput): TaskBreakdown {
+  const enabled: Record<BonusSource, boolean> = {
+    skills: false,
+    stage: false,
+    profession: false,
+    event: false,
+    group: false,
+  };
+  const base = previewWith(input, { ...enabled });
+  let previous = base;
+  const parts: BonusPart[] = [];
+  for (const source of BONUS_SOURCES) {
+    enabled[source] = true;
+    const next = previewWith(input, { ...enabled });
+    const part: BonusPart = {
+      source,
+      successPct: next.successPct - previous.successPct,
+      durationMs: next.durationMs - previous.durationMs,
+      rewards: diff(next.rewards, previous.rewards),
+      losses: diff(next.losses, previous.losses),
+    };
+    if (
+      part.successPct !== 0 ||
+      part.durationMs !== 0 ||
+      Object.keys(part.rewards).length > 0 ||
+      Object.keys(part.losses).length > 0
+    ) {
+      parts.push(part);
+    }
+    previous = next;
+  }
+  return { base, parts };
+}
+
+function diff(next: PointAmounts, previous: PointAmounts): PointAmounts {
+  const result: PointAmounts = {};
+  for (const key of Object.keys(next) as RewardKey[]) {
+    const delta = (next[key] ?? 0) - (previous[key] ?? 0);
+    if (delta !== 0) result[key] = delta;
+  }
+  return result;
 }

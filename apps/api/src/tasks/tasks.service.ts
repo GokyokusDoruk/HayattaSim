@@ -8,13 +8,16 @@ import {
   templateRewards,
 } from "@hayattasim/content";
 import {
+  type BonusPart,
   type DailyEffect,
+  explainTask,
   type OwnedSkill,
   pickCandidates,
   type AppearBoost,
   pickRareCandidate,
   type PointAmounts,
   previewTask,
+  type TaskInput,
   TaskRuleViolation,
   taskOutcome,
 } from "@hayattasim/game-engine";
@@ -50,6 +53,13 @@ import { type Slots, slots, slotsFull } from "./slots.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
 /** Kartta görülen aday: tüm bonuslar ve günün eventi uygulanmış (game-rules §8 "Task kartı"). */
+export interface CardBreakdown {
+  /** Oyuncunun dönemi: dönem bonusunun adı için. */
+  stage: LifeStage;
+  base: { successPct: number; durationMs: number; rewards: PointAmounts; losses: PointAmounts };
+  parts: BonusPart[];
+}
+
 export interface TaskCard {
   templateId: string;
   title: Localized;
@@ -63,6 +73,8 @@ export interface TaskCard {
   successPct: number;
   rewards: PointAmounts;
   losses: PointAmounts;
+  /** Bonusların kaynağa göre dökümü (kart üzerinde "75 + 15 yetenek ağacından" için). */
+  breakdown: CardBreakdown;
   /** Şimdi başlatılırsa biteceği an. */
   endsAt: string;
   /** Sezon bitmeden bitiyor mu; bitmiyorsa başlatılamaz ("sezon bitimine yetişmez"). */
@@ -494,7 +506,7 @@ export class TasksService {
       rarity !== "common"
         ? { categories, rarity, hours: (template.hours ?? 4) as RareTaskHours }
         : null;
-    const preview = previewTask({
+    const input: TaskInput = {
       difficulty: template.difficulty,
       categories,
       rewards: rareTemplate
@@ -516,12 +528,21 @@ export class TasksService {
       skills: player.skills,
       dailyEffects: player.dailyEvent.effects,
       rarity,
-    });
+    };
+    const preview = previewTask(input);
+    const explained = explainTask(input);
+    // Deneme ayarında (FAST_TASKS) süre bonusları gerçek süreyi yansıtmaz: süre dökümü gösterilmez.
+    const breakdown: CardBreakdown = {
+      stage: player.stage,
+      base: { ...explained.base },
+      parts: explained.parts.map((p) => (this.config.fastTasks ? { ...p, durationMs: 0 } : p)),
+    };
     preview.durationMs = taskDurationMs(
       this.config.fastTasks,
       template.difficulty,
       preview.durationMs,
     );
+    if (this.config.fastTasks) breakdown.base.durationMs = preview.durationMs;
     const endsAt = new Date(this.clock.now().getTime() + preview.durationMs);
     return {
       templateId: template.id,
@@ -531,6 +552,7 @@ export class TasksService {
       rarity,
       mixed: categories.length > 1,
       ...preview,
+      breakdown,
       endsAt: endsAt.toISOString(),
       fitsSeason: finishesWithinSeason(player.season, endsAt),
     };

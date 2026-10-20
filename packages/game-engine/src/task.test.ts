@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { OwnedSkill } from "./skills.js";
 import {
+  explainTask,
   isTaskCategoryOpen,
   previewTask,
   rollSucceeded,
@@ -206,5 +207,53 @@ describe("zar ve sonuç", () => {
       physical: 60,
       happiness: 10,
     });
+  });
+});
+
+describe("explainTask — bonusların kaynağa göre dökümü (T47)", () => {
+  const effects = [{ scope: "physical", stat: "gain", pct: 10 }] as const;
+  const full = task({
+    difficulty: "easy",
+    rewards: { physical: 40, happiness: 10 },
+    stage: "adulthood",
+    profession: "WHITE_COLLAR",
+    skills: [...skill("strength", 1)],
+    dailyEffects: [...effects, { scope: "all", stat: "chance", pct: 5 }],
+  });
+
+  it("temel + kaynak farkları = gerçek sonuç (başarı, süre, kazanç, kayıp)", () => {
+    const { base, parts } = explainTask(full);
+    const final = previewTask(full);
+    const sum = (pick: (p: (typeof parts)[number]) => number) =>
+      parts.reduce((total, p) => total + pick(p), 0);
+    expect(base.successPct + sum((p) => p.successPct)).toBe(final.successPct);
+    expect(base.durationMs + sum((p) => p.durationMs)).toBe(final.durationMs);
+    for (const key of ["physical", "happiness"] as const) {
+      expect((base.rewards[key] ?? 0) + sum((p) => p.rewards[key] ?? 0)).toBe(final.rewards[key]);
+      expect((base.losses[key] ?? 0) + sum((p) => p.losses[key] ?? 0)).toBe(final.losses[key]);
+    }
+  });
+
+  it("şans yetenek ve eventten; kazanç dönem, meslek ve eventten gelir", () => {
+    const { base, parts } = explainTask(full);
+    expect(base.successPct).toBe(75);
+    const bySource = Object.fromEntries(parts.map((p) => [p.source, p]));
+    expect(bySource.skills?.successPct).toBeGreaterThan(0);
+    expect(bySource.event?.successPct).toBe(5);
+    expect(bySource.stage?.rewards.physical).toBeGreaterThan(0);
+    expect(bySource.profession?.rewards.physical).toBeGreaterThan(0);
+    expect(bySource.event?.rewards.physical).toBeGreaterThan(0);
+    expect(bySource.group).toBeUndefined();
+  });
+
+  it("bonussuz taskta döküm boş", () => {
+    const { base, parts } = explainTask(task({ stage: "adulthood", rewards: { physical: 40 } }));
+    expect(parts.map((p) => p.source)).toEqual(["stage"]);
+    expect(base.rewards.physical).toBe(40);
+  });
+
+  it("nadir taskta yetenek kaynağı yoktur", () => {
+    const { parts } = explainTask({ ...full, rarity: "rare" });
+    expect(parts.map((p) => p.source)).not.toContain("skills");
   });
 });

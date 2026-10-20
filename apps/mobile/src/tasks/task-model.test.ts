@@ -10,6 +10,9 @@ import {
   remaining,
   slotState,
   taskColors,
+  bonusTerms,
+  formatTerms,
+  progressFraction,
 } from "./task-model";
 
 const now = new Date("2026-10-19T10:00:00Z");
@@ -86,5 +89,47 @@ describe("nadir ve efsanevi kart parıltısı (T45)", () => {
     expect(rare?.shadowColor).toBe("#3b82f6");
     expect(legendary?.shadowColor).toBe("#f5b301");
     expect(legendary!.shadowRadius).toBeGreaterThan(rare!.shadowRadius);
+  });
+});
+
+describe("bonus dökümü (T47)", () => {
+  const part = (source: "skills" | "event" | "stage", successPct: number, physical = 0) =>
+    ({
+      source,
+      successPct,
+      durationMs: 0,
+      rewards: physical ? { physical } : {},
+      losses: {},
+    }) as const;
+  const label = (source: string) =>
+    ({ skills: "yetenek", event: "event", stage: "dönem" })[source]!;
+
+  it("şans: 75 + 15 (yetenek) + 5 (event); bonus yoksa boş", () => {
+    const parts = [part("skills", 15), part("event", 5)];
+    const terms = bonusTerms(parts, (p) => p.successPct);
+    expect(formatTerms(75, terms, label)).toBe("75 + 15 (yetenek) + 5 (event)");
+    expect(formatTerms(75, [], label)).toBe("");
+  });
+
+  it("azaltma eksi yazılır; sıfır katkılar atılır", () => {
+    const terms = bonusTerms([part("stage", -10), part("event", 0)], (p) => p.successPct);
+    expect(formatTerms(50, terms, label)).toBe("50 − 10 (dönem)");
+  });
+
+  it("puan satırı kazanç katkıları", () => {
+    const terms = bonusTerms(
+      [part("skills", 0, 12), part("stage", 0, 20)],
+      (p) => p.rewards.physical ?? 0,
+    );
+    expect(formatTerms(40, terms, label)).toBe("40 + 12 (yetenek) + 20 (dönem)");
+  });
+});
+
+describe("progressFraction", () => {
+  const run = { startedAt: "2026-10-20T10:00:00.000Z", endsAt: "2026-10-20T14:00:00.000Z" };
+  it("kesirli oran verir, 0–1 arasında kalır", () => {
+    expect(progressFraction(run, Date.parse("2026-10-20T11:00:00.000Z"))).toBe(0.25);
+    expect(progressFraction(run, Date.parse("2026-10-20T09:00:00.000Z"))).toBe(0);
+    expect(progressFraction(run, Date.parse("2026-10-20T15:00:00.000Z"))).toBe(1);
   });
 });
