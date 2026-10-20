@@ -15,6 +15,11 @@ test("kayıt, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
   await page.getByTestId("register-age").click();
   await page.getByTestId("register-submit").click();
 
+  // Önce oyunu tanıtan ekran gelir; son sayfadaki düğme karakter oluşturmaya geçirir.
+  await expect(page.getByTestId("intro-title")).toBeVisible();
+  for (let i = 0; i < 4; i += 1) await page.getByTestId("intro-next").click();
+  await page.getByTestId("intro-start").click();
+
   await page.getByTestId("character-name").fill(name);
   await page.getByTestId("avatar-owl").click();
   await page.getByTestId("character-submit").click();
@@ -28,6 +33,26 @@ test("kayıt, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
   await expect(page.getByTestId("greeting")).toContainText(name);
   await expect(page.getByTestId("task-slots")).toBeVisible();
   await expect(page.getByTestId("task-slot-count")).toBeVisible();
+});
+
+test("yetenek ağacı sekmesi: puan, ağaç, alt sekmeler, yetenek açma", async ({ page }) => {
+  const player = await createPlayer("Agac");
+  await login(page, player);
+  await dismissWelcome(page);
+  await page.getByTestId("tab-skills").click();
+
+  // 2000 Fiziksel puan harcanmamış; ağaç ve Fiziksel/Zihinsel/Finansal sekmeleri görünür.
+  await expect(page.getByTestId("wallet-physical")).toHaveText("2000");
+  await expect(page.getByTestId("skills-tab-mental")).toBeVisible();
+  // Çocuklukta Din, Takım ve İdeoloji ağaçları gösterilmez.
+  await expect(page.getByTestId("skills-tab-religion")).toHaveCount(0);
+
+  await page.getByTestId("unlock-strength").click();
+  await expect(page.getByTestId("wallet-physical")).toHaveText("1600");
+  // Açılan yeteneğin sağında geliştirme düğümü belirir (1600 puan 2000'e yetmez, düğme yok).
+  await expect(page.getByText("Kaslı++")).toBeVisible();
+  await page.getByTestId("skills-tab-mental").click();
+  await expect(page.getByTestId("wallet-mental")).toHaveText("0");
 });
 
 test("hatalı şifre uyarısı, giriş ve çıkış", async ({ page }) => {

@@ -59,11 +59,6 @@ export default function HomeScreen() {
       <QuestsPanel refreshKey={questsKey} onCoins={setCoins} />
       <View style={styles.action}>
         <Button
-          testID="open-skills"
-          title={t("skills.open")}
-          onPress={() => router.push("/skills")}
-        />
-        <Button
           testID="open-friends"
           title={t("friends.open")}
           variant="secondary"

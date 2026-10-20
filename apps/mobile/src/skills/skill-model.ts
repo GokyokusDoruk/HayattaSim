@@ -25,8 +25,12 @@ export interface SkillLevelRow {
   upgraded: boolean;
   /** Şu anki etkiler (geliştirilmişse yükseltilmiş değerler). */
   effects: SkillEffect[];
+  /** Geliştirilmemiş hâlin etkileri; ağaçta seviye düğümü bunları, geliştirme düğümü farkı gösterir. */
+  baseEffects: SkillEffect[];
   /** Geliştirilince geçerli olacak etkiler. */
   upgradedEffects: SkillEffect[];
+  /** Geliştirmenin eklediği fark (ör. başarı +%5, kazanç +%15); geliştirme düğümünde "Ekstra" yazar. */
+  upgradeExtras: SkillEffect[];
   upgradeCost: number;
   /** Açılmış, geliştirilmemiş ve puan yetiyor. */
   canUpgrade: boolean;
@@ -58,12 +62,20 @@ export function skillRows(overview: Pick<PointsOverview, "skills" | "wallets">):
       const level = (i + 1) as SkillLevel;
       const skill = overview.skills.find((s) => s.branch === branch && s.level === level);
       const upgradeCost = SKILL_UPGRADE_COST[i] ?? 0;
+      const effects = skillLevelEffects(branch, level, !!skill?.upgraded);
+      const upgradedEffects = skillLevelEffects(branch, level, true);
+      const baseEffects = skillLevelEffects(branch, level, false);
       return {
         level,
         owned: !!skill,
         upgraded: !!skill?.upgraded,
-        effects: skillLevelEffects(branch, level, !!skill?.upgraded),
-        upgradedEffects: skillLevelEffects(branch, level, true),
+        effects,
+        baseEffects,
+        upgradedEffects,
+        upgradeExtras: upgradedEffects.map((e, k) => ({
+          ...e,
+          pct: e.pct - (baseEffects[k]?.pct ?? 0),
+        })),
         upgradeCost,
         canUpgrade: !!skill && !skill.upgraded && balance >= upgradeCost,
       };

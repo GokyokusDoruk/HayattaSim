@@ -28,6 +28,21 @@ describe("beceri ekranı modeli", () => {
     expect(strength?.levels[1]).toMatchObject({ owned: false, canUpgrade: false });
   });
 
+  it("geliştirme düğümü yalnızca farkı gösterir: S1 başarı +%5, S2 başarı +%5 ve kazanç +%15", () => {
+    const strength = skillRows({ skills: [], wallets }).find((r) => r.branch === "strength");
+    expect(strength?.levels[0]?.upgradeExtras).toEqual([
+      { kind: "success", scope: "category", pct: 5 },
+    ]);
+    expect(strength?.levels[1]?.upgradeExtras).toEqual([
+      { kind: "success", scope: "category", pct: 5 },
+      { kind: "gain", scope: "category", pct: 15 },
+    ]);
+    expect(strength?.levels[2]?.upgradeExtras).toEqual([
+      { kind: "success", scope: "category", pct: 5 },
+      { kind: "gain", scope: "all", pct: 5 },
+    ]);
+  });
+
   it("dal tamamsa sıradaki seviye yok; geliştirilmiş beceri yükseltilmiş etkiyi gösterir", () => {
     const skills = [1, 2, 3].map((level) => ({
       branch: "strength" as const,

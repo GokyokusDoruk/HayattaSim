@@ -1,25 +1,47 @@
-import { IDENTITY_CATEGORIES, TASK_CATEGORIES } from "@hayattasim/shared";
-import { type ReactNode, useState } from "react";
+import { lifeStatus } from "@hayattasim/game-engine";
+import {
+  ATTRIBUTE_CATEGORIES,
+  type SkillBranch,
+  TASK_CATEGORIES,
+  type TaskCategory,
+} from "@hayattasim/shared";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
+import { useCharacter } from "@/character/character-context";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { Button, FormError, TextField } from "@/ui/form";
 
-import { type SkillBranchRow, skillRows } from "./skill-model";
-import { effectsText, groupName, skillName } from "./skill-text";
+import { type SkillBranchRow, type SkillLevelRow, skillRows } from "./skill-model";
+import { effectLines, groupName, skillName } from "./skill-text";
 import { investIdentity, type PointsOverview, unlockSkill, upgradeSkill } from "./skills-client";
 import { usePoints } from "./use-points";
 
+/** Ağaçların ve sekmelerin rengi; açık yetenek bu renkle parlar. */
+export const CATEGORY_COLOR: Record<TaskCategory, string> = {
+  physical: "#e8590c",
+  mental: "#1c7ed6",
+  financial: "#2f9e44",
+  religion: "#7048e8",
+  team: "#e03131",
+  ideology: "#0c8599",
+};
+
+const LOCKED_LINE = "#d0d1d8";
+
 /**
- * Puanlar, beceri ağaçları (açma ve geliştirme) ve gruplara kimlik yatırımı (game-rules §3–§6).
- * `intro` en üstte gösterilir (ör. oyun başındaki "Oyuna başla" düğmesi).
+ * Yetenek ağacı ekranı: üstte seçili alanın harcanmamış puanı, ortada ağaç, altta alan sekmeleri.
+ * Din, Takım ve İdeoloji ağaçları çocuklukta (oyunun başında) gösterilmez. `intro` en üstte
+ * gösterilir (ör. oyun başındaki "Oyuna başla" düğmesi).
  */
 export function SkillsPanel({ intro }: { intro?: ReactNode }) {
   const { t } = useTranslation();
   const { state, busy, error, run, reload } = usePoints();
+  const { state: characterState } = useCharacter();
+  const [selected, setSelected] = useState<TaskCategory>("physical");
 
   if (state.status === "loading") return <Screen>{null}</Screen>;
   if (state.status === "error") {
@@ -31,115 +53,329 @@ export function SkillsPanel({ intro }: { intro?: ReactNode }) {
     );
   }
   const { points } = state;
-  const rows = skillRows(points);
+  const childhood =
+    characterState.status !== "ready" ||
+    lifeStatus(characterState.character.birthDate, new Date()).stage === "childhood";
+  const categories: readonly TaskCategory[] = childhood ? ATTRIBUTE_CATEGORIES : TASK_CATEGORIES;
+  const category = categories.includes(selected) ? selected : "physical";
+  const rows = skillRows(points).filter((row) => row.wallet === category);
 
   return (
-    <Screen>
+    <Screen
+      footer={<CategoryTabs categories={categories} selected={category} onSelect={setSelected} />}
+    >
       {intro}
       {error ? <FormError>{t(`skills.errors.${error}`)}</FormError> : null}
-      <Wallets points={points} />
-      {TASK_CATEGORIES.map((category) => (
-        <View key={category} style={styles.card}>
-          <Text style={styles.cardTitle}>
-            {t("skills.tree", { category: t(`categories.${category}`) })}
-          </Text>
-          {rows
-            .filter((row) => row.wallet === category)
-            .map((row) => (
-              <Branch
-                key={row.branch}
-                row={row}
-                busy={busy}
-                onUnlock={() =>
-                  run(`unlock-${row.branch}`, () => unlockSkill(authClient, row.branch))
-                }
-                onUpgrade={(level) =>
-                  run(`upgrade-${row.branch}-${level}`, () =>
-                    upgradeSkill(authClient, row.branch, level),
-                  )
-                }
-              />
-            ))}
-        </View>
-      ))}
-      <Identity points={points} busy={busy} run={run} />
+      <Unspent category={category} amount={points.wallets[category]} />
+      <Tree
+        category={category}
+        rows={rows}
+        busy={busy}
+        onUnlock={(branch) => run(`unlock-${branch}`, () => unlockSkill(authClient, branch))}
+        onUpgrade={(branch, level) =>
+          run(`upgrade-${branch}-${level}`, () => upgradeSkill(authClient, branch, level))
+        }
+      />
+      {category === "physical" || category === "mental" || category === "financial" ? null : (
+        <Identity category={category} points={points} busy={busy} run={run} />
+      )}
     </Screen>
   );
 }
 
-function Wallets({ points }: { points: PointsOverview }) {
+function CategoryTabs({
+  categories,
+  selected,
+  onSelect,
+}: {
+  categories: readonly TaskCategory[];
+  selected: TaskCategory;
+  onSelect(category: TaskCategory): void;
+}) {
   const { t } = useTranslation();
-  const { columns } = useLayout();
-  const width = `${100 / Math.min(columns * 2, TASK_CATEGORIES.length)}%` as const;
   return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle}>{t("skills.wallets")}</Text>
-      <View style={styles.wallets}>
-        {TASK_CATEGORIES.map((kind) => (
-          <View key={kind} style={[styles.wallet, { width }]}>
-            <Text style={styles.walletLabel}>{t(`categories.${kind}`)}</Text>
-            <Text testID={`wallet-${kind}`} style={styles.walletValue}>
-              {points.wallets[kind]}
+    <View style={styles.tabs} accessibilityRole="tablist">
+      {categories.map((category) => {
+        const active = category === selected;
+        return (
+          <Pressable
+            key={category}
+            testID={`skills-tab-${category}`}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            onPress={() => onSelect(category)}
+            style={[
+              styles.tab,
+              { borderTopColor: active ? CATEGORY_COLOR[category] : "transparent" },
+            ]}
+          >
+            <Text style={[styles.tabText, active && { color: CATEGORY_COLOR[category] }]}>
+              {t(`categories.${category}`)}
             </Text>
-          </View>
-        ))}
-      </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function Unspent({ category, amount }: { category: TaskCategory; amount: number }) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.unspent}>
+      <Text style={styles.muted}>
+        {t("skills.unspent", { category: t(`categories.${category}`) })}
+      </Text>
+      <Text
+        testID={`wallet-${category}`}
+        style={[styles.unspentValue, { color: CATEGORY_COLOR[category] }]}
+      >
+        {amount}
+      </Text>
       <Text style={styles.muted}>{t("skills.walletHint")}</Text>
+    </View>
+  );
+}
+
+/** Dikey bağlantı çizgisi. */
+function Line({ color = LOCKED_LINE, height = 18 }: { color?: string; height?: number }) {
+  return <View style={[styles.line, { backgroundColor: color, height }]} />;
+}
+
+/** Dalların üstündeki yatay çubuk: ilk dalda yalnızca sağ yarı, sonuncuda yalnızca sol yarı. */
+function Bar({ index, count, color }: { index: number; count: number; color: string }) {
+  if (count < 2) return null;
+  return (
+    <View style={styles.bar}>
+      <View style={[styles.half, index > 0 && { backgroundColor: color }]} />
+      <View style={[styles.half, index < count - 1 && { backgroundColor: color }]} />
+    </View>
+  );
+}
+
+function Tree({
+  category,
+  rows,
+  busy,
+  onUnlock,
+  onUpgrade,
+}: {
+  category: TaskCategory;
+  rows: SkillBranchRow[];
+  busy: string | null;
+  onUnlock(branch: SkillBranch): void;
+  onUpgrade(branch: SkillBranch, level: SkillLevelRow["level"]): void;
+}) {
+  const { t } = useTranslation();
+  const { breakpoint } = useLayout();
+  // Telefonda dallar alt alta dizilir; yana kaydırmak dalları gözden kaçırtır.
+  const stacked = breakpoint === "phone";
+  const color = CATEGORY_COLOR[category];
+  const branches = rows.map((row, index) => (
+    <Branch
+      key={row.branch}
+      row={row}
+      category={category}
+      index={index}
+      count={stacked ? 1 : rows.length}
+      stacked={stacked}
+      busy={busy}
+      onUnlock={() => onUnlock(row.branch)}
+      onUpgrade={(level) => onUpgrade(row.branch, level)}
+    />
+  ));
+  return (
+    <View style={styles.tree}>
+      <View style={[styles.root, { backgroundColor: color }]}>
+        <Text style={styles.rootText} accessibilityRole="header">
+          {t("skills.tree", { category: t(`categories.${category}`) })}
+        </Text>
+      </View>
+      {stacked ? (
+        <View style={styles.branchesStacked}>{branches}</View>
+      ) : (
+        <ScrollView horizontal contentContainerStyle={styles.branchesScroll}>
+          <View style={styles.branches}>{branches}</View>
+        </ScrollView>
+      )}
     </View>
   );
 }
 
 function Branch({
   row,
+  category,
+  index,
+  count,
+  stacked,
   busy,
   onUnlock,
   onUpgrade,
 }: {
   row: SkillBranchRow;
+  category: TaskCategory;
+  index: number;
+  count: number;
+  stacked: boolean;
   busy: string | null;
   onUnlock(): void;
-  onUpgrade(level: SkillBranchRow["levels"][number]["level"]): void;
+  onUpgrade(level: SkillLevelRow["level"]): void;
 }) {
   const { t } = useTranslation();
+  const color = CATEGORY_COLOR[category];
+  const started = row.levels[0]?.owned ?? false;
   return (
-    <View style={styles.branch}>
-      <Text style={styles.branchTitle}>{t(`skills.branches.${row.branch}`)}</Text>
-      {row.levels.map((level) => (
-        <View key={level.level} style={[styles.level, !level.owned && styles.levelLocked]}>
-          <Text style={styles.levelName}>
-            S{level.level} · {skillName(t, row.branch, level.level, level.upgraded)}
-            {level.upgraded
-              ? ` · ${t("skills.upgraded")}`
-              : level.owned
-                ? ""
-                : ` · ${t("skills.locked")}`}
-          </Text>
-          <Text style={styles.muted}>{effectsText(t, level.effects)}</Text>
-          {level.owned && !level.upgraded ? (
-            <>
-              <Text style={styles.muted}>
-                {t("skills.effects.upgradeTo", { effects: effectsText(t, level.upgradedEffects) })}
-              </Text>
-              {level.canUpgrade ? (
-                <View style={styles.action}>
-                  <Button
-                    testID={`upgrade-${row.branch}-${level.level}`}
-                    variant="secondary"
-                    title={t("skills.upgrade", { cost: level.upgradeCost })}
-                    busy={busy === `upgrade-${row.branch}-${level.level}`}
-                    onPress={() => onUpgrade(level.level)}
+    <View style={[styles.column, stacked && styles.columnStacked]}>
+      <Bar index={index} count={count} color={color} />
+      <Line color={color} />
+      <View style={[styles.branchHead, { borderColor: color }]}>
+        <Text style={[styles.branchTitle, { color }]}>{t(`skills.branches.${row.branch}`)}</Text>
+      </View>
+      {row.levels.map((level) => {
+        const above = row.levels[level.level - 2];
+        const connected = level.level === 1 ? started || level.owned : level.owned;
+        return (
+          <View key={level.level} style={styles.levelBlock}>
+            <Line color={connected && (!above || above.owned) ? color : LOCKED_LINE} />
+            <View style={styles.levelRow}>
+              <LevelNode
+                row={row}
+                level={level}
+                category={category}
+                busy={busy}
+                canUnlock={row.next?.level === level.level}
+                onUnlock={onUnlock}
+              />
+              {level.owned ? (
+                <>
+                  <View
+                    style={[
+                      styles.hLine,
+                      { backgroundColor: level.upgraded ? color : LOCKED_LINE },
+                    ]}
                   />
-                </View>
+                  <UpgradeNode
+                    row={row}
+                    level={level}
+                    category={category}
+                    busy={busy}
+                    onUpgrade={() => onUpgrade(level.level)}
+                  />
+                </>
               ) : (
-                <Text style={styles.muted}>
-                  {t("skills.upgradeNeeds", { cost: level.upgradeCost })}
-                </Text>
+                <View style={styles.placeholder} />
               )}
-            </>
-          ) : null}
-        </View>
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Açık düğüm renkli çerçeve, hafif parlama ve nabız gibi atan bir ışıkla görünür; kapalı düğüm silik. */
+function Node({
+  active,
+  soft = false,
+  color,
+  style,
+  children,
+}: {
+  active: boolean;
+  /** Kapalı ama sırası gelmiş düğüm (açma düğmesi var): daha az silik. */
+  soft?: boolean;
+  color: string;
+  style?: object;
+  children: ReactNode;
+}) {
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!active) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 1600,
+          useNativeDriver: Platform.OS !== "web",
+        }),
+        Animated.timing(pulse, {
+          toValue: 0,
+          duration: 1600,
+          useNativeDriver: Platform.OS !== "web",
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [active, pulse]);
+
+  if (!active) {
+    return (
+      <View style={[styles.node, styles.nodeLocked, soft && styles.nodeSoft, style]}>
+        {children}
+      </View>
+    );
+  }
+  return (
+    <View
+      style={[
+        styles.node,
+        {
+          borderColor: color,
+          backgroundColor: "#ffffff",
+          boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 14, spreadDistance: 1, color }],
+        },
+        style,
+      ]}
+    >
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.glow,
+          {
+            backgroundColor: color,
+            opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.05, 0.18] }),
+          },
+        ]}
+      />
+      {children}
+    </View>
+  );
+}
+
+function LevelNode({
+  row,
+  level,
+  category,
+  busy,
+  canUnlock,
+  onUnlock,
+}: {
+  row: SkillBranchRow;
+  level: SkillLevelRow;
+  category: TaskCategory;
+  busy: string | null;
+  canUnlock: boolean;
+  onUnlock(): void;
+}) {
+  const { t } = useTranslation();
+  const color = CATEGORY_COLOR[category];
+  return (
+    <Node active={level.owned} soft={canUnlock} color={color} style={styles.levelNode}>
+      <Text style={styles.nodeTitle}>
+        {t("skills.levelLabel", {
+          level: level.level,
+          name: skillName(t, row.branch, level.level),
+        })}
+      </Text>
+      {effectLines(t, level.baseEffects, category).map((line) => (
+        <Text key={line} style={styles.effect}>
+          {line}
+        </Text>
       ))}
-      {row.next ? (
+      {level.owned ? (
+        <Text style={[styles.state, { color }]}>{t("skills.unlockedState")}</Text>
+      ) : canUnlock && row.next ? (
         row.next.affordable ? (
           <View style={styles.action}>
             <Button
@@ -150,93 +386,188 @@ function Branch({
             />
           </View>
         ) : (
-          <Text testID={`needs-${row.branch}`} style={styles.muted}>
+          <Text testID={`needs-${row.branch}`} style={styles.needs}>
             {t("skills.needs", { level: row.next.level, cost: row.next.cost })}
           </Text>
         )
-      ) : (
-        <Text style={styles.muted}>{t("skills.complete")}</Text>
-      )}
-    </View>
+      ) : null}
+    </Node>
   );
 }
 
+function UpgradeNode({
+  row,
+  level,
+  category,
+  busy,
+  onUpgrade,
+}: {
+  row: SkillBranchRow;
+  level: SkillLevelRow;
+  category: TaskCategory;
+  busy: string | null;
+  onUpgrade(): void;
+}) {
+  const { t } = useTranslation();
+  const color = CATEGORY_COLOR[category];
+  return (
+    <Node active={level.upgraded} color={color} style={styles.upgradeNode}>
+      <Text style={styles.nodeTitle}>{skillName(t, row.branch, level.level, true)}</Text>
+      {effectLines(t, level.upgradeExtras, category, true).map((line) => (
+        <Text key={line} style={styles.effect}>
+          {line}
+        </Text>
+      ))}
+      {level.upgraded ? (
+        <Text style={[styles.state, { color }]}>{t("skills.upgraded")}</Text>
+      ) : level.canUpgrade ? (
+        <View style={styles.action}>
+          <Button
+            testID={`upgrade-${row.branch}-${level.level}`}
+            variant="secondary"
+            title={t("skills.upgrade", { cost: level.upgradeCost })}
+            busy={busy === `upgrade-${row.branch}-${level.level}`}
+            onPress={onUpgrade}
+          />
+        </View>
+      ) : (
+        <Text style={styles.needs}>{t("skills.upgradeNeeds", { cost: level.upgradeCost })}</Text>
+      )}
+    </Node>
+  );
+}
+
+/** Seçili kimlik alanının gruplarına puan yatırma (yalnızca Din, Takım ve İdeoloji sekmelerinde). */
 function Identity({
+  category,
   points,
   busy,
   run,
 }: {
+  category: TaskCategory;
   points: PointsOverview;
   busy: string | null;
   run: ReturnType<typeof usePoints>["run"];
 }) {
   const { t, i18n } = useTranslation();
-  const [amounts, setAmounts] = useState<Record<string, string>>({});
-  const [invalid, setInvalid] = useState<string | null>(null);
+  const [amount, setAmount] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const info = points.identity.find((i) => i.category === category);
+  if (!info) return null;
+  const affiliated = info.groups.find((g) => g.id === info.affiliation);
 
-  const invest = async (category: string, groupId: string) => {
-    const text = amounts[category] ?? "";
-    const amount = Number(text);
-    if (!/^\d+$/.test(text) || amount < 1) {
-      setInvalid(category);
+  const invest = async (groupId: string) => {
+    const value = Number(amount);
+    if (!/^\d+$/.test(amount) || value < 1) {
+      setInvalid(true);
       return;
     }
-    setInvalid(null);
-    const ok = await run(`invest-${groupId}`, () => investIdentity(authClient, groupId, amount));
-    if (ok) setAmounts((a) => ({ ...a, [category]: "" }));
+    setInvalid(false);
+    const ok = await run(`invest-${groupId}`, () => investIdentity(authClient, groupId, value));
+    if (ok) setAmount("");
   };
 
   return (
     <View style={styles.card}>
       <Text style={styles.cardTitle}>{t("skills.identity.title")}</Text>
-      <Text style={styles.muted}>{t("skills.identity.note")}</Text>
-      {IDENTITY_CATEGORIES.map((category) => {
-        const info = points.identity.find((i) => i.category === category);
-        if (!info) return null;
-        const affiliated = info.groups.find((g) => g.id === info.affiliation);
-        return (
-          <View key={category} style={styles.branch}>
-            <Text style={styles.branchTitle}>
-              {t(`categories.${category}`)} · {points.wallets[category]}
-            </Text>
-            <Text testID={`affiliation-${category}`} style={styles.muted}>
-              {affiliated
-                ? t("skills.identity.affiliation", {
-                    name: groupName(affiliated.name, i18n.resolvedLanguage),
-                  })
-                : t("skills.identity.noAffiliation")}
-            </Text>
-            <TextField
-              testID={`invest-amount-${category}`}
-              label={t("skills.identity.amount")}
-              value={amounts[category] ?? ""}
-              onChangeText={(v) => setAmounts((a) => ({ ...a, [category]: v }))}
-              keyboardType="number-pad"
-              error={invalid === category ? t("skills.errors.invalidAmount") : undefined}
-            />
-            {info.groups.map((group) => (
-              <View key={group.id} style={styles.group}>
-                <Text style={styles.groupName}>
-                  {groupName(group.name, i18n.resolvedLanguage)} ·{" "}
-                  {t("skills.identity.invested", { amount: group.invested })}
-                </Text>
-                <Button
-                  testID={`invest-${group.id}`}
-                  variant="secondary"
-                  title={t("skills.identity.invest")}
-                  busy={busy === `invest-${group.id}`}
-                  onPress={() => void invest(category, group.id)}
-                />
-              </View>
-            ))}
-          </View>
-        );
-      })}
+      <Text style={styles.note}>{t("skills.identity.note")}</Text>
+      <Text testID={`affiliation-${category}`} style={styles.note}>
+        {affiliated
+          ? t("skills.identity.affiliation", {
+              name: groupName(affiliated.name, i18n.resolvedLanguage),
+            })
+          : t("skills.identity.noAffiliation")}
+      </Text>
+      <TextField
+        testID={`invest-amount-${category}`}
+        label={t("skills.identity.amount")}
+        value={amount}
+        onChangeText={setAmount}
+        keyboardType="number-pad"
+        error={invalid ? t("skills.errors.invalidAmount") : undefined}
+      />
+      {info.groups.map((group) => (
+        <View key={group.id} style={styles.group}>
+          <Text style={styles.groupName}>
+            {groupName(group.name, i18n.resolvedLanguage)} ·{" "}
+            {t("skills.identity.invested", { amount: group.invested })}
+          </Text>
+          <Button
+            testID={`invest-${group.id}`}
+            variant="secondary"
+            title={t("skills.identity.invest")}
+            busy={busy === `invest-${group.id}`}
+            onPress={() => void invest(group.id)}
+          />
+        </View>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  tabs: {
+    flexDirection: "row",
+    backgroundColor: "#ffffff",
+    borderTopWidth: 1,
+    borderTopColor: "#e0e1e6",
+  },
+  tab: { flex: 1, alignItems: "center", paddingVertical: 12, borderTopWidth: 3 },
+  tabText: { fontSize: 15, fontWeight: "700", color: "#60646c" },
+  unspent: { alignItems: "center", gap: 2 },
+  unspentValue: { fontSize: 36, fontWeight: "800" },
+  tree: { gap: 0, alignItems: "stretch" },
+  root: {
+    alignSelf: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 24,
+  },
+  rootText: { fontSize: 17, fontWeight: "700", color: "#ffffff" },
+  branchesScroll: { flexGrow: 1, justifyContent: "center" },
+  branches: { flexDirection: "row", flexGrow: 1, alignItems: "flex-start" },
+  column: { flex: 1, minWidth: 300, alignItems: "stretch", paddingHorizontal: 6 },
+  columnStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: "auto",
+    minWidth: 0,
+    paddingHorizontal: 0,
+  },
+  branchesStacked: { alignItems: "stretch" },
+  line: { width: 2, alignSelf: "center" },
+  bar: { flexDirection: "row", height: 2, marginHorizontal: -6 },
+  half: { flex: 1, height: 2 },
+  branchHead: {
+    alignSelf: "center",
+    paddingHorizontal: 18,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 2,
+    backgroundColor: "#ffffff",
+  },
+  branchTitle: { fontSize: 16, fontWeight: "800" },
+  levelBlock: { alignItems: "stretch" },
+  levelRow: { flexDirection: "row", alignItems: "center" },
+  levelNode: { flex: 5 },
+  upgradeNode: { flex: 4 },
+  placeholder: { flex: 4, marginLeft: 14 },
+  hLine: { width: 14, height: 2 },
+  node: {
+    gap: 3,
+    padding: 10,
+    borderRadius: 12,
+    borderWidth: 2,
+    overflow: "hidden",
+  },
+  nodeLocked: { borderColor: "#c9cbd3", backgroundColor: "#f0f1f4", opacity: 0.55 },
+  nodeSoft: { opacity: 0.9 },
+  glow: { ...StyleSheet.absoluteFill },
+  nodeTitle: { fontSize: 14, fontWeight: "700", color: "#11181c" },
+  effect: { fontSize: 12, color: "#3a3f46" },
+  state: { fontSize: 12, fontWeight: "700" },
+  needs: { fontSize: 12, color: "#60646c" },
+  action: { alignSelf: "stretch", marginTop: 4 },
   card: {
     padding: 16,
     borderRadius: 12,
@@ -246,17 +577,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   cardTitle: { fontSize: 18, fontWeight: "600", color: "#11181c" },
-  wallets: { flexDirection: "row", flexWrap: "wrap", rowGap: 8 },
-  wallet: { gap: 2 },
-  walletLabel: { fontSize: 13, color: "#60646c" },
-  walletValue: { fontSize: 20, fontWeight: "700", color: "#11181c" },
-  branch: { gap: 6, paddingTop: 8, borderTopWidth: 1, borderTopColor: "#eef0f3" },
-  branchTitle: { fontSize: 16, fontWeight: "700", color: "#11181c" },
-  level: { gap: 2, paddingLeft: 8, borderLeftWidth: 3, borderLeftColor: "#11181c" },
-  levelLocked: { borderLeftColor: "#d0d1d8", opacity: 0.7 },
-  levelName: { fontSize: 15, fontWeight: "600", color: "#11181c" },
-  muted: { fontSize: 13, color: "#60646c" },
-  action: { alignSelf: "flex-start" },
+  muted: { fontSize: 13, color: "#60646c", textAlign: "center" },
+  note: { fontSize: 13, color: "#60646c" },
   group: {
     flexDirection: "row",
     alignItems: "center",

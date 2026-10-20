@@ -1,13 +1,24 @@
 import type { SkillEffect } from "@hayattasim/game-engine";
-import type { SkillBranch, SkillLevel } from "@hayattasim/shared";
+import type { SkillBranch, SkillLevel, TaskCategory } from "@hayattasim/shared";
 import type { TFunction } from "i18next";
 
-/** "Başarı +%5 · Kazanç +%25" gibi tek satır. */
-export function effectsText(t: TFunction, effects: readonly SkillEffect[]): string {
-  return effects.map((e) => t(`skills.effects.${e.scope}.${e.kind}`, { pct: e.pct })).join(" · ");
+/** Etkilerin satırları: "Fiziksel Task Başarı Oranı +%5", "Tüm Tasklarda Kazanç +%10" gibi. */
+export function effectLines(
+  t: TFunction,
+  effects: readonly SkillEffect[],
+  category: TaskCategory,
+  extra = false,
+): string[] {
+  return effects.map((e) => {
+    const line = t(`skills.effects.${e.scope}.${e.kind}`, {
+      pct: e.pct,
+      category: t(`categories.${category}`),
+    });
+    return extra ? t("skills.effects.extra", { effect: line }) : line;
+  });
 }
 
-/** Becerinin adı; geliştirilmişse "Kaslı+". */
+/** Becerinin adı; geliştirilmişse "Kaslı++". */
 export function skillName(
   t: TFunction,
   branch: SkillBranch,
