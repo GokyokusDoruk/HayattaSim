@@ -46,8 +46,8 @@ export function QuestsPanel({
         setNotes((old) => [...old, note]);
       }
     } catch {
-      // Görevler okunamazsa (ör. henüz karakter yok) bölüm gizli kalır.
-      setOverview(null);
+      // Görevler okunamazsa (ör. henüz karakter yok) bölüm gizli kalır; bir an okunamazsa
+      // son bilinen liste görünür kalır.
     }
   }, [onCoins, periods, t]);
 

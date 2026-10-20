@@ -23,4 +23,10 @@ describe("coin fiyatları", () => {
     expect(speedUpCost(59 * minute)).toBeNull();
     expect(speedUpCost(0)).toBeNull();
   });
+
+  it("toplam süresi 1 saatten kısa task (hızlı mod): sabit 10 coin, bitince yok", () => {
+    expect(speedUpCost(20_000, 30_000)).toBe(10);
+    expect(speedUpCost(0, 30_000)).toBeNull();
+    expect(speedUpCost(59 * 60_000, 4 * 60 * 60_000)).toBeNull();
+  });
 });

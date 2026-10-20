@@ -356,7 +356,10 @@ export class TasksService {
       }
       if (found.status !== "RUNNING" || found.endsAt <= now) throw conflict("TASK_FINISHED");
       if (found.groupTaskId) throw conflict("GROUP_TASK_NO_SPEED_UP");
-      const cost = speedUpCost(found.endsAt.getTime() - now.getTime());
+      const cost = speedUpCost(
+        found.endsAt.getTime() - now.getTime(),
+        found.endsAt.getTime() - found.startedAt.getTime(),
+      );
       // 1 saatten az kalan task hemen bitirilemez (Doruk, T28).
       if (cost === null) throw conflict("SPEED_UP_UNDER_HOUR");
       const coins = await changeCoins(tx, accountId, -cost, {

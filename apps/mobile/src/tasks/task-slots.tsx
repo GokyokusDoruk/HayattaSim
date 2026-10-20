@@ -1,11 +1,12 @@
 import { speedUpCost } from "@hayattasim/shared";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
 import { useGroupTaskEvents, useTaskFinished } from "@/realtime/realtime-context";
+import { Dialog } from "@/ui/dialog";
 import { Button, FormError } from "@/ui/form";
 
 import { KIND_BACKGROUNDS, RESULT_COLORS, remaining, slotState, taskColors } from "./task-model";
@@ -25,6 +26,8 @@ import { useNow } from "./use-now";
 
 /** Sonucu hesaplanmayı bekleyen task varken listeyi bu sıklıkla yeniler. */
 const WAITING_POLL_MS = 5000;
+/** Liste okunamayınca bu kadar sonra yeniden denenir. */
+const RETRY_MS = 3000;
 
 /**
  * Ana ekrandaki task slotları (game-rules §8): süren tasklar geri sayımla, biten tasklar sonucu
@@ -52,7 +55,11 @@ export function TaskSlots({
   const [slots, setSlots] = useState<Slots>({ used: 0, total: 3 });
   const [error, setError] = useState<TaskErrorKey | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState<string | null>(null);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [noCoins, setNoCoins] = useState(false);
+
+  const loaded = useRef(false);
+  const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const load = useCallback(async () => {
     try {
@@ -60,14 +67,22 @@ export function TaskSlots({
         fetchActive(authClient),
         fetchGroupTasks(authClient).catch(() => null),
       ]);
+      loaded.current = true;
       setRuns(res.runs);
       setLobby(res.lobby);
       setSlots(res.slots);
       setInvites(groups?.invites.length ?? 0);
+      setError(null);
     } catch (err) {
-      setError(taskErrorKey(err));
+      // Liste bir an okunamazsa ekran bozulmasın: son bilinen liste kalır, sessizce yeniden denenir.
+      // Hiç yüklenememişse hata gösterilir (ve yine yeniden denenir).
+      if (!loaded.current) setError(taskErrorKey(err));
+      clearTimeout(retry.current);
+      retry.current = setTimeout(() => void load(), RETRY_MS);
     }
   }, []);
+
+  useEffect(() => () => clearTimeout(retry.current), []);
 
   // Yeni task ekranından dönünce slotlar yenilenir.
   useFocusEffect(
@@ -111,14 +126,24 @@ export function TaskSlots({
       setRuns((list) => list?.map((r) => (r.id === run.id ? res.run : r)) ?? null);
       setSlots(res.slots);
       onCoins(res.coins);
+      setAsking(null);
     } catch (err) {
+      setAsking(null);
       setError(taskErrorKey(err));
       void load();
     } finally {
-      setConfirming(null);
       setBusy(null);
     }
   };
+
+  const askingRun = runs?.find((run) => run.id === asking) ?? null;
+  const askingCost = askingRun
+    ? speedUpCost(
+        new Date(askingRun.endsAt).getTime() - now.getTime(),
+        new Date(askingRun.endsAt).getTime() - new Date(askingRun.startedAt).getTime(),
+      )
+    : null;
+  const notEnough = askingCost !== null && (coins ?? 0) < askingCost;
 
   const empty = Math.max(0, slots.total - (runs?.length ?? 0) - (lobby ? 1 : 0));
   return (
@@ -138,15 +163,12 @@ export function TaskSlots({
           run={run}
           now={now}
           busy={busy === run.id}
-          coins={coins}
-          confirming={confirming === run.id}
           onCollect={() => void collect(run)}
-          onAskSpeedUp={() => {
+          onTap={() => {
             setError(null);
-            setConfirming(run.id);
+            setNoCoins(false);
+            setAsking(run.id);
           }}
-          onCancelSpeedUp={() => setConfirming(null)}
-          onSpeedUp={() => void speedUp(run)}
         />
       ))}
       {lobby ? (
@@ -166,16 +188,19 @@ export function TaskSlots({
       ) : null}
       {runs
         ? Array.from({ length: empty }, (_, i) => (
-            <View key={`empty-${i}`} style={styles.empty}>
+            <Pressable
+              key={`empty-${i}`}
+              testID="task-empty-slot"
+              accessibilityRole="button"
+              onPress={() => router.push("/new-task")}
+              style={styles.empty}
+            >
               <Text style={styles.emptyText}>{t("tasks.emptySlot")}</Text>
-            </View>
+              <Text style={styles.hint}>{t("tasks.emptySlotTap")}</Text>
+            </Pressable>
           ))
         : null}
-      {runs && empty > 0 ? (
-        <Button testID="task-new" title={t("tasks.new")} onPress={() => router.push("/new-task")} />
-      ) : runs ? (
-        <Text style={styles.hint}>{t("tasks.slotsFull")}</Text>
-      ) : null}
+      {runs && empty === 0 ? <Text style={styles.hint}>{t("tasks.slotsFull")}</Text> : null}
       {runs ? (
         <Button
           testID="task-group"
@@ -186,6 +211,52 @@ export function TaskSlots({
           onPress={() => router.push("/group-task")}
         />
       ) : null}
+      <Dialog
+        visible={askingRun !== null}
+        title={t("tasks.speedUpTitle")}
+        testID="task-speed-up-dialog"
+        onClose={() => setAsking(null)}
+      >
+        {askingRun && askingCost === null ? (
+          <>
+            <Text style={styles.meta}>
+              {askingRun.group ? t("tasks.speedUpGroup") : t("tasks.speedUpUnderHour")}
+            </Text>
+            <Button
+              testID="task-speed-up-ok"
+              title={t("tasks.speedUpOk")}
+              onPress={() => setAsking(null)}
+            />
+          </>
+        ) : (
+          <>
+            <Text style={styles.meta}>
+              {t("tasks.speedUpAsk")}{" "}
+              {t("tasks.speedUpConfirm", { cost: askingCost ?? 0, coins: coins ?? 0 })}
+            </Text>
+            {noCoins ? (
+              <Text testID="task-speed-up-no-coins" style={styles.error}>
+                {t("tasks.speedUpNoCoins")}
+              </Text>
+            ) : null}
+            <Button
+              testID="task-speed-up-yes"
+              title={t("tasks.speedUpYes")}
+              busy={askingRun ? busy === askingRun.id : false}
+              onPress={() => {
+                if (notEnough) setNoCoins(true);
+                else if (askingRun) void speedUp(askingRun);
+              }}
+            />
+            <Button
+              testID="task-speed-up-no"
+              title={t("tasks.speedUpNo")}
+              variant="secondary"
+              onPress={() => setAsking(null)}
+            />
+          </>
+        )}
+      </Dialog>
     </View>
   );
 }
@@ -194,38 +265,26 @@ function Slot({
   run,
   now,
   busy,
-  coins,
-  confirming,
   onCollect,
-  onAskSpeedUp,
-  onCancelSpeedUp,
-  onSpeedUp,
+  onTap,
 }: {
   run: TaskRun;
   now: Date;
   busy: boolean;
-  coins: number | null;
-  confirming: boolean;
   onCollect(): void;
-  onAskSpeedUp(): void;
-  onCancelSpeedUp(): void;
-  onSpeedUp(): void;
+  onTap(): void;
 }) {
   const { t } = useTranslation();
   const title = useTitle();
   const state = slotState(run, now);
-  const speedCost = speedUpCost(new Date(run.endsAt).getTime() - now.getTime());
   const colors =
     state === "succeeded"
       ? RESULT_COLORS.succeeded
       : state === "failed"
         ? RESULT_COLORS.failed
         : taskColors({ ...run, group: run.group !== null });
-  return (
-    <View
-      testID={`task-run-${state}`}
-      style={[styles.slot, { backgroundColor: colors.background, borderColor: colors.border }]}
-    >
+  const body = (
+    <>
       <Text style={styles.slotTitle}>{title(run.title)}</Text>
       <Text style={styles.meta}>
         {t(`difficulties.${run.difficulty}`)} · {t("tasks.success", { pct: run.successPct })}
@@ -240,29 +299,7 @@ function Slot({
           <Text testID="task-remaining" style={styles.status}>
             {t("tasks.remaining", remaining(run.endsAt, now))}
           </Text>
-          {run.group ? (
-            // Grup taskında herkesin taskı aynı anda biter: düğme görünür ama basılamaz (Doruk, T26).
-            <>
-              <Button
-                testID="task-speed-up-disabled"
-                title={t("tasks.speedUpShort")}
-                variant="secondary"
-                disabled
-                onPress={() => {}}
-              />
-              <Text style={styles.hint}>{t("tasks.speedUpGroup")}</Text>
-            </>
-          ) : speedCost !== null ? (
-            <SpeedUp
-              cost={speedCost}
-              coins={coins}
-              busy={busy}
-              confirming={confirming}
-              onAsk={onAskSpeedUp}
-              onCancel={onCancelSpeedUp}
-              onConfirm={onSpeedUp}
-            />
-          ) : null}
+          <Text style={styles.hint}>{t("tasks.runningTap")}</Text>
         </>
       ) : state === "waiting" ? (
         <Text style={styles.status}>{t("tasks.waiting")}</Text>
@@ -283,63 +320,28 @@ function Slot({
           />
         </>
       )}
-    </View>
+    </>
   );
-}
-
-/**
- * "Hemen bitir" düğmesi ve onayı; ücret kalan her tam saat için sabit coin, task başarılı biter.
- * 1 saatten az kalan taskta düğme yoktur (Doruk, T28).
- */
-function SpeedUp({
-  cost,
-  coins,
-  busy,
-  confirming,
-  onAsk,
-  onCancel,
-  onConfirm,
-}: {
-  cost: number;
-  coins: number | null;
-  busy: boolean;
-  confirming: boolean;
-  onAsk(): void;
-  onCancel(): void;
-  onConfirm(): void;
-}) {
-  const { t } = useTranslation();
-  if (!confirming) {
-    return (
-      <Button
-        testID="task-speed-up"
-        title={t("tasks.speedUp", { cost })}
-        variant="secondary"
-        onPress={onAsk}
-      />
-    );
-  }
-  return (
-    <View testID="task-speed-up-confirm" style={styles.confirm}>
-      <Text style={styles.meta}>{t("tasks.speedUpConfirm", { cost, coins: coins ?? 0 })}</Text>
-      <Button
-        testID="task-speed-up-yes"
-        title={t("tasks.speedUpYes")}
-        busy={busy}
-        onPress={onConfirm}
-      />
-      <Button
-        testID="task-speed-up-no"
-        title={t("tasks.speedUpNo")}
-        variant="secondary"
-        onPress={onCancel}
-      />
+  const style = [styles.slot, { backgroundColor: colors.background, borderColor: colors.border }];
+  // Süren taska dokununca "hemen bitir" penceresi açılır; biten slotta Topla düğmesi vardır.
+  return state === "running" ? (
+    <Pressable
+      testID={`task-run-${state}`}
+      accessibilityRole="button"
+      onPress={onTap}
+      style={style}
+    >
+      {body}
+    </Pressable>
+  ) : (
+    <View testID={`task-run-${state}`} style={style}>
+      {body}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  confirm: { gap: 8 },
+  error: { fontSize: 14, fontWeight: "600", color: "#b42318" },
   section: { gap: 10 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   title: { fontSize: 22, fontWeight: "700", color: "#11181c" },

@@ -6,10 +6,10 @@ import { authClient } from "@/auth/auth-context";
 import { useNow } from "@/tasks/use-now";
 import { useTitle } from "@/tasks/task-text";
 
-import { EVENT_SIZE_COLORS, effectParts, untilChange } from "./daily-event-model";
+import { EVENT_COLORS, effectParts, eventTone, untilChange } from "./daily-event-model";
 import { type DailySpecial, fetchTodayEvent, type TodayEvent } from "./events-client";
 
-/** Ana ekranın üstünde, yaşam şeridinin altında günün ortak eventi. Gece yarısı kendini yeniler. */
+/** Eventler sekmesinde günün ortak eventi; arka planı avantaj/dezavantaja ve boyuta göre renklenir. Gece yarısı kendini yeniler. */
 export function DailyEventBanner() {
   const { t } = useTranslation();
   const title = useTitle();
@@ -21,8 +21,7 @@ export function DailyEventBanner() {
       const data = await fetchTodayEvent(authClient);
       setToday({ data, offsetMs: new Date(data.serverTime).getTime() - Date.now() });
     } catch {
-      // Event gösterilemezse şerit gizli kalır; bir sonraki denemede yeniden istenir.
-      setToday(null);
+      // Event bir an okunamazsa son bilinen event görünür kalır; bir sonraki denemede yenilenir.
     }
   }, []);
 
@@ -38,7 +37,7 @@ export function DailyEventBanner() {
 
   if (!today || !left) return null;
   const { event } = today.data;
-  const colors = EVENT_SIZE_COLORS[event.size];
+  const colors = EVENT_COLORS[eventTone(event)][event.size];
   const lines = [
     ...event.effects.map((effect) => {
       const parts = effectParts(effect);
@@ -59,7 +58,8 @@ export function DailyEventBanner() {
       style={[styles.banner, { backgroundColor: colors.background, borderColor: colors.border }]}
     >
       <Text style={styles.kicker}>
-        {t("dailyEvent.label")} · {t(`dailyEvent.size.${event.size}`)}
+        {t("dailyEvent.label")} · {t(`dailyEvent.size.${event.size}`)} ·{" "}
+        {t(`dailyEvent.tone.${eventTone(event)}`)}
       </Text>
       <Text testID="daily-event-name" style={styles.name}>
         {title(event.name)}
@@ -90,15 +90,13 @@ function specialText(t: ReturnType<typeof useTranslation>["t"], special: DailySp
 
 const styles = StyleSheet.create({
   banner: {
-    marginHorizontal: 12,
-    marginTop: 8,
-    padding: 12,
+    padding: 14,
     borderRadius: 12,
     borderWidth: 1,
     gap: 2,
   },
-  kicker: { fontSize: 12, fontWeight: "600", color: "#60646c", textTransform: "uppercase" },
+  kicker: { fontSize: 12, fontWeight: "600", color: "#3c3f45", textTransform: "uppercase" },
   name: { fontSize: 18, fontWeight: "700", color: "#11181c" },
   effect: { fontSize: 15, color: "#11181c" },
-  hint: { fontSize: 13, color: "#60646c", marginTop: 4 },
+  hint: { fontSize: 13, color: "#3c3f45", marginTop: 4 },
 });

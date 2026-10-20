@@ -2,6 +2,7 @@ import type { Messages } from "./tr.js";
 
 export const en: Messages = {
   common: {
+    back: "Back",
     appName: "HayattaSim",
     retry: "Try again",
   },
@@ -157,7 +158,8 @@ export const en: Messages = {
     title: "Tasks",
     slots: "Slots {{used}}/{{total}}",
     emptySlot: "Empty slot",
-    new: "New task",
+    emptySlotTap: "Tap to start a task",
+    runningTap: "Tap to finish it now",
     pickTitle: "New task",
     category: "Category",
     difficulty: "Difficulty",
@@ -183,11 +185,14 @@ export const en: Messages = {
     lobbyCard: "Group task being prepared: {{title}}",
     lobbyJoined: "Joined: {{names}}",
     groupNew: "Group task",
-    speedUp: "Finish now ({{cost}} coins)",
-    speedUpShort: "Finish now",
+    speedUpTitle: "Finish the task now",
+    speedUpAsk: "Do you want to finish the task right now?",
     speedUpGroup: "Group tasks can't be finished early.",
     speedUpConfirm:
-      "Finish this task now, successfully, for {{cost}} coins? You have {{coins}} coins.",
+      "This task finishes now, successfully, for {{cost}} coins. You have {{coins}} coins.",
+    speedUpNoCoins: "Not enough coins.",
+    speedUpUnderHour: "Less than an hour is left on this task, so it can't be finished early.",
+    speedUpOk: "OK",
     spedUp: "Finished early: success",
     speedUpYes: "Yes, finish",
     speedUpNo: "Cancel",
@@ -265,7 +270,8 @@ export const en: Messages = {
     },
   },
   dailyEvent: {
-    label: "Event of the day",
+    label: "Event of the Day",
+    tone: { good: "Beneficial", bad: "Harmful", mixed: "Mixed" },
     size: { small: "Small event", medium: "Medium event", large: "Big event" },
     scope: {
       physical: "Physical tasks",
@@ -439,7 +445,7 @@ export const en: Messages = {
     },
   },
   personalEvent: {
-    title: "Today's choice",
+    title: "Choice Event of the Day",
     risky: "🎲 Risky · {{pct}}% chance",
     safe: "✅ Certain outcome",
     onSuccess: "On success",
@@ -482,7 +488,12 @@ export const en: Messages = {
   },
   tabs: {
     skills: "Skill Tree",
+    tasks: "Tasks",
     home: "Home",
+    events: "Events",
+  },
+  events: {
+    title: "Events",
   },
   intro: {
     title: "Welcome",

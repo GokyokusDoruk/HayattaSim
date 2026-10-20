@@ -45,8 +45,8 @@ export function PersonalEventCard({
       show(event);
       if (event?.isNew && !event.result) setWelcome(true);
     } catch {
-      // Henüz seçim yapılamıyorsa (ör. meslek seçilmedi) kart gizli kalır.
-      setState(null);
+      // Henüz seçim yapılamıyorsa (ör. meslek seçilmedi) kart gizli kalır; bir an okunamazsa
+      // son bilinen kart görünür kalır.
     }
   }, []);
 

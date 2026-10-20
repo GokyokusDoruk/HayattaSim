@@ -12,7 +12,7 @@ export function useTradesLeft(): number | null {
     try {
       setLeft((await fetchTrades(authClient)).remainingToday);
     } catch {
-      setLeft(null);
+      // Bir an okunamazsa son bilinen değer kalır; düğme yazısı zıplamasın.
     }
   }, []);
   useFocusEffect(
