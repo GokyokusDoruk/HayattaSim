@@ -144,6 +144,9 @@ export const en: Messages = {
       unknown: "Something went wrong, please try again.",
     },
   },
+  pointsStrip: {
+    label: "Your points",
+  },
   categories: {
     physical: "Physical",
     mental: "Mental",
@@ -166,7 +169,9 @@ export const en: Messages = {
     pickIntro:
       "Pick a category and difficulty to get 3 candidates. They stay the same until you start one.",
     mixed: "Mixed",
-    duration: "{{h}} h {{m}} min",
+    duration: "{{h}} h {{m}} min {{s}} s",
+    durationMin: "{{m}} min {{s}} s",
+    durationSec: "{{s}} s",
     success: "Success chance {{pct}}%",
     gains: "Gains on success",
     losses: "Losses on failure",
@@ -445,6 +450,7 @@ export const en: Messages = {
     },
   },
   personalEvent: {
+    gate: "Pick today's choice event first; then the other tabs unlock.",
     title: "Choice Event of the Day",
     risky: "🎲 Risky · {{pct}}% chance",
     safe: "✅ Certain outcome",
@@ -579,9 +585,10 @@ export const en: Messages = {
     },
     unspent: "Your unspent {{category}} points",
     unlockedState: "Unlocked",
-    unlock: "Unlock S{{level}} · {{cost}} points",
+    unlock: "{{cost}} points",
+    cost: "{{cost}} points",
     upgrade: "Upgrade · {{cost}} points",
-    needs: "S{{level}} needs {{cost}} points",
+    needs: "{{cost}} points needed",
     upgradeNeeds: "Upgrading needs {{cost}} points",
     upgraded: "Upgraded",
     complete: "Branch complete",
@@ -598,7 +605,7 @@ export const en: Messages = {
     start: {
       title: "Your starting points",
       intro:
-        "You have {{total}} points. Split them however you like between Physical, Mental and Financial. The total must be exactly {{total}}.",
+        "You have {{total}} points. Split them however you like between Physical, Mental and Financial. The total must be exactly {{total}}. Look at the skill trees below first: see what each skill costs, then split accordingly.",
       invalid: "Enter a whole number (0 is fine).",
       remaining: "Points left: {{amount}}",
       submit: "Split points",

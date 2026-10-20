@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   amountRows,
   duration,
+  durationKey,
   KIND_BACKGROUNDS,
   remaining,
   slotState,
@@ -27,8 +28,12 @@ describe("task ekranı modeli", () => {
   });
 
   it("kart süresi saat ve dakika", () => {
-    expect(duration(216 * 60_000)).toEqual({ h: 3, m: 36 });
-    expect(duration(45 * 60_000)).toEqual({ h: 0, m: 45 });
+    expect(duration(216 * 60_000)).toEqual({ h: 3, m: 36, s: 0 });
+    expect(duration(45 * 60_000)).toEqual({ h: 0, m: 45, s: 0 });
+    expect(duration(10_000)).toEqual({ h: 0, m: 0, s: 10 });
+    expect(durationKey({ h: 0, m: 0 })).toBe("tasks.durationSec");
+    expect(durationKey({ h: 0, m: 2 })).toBe("tasks.durationMin");
+    expect(durationKey({ h: 1, m: 0 })).toBe("tasks.duration");
   });
 
   it("puan satırları sabit sırada, mutluluk en sonda, sıfırlar yok", () => {

@@ -21,7 +21,7 @@ import {
   type GroupTasksOverview,
   type GroupTemplate,
 } from "./group-tasks-client";
-import { duration, taskColors } from "./task-model";
+import { duration, durationKey, taskColors } from "./task-model";
 import { Amounts, useTitle } from "./task-text";
 
 const SIZES = Array.from({ length: GROUP_TASK_MAX_MEMBERS - 1 }, (_, i) => String(i + 2));
@@ -231,7 +231,7 @@ export function GroupTaskPanel() {
                     <Text style={styles.strong}>{title(tpl.title)}</Text>
                     <Text style={styles.muted}>
                       {tpl.categories.map((c) => t(`categories.${c}`)).join(" + ")} ·{" "}
-                      {t("tasks.duration", duration(tpl.durationMs))}
+                      {t(durationKey(duration(tpl.durationMs)), duration(tpl.durationMs))}
                     </Text>
                     <Text style={styles.muted}>
                       {t("groupTasks.soloSuccess", { pct: tpl.successPct })}
@@ -332,7 +332,7 @@ function Lobby({
       <Text style={styles.muted}>
         {t(`difficulties.${lobby.difficulty}`)} ·{" "}
         {lobby.categories.map((c) => t(`categories.${c}`)).join(" + ")} ·{" "}
-        {t("tasks.duration", duration(preview.durationMs))}
+        {t(durationKey(duration(preview.durationMs)), duration(preview.durationMs))}
       </Text>
       <Text style={styles.muted}>{t("groupTasks.creatorLine", { name: lobby.creatorName })}</Text>
       {lobby.members.map((m) => (

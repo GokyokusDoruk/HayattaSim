@@ -1,7 +1,9 @@
-import { Tabs } from "expo-router";
+import { Tabs, useRouter, useSegments } from "expo-router";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 
+import { PersonalGateProvider, usePersonalGate } from "@/events/personal-gate";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 
 export const unstable_settings = { initialRouteName: "index" };
@@ -11,7 +13,32 @@ export const unstable_settings = { initialRouteName: "index" };
  * ekranlar (task seçimi, arkadaşlar, sohbet...) sekmelerin üstüne açılır.
  */
 export default function TabsLayout() {
+  return (
+    <PersonalGateProvider>
+      <TabBar />
+    </PersonalGateProvider>
+  );
+}
+
+/**
+ * Bugünün seçimli eventi seçilmediyse oyuncu Eventler sekmesine yönlendirilir ve diğer sekmeler
+ * seçim yapılana kadar kilitli kalır (Doruk, 2026-10-20).
+ */
+function TabBar() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const segments = useSegments();
+  const { pending } = usePersonalGate();
+  const onEvents = segments[segments.length - 1] === "events";
+  useEffect(() => {
+    if (pending && !onEvents) router.replace("/events");
+  }, [pending, onEvents, router]);
+  const lock = (name: string) => ({
+    tabPress: (e: { preventDefault(): void }) => {
+      if (pending && name !== "events") e.preventDefault();
+    },
+  });
+  const itemStyle = pending ? { opacity: 0.4 } : undefined;
   return (
     <Tabs
       screenOptions={{
@@ -24,7 +51,9 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="skills"
+        listeners={lock("skills")}
         options={{
+          tabBarItemStyle: itemStyle,
           title: t("tabs.skills"),
           tabBarButtonTestID: "tab-skills",
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🌳</Text>,
@@ -32,7 +61,9 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="tasks"
+        listeners={lock("tasks")}
         options={{
+          tabBarItemStyle: itemStyle,
           title: t("tabs.tasks"),
           tabBarButtonTestID: "tab-tasks",
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>📋</Text>,
@@ -40,7 +71,9 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="index"
+        listeners={lock("index")}
         options={{
+          tabBarItemStyle: itemStyle,
           title: t("tabs.home"),
           headerTitle: t("common.appName"),
           tabBarButtonTestID: "tab-home",

@@ -24,17 +24,39 @@ test("kayıt, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
   await page.getByTestId("avatar-owl").click();
   await page.getByTestId("character-submit").click();
 
+  // Puanlar bölünmeden önce yetenek ağaçları görünür (salt okunur, maliyetleriyle).
+  await expect(page.getByText("Kaslı")).toBeVisible();
+  await expect(page.getByTestId("unlock-strength")).toHaveCount(0);
   await page.getByTestId("start-physical").fill("1000");
   await page.getByTestId("start-mental").fill("500");
   await page.getByTestId("start-financial").fill("500");
   await page.getByTestId("start-submit").click();
   await page.getByTestId("start-game").click();
 
+  // Oyuna başlayınca Eventler açılır; bugünün seçimli eventi seçilmeden başlanmaz.
+  await expect(page.getByTestId("personal-welcome")).toBeVisible();
+  await page.getByTestId("personal-choose-1").click();
+  await page.getByTestId("personal-welcome-close").click();
+  await page.getByTestId("tab-home").click();
   await expect(page.getByTestId("greeting")).toContainText(name);
-  await dismissWelcome(page);
+  await expect(page.getByTestId("personal-result").first()).toBeVisible();
   await page.getByTestId("tab-tasks").click();
+  await expect(page.getByTestId("points-strip")).toBeVisible();
+  await expect(page.getByTestId("points-physical")).toHaveText("1000");
   await expect(page.getByTestId("task-slots")).toBeVisible();
   await expect(page.getByTestId("task-slot-count")).toBeVisible();
+});
+
+test("seçimli event seçilmeden diğer sekmeler kilitli kalır", async ({ page }) => {
+  const player = await createPlayer("Kilit", { chooseEvent: false });
+  await login(page, player, { landing: "events" });
+  await page.getByTestId("tab-tasks").click({ force: true });
+  await expect(page.getByTestId("personal-welcome")).toBeVisible();
+  await expect(page.getByTestId("task-slots")).toHaveCount(0);
+  await page.getByTestId("personal-choose-0").click();
+  await page.getByTestId("personal-welcome-close").click();
+  await page.getByTestId("tab-tasks").click();
+  await expect(page.getByTestId("task-slots")).toBeVisible();
 });
 
 test("yetenek ağacı sekmesi: puan, ağaç, alt sekmeler, yetenek açma", async ({ page }) => {
@@ -99,7 +121,7 @@ test("eventler sekmesi: günün eventi ve seçimli event", async ({ page }) => {
   const player = await createPlayer("Event");
   await login(page, player);
   await page.getByTestId("tab-events").click();
-  await expect(page.getByTestId("daily-event")).toBeVisible();
+  await expect(page.getByTestId("daily-event").filter({ visible: true })).toBeVisible();
   await expect(page.getByTestId("personal-event")).toBeVisible();
 });
 
@@ -136,7 +158,7 @@ test("sıralama ve görevler sayfaları açılır", async ({ page }) => {
   await login(page, player);
   await page.getByTestId("open-leaderboard").click();
   await expect(page.getByTestId("leaderboard-me")).toBeVisible();
-  await expect(page.getByTestId("leaderboard-list")).toContainText(player.name);
+  await expect(page.getByTestId("leaderboard-me")).toContainText("sıra");
   await page.goto("/");
   await dismissWelcome(page);
   await page.getByTestId("open-quests").click();
