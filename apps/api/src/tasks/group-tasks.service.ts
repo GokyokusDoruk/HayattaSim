@@ -16,6 +16,7 @@ import {
   type GroupTaskUpdateEvent,
   type LifeStage,
   type TaskCategory,
+  TASK_DIFFICULTY,
 } from "@hayattasim/shared";
 import { CharactersService } from "../characters/characters.service.js";
 import { type PlayerState, playerState } from "../characters/player-state.js";
@@ -463,6 +464,7 @@ export class GroupTasksService {
       this.config.fastTasks,
       template.difficulty,
       shared.durationMs,
+      TASK_DIFFICULTY[template.difficulty].hours * 3_600_000,
     );
     return { ...shared, durationMs, members };
   }
@@ -516,7 +518,12 @@ export class GroupTasksService {
       title: template.title as Localized,
       categories: categoriesOf(template),
       difficulty: template.difficulty,
-      durationMs: taskDurationMs(this.config.fastTasks, template.difficulty, solo.durationMs),
+      durationMs: taskDurationMs(
+        this.config.fastTasks,
+        template.difficulty,
+        solo.durationMs,
+        TASK_DIFFICULTY[template.difficulty].hours * 3_600_000,
+      ),
       successPct: solo.successPct,
       rewards: own.rewards,
       losses: own.losses,

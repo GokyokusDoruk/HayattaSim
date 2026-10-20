@@ -1,5 +1,5 @@
 import type { TaskCategory } from "@hayattasim/shared";
-import { Image, StyleSheet, View } from "react-native";
+import { Image, type ImageStyle, Platform, StyleSheet, View } from "react-native";
 
 import { CATEGORY_PHOTOS } from "./photos";
 
@@ -19,8 +19,15 @@ export function withAlpha(hex: string, alpha: number): string {
 /** Yazılar okunsun diye fotoğrafın üstündeki renk tabakasının koyuluğu (Doruk, T52). */
 export const TINT_ALPHA = 0.76;
 
+/** Web'de `blurRadius` yok; bulanıklık CSS süzgeciyle verilir. */
+const BLUR: ImageStyle =
+  Platform.OS === "web"
+    ? ({ filter: "blur(18px)", transform: [{ scale: 1.15 }] } as ImageStyle)
+    : {};
+
 /**
  * Kartın arkasına ana kategorinin fotoğrafını koyar; üstüne kartın rengi yarı saydam gelir.
+ * Fotoğraf kırpılmaz: bütün hâliyle ortada durur, boş kalan yerleri bulanık kopyası doldurur.
  * Kartın ilk çocuğu olarak konur, kart `position: relative` kalır.
  */
 export function CardBackground({
@@ -41,13 +48,21 @@ export function CardBackground({
       pointerEvents="none"
       style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}
     >
+      {/* Alt katman: aynı fotoğrafın bulanık hâli kartı boydan boya doldurur. */}
       <Image
-        testID="card-photo"
         source={source}
         resizeMode="cover"
-        style={StyleSheet.absoluteFill}
+        blurRadius={Platform.OS === "web" ? 0 : 18}
+        style={[styles.fill, BLUR]}
       />
+      {/* Üst katman: fotoğraf kırpılmadan, bütün hâliyle kartın ortasına oturur. */}
+      <Image testID="card-photo" source={source} resizeMode="contain" style={styles.fill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(color, TINT_ALPHA) }]} />
     </View>
   );
 }
+
+// Fotoğrafın kendi piksel boyutu kartı taşırmasın diye (özellikle web'de) boyut açıkça verilir.
+const styles = StyleSheet.create({
+  fill: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
+});
