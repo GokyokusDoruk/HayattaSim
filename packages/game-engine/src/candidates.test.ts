@@ -16,11 +16,16 @@ const POOL = [
   t("pure-1", ["physical"]),
   t("pure-2", ["physical"]),
   t("pure-hard", ["physical"], ["adulthood"], "hard"),
-  t("mix-1", ["physical", "religion"]),
-  t("mix-2", ["physical", "team"]),
-  t("mix-3", ["physical", "ideology"]),
-  t("mix-other", ["mental", "team"]),
+  t("mix-1", ["physical", "mental"]),
+  t("mix-2", ["physical", "financial"]),
+  t("mix-3", ["physical", "mental"]),
+  t("mix-other", ["mental", "physical"]),
+  t("kid-mix-1", ["physical", "mental"], ["childhood"]),
+  t("kid-mix-2", ["physical", "financial"], ["childhood"]),
   t("religion-1", ["religion"]),
+  t("religion-mix-1", ["religion", "physical"]),
+  t("religion-mix-2", ["religion", "mental"]),
+  t("team-mix", ["team", "physical"]),
 ];
 
 // Deterministik "rastgele": hep ilk öğe.
@@ -36,13 +41,13 @@ describe("task adayları (game-rules §8)", () => {
     expect(picked.map((c) => c.id)).toEqual(["pure-1", "mix-1", "mix-2"]);
   });
 
-  it("çocuklukta 3 saf aday, aynı şablon iki kez çıkmaz", () => {
+  it("çocuklukta da 1 saf + 2 karma çıkar", () => {
     const picked = pickCandidates(
       POOL,
       { stage: "childhood", category: "physical", difficulty: "easy" },
       first,
     );
-    expect(picked.map((c) => c.id)).toEqual(["kid-1", "kid-2", "kid-3"]);
+    expect(picked.map((c) => c.id)).toEqual(["kid-1", "kid-mix-1", "kid-mix-2"]);
   });
 
   it("kimlik kategorisinde de saf + karma çıkar", () => {
@@ -51,7 +56,17 @@ describe("task adayları (game-rules §8)", () => {
       { stage: "oldAge", category: "religion", difficulty: "easy" },
       first,
     );
-    expect(picked.map((c) => c.id)).toEqual(["religion-1", "mix-1"]);
+    expect(picked.map((c) => c.id)).toEqual(["religion-1", "religion-mix-1", "religion-mix-2"]);
+  });
+
+  it("karma task yalnız ana kategorisinin altında çıkar", () => {
+    const ids = (category: "mental" | "team") =>
+      pickCandidates(POOL, { stage: "adulthood", category, difficulty: "easy" }, first).map(
+        (c) => c.id,
+      );
+    // mix-other (Zihinsel + Fiziksel) Zihinselde çıkar, Fiziksel adaylarında çıkmaz.
+    expect(ids("mental")).toEqual(["mix-other"]);
+    expect(ids("team")).toEqual(["team-mix"]);
   });
 
   it("rastgele seçim farklı adaylar verebilir", () => {

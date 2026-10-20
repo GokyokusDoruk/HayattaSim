@@ -1,5 +1,5 @@
 // Task adayları (game-rules §8): oyuncu kategori + zorluk seçer, sunucu 3 aday sunar:
-// 1 saf + 2 karma; çocuklukta 3'ü de saf. Biten task havuzdan silinmez, yine aday çıkabilir.
+// 1 saf + 2 karma (ana kategorisi seçilen kategori olan tasklar). Biten task havuzdan silinmez, yine aday çıkabilir.
 
 import type { Difficulty, LifeStage, TaskCategory } from "@hayattasim/shared";
 import { isTaskCategoryOpen } from "./task.js";
@@ -8,7 +8,7 @@ export const CANDIDATE_COUNT = 3;
 
 export interface CandidateTemplate {
   id: string;
-  /** Saf taskta tek, karma taskta iki kategori. */
+  /** Saf taskta tek, karma taskta iki kategori; ilki ana kategoridir (oyuncunun seçtiği). */
   categories: readonly TaskCategory[];
   difficulty: Difficulty;
   stages: readonly LifeStage[];
@@ -41,7 +41,8 @@ function sample<T>(items: readonly T[], count: number, randomInt: RandomInt): T[
 
 /**
  * Seçilen kategori ve zorluk için adaylar: önce saf task, sonra karma tasklar.
- * Ör. yetişkin + Fiziksel + Kolay → 1 saf Fiziksel kolay + 2 karma (Fiziksel + bir kimlik) kolay.
+ * Ör. Fiziksel + Kolay → 1 saf Fiziksel kolay + 2 karma (Fiziksel + Zihinsel gibi) kolay; Din + Kolay
+ * → 1 saf Din + 2 karma (Din + bir özellik). Karma task yalnız ana kategorisinin altında çıkar.
  */
 export function pickCandidates<T extends CandidateTemplate>(
   pool: readonly T[],
@@ -55,10 +56,9 @@ export function pickCandidates<T extends CandidateTemplate>(
     (t) =>
       t.difficulty === request.difficulty &&
       t.stages.includes(request.stage) &&
-      t.categories.includes(request.category),
+      t.categories[0] === request.category,
   );
   const pure = eligible.filter((t) => t.categories.length === 1);
   const mixed = eligible.filter((t) => t.categories.length === 2);
-  if (request.stage === "childhood") return sample(pure, CANDIDATE_COUNT, randomInt);
   return [...sample(pure, 1, randomInt), ...sample(mixed, CANDIDATE_COUNT - 1, randomInt)];
 }

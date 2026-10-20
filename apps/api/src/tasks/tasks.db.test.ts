@@ -177,25 +177,28 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
   type Card = { templateId: string; mixed: boolean; categories: string[]; title: { tr: string } };
 
   describe("adaylar", () => {
-    it("çocuklukta 3 farklı saf aday; kartta bonuslar uygulanmış", async () => {
+    it("çocuklukta da 1 saf + 2 karma aday; ana kategori seçilen, kartta bonuslar uygulanmış", async () => {
       const { token } = await player();
       const res = await candidates(token, "physical", "easy").expect(200);
       const cards = res.body.candidates as (Card & Record<string, unknown>)[];
       expect(cards).toHaveLength(3);
       expect(new Set(cards.map((c) => c.templateId)).size).toBe(3);
+      expect(cards.map((c) => c.categories.length)).toEqual([1, 2, 2]);
       for (const card of cards) {
         expect(card).toMatchObject({
-          categories: ["physical"],
           difficulty: "easy",
-          mixed: false,
           // Kolay 4 saat, çocukluk %10 hızlı → 3 sa 36 dk.
           durationMs: 216 * MIN,
           successPct: 75,
           endsAt: "2026-10-18T13:36:00.000Z",
           fitsSeason: true,
         });
-        expect(card.rewards).toMatchObject({ physical: 40 });
-        expect(card.losses).toMatchObject({ physical: 20 });
+        // Ana kategori Fiziksel; kolay task toplamı 60 puan (mutluluk dahil).
+        expect(card.categories[0]).toBe("physical");
+        const rewards = card.rewards as Record<string, number>;
+        expect(Object.values(rewards).reduce((sum, n) => sum + n, 0)).toBe(60);
+        expect(rewards.physical).toBeGreaterThan(rewards.mental ?? rewards.happiness ?? 0);
+        expect(card.losses).toMatchObject({ physical: Math.ceil(rewards.physical! / 2) });
       }
       expect(res.body.slots).toEqual({ used: 0, total: 3 });
     });
@@ -483,11 +486,15 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         where: { characterId_kind: { characterId: run.characterId, kind: "physical" } },
         data: { balance: 15 },
       });
+      const loss = Math.ceil((run.rewards as Record<string, number>).physical! / 2);
       const token = await finish(email, run);
       const list = (await active(token).expect(200)).body;
-      expect(list.runs[0]).toMatchObject({ status: "FAILED", result: { physical: -20 } });
+      expect(list.runs[0]).toMatchObject({
+        status: "FAILED",
+        result: { physical: -loss },
+      });
 
-      // Kart kaybı 20 Fiziksel; cepte 15 var, 15 düşülür.
+      // Kart kaybı ödülün yarısı (30 ya da ★'ta 25); cepte 15 var, 15 düşülür.
       const res = await collect(token, run.id).expect(200);
       expect(res.body.run.collected).toEqual({ physical: -15 });
       expect(await wallet(run.characterId, "physical")).toBe(0);

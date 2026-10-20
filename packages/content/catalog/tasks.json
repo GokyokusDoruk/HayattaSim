@@ -6,7 +6,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Emeklemek", "en": "Crawling around" }
+    "title": {
+      "tr": "Emeklemek",
+      "en": "Crawling around"
+    }
   },
   {
     "id": "task-play-toys",
@@ -15,7 +18,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": true,
-    "title": { "tr": "Oyuncaklarla oynamak", "en": "Playing with toys" }
+    "title": {
+      "tr": "Oyuncaklarla oynamak",
+      "en": "Playing with toys"
+    }
   },
   {
     "id": "task-roll-ball",
@@ -24,7 +30,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Top yuvarlamak", "en": "Rolling a ball" }
+    "title": {
+      "tr": "Top yuvarlamak",
+      "en": "Rolling a ball"
+    }
   },
   {
     "id": "task-sandbox",
@@ -33,7 +42,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Kum havuzunda oynamak", "en": "Playing in the sandbox" }
+    "title": {
+      "tr": "Kum havuzunda oynamak",
+      "en": "Playing in the sandbox"
+    }
   },
   {
     "id": "task-wander-house",
@@ -42,7 +54,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Evde dolaşmak", "en": "Wandering around the house" }
+    "title": {
+      "tr": "Evde dolaşmak",
+      "en": "Wandering around the house"
+    }
   },
   {
     "id": "task-learn-bike",
@@ -51,7 +66,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Bisiklet sürmeyi öğrenmek", "en": "Learning to ride a bike" }
+    "title": {
+      "tr": "Bisiklet sürmeyi öğrenmek",
+      "en": "Learning to ride a bike"
+    }
   },
   {
     "id": "task-hide-and-seek",
@@ -60,7 +78,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": true,
-    "title": { "tr": "Saklambaç oynamak", "en": "Playing hide-and-seek" }
+    "title": {
+      "tr": "Saklambaç oynamak",
+      "en": "Playing hide-and-seek"
+    }
   },
   {
     "id": "task-jump-rope",
@@ -69,7 +90,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "İp atlamak", "en": "Jumping rope" }
+    "title": {
+      "tr": "İp atlamak",
+      "en": "Jumping rope"
+    }
   },
   {
     "id": "task-run-outside",
@@ -78,7 +102,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Dışarıda koşmak", "en": "Running around outside" }
+    "title": {
+      "tr": "Dışarıda koşmak",
+      "en": "Running around outside"
+    }
   },
   {
     "id": "task-climb-tree",
@@ -87,7 +114,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": true,
-    "title": { "tr": "Ağaca tırmanmak", "en": "Climbing a tree" }
+    "title": {
+      "tr": "Ağaca tırmanmak",
+      "en": "Climbing a tree"
+    }
   },
   {
     "id": "task-learn-swim",
@@ -96,7 +126,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Yüzmeyi öğrenmek", "en": "Learning to swim" }
+    "title": {
+      "tr": "Yüzmeyi öğrenmek",
+      "en": "Learning to swim"
+    }
   },
   {
     "id": "task-street-football",
@@ -105,7 +138,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Mahalle maçında top koşturmak", "en": "Playing in a street football match" }
+    "title": {
+      "tr": "Mahalle maçında top koşturmak",
+      "en": "Playing in a street football match"
+    }
   },
   {
     "id": "task-fairy-tale",
@@ -114,7 +150,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": true,
-    "title": { "tr": "Masal dinlemek", "en": "Listening to a fairy tale" }
+    "title": {
+      "tr": "Masal dinlemek",
+      "en": "Listening to a fairy tale"
+    }
   },
   {
     "id": "task-learn-colors",
@@ -123,7 +162,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Renkleri öğrenmek", "en": "Learning the colors" }
+    "title": {
+      "tr": "Renkleri öğrenmek",
+      "en": "Learning the colors"
+    }
   },
   {
     "id": "task-animal-sounds",
@@ -132,7 +174,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Hayvan seslerini taklit etmek", "en": "Imitating animal sounds" }
+    "title": {
+      "tr": "Hayvan seslerini taklit etmek",
+      "en": "Imitating animal sounds"
+    }
   },
   {
     "id": "task-memorize-song",
@@ -141,7 +186,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Şarkı ezberlemek", "en": "Memorizing a song" }
+    "title": {
+      "tr": "Şarkı ezberlemek",
+      "en": "Memorizing a song"
+    }
   },
   {
     "id": "task-picture-book",
@@ -150,7 +198,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Resimli kitap okumak", "en": "Reading a picture book" }
+    "title": {
+      "tr": "Resimli kitap okumak",
+      "en": "Reading a picture book"
+    }
   },
   {
     "id": "task-jigsaw",
@@ -159,7 +210,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Yapboz tamamlamak", "en": "Finishing a jigsaw puzzle" }
+    "title": {
+      "tr": "Yapboz tamamlamak",
+      "en": "Finishing a jigsaw puzzle"
+    }
   },
   {
     "id": "task-draw-picture",
@@ -168,7 +222,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": true,
-    "title": { "tr": "Resim yapmak", "en": "Drawing a picture" }
+    "title": {
+      "tr": "Resim yapmak",
+      "en": "Drawing a picture"
+    }
   },
   {
     "id": "task-learn-count",
@@ -177,7 +234,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Saymayı öğrenmek", "en": "Learning to count" }
+    "title": {
+      "tr": "Saymayı öğrenmek",
+      "en": "Learning to count"
+    }
   },
   {
     "id": "task-learn-read",
@@ -186,7 +246,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Okumayı sökmek", "en": "Learning to read" }
+    "title": {
+      "tr": "Okumayı sökmek",
+      "en": "Learning to read"
+    }
   },
   {
     "id": "task-learn-chess",
@@ -195,7 +258,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Satranç öğrenmek", "en": "Learning chess" }
+    "title": {
+      "tr": "Satranç öğrenmek",
+      "en": "Learning chess"
+    }
   },
   {
     "id": "task-times-table",
@@ -204,7 +270,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Çarpım tablosunu ezberlemek", "en": "Memorizing the times table" }
+    "title": {
+      "tr": "Çarpım tablosunu ezberlemek",
+      "en": "Memorizing the times table"
+    }
   },
   {
     "id": "task-science-fair",
@@ -213,7 +282,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": true,
-    "title": { "tr": "Bilim fuarına proje hazırlamak", "en": "Preparing a science fair project" }
+    "title": {
+      "tr": "Bilim fuarına proje hazırlamak",
+      "en": "Preparing a science fair project"
+    }
   },
   {
     "id": "task-piggy-bank",
@@ -222,7 +294,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Kumbaraya bozuk para atmak", "en": "Dropping coins in the piggy bank" }
+    "title": {
+      "tr": "Kumbaraya bozuk para atmak",
+      "en": "Dropping coins in the piggy bank"
+    }
   },
   {
     "id": "task-count-allowance",
@@ -231,7 +306,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Harçlığı saymak", "en": "Counting pocket money" }
+    "title": {
+      "tr": "Harçlığı saymak",
+      "en": "Counting pocket money"
+    }
   },
   {
     "id": "task-corner-shop",
@@ -240,7 +318,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Bakkala alışverişe gitmek", "en": "Running an errand to the corner shop" }
+    "title": {
+      "tr": "Bakkala alışverişe gitmek",
+      "en": "Running an errand to the corner shop"
+    }
   },
   {
     "id": "task-trade-stickers",
@@ -249,7 +330,10 @@
     "difficulty": "easy",
     "stages": ["childhood"],
     "happiness": true,
-    "title": { "tr": "Çıkartma takası yapmak", "en": "Trading stickers" }
+    "title": {
+      "tr": "Çıkartma takası yapmak",
+      "en": "Trading stickers"
+    }
   },
   {
     "id": "task-lemonade",
@@ -258,7 +342,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": true,
-    "title": { "tr": "Limonata satmak", "en": "Selling lemonade" }
+    "title": {
+      "tr": "Limonata satmak",
+      "en": "Selling lemonade"
+    }
   },
   {
     "id": "task-negotiate-allowance",
@@ -267,7 +354,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Harçlık pazarlığı yapmak", "en": "Negotiating pocket money" }
+    "title": {
+      "tr": "Harçlık pazarlığı yapmak",
+      "en": "Negotiating pocket money"
+    }
   },
   {
     "id": "task-chores-money",
@@ -276,7 +366,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Ev işi yapıp harçlık kazanmak", "en": "Doing chores for pocket money" }
+    "title": {
+      "tr": "Ev işi yapıp harçlık kazanmak",
+      "en": "Doing chores for pocket money"
+    }
   },
   {
     "id": "task-trade-marbles",
@@ -285,7 +378,10 @@
     "difficulty": "medium",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Bilye ticareti yapmak", "en": "Trading marbles" }
+    "title": {
+      "tr": "Bilye ticareti yapmak",
+      "en": "Trading marbles"
+    }
   },
   {
     "id": "task-save-holiday-money",
@@ -294,7 +390,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Bayram harçlığını biriktirmek", "en": "Saving holiday money" }
+    "title": {
+      "tr": "Bayram harçlığını biriktirmek",
+      "en": "Saving holiday money"
+    }
   },
   {
     "id": "task-sell-old-toys",
@@ -303,7 +402,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "Eski oyuncaklarını satmak", "en": "Selling old toys" }
+    "title": {
+      "tr": "Eski oyuncaklarını satmak",
+      "en": "Selling old toys"
+    }
   },
   {
     "id": "task-school-bake-sale",
@@ -312,7 +414,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": true,
-    "title": { "tr": "Okul kermesinde kurabiye satmak", "en": "Selling cookies at the school fair" }
+    "title": {
+      "tr": "Okul kermesinde kurabiye satmak",
+      "en": "Selling cookies at the school fair"
+    }
   },
   {
     "id": "task-first-bank-account",
@@ -321,7 +426,10 @@
     "difficulty": "hard",
     "stages": ["childhood"],
     "happiness": false,
-    "title": { "tr": "İlk banka hesabını açtırmak", "en": "Opening a first bank account" }
+    "title": {
+      "tr": "İlk banka hesabını açtırmak",
+      "en": "Opening a first bank account"
+    }
   },
   {
     "id": "task-morning-walk",
@@ -330,7 +438,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Sabah yürüyüşü", "en": "Morning walk" }
+    "title": {
+      "tr": "Sabah yürüyüşü",
+      "en": "Morning walk"
+    }
   },
   {
     "id": "task-stretching",
@@ -339,7 +450,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Esneme hareketleri yapmak", "en": "Doing stretches" }
+    "title": {
+      "tr": "Esneme hareketleri yapmak",
+      "en": "Doing stretches"
+    }
   },
   {
     "id": "task-gardening",
@@ -348,7 +462,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "Bahçede çalışmak", "en": "Working in the garden" }
+    "title": {
+      "tr": "Bahçede çalışmak",
+      "en": "Working in the garden"
+    }
   },
   {
     "id": "task-gym-workout",
@@ -357,7 +474,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Spor salonunda antrenman", "en": "Working out at the gym" }
+    "title": {
+      "tr": "Spor salonunda antrenman",
+      "en": "Working out at the gym"
+    }
   },
   {
     "id": "task-go-swimming",
@@ -366,7 +486,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Yüzmeye gitmek", "en": "Going for a swim" }
+    "title": {
+      "tr": "Yüzmeye gitmek",
+      "en": "Going for a swim"
+    }
   },
   {
     "id": "task-dance-class",
@@ -375,7 +498,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "Dans kursuna gitmek", "en": "Taking a dance class" }
+    "title": {
+      "tr": "Dans kursuna gitmek",
+      "en": "Taking a dance class"
+    }
   },
   {
     "id": "task-marathon",
@@ -384,7 +510,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "Maraton koşmak", "en": "Running a marathon" }
+    "title": {
+      "tr": "Maraton koşmak",
+      "en": "Running a marathon"
+    }
   },
   {
     "id": "task-mountain-hike",
@@ -393,7 +522,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Dağ yürüyüşüne çıkmak", "en": "Going on a mountain hike" }
+    "title": {
+      "tr": "Dağ yürüyüşüne çıkmak",
+      "en": "Going on a mountain hike"
+    }
   },
   {
     "id": "task-triathlon",
@@ -402,7 +534,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Triatlona hazırlanmak", "en": "Training for a triathlon" }
+    "title": {
+      "tr": "Triatlona hazırlanmak",
+      "en": "Training for a triathlon"
+    }
   },
   {
     "id": "task-read-book",
@@ -411,7 +546,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Kitap okumak", "en": "Reading a book" }
+    "title": {
+      "tr": "Kitap okumak",
+      "en": "Reading a book"
+    }
   },
   {
     "id": "task-crossword",
@@ -420,7 +558,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "Bulmaca çözmek", "en": "Solving a crossword" }
+    "title": {
+      "tr": "Bulmaca çözmek",
+      "en": "Solving a crossword"
+    }
   },
   {
     "id": "task-documentary",
@@ -429,7 +570,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Belgesel izlemek", "en": "Watching a documentary" }
+    "title": {
+      "tr": "Belgesel izlemek",
+      "en": "Watching a documentary"
+    }
   },
   {
     "id": "task-daydream",
@@ -438,7 +582,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "Düşüncelere dalmak", "en": "Getting lost in thought" }
+    "title": {
+      "tr": "Düşüncelere dalmak",
+      "en": "Getting lost in thought"
+    }
   },
   {
     "id": "task-foreign-language",
@@ -447,7 +594,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Yabancı dil çalışmak", "en": "Studying a foreign language" }
+    "title": {
+      "tr": "Yabancı dil çalışmak",
+      "en": "Studying a foreign language"
+    }
   },
   {
     "id": "task-online-course",
@@ -456,7 +606,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Online kurs bitirmek", "en": "Finishing an online course" }
+    "title": {
+      "tr": "Online kurs bitirmek",
+      "en": "Finishing an online course"
+    }
   },
   {
     "id": "task-research-thesis",
@@ -465,7 +618,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Araştırma tezi yazmak", "en": "Writing a research thesis" }
+    "title": {
+      "tr": "Araştırma tezi yazmak",
+      "en": "Writing a research thesis"
+    }
   },
   {
     "id": "task-learn-coding",
@@ -474,7 +630,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Yazılım öğrenmek", "en": "Learning to code" }
+    "title": {
+      "tr": "Yazılım öğrenmek",
+      "en": "Learning to code"
+    }
   },
   {
     "id": "task-write-novel",
@@ -483,7 +642,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "Roman yazmak", "en": "Writing a novel" }
+    "title": {
+      "tr": "Roman yazmak",
+      "en": "Writing a novel"
+    }
   },
   {
     "id": "task-save-money",
@@ -492,7 +654,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Tasarruf yapmak", "en": "Putting money aside" }
+    "title": {
+      "tr": "Tasarruf yapmak",
+      "en": "Putting money aside"
+    }
   },
   {
     "id": "task-budget-sheet",
@@ -501,7 +666,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Bütçe tablosu hazırlamak", "en": "Making a budget spreadsheet" }
+    "title": {
+      "tr": "Bütçe tablosu hazırlamak",
+      "en": "Making a budget spreadsheet"
+    }
   },
   {
     "id": "task-flea-market",
@@ -510,7 +678,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "Bit pazarında kelepir avlamak", "en": "Bargain hunting at a flea market" }
+    "title": {
+      "tr": "Bit pazarında kelepir avlamak",
+      "en": "Bargain hunting at a flea market"
+    }
   },
   {
     "id": "task-put-money-to-work",
@@ -519,7 +690,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Parayı değerlendirmek", "en": "Putting money to work" }
+    "title": {
+      "tr": "Parayı değerlendirmek",
+      "en": "Putting money to work"
+    }
   },
   {
     "id": "task-side-job",
@@ -528,7 +702,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Ek iş yapmak", "en": "Taking on a side job" }
+    "title": {
+      "tr": "Ek iş yapmak",
+      "en": "Taking on a side job"
+    }
   },
   {
     "id": "task-garage-sale",
@@ -537,7 +714,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "Garaj satışı düzenlemek", "en": "Holding a garage sale" }
+    "title": {
+      "tr": "Garaj satışı düzenlemek",
+      "en": "Holding a garage sale"
+    }
   },
   {
     "id": "task-stock-market",
@@ -546,7 +726,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Borsada yatırım yapmak", "en": "Investing in the stock market" }
+    "title": {
+      "tr": "Borsada yatırım yapmak",
+      "en": "Investing in the stock market"
+    }
   },
   {
     "id": "task-start-business",
@@ -555,7 +738,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "Kendi işini kurmak", "en": "Starting your own business" }
+    "title": {
+      "tr": "Kendi işini kurmak",
+      "en": "Starting your own business"
+    }
   },
   {
     "id": "task-negotiate-mortgage",
@@ -564,7 +750,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "Konut kredisi pazarlığı yapmak", "en": "Negotiating a mortgage" }
+    "title": {
+      "tr": "Konut kredisi pazarlığı yapmak",
+      "en": "Negotiating a mortgage"
+    }
   },
   {
     "id": "task-religion-ritual",
@@ -573,7 +762,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{religion} ritüelini yapmak", "en": "Performing the {religion} ritual" }
+    "title": {
+      "tr": "{religion} ritüelini yapmak",
+      "en": "Performing the {religion} ritual"
+    }
   },
   {
     "id": "task-religion-prayer",
@@ -582,7 +774,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{religion} duasını okumak", "en": "Reciting the {religion} prayer" }
+    "title": {
+      "tr": "{religion} duasını okumak",
+      "en": "Reciting the {religion} prayer"
+    }
   },
   {
     "id": "task-religion-shared-meal",
@@ -615,7 +810,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "{religion} bayramını kutlamak", "en": "Celebrating the {religion} festival" }
+    "title": {
+      "tr": "{religion} bayramını kutlamak",
+      "en": "Celebrating the {religion} festival"
+    }
   },
   {
     "id": "task-religion-fast",
@@ -624,7 +822,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{religion} için oruç tutmak", "en": "Fasting for {religion}" }
+    "title": {
+      "tr": "{religion} için oruç tutmak",
+      "en": "Fasting for {religion}"
+    }
   },
   {
     "id": "task-religion-pilgrimage",
@@ -645,7 +846,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{religion} inzivasına çekilmek", "en": "Going on a retreat for {religion}" }
+    "title": {
+      "tr": "{religion} inzivasına çekilmek",
+      "en": "Going on a retreat for {religion}"
+    }
   },
   {
     "id": "task-religion-rebuild-temple",
@@ -666,7 +870,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "{team} maçını izlemek", "en": "Watching the {team} match" }
+    "title": {
+      "tr": "{team} maçını izlemek",
+      "en": "Watching the {team} match"
+    }
   },
   {
     "id": "task-team-news",
@@ -675,7 +882,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{team} haberlerini okumak", "en": "Reading {team} news" }
+    "title": {
+      "tr": "{team} haberlerini okumak",
+      "en": "Reading {team} news"
+    }
   },
   {
     "id": "task-team-knit-scarf",
@@ -684,7 +894,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{team} renklerinde atkı örmek", "en": "Knitting a scarf in {team} colors" }
+    "title": {
+      "tr": "{team} renklerinde atkı örmek",
+      "en": "Knitting a scarf in {team} colors"
+    }
   },
   {
     "id": "task-team-choreography",
@@ -717,7 +930,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{team} antrenmanını izlemek", "en": "Watching {team} training" }
+    "title": {
+      "tr": "{team} antrenmanını izlemek",
+      "en": "Watching {team} training"
+    }
   },
   {
     "id": "task-team-away-match",
@@ -726,7 +942,10 @@
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "{team} deplasman maçına gitmek", "en": "Following {team} to an away match" }
+    "title": {
+      "tr": "{team} deplasman maçına gitmek",
+      "en": "Following {team} to an away match"
+    }
   },
   {
     "id": "task-team-giant-banner",
@@ -783,7 +1002,10 @@
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{ideology} forumunda tartışmak", "en": "Debating on the {ideology} forum" }
+    "title": {
+      "tr": "{ideology} forumunda tartışmak",
+      "en": "Debating on the {ideology} forum"
+    }
   },
   {
     "id": "task-ideology-movie-night",
@@ -804,7 +1026,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{ideology} için afiş tasarlamak", "en": "Designing a poster for {ideology}" }
+    "title": {
+      "tr": "{ideology} için afiş tasarlamak",
+      "en": "Designing a poster for {ideology}"
+    }
   },
   {
     "id": "task-ideology-meetup",
@@ -813,7 +1038,10 @@
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{ideology} buluşmasına katılmak", "en": "Attending the {ideology} meetup" }
+    "title": {
+      "tr": "{ideology} buluşmasına katılmak",
+      "en": "Attending the {ideology} meetup"
+    }
   },
   {
     "id": "task-ideology-film-festival",
@@ -854,7 +1082,7 @@
   {
     "id": "task-religion-sport-friends",
     "pattern": "C",
-    "categories": ["physical", "religion"],
+    "categories": ["religion", "physical"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
@@ -866,7 +1094,7 @@
   {
     "id": "task-religion-walk-shrine",
     "pattern": "C",
-    "categories": ["physical", "religion"],
+    "categories": ["religion", "physical"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -878,7 +1106,7 @@
   {
     "id": "task-religion-mountains",
     "pattern": "C",
-    "categories": ["physical", "religion"],
+    "categories": ["religion", "physical"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -890,7 +1118,7 @@
   {
     "id": "task-religion-temple-garden",
     "pattern": "C",
-    "categories": ["physical", "religion"],
+    "categories": ["religion", "physical"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -902,7 +1130,7 @@
   {
     "id": "task-religion-folk-dance",
     "pattern": "C",
-    "categories": ["physical", "religion"],
+    "categories": ["religion", "physical"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
@@ -914,7 +1142,7 @@
   {
     "id": "task-religion-holy-mountain",
     "pattern": "C",
-    "categories": ["physical", "religion"],
+    "categories": ["religion", "physical"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -926,7 +1154,7 @@
   {
     "id": "task-religion-pilgrim-trail",
     "pattern": "C",
-    "categories": ["physical", "religion"],
+    "categories": ["religion", "physical"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -938,7 +1166,7 @@
   {
     "id": "task-team-five-a-side",
     "pattern": "C",
-    "categories": ["physical", "team"],
+    "categories": ["team", "physical"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
@@ -950,7 +1178,7 @@
   {
     "id": "task-team-stand-all-match",
     "pattern": "C",
-    "categories": ["physical", "team"],
+    "categories": ["team", "physical"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -962,16 +1190,19 @@
   {
     "id": "task-team-fan-run",
     "pattern": "C",
-    "categories": ["physical", "team"],
+    "categories": ["team", "physical"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{team} taraftar koşusu", "en": "Running the {team} supporters' race" }
+    "title": {
+      "tr": "{team} taraftar koşusu",
+      "en": "Running the {team} supporters' race"
+    }
   },
   {
     "id": "task-team-amateur-training",
     "pattern": "C",
-    "categories": ["physical", "team"],
+    "categories": ["team", "physical"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -983,7 +1214,7 @@
   {
     "id": "task-team-title-party",
     "pattern": "C",
-    "categories": ["physical", "team"],
+    "categories": ["team", "physical"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
@@ -995,7 +1226,7 @@
   {
     "id": "task-team-cycle-away",
     "pattern": "C",
-    "categories": ["physical", "team"],
+    "categories": ["team", "physical"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1007,7 +1238,7 @@
   {
     "id": "task-team-legends-match",
     "pattern": "C",
-    "categories": ["physical", "team"],
+    "categories": ["team", "physical"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1019,7 +1250,7 @@
   {
     "id": "task-ideology-soundtrack-run",
     "pattern": "C",
-    "categories": ["physical", "ideology"],
+    "categories": ["ideology", "physical"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1031,25 +1262,31 @@
   {
     "id": "task-ideology-yoga",
     "pattern": "C",
-    "categories": ["physical", "ideology"],
+    "categories": ["ideology", "physical"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{ideology} temalı yoga yapmak", "en": "Doing {ideology}-themed yoga" }
+    "title": {
+      "tr": "{ideology} temalı yoga yapmak",
+      "en": "Doing {ideology}-themed yoga"
+    }
   },
   {
     "id": "task-ideology-escape-room",
     "pattern": "C",
-    "categories": ["physical", "ideology"],
+    "categories": ["ideology", "physical"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "{ideology} temalı kaçış odası", "en": "Solving the {ideology} escape room" }
+    "title": {
+      "tr": "{ideology} temalı kaçış odası",
+      "en": "Solving the {ideology} escape room"
+    }
   },
   {
     "id": "task-ideology-costume-parade",
     "pattern": "C",
-    "categories": ["physical", "ideology"],
+    "categories": ["ideology", "physical"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1061,7 +1298,7 @@
   {
     "id": "task-ideology-stunt-double",
     "pattern": "C",
-    "categories": ["physical", "ideology"],
+    "categories": ["ideology", "physical"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1073,7 +1310,7 @@
   {
     "id": "task-ideology-costume-marathon",
     "pattern": "C",
-    "categories": ["physical", "ideology"],
+    "categories": ["ideology", "physical"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
@@ -1085,25 +1322,31 @@
   {
     "id": "task-religion-read-scripture",
     "pattern": "C",
-    "categories": ["mental", "religion"],
+    "categories": ["religion", "mental"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{religion} kutsal metnini okumak", "en": "Reading the {religion} scripture" }
+    "title": {
+      "tr": "{religion} kutsal metnini okumak",
+      "en": "Reading the {religion} scripture"
+    }
   },
   {
     "id": "task-religion-memorize-hymn",
     "pattern": "C",
-    "categories": ["mental", "religion"],
+    "categories": ["religion", "mental"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "{religion} ilahilerini ezberlemek", "en": "Memorizing {religion} hymns" }
+    "title": {
+      "tr": "{religion} ilahilerini ezberlemek",
+      "en": "Memorizing {religion} hymns"
+    }
   },
   {
     "id": "task-religion-research-history",
     "pattern": "C",
-    "categories": ["mental", "religion"],
+    "categories": ["religion", "mental"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1115,25 +1358,31 @@
   {
     "id": "task-religion-sermon",
     "pattern": "C",
-    "categories": ["mental", "religion"],
+    "categories": ["religion", "mental"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{religion} için vaaz hazırlamak", "en": "Preparing a sermon for {religion}" }
+    "title": {
+      "tr": "{religion} için vaaz hazırlamak",
+      "en": "Preparing a sermon for {religion}"
+    }
   },
   {
     "id": "task-religion-write-book",
     "pattern": "C",
-    "categories": ["mental", "religion"],
+    "categories": ["religion", "mental"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{religion} üzerine kitap yazmak", "en": "Writing a book on {religion}" }
+    "title": {
+      "tr": "{religion} üzerine kitap yazmak",
+      "en": "Writing a book on {religion}"
+    }
   },
   {
     "id": "task-religion-translate-scripture",
     "pattern": "C",
-    "categories": ["mental", "religion"],
+    "categories": ["religion", "mental"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1145,25 +1394,31 @@
   {
     "id": "task-team-match-stats",
     "pattern": "C",
-    "categories": ["mental", "team"],
+    "categories": ["team", "mental"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{team} maç istatistiklerini incelemek", "en": "Studying {team} match stats" }
+    "title": {
+      "tr": "{team} maç istatistiklerini incelemek",
+      "en": "Studying {team} match stats"
+    }
   },
   {
     "id": "task-team-trivia",
     "pattern": "C",
-    "categories": ["mental", "team"],
+    "categories": ["team", "mental"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "{team} bilgi yarışmasına katılmak", "en": "Taking the {team} trivia quiz" }
+    "title": {
+      "tr": "{team} bilgi yarışmasına katılmak",
+      "en": "Taking the {team} trivia quiz"
+    }
   },
   {
     "id": "task-team-tactics",
     "pattern": "C",
-    "categories": ["mental", "team"],
+    "categories": ["team", "mental"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1175,7 +1430,7 @@
   {
     "id": "task-team-transfer-list",
     "pattern": "C",
-    "categories": ["mental", "team"],
+    "categories": ["team", "mental"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1187,16 +1442,19 @@
   {
     "id": "task-team-podcast",
     "pattern": "C",
-    "categories": ["mental", "team"],
+    "categories": ["team", "mental"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "{team} hakkında podcast kaydetmek", "en": "Recording a podcast about {team}" }
+    "title": {
+      "tr": "{team} hakkında podcast kaydetmek",
+      "en": "Recording a podcast about {team}"
+    }
   },
   {
     "id": "task-team-history-documentary",
     "pattern": "C",
-    "categories": ["mental", "team"],
+    "categories": ["team", "mental"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
@@ -1208,7 +1466,7 @@
   {
     "id": "task-team-scouting-reports",
     "pattern": "C",
-    "categories": ["mental", "team"],
+    "categories": ["team", "mental"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1220,16 +1478,19 @@
   {
     "id": "task-ideology-read-reviews",
     "pattern": "C",
-    "categories": ["mental", "ideology"],
+    "categories": ["ideology", "mental"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{ideology} film eleştirisi okumak", "en": "Reading {ideology} film reviews" }
+    "title": {
+      "tr": "{ideology} film eleştirisi okumak",
+      "en": "Reading {ideology} film reviews"
+    }
   },
   {
     "id": "task-ideology-memorize-quotes",
     "pattern": "C",
-    "categories": ["mental", "ideology"],
+    "categories": ["ideology", "mental"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
@@ -1241,16 +1502,19 @@
   {
     "id": "task-ideology-screenplay",
     "pattern": "C",
-    "categories": ["mental", "ideology"],
+    "categories": ["ideology", "mental"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "{ideology} senaryosu yazmak", "en": "Writing a screenplay for {ideology}" }
+    "title": {
+      "tr": "{ideology} senaryosu yazmak",
+      "en": "Writing a screenplay for {ideology}"
+    }
   },
   {
     "id": "task-ideology-film-analysis",
     "pattern": "C",
-    "categories": ["mental", "ideology"],
+    "categories": ["ideology", "mental"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1262,7 +1526,7 @@
   {
     "id": "task-ideology-short-story",
     "pattern": "C",
-    "categories": ["mental", "ideology"],
+    "categories": ["ideology", "mental"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1274,7 +1538,7 @@
   {
     "id": "task-ideology-publish-essay",
     "pattern": "C",
-    "categories": ["mental", "ideology"],
+    "categories": ["ideology", "mental"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1286,7 +1550,7 @@
   {
     "id": "task-ideology-film-history-class",
     "pattern": "C",
-    "categories": ["mental", "ideology"],
+    "categories": ["ideology", "mental"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1298,7 +1562,7 @@
   {
     "id": "task-religion-fair-stall",
     "pattern": "C",
-    "categories": ["financial", "religion"],
+    "categories": ["religion", "financial"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
@@ -1310,7 +1574,7 @@
   {
     "id": "task-religion-donation-box",
     "pattern": "C",
-    "categories": ["financial", "religion"],
+    "categories": ["religion", "financial"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1322,7 +1586,7 @@
   {
     "id": "task-religion-charity-bazaar",
     "pattern": "C",
-    "categories": ["financial", "religion"],
+    "categories": ["religion", "financial"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1334,7 +1598,7 @@
   {
     "id": "task-religion-temple-fundraising",
     "pattern": "C",
-    "categories": ["financial", "religion"],
+    "categories": ["religion", "financial"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1346,7 +1610,7 @@
   {
     "id": "task-religion-pilgrim-tours",
     "pattern": "C",
-    "categories": ["financial", "religion"],
+    "categories": ["religion", "financial"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1358,7 +1622,7 @@
   {
     "id": "task-religion-foundation-budget",
     "pattern": "C",
-    "categories": ["financial", "religion"],
+    "categories": ["religion", "financial"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1370,7 +1634,7 @@
   {
     "id": "task-religion-temple-land",
     "pattern": "C",
-    "categories": ["financial", "religion"],
+    "categories": ["religion", "financial"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1382,61 +1646,79 @@
   {
     "id": "task-team-season-ticket",
     "pattern": "C",
-    "categories": ["financial", "team"],
+    "categories": ["team", "financial"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{team} kombine bileti almak", "en": "Buying {team} season tickets" }
+    "title": {
+      "tr": "{team} kombine bileti almak",
+      "en": "Buying {team} season tickets"
+    }
   },
   {
     "id": "task-team-memorabilia",
     "pattern": "C",
-    "categories": ["financial", "team"],
+    "categories": ["team", "financial"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
-    "title": { "tr": "{team} hatıra eşyası biriktirmek", "en": "Collecting {team} memorabilia" }
+    "title": {
+      "tr": "{team} hatıra eşyası biriktirmek",
+      "en": "Collecting {team} memorabilia"
+    }
   },
   {
     "id": "task-team-sell-jerseys",
     "pattern": "C",
-    "categories": ["financial", "team"],
+    "categories": ["team", "financial"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{team} forması satmak", "en": "Selling {team} jerseys" }
+    "title": {
+      "tr": "{team} forması satmak",
+      "en": "Selling {team} jerseys"
+    }
   },
   {
     "id": "task-team-fan-cafe",
     "pattern": "C",
-    "categories": ["financial", "team"],
+    "categories": ["team", "financial"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{team} taraftar kafesini işletmek", "en": "Running the {team} fan café" }
+    "title": {
+      "tr": "{team} taraftar kafesini işletmek",
+      "en": "Running the {team} fan café"
+    }
   },
   {
     "id": "task-team-find-sponsor",
     "pattern": "C",
-    "categories": ["financial", "team"],
+    "categories": ["team", "financial"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{team} kulübüne sponsor bulmak", "en": "Finding a sponsor for {team}" }
+    "title": {
+      "tr": "{team} kulübüne sponsor bulmak",
+      "en": "Finding a sponsor for {team}"
+    }
   },
   {
     "id": "task-team-buy-shares",
     "pattern": "C",
-    "categories": ["financial", "team"],
+    "categories": ["team", "financial"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{team} hisselerini satın almak", "en": "Buying {team} club shares" }
+    "title": {
+      "tr": "{team} hisselerini satın almak",
+      "en": "Buying {team} club shares"
+    }
   },
   {
     "id": "task-ideology-film-collection",
     "pattern": "C",
-    "categories": ["financial", "ideology"],
+    "categories": ["ideology", "financial"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1448,16 +1730,19 @@
   {
     "id": "task-ideology-sell-posters",
     "pattern": "C",
-    "categories": ["financial", "ideology"],
+    "categories": ["ideology", "financial"],
     "difficulty": "easy",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
-    "title": { "tr": "{ideology} posterlerini satmak", "en": "Selling {ideology} posters" }
+    "title": {
+      "tr": "{ideology} posterlerini satmak",
+      "en": "Selling {ideology} posters"
+    }
   },
   {
     "id": "task-ideology-screening-tickets",
     "pattern": "C",
-    "categories": ["financial", "ideology"],
+    "categories": ["ideology", "financial"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1469,7 +1754,7 @@
   {
     "id": "task-ideology-merch-shop",
     "pattern": "C",
-    "categories": ["financial", "ideology"],
+    "categories": ["ideology", "financial"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
@@ -1481,7 +1766,7 @@
   {
     "id": "task-ideology-crowdfunding",
     "pattern": "C",
-    "categories": ["financial", "ideology"],
+    "categories": ["ideology", "financial"],
     "difficulty": "medium",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
@@ -1493,7 +1778,7 @@
   {
     "id": "task-ideology-produce-film",
     "pattern": "C",
-    "categories": ["financial", "ideology"],
+    "categories": ["ideology", "financial"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": true,
@@ -1505,13 +1790,661 @@
   {
     "id": "task-ideology-buy-cinema",
     "pattern": "C",
-    "categories": ["financial", "ideology"],
+    "categories": ["ideology", "financial"],
     "difficulty": "hard",
     "stages": ["adulthood", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "{ideology} için sinema salonu satın almak",
       "en": "Buying a cinema for {ideology}"
+    }
+  },
+  {
+    "id": "task-playing-finger-games",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Parmak oyunları oynamak",
+      "en": "Playing finger games"
+    }
+  },
+  {
+    "id": "task-playing-toy-shop",
+    "pattern": "C",
+    "categories": ["physical", "financial"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Oyuncak dükkânı oynamak",
+      "en": "Playing toy shop"
+    }
+  },
+  {
+    "id": "task-playing-a-rhyme-game",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Tekerleme oyunu oynamak",
+      "en": "Playing a rhyme game"
+    }
+  },
+  {
+    "id": "task-building-an-obstacle-course",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Engelli parkur kurmak",
+      "en": "Building an obstacle course"
+    }
+  },
+  {
+    "id": "task-cycling-to-the-corner-shop",
+    "pattern": "C",
+    "categories": ["physical", "financial"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Bisikletle bakkala gitmek",
+      "en": "Cycling to the corner shop"
+    }
+  },
+  {
+    "id": "task-setting-up-a-treasure-hunt",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Hazine avı oyunu kurmak",
+      "en": "Setting up a treasure hunt"
+    }
+  },
+  {
+    "id": "task-going-on-a-puzzle-trail-hike",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Bulmacalı orman yürüyüşüne çıkmak",
+      "en": "Going on a puzzle trail hike"
+    }
+  },
+  {
+    "id": "task-finding-a-sponsor-for-the-neighborhood-bike-race",
+    "pattern": "C",
+    "categories": ["physical", "financial"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Mahalle bisiklet yarışına sponsor bulmak",
+      "en": "Finding a sponsor for the neighborhood bike race"
+    }
+  },
+  {
+    "id": "task-organizing-the-school-sports-day",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Okul spor şenliğini düzenlemek",
+      "en": "Organizing the school sports day"
+    }
+  },
+  {
+    "id": "task-coloring-a-coloring-book",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Boyama kitabını boyamak",
+      "en": "Coloring a coloring book"
+    }
+  },
+  {
+    "id": "task-counting-pocket-money-into-a-chart",
+    "pattern": "C",
+    "categories": ["mental", "financial"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Harçlığı sayıp tablo çizmek",
+      "en": "Counting pocket money into a chart"
+    }
+  },
+  {
+    "id": "task-watching-a-puppet-show",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Kukla tiyatrosu izlemek",
+      "en": "Watching a puppet show"
+    }
+  },
+  {
+    "id": "task-building-a-bridge-out-of-blocks",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Bloklarla köprü kurmak",
+      "en": "Building a bridge out of blocks"
+    }
+  },
+  {
+    "id": "task-doing-the-shopping-math-at-the-market",
+    "pattern": "C",
+    "categories": ["mental", "financial"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Pazarda alışveriş hesabı yapmak",
+      "en": "Doing the shopping math at the market"
+    }
+  },
+  {
+    "id": "task-making-up-a-picture-story",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Resimli hikâye uydurmak",
+      "en": "Making up a picture story"
+    }
+  },
+  {
+    "id": "task-doing-a-science-experiment",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Bilim deneyi yapmak",
+      "en": "Doing a science experiment"
+    }
+  },
+  {
+    "id": "task-keeping-the-school-canteen-accounts",
+    "pattern": "C",
+    "categories": ["mental", "financial"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Okul kantininde hesap tutmak",
+      "en": "Keeping the school canteen accounts"
+    }
+  },
+  {
+    "id": "task-acting-in-the-school-play",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Okul müsameresinde rol almak",
+      "en": "Acting in the school play"
+    }
+  },
+  {
+    "id": "task-decorating-your-piggy-bank",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Kumbaranı süslemek",
+      "en": "Decorating your piggy bank"
+    }
+  },
+  {
+    "id": "task-writing-price-tags",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Fiyat etiketi yazmak",
+      "en": "Writing price tags"
+    }
+  },
+  {
+    "id": "task-setting-up-a-toy-market",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Oyuncak pazarı kurmak",
+      "en": "Setting up a toy market"
+    }
+  },
+  {
+    "id": "task-delivering-newspapers-around-the-block",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Mahallede gazete dağıtmak",
+      "en": "Delivering newspapers around the block"
+    }
+  },
+  {
+    "id": "task-planning-what-to-buy-with-pocket-money",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Harçlıkla ne alacağını planlamak",
+      "en": "Planning what to buy with pocket money"
+    }
+  },
+  {
+    "id": "task-selling-fruit-from-the-garden",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Bahçeden meyve satmak",
+      "en": "Selling fruit from the garden"
+    }
+  },
+  {
+    "id": "task-running-a-stall-at-the-neighborhood-market",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Mahalle pazarında tezgâh açmak",
+      "en": "Running a stall at the neighborhood market"
+    }
+  },
+  {
+    "id": "task-drawing-up-your-first-budget",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "İlk bütçeni hazırlamak",
+      "en": "Drawing up your first budget"
+    }
+  },
+  {
+    "id": "task-selling-ads-for-the-school-paper",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Okul gazetesine reklam satmak",
+      "en": "Selling ads for the school paper"
+    }
+  },
+  {
+    "id": "task-walking-to-work",
+    "pattern": "C",
+    "categories": ["physical", "financial"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Yürüyerek işe gitmek",
+      "en": "Walking to work"
+    }
+  },
+  {
+    "id": "task-doing-yoga-and-meditation",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Yoga ve meditasyon yapmak",
+      "en": "Doing yoga and meditation"
+    }
+  },
+  {
+    "id": "task-birdwatching-in-the-park",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Parkta kuş gözlemlemek",
+      "en": "Birdwatching in the park"
+    }
+  },
+  {
+    "id": "task-taking-a-bike-tour-of-the-city",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Bisikletle şehir turu atmak",
+      "en": "Taking a bike tour of the city"
+    }
+  },
+  {
+    "id": "task-selling-sports-gear",
+    "pattern": "C",
+    "categories": ["physical", "financial"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Spor ekipmanı satmak",
+      "en": "Selling sports gear"
+    }
+  },
+  {
+    "id": "task-putting-together-a-neighborhood-football-team",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Mahalle futbol takımı kurmak",
+      "en": "Putting together a neighborhood football team"
+    }
+  },
+  {
+    "id": "task-entering-an-orienteering-race",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Oryantiring yarışına katılmak",
+      "en": "Entering an orienteering race"
+    }
+  },
+  {
+    "id": "task-going-into-partnership-on-a-gym",
+    "pattern": "C",
+    "categories": ["physical", "financial"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Spor salonuna ortak olmak",
+      "en": "Going into partnership on a gym"
+    }
+  },
+  {
+    "id": "task-organizing-a-charity-run",
+    "pattern": "C",
+    "categories": ["physical", "financial"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Hayır koşusu düzenlemek",
+      "en": "Organizing a charity run"
+    }
+  },
+  {
+    "id": "task-reading-a-book-in-the-garden",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Bahçede kitap okumak",
+      "en": "Reading a book in the garden"
+    }
+  },
+  {
+    "id": "task-keeping-an-income-and-expense-log",
+    "pattern": "C",
+    "categories": ["mental", "financial"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Gelir gider defteri tutmak",
+      "en": "Keeping an income and expense log"
+    }
+  },
+  {
+    "id": "task-walking-while-listening-to-an-audiobook",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Sesli kitap dinleyerek yürümek",
+      "en": "Walking while listening to an audiobook"
+    }
+  },
+  {
+    "id": "task-learning-a-musical-instrument",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Müzik aleti öğrenmek",
+      "en": "Learning a musical instrument"
+    }
+  },
+  {
+    "id": "task-taking-an-investing-course",
+    "pattern": "C",
+    "categories": ["mental", "financial"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Yatırım kursuna katılmak",
+      "en": "Taking an investing course"
+    }
+  },
+  {
+    "id": "task-starting-a-book-club",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Kitap kulübü kurmak",
+      "en": "Starting a book club"
+    }
+  },
+  {
+    "id": "task-running-a-health-study",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Sağlık araştırması yürütmek",
+      "en": "Running a health study"
+    }
+  },
+  {
+    "id": "task-writing-a-market-analysis-report",
+    "pattern": "C",
+    "categories": ["mental", "financial"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Piyasa analizi raporu yazmak",
+      "en": "Writing a market analysis report"
+    }
+  },
+  {
+    "id": "task-giving-a-conference-talk",
+    "pattern": "C",
+    "categories": ["mental", "financial"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Konferansta sunum yapmak",
+      "en": "Giving a conference talk"
+    }
+  },
+  {
+    "id": "task-doing-the-shopping-on-foot",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Alışverişi yürüyerek yapmak",
+      "en": "Doing the shopping on foot"
+    }
+  },
+  {
+    "id": "task-comparing-utility-bills",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Fatura karşılaştırması yapmak",
+      "en": "Comparing utility bills"
+    }
+  },
+  {
+    "id": "task-shopping-together-with-neighbors",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Komşularla ortak alışveriş yapmak",
+      "en": "Shopping together with neighbors"
+    }
+  },
+  {
+    "id": "task-doing-the-home-renovation-yourself",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Ev tadilatını kendin yapmak",
+      "en": "Doing the home renovation yourself"
+    }
+  },
+  {
+    "id": "task-preparing-your-tax-return",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Vergi beyannamesini hazırlamak",
+      "en": "Preparing your tax return"
+    }
+  },
+  {
+    "id": "task-selling-products-on-social-media",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Sosyal medyada ürün satmak",
+      "en": "Selling products on social media"
+    }
+  },
+  {
+    "id": "task-buying-and-fixing-up-a-country-house",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Bağ evi alıp elden geçirmek",
+      "en": "Buying and fixing up a country house"
+    }
+  },
+  {
+    "id": "task-drawing-up-a-real-estate-investment-plan",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Emlak yatırım planı hazırlamak",
+      "en": "Drawing up a real-estate investment plan"
+    }
+  },
+  {
+    "id": "task-pitching-to-a-startup-investor",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Girişim yatırımcısına sunum yapmak",
+      "en": "Pitching to a startup investor"
     }
   }
 ]

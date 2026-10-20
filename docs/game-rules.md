@@ -133,18 +133,16 @@ Meslek bonusları grup tasklarında **geçerli değildir**; normal tasklarda ve 
 
 Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik yatırımı başarı şansını etkilemez (Doruk, 2026-10-18; OD-21).
 
-- Oyuncu kategori + zorluk seçer → sunucu **3 rastgele aday** sunar: **1 saf** task + **2 karma** task (çocuklukta 3'ü de saf) (Doruk) → oyuncu birini başlatır.
+- Oyuncu kategori + zorluk seçer → sunucu **3 rastgele aday** sunar: **1 saf** task + **2 karma** task (çocuklukta da; Doruk, T37) → oyuncu birini başlatır. Karma task yalnız **ana kategorisinin** altında çıkar (Fiziksel + Zihinsel task Fiziksel seçilince gelir, Zihinsel seçilince gelmez).
 - Süre gerçek zamanlıdır; bitişte sonuç sunucuda belirlenir (zar sunucuda, sonuç kaydedilir).
 - Biten task (başarılı ya da başarısız) havuzdan silinmez; aynı şablon daha sonra yine aday olarak çıkabilir (Doruk).
 - Sezon bitmeden bitmeyecek task başlatılamaz; kartta "sezon bitimine yetişmez" yazar (Doruk).
 - Task başlıkları **günlük hayattan olaylar** gibidir ve çeşitlidir (ör. Fiziksel: emeklemek, spor yapmak; Zihinsel: kitap okumak, düşüncelere dalmak; Finansal: tasarruf yapmak, yatırım yapmak).
 - **Her task şablonunun kendi ödül paketi vardır** (Doruk):
-  - **Çocukluk taskları** kendi özelliğinin puanını verir; bazıları ★ ile ek mutluluk da verir (Doruk, 2026-10-18), ör. *Oyuncaklarla oynamak* (Kolay) +40 Fiziksel, +10 Mutluluk. Örnek: *Emeklemek* (Kolay) +40 Fiziksel, *Evde dolaşmak* (Orta) +80 Fiziksel, *Dışarıda koşmak* (Zor) +120 Fiziksel.
-  - **Çocukluk sonrası tasklar** karışık ödül verebilir. Örnek: *Aynı dinden arkadaşlarınla spor yapmak* (Kolay) +40 Fiziksel, +40 Din, +20 Mutluluk.
-  - Mutluluk her taskta yoktur; yalnızca bazı tasklar ekstra mutluluk verir.
-  - **Başarısızlıkta** task, ödül verdiği alanlarda **eksi** etki yapar: kayıp = ödülün **yarısı** (ör. 40 kazandıran task başarısızlıkta 20 kaybettirir) (Doruk).
+  - **Ödül kalıpları (Doruk, T37; kolay task, orta ×2, zor ×3):** her task kolayda toplam **60** puan verir. Özellik taskları (Fiziksel / Zihinsel / Finansal): *saf* 60 · *saf ★* 50 + 10 Mutluluk · *karma* 50 ana + 10 ikinci özellik · *karma ★* 40 ana + 10 ikinci + 10 Mutluluk. Kimlik taskları (Din / Takım / İdeoloji) aynı kalıpta: *saf* 60 Din · *Din + özellik* 50 Din + 10 Fiziksel · *Din + özellik ★* 40 Din + 10 Fiziksel + 10 Mutluluk. **Ana kategori** (oyuncunun seçtiği) her zaman daha çok puan verir. Örnek: *Emeklemek* (Kolay) +60 Fiziksel; *Oyuncaklarla oynamak* ★ +50 Fiziksel +10 Mutluluk; *Parmak oyunları oynamak* +50 Fiziksel +10 Zihinsel; *Tekerleme oyunu oynamak* ★ +40 Fiziksel +10 Zihinsel +10 Mutluluk. Orta ve zor aynı oranlarla ×2 ve ×3 (ör. orta saf 120, zor karma 150 + 30).
+  - **Başarısızlıkta** task, ödül verdiği alanlarda **eksi** etki yapar: kayıp = ödülün **yarısı** (ör. 60 kazandıran task başarısızlıkta 30 kaybettirir) (Doruk).
   - **Çocuklukta Dini, Fanatizm ve İdeolojik tasklar tamamen kapalıdır.**
-  - **Karma tasklar** (çocukluk sonrası, rastgele üretilir): iki kategoriyi birleştirir (ör. Din + Fiziksel); ödül ve kayıp iki alanı da etkiler.
+  - **Karma tasklar** iki kategoriyi birleştirir (özellik + özellik ya da kimlik + özellik); ödül ve kayıp iki alanı da etkiler. Çocuklukta kimlik taskları kapalı olduğu için yalnızca özellik + özellik vardır.
   - Task bitince sonuç ekranda yazılır. Örnek: "Task başarısız tamamlandı. Kayıplar: 20 Fiziksel puan, 20 Din puanı."
   - **Topla (Doruk, 2026-10-18):** biten task slotta kalır; başarılıysa yeşil, yanında kazançlar ve kayıplar yazar. Puanlar ancak oyuncu **Topla** butonuna basınca eldeki puanlara eklenir ya da düşülür; toplanana kadar task slotu tutar. Kayıp eldeki puandan fazlaysa eldeki kadar düşülür, puan eksiye inmez (ör. kayıp 20 Fiziksel, elde 15 → 15 düşülür).
   - Hiçbir task sunucu hatası yüzünden takılı kalmamalıdır (Doruk): bitiş işi kuyruğa girmese bile worker her dakika bitiş anı geçmiş taskları bitirir.

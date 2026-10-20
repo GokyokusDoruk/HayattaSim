@@ -161,7 +161,7 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
         templateId: res.body.candidates[0].templateId,
       })
       .expect(201);
-    return started.body.run as { id: string; endsAt: string };
+    return started.body.run as { id: string; endsAt: string; rewards: { physical: number } };
   }
 
   it("task slotu ve arkadaş yeri satın alma; bakiye yetmezse ya da hak bittiyse 409", async () => {
@@ -235,7 +235,12 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect(res).toMatchObject({
       cost: 30,
       coins: 70,
-      run: { id: run.id, status: "SUCCEEDED", spedUp: true, result: { physical: 40 } },
+      run: {
+        id: run.id,
+        status: "SUCCEEDED",
+        spedUp: true,
+        result: { physical: run.rewards.physical },
+      },
     });
     expect(res.run.endsAt).toBe(clock.now().toISOString());
     expect(cancelled.map((j) => (j.data as { runId: string }).runId)).toEqual([run.id]);
@@ -253,7 +258,7 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
       status: "SUCCEEDED",
     });
     const collected = await http().post(`/tasks/${run.id}/collect`).set(auth(p.token)).expect(200);
-    expect(collected.body.run.collected).toMatchObject({ physical: 40 });
+    expect(collected.body.run.collected).toMatchObject({ physical: run.rewards.physical });
   });
 
   it("süre kısaltma: 1 saatten az kaldıysa hemen bitirilemez", async () => {

@@ -33,7 +33,7 @@ import {
  * görevde (3.2 task, 3.3 event ve ad havuzu, 3.4 grup task) `true` yapılır ve hataya dönüşür.
  */
 export const CATALOG_TARGETS = {
-  tasks: { count: 150, enforced: true },
+  tasks: { count: 204, enforced: true },
   groupTasks: { count: 24, enforced: true },
   dailyEvents: {
     count: 100,
@@ -46,19 +46,17 @@ export const CATALOG_TARGETS = {
 };
 
 /**
- * Oyuncu kategori + zorluk seçince 3 aday görür: çocuklukta 3 saf, sonra 1 saf + 2 karma
- * (game-rules §8). Her dönem × kategori × zorluk hücresinde en az bu kadar farklı şablon olmalı.
+ * Oyuncu kategori + zorluk seçince 3 aday görür: 1 saf + 2 karma
+ * (game-rules §8; çocuklukta da aynı). Karma task yalnız ana kategorisinin altında sayılır.
+ * Her dönem × kategori × zorluk hücresinde en az bu kadar farklı şablon olmalı.
  */
-export const TASK_CANDIDATE_NEEDS = {
-  childhood: { pure: 3, mixed: 0 },
-  later: { pure: 1, mixed: 2 },
-} as const;
+export const TASK_CANDIDATE_NEEDS = { pure: 1, mixed: 2 } as const;
 
 /** Adayı çıkamayacak (yeterli şablonu olmayan) hücreler. */
 function taskCoverageIssues(tasks: TaskTemplate[], enforced: boolean): CatalogIssue[] {
   const issues: CatalogIssue[] = [];
   for (const stage of LIFE_STAGES) {
-    const need = TASK_CANDIDATE_NEEDS[stage === "childhood" ? "childhood" : "later"];
+    const need = TASK_CANDIDATE_NEEDS;
     const categories = TASK_CATEGORIES.filter(
       (c) => stage !== "childhood" || !CHILDHOOD_LOCKED_CATEGORIES.includes(c),
     );
@@ -66,9 +64,7 @@ function taskCoverageIssues(tasks: TaskTemplate[], enforced: boolean): CatalogIs
       for (const difficulty of DIFFICULTIES) {
         const cell = tasks.filter(
           (t) =>
-            t.stages.includes(stage) &&
-            t.difficulty === difficulty &&
-            t.categories.includes(category),
+            t.stages.includes(stage) && t.difficulty === difficulty && t.categories[0] === category,
         );
         const pure = cell.filter((t) => t.categories.length === 1).length;
         const mixed = cell.length - pure;

@@ -8,10 +8,10 @@ describe("game-config", () => {
     }
   });
 
-  it("puanlar %5 bonuslarla küsüratsız kalır (×10 ölçek)", () => {
+  it("ödül altı eşit birime bölünür (task payları 50+10, 40+10+10 gibi; Doruk, T37)", () => {
     for (const d of Object.values(TASK_DIFFICULTY)) {
-      expect((d.reward * 5) % 100).toBe(0);
-      expect((d.loss * 5) % 100).toBe(0);
+      expect(d.reward % 6).toBe(0);
+      expect((d.reward / 6) % 10).toBe(0);
     }
   });
 

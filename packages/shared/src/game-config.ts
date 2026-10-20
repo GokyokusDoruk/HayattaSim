@@ -18,9 +18,9 @@ export const TASK_DIFFICULTY: Record<
   Difficulty,
   { hours: number; baseSuccess: number; reward: number; loss: number }
 > = {
-  easy: { hours: 4, baseSuccess: 0.75, reward: 40, loss: 20 },
-  medium: { hours: 8, baseSuccess: 0.5, reward: 80, loss: 40 },
-  hard: { hours: 12, baseSuccess: 0.25, reward: 120, loss: 60 },
+  easy: { hours: 4, baseSuccess: 0.75, reward: 60, loss: 30 },
+  medium: { hours: 8, baseSuccess: 0.5, reward: 120, loss: 60 },
+  hard: { hours: 12, baseSuccess: 0.25, reward: 180, loss: 90 },
 };
 
 export const MAX_SUCCESS_CHANCE = 1;
