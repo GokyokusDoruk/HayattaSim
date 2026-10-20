@@ -173,13 +173,9 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
     ),
   );
 
-  // Beceri kazancı: tek taskta kategori ve "tüm tasklar" artışı toplanır; grup taskında ortalamalar
-  // çarpılır (Doruk, T48: %115 × %105).
-  const group = input.kind === "group";
-  const gainNum = group
-    ? (100 + skills.gain[main]) * (100 + skills.gainAll)
-    : 100 + skills.gain[main] + skills.gainAll;
-  const gainDen = group ? 100 * 100 : 100;
+  // Beceri kazancı: kategori ve "tüm tasklar" artışı çarpılır (Doruk, T50: %115 × %105).
+  const gainNum = (100 + skills.gain[main]) * (100 + skills.gainAll);
+  const gainDen = 100 * 100;
   const rewards: PointAmounts = {};
   const losses: PointAmounts = {};
   for (const [key, base] of Object.entries(input.rewards) as [RewardKey, number][]) {

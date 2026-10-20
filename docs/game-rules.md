@@ -115,7 +115,7 @@ Meslek bonusları grup tasklarında **geçerli değildir**; normal tasklarda ve 
 
 **Bonusların birleşimi (Doruk, 2026-10-18):**
 - Dönem bonusu ile meslek bonusu **toplanır**: Yetişkin Beyaz Yaka → ödül ×(1 + 0,5 + 0,5) = ×2.
-- Beceri bonusları kendi aralarında toplanır, sonra dönem+meslek çarpanıyla **çarpılır**.
+- Kazançta ana kategorinin beceri bonusu ile "tüm tasklar" bonusu **çarpılır** (%115 × %105; Doruk, T50), sonra dönem+meslek çarpanıyla çarpılır. Şans, süre ve kayıp azaltması kendi kurallarında kalır.
   Örnek: Kondisyon Yüklenmesi (+%25) olan yetişkin Beyaz Yaka, 80'lik fiziksel task → 80 × 1,25 × 2 = 200.
 - Süre: beceri hızları toplanır, dönem/meslek hızıyla çarpılır. Örnek: Çocuk + Hızlı Rehabilitasyon (−%10) → 8 saat × 0,9 × 0,9 = 6 sa 29 dk.
 - Kayıp azaltmaları her durumda çarpılır (§6).

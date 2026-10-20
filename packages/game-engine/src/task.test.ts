@@ -135,10 +135,10 @@ describe("previewTask — game-rules örnekleri", () => {
     expect(p.rewards).toEqual({ mental: 66, financial: 66 });
   });
 
-  it("kazanç küsüratlıysa en yakın tama yuvarlanır (34,5 → 35)", () => {
+  it("kazanç küsüratlıysa en yakın tama yuvarlanır (48,3 → 48)", () => {
     const p = previewTask(task({ rewards: { physical: 20 }, skills: skill("strength", 3, true) }));
-    // 20 × (1 + 0,40 + 0,15) × 1,5 = 46,5 → 47
-    expect(p.rewards.physical).toBe(47);
+    // 20 × 1,40 × 1,15 × 1,5 = 48,3 → 48 (kategori ve tüm tasklar kazancı çarpılır, T50)
+    expect(p.rewards.physical).toBe(48);
   });
 
   it("grup tasklarında meslek bonusu yok, dönem bonusu var, %50 grup kazancı yok (T48)", () => {
