@@ -2,24 +2,27 @@ import type { BonusSource } from "@hayattasim/game-engine";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
-import { amountRows, bonusTerms, duration, durationKey, formatTerms } from "./task-model";
+import { amountRows, bonusSummary, duration, durationKey, formatEquation } from "./task-model";
 import type { TaskCard } from "./tasks-client";
 
-/** Kaynağın kart üzerindeki adı: "yetenek ağacından", "Günlük eventten", "Yetişkinlik döneminden". */
+/** Kaynağın kart üzerindeki adı: "Yetenek ağacı", "Günlük event", "Yetişkinlik dönemi". */
 function useSourceLabel(stage: TaskCard["breakdown"]["stage"]): (source: BonusSource) => string {
   const { t } = useTranslation();
   return (source) =>
     source === "stage" ? t(`tasks.bonus.stage.${stage}`) : t(`tasks.bonus.${source}`);
 }
 
-/** "75 + 15 (yetenek ağacından)" satırı; bonus yoksa hiçbir şey çizilmez. */
+/** "%65+15=80 (Yetenek ağacı + Günlük event)" satırı; bonus yoksa hiçbir şey çizilmez. */
 export function SuccessDetail({ card }: { card: TaskCard }) {
   const label = useSourceLabel(card.breakdown.stage);
-  const text = formatTerms(
-    card.breakdown.base.successPct,
-    bonusTerms(card.breakdown.parts, (p) => p.successPct),
-    label,
-  );
+  const { delta, sources } = bonusSummary(card.breakdown.parts, (p) => p.successPct);
+  const text = formatEquation({
+    base: card.breakdown.base.successPct,
+    delta,
+    final: card.successPct,
+    labels: sources.map(label),
+    prefix: "%",
+  });
   return text ? (
     <Text testID="success-detail" style={styles.detail}>
       {text}
@@ -27,19 +30,22 @@ export function SuccessDetail({ card }: { card: TaskCard }) {
   ) : null;
 }
 
-/** Süre bonusu varsa "4 sa 0 dk 0 sn − 24 dk 0 sn (Çocukluk döneminden)". */
+/** Süre bonusu varsa "4 sa 0 dk 0 sn − 24 dk 0 sn = 3 sa 36 dk 0 sn (Çocukluk dönemi)". */
 export function DurationDetail({ card }: { card: TaskCard }) {
   const { t } = useTranslation();
   const label = useSourceLabel(card.breakdown.stage);
-  const text = formatTerms(
-    card.breakdown.base.durationMs,
-    bonusTerms(card.breakdown.parts, (p) => p.durationMs),
-    label,
-    (ms) => {
+  const { delta, sources } = bonusSummary(card.breakdown.parts, (p) => p.durationMs);
+  const text = formatEquation({
+    base: card.breakdown.base.durationMs,
+    delta,
+    final: card.durationMs,
+    labels: sources.map(label),
+    spaced: true,
+    format: (ms) => {
       const parts = duration(ms);
       return t(durationKey(parts), parts);
     },
-  );
+  });
   return text ? (
     <Text testID="duration-detail" style={styles.detail}>
       {text}
@@ -48,31 +54,41 @@ export function DurationDetail({ card }: { card: TaskCard }) {
 }
 
 /**
- * Puan satırları ve altlarında kaynaklara göre döküm: "+60 Fiziksel" / "40 + 12 (yetenek ağacından)".
- * Kayıpta sayılar eksi gösterilir, dökümde azaltma eksi, artış artı yazar.
+ * Puan satırları ve altlarında döküm: "Fiziksel +50+10=60 (Yetenek ağacı)". Kayıpta sayılar eksi
+ * yazılır: "Fiziksel −30+15=−15"; azaltma artı, kaybı artıran bonus eksi gösterilir.
  */
 export function DetailedAmounts({ card, side }: { card: TaskCard; side: "rewards" | "losses" }) {
   const { t } = useTranslation();
   const label = useSourceLabel(card.breakdown.stage);
-  const sign = side === "losses" ? -1 : 1;
+  const loss = side === "losses";
   return (
     <View testID={`amounts-${side}`} style={styles.list}>
       {amountRows(card[side]).map(([key, value]) => {
-        const detail = formatTerms(
-          card.breakdown.base[side][key] ?? 0,
-          bonusTerms(card.breakdown.parts, (p) => p[side][key] ?? 0),
-          label,
-        );
+        const { delta, sources } = bonusSummary(card.breakdown.parts, (p) => p[side][key] ?? 0);
+        const base = card.breakdown.base[side][key] ?? 0;
+        const detail = formatEquation({
+          base,
+          delta: loss ? -delta : delta,
+          final: value,
+          labels: sources.map(label),
+          prefix: loss ? "−" : "+",
+          finalPrefix: loss ? "−" : "",
+        });
         return (
           <View key={key}>
-            <Text style={[styles.amount, side === "losses" && styles.negative]}>
-              {sign * value > 0 ? `+${value}` : `−${value}`} {t(`categories.${key}`)}
-            </Text>
             {detail ? (
-              <Text testID={`detail-${side}-${key}`} style={styles.detail}>
-                {detail}
+              <Text
+                testID={`detail-${side}-${key}`}
+                style={[styles.amount, loss && styles.negative]}
+              >
+                {t(`categories.${key}`)} {detail}
               </Text>
-            ) : null}
+            ) : (
+              <Text style={[styles.amount, loss && styles.negative]}>
+                {t(`categories.${key}`)} {loss ? "−" : "+"}
+                {value}
+              </Text>
+            )}
           </View>
         );
       })}

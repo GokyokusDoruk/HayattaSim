@@ -6,7 +6,7 @@ const s2 = { branch: "strength", level: 2, upgraded: false } as const;
 
 describe("previewGroupTask", () => {
   it("şans = temel + beceri bonuslarının ortalaması + uyum bonusu", () => {
-    // Ada Güç S1 (+5), Can beceri yok: ortalama 2,5 → 3. Uyum %67 → +5. 75 + 3 + 5 = 83.
+    // Ada Güç S1 (+5), Can beceri yok: ortalama 2,5 → 3. Uyum %67 → +5. 65 + 3 + 5 = 73.
     const preview = previewGroupTask({
       difficulty: "easy",
       categories: ["physical"],
@@ -15,7 +15,7 @@ describe("previewGroupTask", () => {
     });
     expect(preview).toEqual({
       durationMs: 4 * 60 * 60_000,
-      successPct: 83,
+      successPct: 73,
       skillBonusPct: 3,
       harmonyBonusPct: 5,
     });
@@ -35,7 +35,7 @@ describe("previewGroupTask", () => {
       dailyEffects: [{ scope: "group", stat: "duration", pct: -25 }],
     });
     expect(hard.durationMs).toBe(9 * 60 * 60_000);
-    expect(hard.successPct).toBe(25 + 10);
+    expect(hard.successPct).toBe(15 + 10);
 
     const capped = previewGroupTask({
       difficulty: "easy",
@@ -54,7 +54,7 @@ describe("previewGroupTask", () => {
       memberSkills: [[s1, { branch: "fanaticism", level: 1, upgraded: false }], [s1]],
       harmonyPct: 33,
     });
-    // (10 + 5) / 2 = 7,5 → 8; uyum %33 → +3. 50 + 8 + 3 = 61.
-    expect(mixed.successPct).toBe(61);
+    // (10 + 5) / 2 = 7,5 → 8; uyum %33 → +3. 40 + 8 + 3 = 51.
+    expect(mixed.successPct).toBe(51);
   });
 });

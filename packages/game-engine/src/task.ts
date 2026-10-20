@@ -4,8 +4,9 @@
 // - Kazanç: beceri kazançları toplanır, dönem+meslek kazancı (toplanmış) ile çarpılır.
 // - Süre: beceri hızları toplanır, dönem+meslek hızı ile çarpılır.
 // - Kayıp: ödülün yarısıdır; tüm azaltmalar (beceri, dönem, meslek) çarpılır, yukarı yuvarlanır, en az 1.
-// - Başarı: temel şans + taskın kategorilerindeki beceri bonusları, en fazla %100.
-// Karma taskta her bonus yalnızca kendi kategorisinin ödülüne/kaybına uygulanır.
+// - Başarı: temel şans + ana kategorinin beceri bonusu, en fazla %100.
+// Ana kategori (ilk kategori): şans, süre, kazanç artışı ve kayıp azaltması yalnız onun ve "tüm
+// tasklar" becerilerinden gelir; kazanç ve kayıp bonusları taskın tüm puanlarına uygulanır (T48).
 // - Günün eventi (görev 5.1): şans puanı eklenir (0–100 arası kalır); süre, kazanç ve kayıp
 //   etkileri ayrı bir çarpan olarak en son uygulanır. Mutluluk yalnızca mutluluk etkisinden etkilenir.
 
@@ -141,17 +142,17 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
     rarity: input.rarity ?? "common",
   });
 
-  // Süre: karma taskta kategoriye özel hız, taskın yarısına (kendi kısmına) uygulanır.
+  // Ana kategori (ilk kategori): şans, süre ve kazanç/kayıp becerileri yalnız ondan ve "tüm tasklar"
+  // becerilerinden gelir; karma taskın ikinci kategorisinin becerileri etkilemez (Doruk, T48).
   const n = input.categories.length;
-  const skillSpeedTimesN =
-    n * skills.speedAll + input.categories.reduce((sum, c) => sum + skills.speed[c], 0);
+  const main = input.categories[0] as TaskCategory;
   const minutes = ceilDiv(
     (input.hours ?? difficulty.hours) *
       60 *
-      (100 * n - skillSpeedTimesN) *
+      (100 - skills.speed[main] - skills.speedAll) *
       (100 - life.speedPct) *
-      (100 * n + event.durationPctTimesN),
-    100 * n * 100 * 100 * n,
+      (100 + event.durationPct),
+    100 * 100 * 100,
   );
 
   const successPct = Math.max(
@@ -159,7 +160,7 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
     Math.min(
       MAX_SUCCESS_CHANCE * 100,
       (input.baseSuccessPct ?? Math.round(difficulty.baseSuccess * 100)) +
-        input.categories.reduce((sum, c) => sum + skills.success[c], 0) +
+        skills.success[main] +
         event.chancePct,
     ),
   );
@@ -173,23 +174,21 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
     }
     const baseLoss = input.baseLosses?.[key] ?? ceilDiv(base, 2);
     if (key === "happiness") {
-      // Kazancı artıran her bonus mutluluk kazancını da artırır (Doruk, T25). Kategoriye özel beceri
-      // ve event kazancı karma taskta iki kategorinin ortalamasıyla uygulanır; kayıp değişmez.
-      const skillTimesN = input.categories.reduce(
-        (sum, c) => sum + skills.gain[c] + skills.gainAll,
-        0,
-      );
+      // Kazancı artıran her bonus mutluluk kazancını da artırır (Doruk, T25). Beceri kazancı ana
+      // kategoriden gelir; kategoriye özel event kazancı karma taskta iki kategorinin ortalamasıyla
+      // uygulanır; kayıp değişmez.
+      const skillPct = skills.gain[main] + skills.gainAll;
       const eventTimesN = input.categories.reduce((sum, c) => sum + (event.gain[c] ?? 0), 0);
       rewards.happiness = Math.max(
         1,
         roundHalfUp(
           base *
-            (100 * n + skillTimesN) *
+            (100 + skillPct) *
             (100 + life.gainPct) *
             (100 * n + eventTimesN) *
             (100 + event.happinessPct) *
             (100 + groupGainPct),
-          100 * n * 100 * 100 * n * 100 * 100,
+          100 * 100 * 100 * n * 100 * 100,
         ),
       );
       losses.happiness = baseLoss;
@@ -197,13 +196,13 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
     }
     rewards[key] = roundHalfUp(
       base *
-        (100 + skills.gain[key] + skills.gainAll) *
+        (100 + skills.gain[main] + skills.gainAll) *
         (100 + life.gainPct) *
         (100 + (event.gain[key] ?? 0)) *
         (100 + groupGainPct),
       100 * 100 * 100 * 100,
     );
-    const reductions = [...skills.lossReductions[key], ...skills.lossReductionsAll];
+    const reductions = [...skills.lossReductions[main], ...skills.lossReductionsAll];
     reductions.push(...life.lossReductions);
     const kept = reductions.reduce((product, pct) => product * (100 - pct), 1);
     losses[key] = Math.max(

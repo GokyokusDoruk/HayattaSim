@@ -10,8 +10,8 @@ import {
   remaining,
   slotState,
   taskColors,
-  bonusTerms,
-  formatTerms,
+  bonusSummary,
+  formatEquation,
   progressFraction,
 } from "./task-model";
 
@@ -92,7 +92,7 @@ describe("nadir ve efsanevi kart parıltısı (T45)", () => {
   });
 });
 
-describe("bonus dökümü (T47)", () => {
+describe("bonus dökümü (T47, T48)", () => {
   const part = (source: "skills" | "event" | "stage", successPct: number, physical = 0) =>
     ({
       source,
@@ -101,27 +101,61 @@ describe("bonus dökümü (T47)", () => {
       rewards: physical ? { physical } : {},
       losses: {},
     }) as const;
-  const label = (source: string) =>
-    ({ skills: "yetenek", event: "event", stage: "dönem" })[source]!;
 
-  it("şans: 75 + 15 (yetenek) + 5 (event); bonus yoksa boş", () => {
-    const parts = [part("skills", 15), part("event", 5)];
-    const terms = bonusTerms(parts, (p) => p.successPct);
-    expect(formatTerms(75, terms, label)).toBe("75 + 15 (yetenek) + 5 (event)");
-    expect(formatTerms(75, [], label)).toBe("");
+  it("özet: toplam katkı ve katkısı olan kaynaklar", () => {
+    const parts = [part("skills", 15), part("stage", 0), part("event", 5)];
+    expect(bonusSummary(parts, (p) => p.successPct)).toEqual({
+      delta: 20,
+      sources: ["skills", "event"],
+    });
   });
 
-  it("azaltma eksi yazılır; sıfır katkılar atılır", () => {
-    const terms = bonusTerms([part("stage", -10), part("event", 0)], (p) => p.successPct);
-    expect(formatTerms(50, terms, label)).toBe("50 − 10 (dönem)");
+  it("kazanç: +50+10=60 (Yetenek ağacı)", () => {
+    expect(
+      formatEquation({
+        base: 50,
+        delta: 10,
+        final: 60,
+        labels: ["Yetenek ağacı"],
+        prefix: "+",
+        finalPrefix: "",
+      }),
+    ).toBe("+50+10=60 (Yetenek ağacı)");
   });
 
-  it("puan satırı kazanç katkıları", () => {
-    const terms = bonusTerms(
-      [part("skills", 0, 12), part("stage", 0, 20)],
-      (p) => p.rewards.physical ?? 0,
+  it("şans: %65+15=%80 ve kaynaklar artıyla birleşir", () => {
+    expect(
+      formatEquation({
+        base: 65,
+        delta: 15,
+        final: 80,
+        labels: ["Yetenek ağacı", "Günlük event"],
+        prefix: "%",
+      }),
+    ).toBe("%65+15=%80 (Yetenek ağacı + Günlük event)");
+  });
+
+  it("kayıp azaltma artı, kaybı artıran bonus eksi; bonus yoksa boş", () => {
+    expect(formatEquation({ base: 30, delta: 15, final: 15, labels: ["Dönem"], prefix: "−" })).toBe(
+      "−30+15=−15 (Dönem)",
     );
-    expect(formatTerms(40, terms, label)).toBe("40 + 12 (yetenek) + 20 (dönem)");
+    expect(formatEquation({ base: 30, delta: -5, final: 35, labels: ["Event"], prefix: "−" })).toBe(
+      "−30−5=−35 (Event)",
+    );
+    expect(formatEquation({ base: 30, delta: 0, final: 30, labels: [] })).toBe("");
+  });
+
+  it("süre biçimlendirici ve boşluklu yazım", () => {
+    expect(
+      formatEquation({
+        base: 4,
+        delta: -1,
+        final: 3,
+        labels: ["Çocukluk dönemi"],
+        spaced: true,
+        format: (n) => `${n} sa`,
+      }),
+    ).toBe("4 sa − 1 sa = 3 sa (Çocukluk dönemi)");
   });
 });
 
