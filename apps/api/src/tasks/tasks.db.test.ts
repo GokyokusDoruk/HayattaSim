@@ -213,8 +213,18 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
           losses: Record<string, number>;
           successPct: number;
           durationMs: number;
+          breakdown: {
+            base: { successPct: number };
+            parts: { source: string; successPct: number }[];
+          };
         })[];
         expect(cards).toHaveLength(4);
+        // T47: temel şans + kaynak katkıları = karttaki şans; nadir/efsanevide yetenek kaynağı yok.
+        for (const c of cards) {
+          const extra = c.breakdown.parts.reduce((sum, p) => sum + p.successPct, 0);
+          expect(c.breakdown.base.successPct + extra).toBe(c.successPct);
+        }
+        expect(cards[3]!.breakdown.parts.map((p) => p.source)).not.toContain("skills");
         expect(cards.slice(0, 3).map((c) => c.rarity)).toEqual(["common", "common", "common"]);
         const rare = cards[3]!;
         expect(["rare", "legendary"]).toContain(rare.rarity);

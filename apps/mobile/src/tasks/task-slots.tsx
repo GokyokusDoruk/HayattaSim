@@ -19,6 +19,7 @@ import {
   slotState,
   taskColors,
 } from "./task-model";
+import { SmoothFill } from "./smooth-fill";
 import { Amounts, useTitle } from "./task-text";
 import { usePurchase } from "@/coins/use-purchase";
 import { fetchGroupTasks } from "./group-tasks-client";
@@ -320,13 +321,14 @@ function Slot({
   const percent = state === "running" || state === "waiting" ? progressPercent(run, now) : 100;
   const body = (
     <>
-      <View
+      <SmoothFill
         testID="task-progress"
         accessibilityLabel={`${percent}%`}
+        run={run}
+        active={state === "running"}
         style={[
           styles.progress,
           {
-            width: `${percent}%`,
             backgroundColor:
               state === "running" || state === "waiting" ? PROGRESS_GREY : "transparent",
           },

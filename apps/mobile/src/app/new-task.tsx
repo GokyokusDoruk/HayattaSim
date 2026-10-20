@@ -15,7 +15,8 @@ import { useCharacter } from "@/character/character-context";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { duration, durationKey, rarityGlow, taskColors } from "@/tasks/task-model";
-import { Amounts, useTitle } from "@/tasks/task-text";
+import { DetailedAmounts, DurationDetail, SuccessDetail } from "@/tasks/bonus-breakdown";
+import { useTitle } from "@/tasks/task-text";
 import {
   fetchCandidates,
   startTask,
@@ -149,17 +150,15 @@ function Cards({
                 {card.mixed ? ` · ${t("tasks.mixed")}` : ""}
               </Text>
               <Text style={styles.meta}>
-                {t(durationKey(duration(card.durationMs)), duration(card.durationMs))} ·{" "}
-                {t("tasks.success", { pct: card.successPct })}
+                {t(durationKey(duration(card.durationMs)), duration(card.durationMs))}
               </Text>
+              <DurationDetail card={card} />
+              <Text style={styles.meta}>{t("tasks.success", { pct: card.successPct })}</Text>
+              <SuccessDetail card={card} />
               <Text style={styles.sub}>{t("tasks.gains")}</Text>
-              <Amounts amounts={card.rewards} />
+              <DetailedAmounts card={card} side="rewards" />
               <Text style={styles.sub}>{t("tasks.losses")}</Text>
-              <Amounts
-                amounts={Object.fromEntries(
-                  Object.entries(card.losses).map(([k, v]) => [k, -(v ?? 0)]),
-                )}
-              />
+              <DetailedAmounts card={card} side="losses" />
               {card.fitsSeason ? (
                 <Button
                   testID="task-start"

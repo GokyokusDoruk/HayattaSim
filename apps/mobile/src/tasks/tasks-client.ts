@@ -1,5 +1,5 @@
-import type { PointAmounts } from "@hayattasim/game-engine";
-import type { Difficulty, TaskCategory, TaskRarity } from "@hayattasim/shared";
+import type { BonusPart, PointAmounts } from "@hayattasim/game-engine";
+import type { Difficulty, LifeStage, TaskCategory, TaskRarity } from "@hayattasim/shared";
 
 import { ApiError, type AuthClient } from "../auth/auth-client";
 
@@ -9,6 +9,13 @@ export interface Localized {
 }
 
 /** Aday kartı: tüm bonuslar uygulanmış (`GET /tasks/candidates`). */
+/** Bonusların kaynağa göre dökümü: temel değer + her kaynağın katkısı = kartta yazan değer. */
+export interface CardBreakdown {
+  stage: LifeStage;
+  base: { successPct: number; durationMs: number; rewards: PointAmounts; losses: PointAmounts };
+  parts: BonusPart[];
+}
+
 export interface TaskCard {
   templateId: string;
   title: Localized;
@@ -21,6 +28,7 @@ export interface TaskCard {
   successPct: number;
   rewards: PointAmounts;
   losses: PointAmounts;
+  breakdown: CardBreakdown;
   endsAt: string;
   /** Sezon bitmeden bitmiyorsa başlatılamaz. */
   fitsSeason: boolean;

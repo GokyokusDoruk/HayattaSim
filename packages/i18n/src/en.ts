@@ -175,6 +175,18 @@ export const en: Messages = {
     durationMin: "{{m}} min {{s}} s",
     durationSec: "{{s}} s",
     success: "Success chance {{pct}}%",
+    bonus: {
+      skills: "from the skill tree",
+      event: "from the daily event",
+      profession: "from your profession",
+      group: "from the group task",
+      stage: {
+        childhood: "from childhood",
+        adulthood: "from adulthood",
+        oldAge: "from old age",
+      },
+    },
+    durationLabel: "Duration",
     gains: "Gains on success",
     losses: "Losses on failure",
     start: "Start",

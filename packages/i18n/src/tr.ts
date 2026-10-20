@@ -176,6 +176,18 @@ export const tr = {
     durationMin: "{{m}} dk {{s}} sn",
     durationSec: "{{s}} sn",
     success: "Başarı şansı %{{pct}}",
+    bonus: {
+      skills: "yetenek ağacından",
+      event: "Günlük eventten",
+      profession: "mesleğinden",
+      group: "grup taskından",
+      stage: {
+        childhood: "Çocukluk döneminden",
+        adulthood: "Yetişkinlik döneminden",
+        oldAge: "Yaşlılık döneminden",
+      },
+    },
+    durationLabel: "Süre",
     gains: "Başarıda kazanç",
     losses: "Başarısızlıkta kayıp",
     start: "Başlat",
