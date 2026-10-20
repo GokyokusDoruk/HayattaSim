@@ -181,3 +181,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-20 — PR H (#63) birleşti. Doruk'un 12:07 cevaplarıyla üç PR: I = ana kategori kuralı, tüm şanslardan -10, yeni döküm yazımı (T48); J = ortak task ortalamaları; K = nadir/efsanevi kategorisi ve yeni task'lar. Resimler Doruk fotoları gönderince.
 - 2026-10-20 — PR I (#64) birleşti. PR J: ortak task ortalamaları (şans, süre, kazanç, kayıp tüm katılımcıların yetenek ortalaması; uyum bonusu ve grup +%50 kalktı); T49 🟡.
 - 2026-10-20 — PR J (#65) ve K0 (#66, her taskta çarpımlı kazanç, T50 ✅) birleşti. PR K: nadir/efsanevi tasklar kategoriye bağlı, yetenekler etkiler, 50 yeni task (95); T51 🟡.
+- 2026-10-20 — PR K (#67) birleşti. PR L: Doruk'un 13:31 listesi (adlar, renkler, etiketler, süren işte kazanç/kayıp, kart ve sekme fotoğrafları); T52 🟡. Nadir/efsanevi zarının slot başına bir kez atılması (madde 11) PR M'de.

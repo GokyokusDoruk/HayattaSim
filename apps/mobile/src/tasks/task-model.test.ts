@@ -49,7 +49,7 @@ describe("task ekranı modeli", () => {
     ]);
   });
 
-  it("arka plan türe göre (saf mavi, karma yeşil, grup kahverengi), çerçeve zorluğa göre", () => {
+  it("arka plan türe göre (saf gri, karma yeşil, grup kahverengi, nadir mavi), çerçeve zorluğa göre", () => {
     const pure = taskColors({ categories: ["physical"], difficulty: "easy", group: false });
     const mixed = taskColors({
       categories: ["physical", "team"],
@@ -57,6 +57,13 @@ describe("task ekranı modeli", () => {
       group: false,
     });
     const group = taskColors({ categories: ["physical", "team"], difficulty: "hard", group: true });
+    const rare = taskColors({
+      categories: ["physical"],
+      difficulty: "easy",
+      group: false,
+      rarity: "rare",
+    });
+    expect(rare.background).toBe(KIND_BACKGROUNDS.rare);
     expect(pure.background).toBe(KIND_BACKGROUNDS.pure);
     expect(mixed.background).toBe(KIND_BACKGROUNDS.mixed);
     expect(group.background).toBe(KIND_BACKGROUNDS.group);

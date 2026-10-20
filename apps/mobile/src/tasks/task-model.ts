@@ -11,17 +11,31 @@ export const DIFFICULTY_BORDERS: Record<Difficulty, string> = {
 };
 
 /**
- * Kart arka planı task türüne göre (Doruk, T25): tek özellik yükselten (saf) task mavi, iki özellik
- * yükselten (karma) task yeşil, grup taskı kahverengi.
+ * Kart arka planı task türüne göre (Doruk, T25, T52): tek özellik yükselten (saf) task gri, iki
+ * özellik yükselten (karma) task yeşil, grup taskı kahverengi, nadir task mavi, efsanevi task altın.
  */
-export const KIND_BACKGROUNDS = { pure: "#e6f0ff", mixed: "#e3f5e6", group: "#f1e4d3" } as const;
+export const KIND_BACKGROUNDS = {
+  pure: "#eceef1",
+  mixed: "#d9f2de",
+  group: "#f1e4d3",
+  rare: "#d6e6ff",
+  legendary: "#fff1c9",
+} as const;
 
 export function taskColors(task: {
   categories: readonly string[];
   difficulty: Difficulty;
   group: boolean;
+  rarity?: TaskRarity;
 }): { background: string; border: string } {
-  const kind = task.group ? "group" : task.categories.length > 1 ? "mixed" : "pure";
+  const kind =
+    task.rarity === "rare" || task.rarity === "legendary"
+      ? task.rarity
+      : task.group
+        ? "group"
+        : task.categories.length > 1
+          ? "mixed"
+          : "pure";
   return { background: KIND_BACKGROUNDS[kind], border: DIFFICULTY_BORDERS[task.difficulty] };
 }
 
