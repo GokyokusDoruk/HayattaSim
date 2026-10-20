@@ -2446,5 +2446,281 @@
       "tr": "Girişim yatırımcısına sunum yapmak",
       "en": "Pitching to a startup investor"
     }
+  },
+  {
+    "id": "task-playing-tag-in-the-garden",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Bahçede kovalamaca oynamak",
+      "en": "Playing tag in the garden"
+    }
+  },
+  {
+    "id": "task-putting-on-a-jump-rope-show-for-pocket-money",
+    "pattern": "C",
+    "categories": ["physical", "financial"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Sokakta ip atlama gösterisi yapıp harçlık toplamak",
+      "en": "Putting on a jump-rope show for pocket money"
+    }
+  },
+  {
+    "id": "task-building-an-obstacle-course-in-the-schoolyard",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Okul bahçesinde engelli parkur kurmak",
+      "en": "Building an obstacle course in the schoolyard"
+    }
+  },
+  {
+    "id": "task-finishing-a-giant-jigsaw-puzzle",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Dev bir yapbozu tamamlamak",
+      "en": "Finishing a giant jigsaw puzzle"
+    }
+  },
+  {
+    "id": "task-keeping-an-animal-notebook-in-the-garden",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Bahçede hayvan gözlem defteri tutmak",
+      "en": "Keeping an animal notebook in the garden"
+    }
+  },
+  {
+    "id": "task-hosting-a-riddle-contest-and-selling-tickets",
+    "pattern": "C",
+    "categories": ["mental", "financial"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Mahallede bilmece yarışması düzenleyip bilet satmak",
+      "en": "Hosting a riddle contest and selling tickets"
+    }
+  },
+  {
+    "id": "task-saving-coins-in-a-piggy-bank",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Kumbaraya para biriktirmek",
+      "en": "Saving coins in a piggy bank"
+    }
+  },
+  {
+    "id": "task-shopping-at-the-school-canteen-with-pocket-money",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Okul kantininde harçlıkla alışveriş yapmak",
+      "en": "Shopping at the school canteen with pocket money"
+    }
+  },
+  {
+    "id": "task-selling-handmade-cards-at-the-neighborhood-fair",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "hard",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Mahalle kermesinde el yapımı kart satmak",
+      "en": "Selling handmade cards at the neighborhood fair"
+    }
+  },
+  {
+    "id": "task-doing-tai-chi-in-the-flowering-park",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Çiçekli parkta tai chi yapmak",
+      "en": "Doing tai chi in the flowering park"
+    }
+  },
+  {
+    "id": "task-going-on-a-weekend-ride-with-the-cycling-club",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Bisiklet kulübüyle hafta sonu turuna çıkmak",
+      "en": "Going on a weekend ride with the cycling club"
+    }
+  },
+  {
+    "id": "task-guiding-a-mountain-hike",
+    "pattern": "C",
+    "categories": ["physical", "financial"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Dağ yürüyüşü rehberliği yapmak",
+      "en": "Guiding a mountain hike"
+    }
+  },
+  {
+    "id": "task-playing-in-a-chess-tournament",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Satranç turnuvasına katılmak",
+      "en": "Playing in a chess tournament"
+    }
+  },
+  {
+    "id": "task-preparing-a-botany-notebook-in-the-garden",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Bahçede botanik defteri hazırlamak",
+      "en": "Preparing a botany notebook in the garden"
+    }
+  },
+  {
+    "id": "task-learning-a-new-language-and-presenting-a-showcase",
+    "pattern": "C",
+    "categories": ["mental", "financial"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Yeni bir dil öğrenip gösteri sunumu yapmak",
+      "en": "Learning a new language and presenting a showcase"
+    }
+  },
+  {
+    "id": "task-selling-second-hand-items-at-the-spring-market",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Bahar pazarında ikinci el eşya satmak",
+      "en": "Selling second-hand items at the spring market"
+    }
+  },
+  {
+    "id": "task-preparing-the-family-budget-sheet",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Aile bütçesi tablosu hazırlamak",
+      "en": "Preparing the family budget sheet"
+    }
+  },
+  {
+    "id": "task-opening-a-small-caf",
+    "pattern": "C",
+    "categories": ["financial", "physical"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Küçük bir kafe açmak",
+      "en": "Opening a small café"
+    }
+  },
+  {
+    "id": "task-handing-out-food-to-the-neighborhood-at-the-religion-holiday",
+    "pattern": "C",
+    "categories": ["religion", "physical"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "{religion} bayramında mahalleye yemek dağıtmak",
+      "en": "Handing out food to the neighborhood at the {religion} holiday"
+    }
+  },
+  {
+    "id": "task-running-the-religion-charity-drive",
+    "pattern": "C",
+    "categories": ["religion", "financial"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "{religion} yardım kampanyası düzenleyip bağış toplamak",
+      "en": "Running the {religion} charity drive"
+    }
+  },
+  {
+    "id": "task-joining-the-religion-pilgrimage-on-foot",
+    "pattern": "C",
+    "categories": ["religion", "physical"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "{religion} kutsal yolculuğuna yürüyerek katılmak",
+      "en": "Joining the {religion} pilgrimage on foot"
+    }
+  },
+  {
+    "id": "task-playing-the-ideology-riddle-game",
+    "pattern": "C",
+    "categories": ["ideology", "mental"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "{ideology} temalı bilmece oyunu oynamak",
+      "en": "Playing the {ideology} riddle game"
+    }
+  },
+  {
+    "id": "task-preparing-a-giant-banner-for-the-team-fan-parade",
+    "pattern": "C",
+    "categories": ["team", "financial"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "{team} taraftar korteji için dev flama hazırlamak",
+      "en": "Preparing a giant banner for the {team} fan parade"
+    }
   }
 ]

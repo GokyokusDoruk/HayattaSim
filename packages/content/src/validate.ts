@@ -33,7 +33,7 @@ import {
  * görevde (3.2 task, 3.3 event ve ad havuzu, 3.4 grup task) `true` yapılır ve hataya dönüşür.
  */
 export const CATALOG_TARGETS = {
-  tasks: { count: 204, enforced: true },
+  tasks: { count: 227, enforced: true },
   groupTasks: { count: 24, enforced: true },
   dailyEvents: {
     count: 100,
@@ -46,11 +46,11 @@ export const CATALOG_TARGETS = {
 };
 
 /**
- * Oyuncu kategori + zorluk seçince 3 aday görür: 1 saf + 2 karma
+ * Oyuncu kategori + zorluk seçince 3 aday görür: 1 saf, 1 karma, 1 karma ★ (T44)
  * (game-rules §8; çocuklukta da aynı). Karma task yalnız ana kategorisinin altında sayılır.
  * Her dönem × kategori × zorluk hücresinde en az bu kadar farklı şablon olmalı.
  */
-export const TASK_CANDIDATE_NEEDS = { pure: 1, mixed: 2 } as const;
+export const TASK_CANDIDATE_NEEDS = { pure: 2, mixed: 2, mixedHappy: 2 } as const;
 
 /** Adayı çıkamayacak (yeterli şablonu olmayan) hücreler. */
 function taskCoverageIssues(tasks: TaskTemplate[], enforced: boolean): CatalogIssue[] {
@@ -66,14 +66,15 @@ function taskCoverageIssues(tasks: TaskTemplate[], enforced: boolean): CatalogIs
           (t) =>
             t.stages.includes(stage) && t.difficulty === difficulty && t.categories[0] === category,
         );
-        const pure = cell.filter((t) => t.categories.length === 1).length;
-        const mixed = cell.length - pure;
-        if (pure >= need.pure && mixed >= need.mixed) continue;
+        const pure = cell.filter((t) => t.categories.length === 1 && !t.happiness).length;
+        const mixed = cell.filter((t) => t.categories.length === 2 && !t.happiness).length;
+        const mixedHappy = cell.filter((t) => t.categories.length === 2 && t.happiness).length;
+        if (pure >= need.pure && mixed >= need.mixed && mixedHappy >= need.mixedHappy) continue;
         issues.push({
           level: enforced ? "error" : "warning",
           file: CATALOG_FILES.tasks.file,
           where: `${stage}/${category}/${difficulty}`,
-          message: `aday çıkmaz: ${pure} saf, ${mixed} karma (en az ${need.pure} saf + ${need.mixed} karma)`,
+          message: `aday çeşidi yetersiz: ${pure} saf, ${mixed} karma, ${mixedHappy} karma ★ (en az ${need.pure} saf + ${need.mixed} karma + ${need.mixedHappy} karma ★)`,
         });
       }
     }

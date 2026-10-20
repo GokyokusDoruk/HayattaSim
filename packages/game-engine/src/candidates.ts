@@ -1,5 +1,7 @@
 // Task adayları (game-rules §8): oyuncu kategori + zorluk seçer, sunucu 3 aday sunar:
-// 1 saf + 2 karma (ana kategorisi seçilen kategori olan tasklar). Biten task havuzdan silinmez, yine aday çıkabilir.
+// 1 saf (yalnız o kategorinin puanı), 1 karma (iki özellik, ör. Fiziksel + Zihinsel) ve 1 karma ★
+// (iki özellik + Mutluluk); hepsinin ana kategorisi seçilen kategoridir (Doruk, T44). Biten task
+// havuzdan silinmez, yine aday çıkabilir.
 
 import type { Difficulty, LifeStage, TaskCategory } from "@hayattasim/shared";
 import { isTaskCategoryOpen } from "./task.js";
@@ -12,6 +14,8 @@ export interface CandidateTemplate {
   categories: readonly TaskCategory[];
   difficulty: Difficulty;
   stages: readonly LifeStage[];
+  /** ★ Mutluluk eki. */
+  happiness: boolean;
 }
 
 export interface CandidateRequest {
@@ -40,9 +44,11 @@ function sample<T>(items: readonly T[], count: number, randomInt: RandomInt): T[
 }
 
 /**
- * Seçilen kategori ve zorluk için adaylar: önce saf task, sonra karma tasklar.
- * Ör. Fiziksel + Kolay → 1 saf Fiziksel kolay + 2 karma (Fiziksel + Zihinsel gibi) kolay; Din + Kolay
- * → 1 saf Din + 2 karma (Din + bir özellik). Karma task yalnız ana kategorisinin altında çıkar.
+ * Seçilen kategori ve zorluk için adaylar: önce saf task, sonra karma, sonra karma ★.
+ * Ör. Fiziksel + Kolay → 1 saf Fiziksel + 1 karma (Fiziksel + Zihinsel) + 1 karma ★ (Fiziksel +
+ * Finansal + Mutluluk); Din + Kolay → 1 saf Din + 1 Din + özellik + 1 Din + özellik + Mutluluk.
+ * Saf adayda ★ olmayan tercih edilir. Bir tür havuzda yoksa eksik yer öbür türlerden doldurulur.
+ * Karma task yalnız ana kategorisinin altında çıkar.
  */
 export function pickCandidates<T extends CandidateTemplate>(
   pool: readonly T[],
@@ -59,6 +65,18 @@ export function pickCandidates<T extends CandidateTemplate>(
       t.categories[0] === request.category,
   );
   const pure = eligible.filter((t) => t.categories.length === 1);
-  const mixed = eligible.filter((t) => t.categories.length === 2);
-  return [...sample(pure, 1, randomInt), ...sample(mixed, CANDIDATE_COUNT - 1, randomInt)];
+  const purePlain = pure.filter((t) => !t.happiness);
+  const mixedPlain = eligible.filter((t) => t.categories.length === 2 && !t.happiness);
+  const mixedHappy = eligible.filter((t) => t.categories.length === 2 && t.happiness);
+  const picked = [
+    ...sample(purePlain.length > 0 ? purePlain : pure, 1, randomInt),
+    ...sample(mixedPlain, 1, randomInt),
+    ...sample(mixedHappy, 1, randomInt),
+  ];
+  // Bir tür eksikse kalan adaylardan tamamlanır (havuz yetersizse daha az aday çıkar).
+  if (picked.length < CANDIDATE_COUNT) {
+    const rest = eligible.filter((t) => !picked.includes(t));
+    picked.push(...sample(rest, CANDIDATE_COUNT - picked.length, randomInt));
+  }
+  return picked;
 }
