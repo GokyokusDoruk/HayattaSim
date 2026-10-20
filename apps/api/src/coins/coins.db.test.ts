@@ -261,13 +261,31 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     const run = await startTask(p);
     await db.taskRun.update({
       where: { id: run.id },
-      data: { endsAt: new Date(clock.now().getTime() + 30 * 60_000) },
+      data: {
+        startedAt: new Date(clock.now().getTime() - 210 * 60_000),
+        endsAt: new Date(clock.now().getTime() + 30 * 60_000),
+      },
     });
     const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(409))
       .body;
     expect(res.code).toBe("SPEED_UP_UNDER_HOUR");
     expect((await coins(p)).history).toEqual([]);
     expect((await db.taskRun.findUniqueOrThrow({ where: { id: run.id } })).status).toBe("RUNNING");
+  });
+
+  it("süre kısaltma: toplam süresi 1 saatten kısa task (hızlı mod) sabit 10 coinle biter", async () => {
+    const p = await player(100);
+    const run = await startTask(p);
+    await db.taskRun.update({
+      where: { id: run.id },
+      data: {
+        startedAt: new Date(clock.now().getTime() - 10_000),
+        endsAt: new Date(clock.now().getTime() + 20_000),
+      },
+    });
+    const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(200))
+      .body;
+    expect(res).toMatchObject({ cost: 10, coins: 90 });
   });
 
   it("süre kısaltma: coin yetmezse ya da grup taskıysa 409", async () => {
