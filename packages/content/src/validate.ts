@@ -39,7 +39,7 @@ export const CATALOG_TARGETS = {
   tasks: { count: 227, enforced: true },
   groupTasks: { count: 24, enforced: true },
   /** Her dönemde 10 nadir + 5 efsanevi (T45). */
-  rareTasks: { count: 45, enforced: true },
+  rareTasks: { count: 95, enforced: true },
   dailyEvents: {
     count: 104,
     bySize: { small: 45, medium: 49, large: 10 } satisfies Record<EventSize, number>,
@@ -117,25 +117,32 @@ function groupCoverageIssues(tasks: GroupTaskTemplate[], enforced: boolean): Cat
   );
 }
 
-/** Her dönem × tür × zorlukta (Kolay: 2 ve 4 saat, Orta: 8, Zor: 12) en az bir nadir/efsanevi task. */
+/**
+ * Her dönem × ana kategori × tür × zorlukta (Kolay: 2 ve 4 saat, Orta: 8, Zor: 12) en az bir
+ * nadir/efsanevi task: seçilen kategoriye göre 4. aday hep o kategoriden çıkar (Doruk, T51).
+ */
 function rareCoverageIssues(tasks: RareTaskTemplate[], enforced: boolean): CatalogIssue[] {
   const issues: CatalogIssue[] = [];
   for (const stage of LIFE_STAGES) {
-    for (const rarity of RARE_RARITIES) {
-      for (const difficulty of DIFFICULTIES) {
-        const found = tasks.some(
-          (t) =>
-            t.stages.includes(stage) &&
-            t.rarity === rarity &&
-            rareDifficulty(t.hours) === difficulty,
-        );
-        if (found) continue;
-        issues.push({
-          level: enforced ? "error" : "warning",
-          file: CATALOG_FILES.rareTasks.file,
-          where: `${stage}/${rarity}/${difficulty}`,
-          message: "4. aday çıkmaz: bu dönem, tür ve zorlukta nadir/efsanevi task yok",
-        });
+    for (const category of TASK_CATEGORIES) {
+      if (stage === "childhood" && CHILDHOOD_LOCKED_CATEGORIES.includes(category)) continue;
+      for (const rarity of RARE_RARITIES) {
+        for (const difficulty of DIFFICULTIES) {
+          const found = tasks.some(
+            (t) =>
+              t.stages.includes(stage) &&
+              t.categories[0] === category &&
+              t.rarity === rarity &&
+              rareDifficulty(t.hours) === difficulty,
+          );
+          if (found) continue;
+          issues.push({
+            level: enforced ? "error" : "warning",
+            file: CATALOG_FILES.rareTasks.file,
+            where: `${stage}/${category}/${rarity}/${difficulty}`,
+            message: "4. aday çıkmaz: bu dönem, kategori, tür ve zorlukta nadir/efsanevi task yok",
+          });
+        }
       }
     }
   }

@@ -6,6 +6,7 @@ import {
   RARITY_DEMO_LEGENDARY_PER_10000,
   type Difficulty,
   type LifeStage,
+  type TaskCategory,
   type TaskRarity,
 } from "@hayattasim/shared";
 import type { RandomInt } from "./candidates.js";
@@ -14,6 +15,8 @@ export interface RareTemplate {
   id: string;
   difficulty: Difficulty;
   stages: readonly LifeStage[];
+  /** İlk kategori ana kategoridir; 4. aday seçilen kategoriden çıkar (T51). */
+  categories: readonly TaskCategory[];
   /** "rare" ya da "legendary". */
   rarity: Exclude<TaskRarity, "common">;
 }
@@ -56,7 +59,7 @@ function scaled(perTenThousand: number, pct = 0): number {
  */
 export function pickRareCandidate<T extends RareTemplate>(
   pool: readonly T[],
-  request: { stage: LifeStage; difficulty: Difficulty },
+  request: { stage: LifeStage; difficulty: Difficulty; category: TaskCategory },
   randomInt: RandomInt,
   demo: boolean,
   boost: AppearBoost = {},
@@ -67,6 +70,7 @@ export function pickRareCandidate<T extends RareTemplate>(
     (t) =>
       t.rarity === rarity &&
       t.difficulty === request.difficulty &&
+      t.categories[0] === request.category &&
       t.stages.includes(request.stage),
   );
   if (eligible.length === 0) return null;

@@ -26,15 +26,52 @@ describe("nadir ve efsanevi 4. aday (T45)", () => {
   });
 
   const pool: RareTemplate[] = [
-    { id: "r-easy", rarity: "rare", difficulty: "easy", stages: ["adulthood"] },
-    { id: "r-easy-2", rarity: "rare", difficulty: "easy", stages: ["adulthood"] },
-    { id: "r-hard", rarity: "rare", difficulty: "hard", stages: ["adulthood"] },
-    { id: "r-kid", rarity: "rare", difficulty: "easy", stages: ["childhood"] },
-    { id: "l-easy", rarity: "legendary", difficulty: "easy", stages: ["adulthood"] },
+    {
+      id: "r-easy",
+      rarity: "rare",
+      difficulty: "easy",
+      stages: ["adulthood"],
+      categories: ["physical"],
+    },
+    {
+      id: "r-easy-2",
+      rarity: "rare",
+      difficulty: "easy",
+      stages: ["adulthood"],
+      categories: ["physical"],
+    },
+    {
+      id: "r-hard",
+      rarity: "rare",
+      difficulty: "hard",
+      stages: ["adulthood"],
+      categories: ["physical"],
+    },
+    {
+      id: "r-mental",
+      rarity: "rare",
+      difficulty: "easy",
+      stages: ["adulthood"],
+      categories: ["mental"],
+    },
+    {
+      id: "r-kid",
+      rarity: "rare",
+      difficulty: "easy",
+      stages: ["childhood"],
+      categories: ["physical"],
+    },
+    {
+      id: "l-easy",
+      rarity: "legendary",
+      difficulty: "easy",
+      stages: ["adulthood"],
+      categories: ["physical"],
+    },
   ];
 
   it("türe, zorluğa ve döneme uyan şablondan seçer", () => {
-    const request = { stage: "adulthood", difficulty: "easy" } as const;
+    const request = { stage: "adulthood", difficulty: "easy", category: "physical" } as const;
     // Zar 5000 (demo: nadir), sonra havuzdan ikinci şablon.
     expect(pickRareCandidate(pool, request, fixed([5000, 1]), true)?.id).toBe("r-easy-2");
     expect(pickRareCandidate(pool, request, fixed([0, 0]), true)?.id).toBe("l-easy");
@@ -43,15 +80,33 @@ describe("nadir ve efsanevi 4. aday (T45)", () => {
     ).toBe("r-hard");
   });
 
+  it("4. aday seçilen kategorinin ana kategori olduğu şablondan çıkar", () => {
+    const request = { stage: "adulthood", difficulty: "easy", category: "mental" } as const;
+    expect(pickRareCandidate(pool, request, fixed([5000, 0]), true)?.id).toBe("r-mental");
+    expect(
+      pickRareCandidate(pool, { ...request, category: "financial" }, fixed([5000]), true),
+    ).toBeNull();
+  });
+
   it("zar tutmazsa ya da tür/zorluk/dönemde şablon yoksa null", () => {
-    const request = { stage: "adulthood", difficulty: "easy" } as const;
+    const request = { stage: "adulthood", difficulty: "easy", category: "physical" } as const;
     expect(pickRareCandidate(pool, request, fixed([5000]), false)).toBeNull();
     // Efsanevi zarı ama efsanevi şablon yalnız Kolay'da.
     expect(
-      pickRareCandidate(pool, { stage: "adulthood", difficulty: "hard" }, fixed([0]), true),
+      pickRareCandidate(
+        pool,
+        { stage: "adulthood", difficulty: "hard", category: "physical" },
+        fixed([0]),
+        true,
+      ),
     ).toBeNull();
     expect(
-      pickRareCandidate(pool, { stage: "oldAge", difficulty: "easy" }, fixed([5000]), true),
+      pickRareCandidate(
+        pool,
+        { stage: "oldAge", difficulty: "easy", category: "physical" },
+        fixed([5000]),
+        true,
+      ),
     ).toBeNull();
   });
 });
@@ -121,12 +176,13 @@ describe("günün özel eventleri ve yetenekler (T46)", () => {
     baseLosses: { physical: 25 },
   } as const;
 
-  it("yetenekler nadir ve efsanevi taskın süresini, şansını, kazancını ve kaybını değiştirmez", () => {
+  it("yetenekler nadir ve efsanevi taskı da sıradan task gibi etkiler (T51)", () => {
     const plain = previewTask({ ...input, skills: [], rarity: "rare" });
-    expect(previewTask({ ...input, skills: strong, rarity: "rare" })).toEqual(plain);
-    expect(previewTask({ ...input, skills: strong, rarity: "legendary" })).toEqual(plain);
-    // sıradan task aynı yeteneklerden etkilenir (kontrol)
-    expect(previewTask({ ...input, skills: strong }).successPct).toBeGreaterThan(plain.successPct);
+    const rare = previewTask({ ...input, skills: strong, rarity: "rare" });
+    expect(rare.successPct).toBeGreaterThan(plain.successPct);
+    expect(rare.rewards.physical).toBeGreaterThan(plain.rewards.physical ?? 0);
+    expect(previewTask({ ...input, skills: strong, rarity: "legendary" })).toEqual(rare);
+    expect(rare.successPct).toBe(previewTask({ ...input, skills: strong }).successPct);
   });
 
   it("nadir/efsanevi event şansı yalnız o türe uygulanır", () => {

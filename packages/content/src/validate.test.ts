@@ -472,18 +472,9 @@ describe("şablon ödülü", () => {
 });
 
 describe("nadir ve efsanevi tasklar (T45)", () => {
-  it("45 task: her dönemde 10 nadir + 5 efsanevi; süre dağılımı 2/4/8/12 = 2/3/3/2 ve 1/1/1/2", () => {
+  it("95 task: her dönem, ana kategori, tür ve zorlukta en az biri vardır (T51)", () => {
     const { rareTasks } = validateCatalogDir().catalog;
-    expect(rareTasks).toHaveLength(45);
-    for (const stage of ["childhood", "adulthood", "oldAge"] as const) {
-      const own = rareTasks.filter((t) => t.stages.includes(stage));
-      expect(own.filter((t) => t.rarity === "rare")).toHaveLength(10);
-      expect(own.filter((t) => t.rarity === "legendary")).toHaveLength(5);
-      const hours = (rarity: string) =>
-        [2, 4, 8, 12].map((h) => own.filter((t) => t.rarity === rarity && t.hours === h).length);
-      expect(hours("rare")).toEqual([2, 3, 3, 2]);
-      expect(hours("legendary")).toEqual([1, 1, 1, 2]);
-    }
+    expect(rareTasks).toHaveLength(95);
     expect(
       rareTasks.filter(
         (t) =>
