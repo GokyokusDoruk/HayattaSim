@@ -124,6 +124,7 @@ model Character {
   skills             SkillUnlock[]
   investments        IdentityInvestment[]
   taskOffers         TaskOffer[]
+  pickRoll           PickRoll?
   taskRuns           TaskRun[]
   personalEventDays  PersonalEventDay[]
   tradesProposed     TradeOffer[]         @relation("TradeProposer")
@@ -444,6 +445,18 @@ model TaskOffer {
 
   @@id([characterId, category, difficulty])
   @@map("task_offers")
+}
+
+/// Bir sonraki iş seçimi için tek seferlik nadir/efsanevi zarı (Doruk, T53): iş başlatılınca silinir.
+/// Kategori ya da zorluk değiştirmek zarı yenilemez.
+model PickRoll {
+  characterId String    @id @map("character_id") @db.Uuid
+  /// "rare", "legendary" ya da null (4. aday yok).
+  rarity      String?
+  createdAt   DateTime  @map("created_at") @db.Timestamptz(3)
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@map("pick_rolls")
 }
 
 enum TaskRunStatus {

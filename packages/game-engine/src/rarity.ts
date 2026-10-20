@@ -52,10 +52,40 @@ function scaled(perTenThousand: number, pct = 0): number {
   return Math.round((perTenThousand * (100 + pct)) / 100);
 }
 
+/** Aynı tohumdan hep aynı sıra çıkar (zar atmadan kararlı seçim için). */
+export function stableIndex(seed: string, count: number): number {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  return hash % count;
+}
+
 /**
- * Seçilen zorluk ve oyuncunun dönemi için 4. aday: zarın türünden havuzdan rastgele biri. Nadir
- * task seçilen kategoriden bağımsızdır (tema ve puan çeşitliliği şablonda yazılıdır). Türde o dönem
- * ve zorlukta şablon yoksa null.
+ * Önceden atılmış zara göre 4. aday (T53): tür belli, şablonu tohumdan kararlı seçilir; böylece
+ * oyuncu kategori ya da zorluğu değiştirip tekrar bakarak yeni şans arayamaz. Türde o dönem,
+ * kategori ve zorlukta şablon yoksa null.
+ */
+export function pickRareTemplate<T extends RareTemplate>(
+  pool: readonly T[],
+  rarity: Exclude<TaskRarity, "common">,
+  request: { stage: LifeStage; difficulty: Difficulty; category: TaskCategory },
+  seed: string,
+): T | null {
+  const eligible = pool.filter(
+    (t) =>
+      t.rarity === rarity &&
+      t.difficulty === request.difficulty &&
+      t.categories[0] === request.category &&
+      t.stages.includes(request.stage),
+  );
+  if (eligible.length === 0) return null;
+  return eligible[
+    stableIndex(`${seed}:${request.category}:${request.difficulty}`, eligible.length)
+  ] as T;
+}
+
+/**
+ * Seçilen kategori, zorluk ve oyuncunun dönemi için 4. aday: zarın türünden havuzdan rastgele biri.
+ * Türde o dönem, kategori ve zorlukta şablon yoksa null.
  */
 export function pickRareCandidate<T extends RareTemplate>(
   pool: readonly T[],

@@ -85,6 +85,7 @@ export class SeasonCloseService {
         await tx.taskRun.deleteMany({ where: { characterId } });
         await tx.groupTask.deleteMany({ where: { creatorId: characterId } });
         await tx.taskOffer.deleteMany({ where: { characterId } });
+        await tx.pickRoll.deleteMany({ where: { characterId } });
         await tx.personalEventDay.deleteMany({ where: { characterId } });
         await tx.quest.deleteMany({ where: { characterId } });
         await tx.tradeOffer.deleteMany({
