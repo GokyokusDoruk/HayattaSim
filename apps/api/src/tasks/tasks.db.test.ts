@@ -60,6 +60,12 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       })) as DailyEvent,
     }),
   };
+  const config = loadConfig({
+    DATABASE_URL: url,
+    REDIS_URL: "redis://unused",
+    RATE_LIMIT: "off",
+    RARE_TASKS: "off",
+  });
   let app: INestApplication;
   const http = () => request(app.getHttpServer());
 
@@ -73,14 +79,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
             { provide: Database, useValue: db },
             { provide: Clock, useValue: clock },
             { provide: JobsService, useValue: jobs },
-            {
-              provide: APP_CONFIG,
-              useValue: loadConfig({
-                DATABASE_URL: url,
-                REDIS_URL: "redis://unused",
-                RATE_LIMIT: "off",
-              }),
-            },
+            { provide: APP_CONFIG, useValue: config },
           ],
           exports: [Database, Clock, JobsService, APP_CONFIG],
         },
@@ -201,6 +200,50 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         expect(card.losses).toMatchObject({ physical: Math.ceil(rewards.physical! / 2) });
       }
       expect(res.body.slots).toEqual({ used: 0, total: 3 });
+    });
+
+    it("deneme ayarında 4. aday hep nadir ya da efsanevi; ikisi aynı anda çıkmaz, değerler kilitlenir", async () => {
+      (config as { rareTasks: string }).rareTasks = "demo";
+      try {
+        const { token } = await player();
+        const res = await candidates(token, "physical", "easy").expect(200);
+        const cards = res.body.candidates as (Card & {
+          rarity: string;
+          rewards: Record<string, number>;
+          losses: Record<string, number>;
+          successPct: number;
+          durationMs: number;
+        })[];
+        expect(cards).toHaveLength(4);
+        expect(cards.slice(0, 3).map((c) => c.rarity)).toEqual(["common", "common", "common"]);
+        const rare = cards[3]!;
+        expect(["rare", "legendary"]).toContain(rare.rarity);
+        // Çocukluk Kolay: 2 ya da 4 saatlik nadir/efsanevi; Mutluluk her zaman var, kayıp küçük.
+        expect(rare.rewards.happiness).toBeGreaterThan(0);
+        expect(rare.losses.happiness).toBeGreaterThan(0);
+        const sum = (a: Record<string, number>) => Object.values(a).reduce((x, y) => x + y, 0);
+        expect(sum(rare.rewards)).toBeGreaterThan(60);
+        expect(sum(rare.losses)).toBeLessThan(sum(rare.rewards));
+        // Aynı seçim değişmez; başlatılınca slotta aynı parıltı bilgisiyle durur.
+        const again = (await candidates(token, "physical", "easy").expect(200)).body
+          .candidates as Card[];
+        expect(again.map((c) => c.templateId)).toEqual(cards.map((c) => c.templateId));
+        const started = await http()
+          .post("/tasks/start")
+          .set("Authorization", `Bearer ${token}`)
+          .send({ category: "physical", difficulty: "easy", templateId: rare.templateId })
+          .expect(201);
+        expect(started.body.run).toMatchObject({
+          rarity: rare.rarity,
+          successPct: rare.successPct,
+          rewards: rare.rewards,
+          losses: rare.losses,
+        });
+        const run = await db.taskRun.findFirstOrThrow({ where: { id: started.body.run.id } });
+        expect(run.rarity).toBe(rare.rarity);
+      } finally {
+        (config as { rareTasks: string }).rareTasks = "off";
+      }
     });
 
     it("aynı seçim için adaylar task başlatılana kadar değişmez", async () => {

@@ -6,6 +6,7 @@ import {
   durationKey,
   KIND_BACKGROUNDS,
   progressPercent,
+  rarityGlow,
   remaining,
   slotState,
   taskColors,
@@ -74,5 +75,16 @@ describe("task ilerleme çubuğu", () => {
     expect(progressPercent(run, new Date("2026-10-19T13:00:00Z"))).toBe(100);
     expect(progressPercent(run, new Date("2026-10-19T07:00:00Z"))).toBe(0);
     expect(progressPercent({ startedAt: run.endsAt, endsAt: run.endsAt }, now)).toBe(100);
+  });
+});
+
+describe("nadir ve efsanevi kart parıltısı (T45)", () => {
+  it("sıradan taskta parıltı yok; nadir mavi, efsanevi altın ve daha güçlü", () => {
+    expect(rarityGlow("common")).toBeNull();
+    const rare = rarityGlow("rare");
+    const legendary = rarityGlow("legendary");
+    expect(rare?.shadowColor).toBe("#3b82f6");
+    expect(legendary?.shadowColor).toBe("#f5b301");
+    expect(legendary!.shadowRadius).toBeGreaterThan(rare!.shadowRadius);
   });
 });

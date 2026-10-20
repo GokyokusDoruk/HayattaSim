@@ -1,5 +1,5 @@
 import type { PointAmounts } from "@hayattasim/game-engine";
-import type { Difficulty, TaskCategory } from "@hayattasim/shared";
+import type { Difficulty, TaskCategory, TaskRarity } from "@hayattasim/shared";
 
 import { ApiError, type AuthClient } from "../auth/auth-client";
 
@@ -14,6 +14,8 @@ export interface TaskCard {
   title: Localized;
   categories: TaskCategory[];
   difficulty: Difficulty;
+  /** Sıradan, nadir (mavi parıltı) ya da efsanevi (altın parıltı). */
+  rarity: TaskRarity;
   mixed: boolean;
   durationMs: number;
   successPct: number;
@@ -31,6 +33,7 @@ export interface TaskRun {
   title: Localized;
   categories: TaskCategory[];
   difficulty: Difficulty;
+  rarity: TaskRarity;
   successPct: number;
   rewards: PointAmounts;
   losses: PointAmounts;

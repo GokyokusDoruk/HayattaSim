@@ -67,6 +67,7 @@ describe.skipIf(!url)("bire bir mesajlaşma ve şikâyet (görev 6.2)", () => {
                 DATABASE_URL: url,
                 REDIS_URL: "redis://unused",
                 RATE_LIMIT: "off",
+                RARE_TASKS: "off",
               }),
             },
           ],

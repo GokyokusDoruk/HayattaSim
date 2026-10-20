@@ -35,7 +35,9 @@ describe.skipIf(!url)("katalog seed'i", () => {
     const first = await seedCatalog(db, catalog, t1);
     expect(first.tasks).toEqual({ upserted: catalog.tasks.length, retired: 0 });
     const before = await snapshot();
-    expect(before.tasks).toHaveLength(catalog.tasks.length + catalog.groupTasks.length);
+    expect(before.tasks).toHaveLength(
+      catalog.tasks.length + catalog.groupTasks.length + catalog.rareTasks.length,
+    );
     expect(before.groups).toHaveLength(catalog.identityGroups.length);
 
     const second = await seedCatalog(db, catalog, t2);

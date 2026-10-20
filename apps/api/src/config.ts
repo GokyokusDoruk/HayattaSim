@@ -21,6 +21,11 @@ export interface AppConfig {
   appUrl: string;
   /** Geçici deneme: task süreleri 10/20/30 saniye (`FAST_TASKS=1`); production'da kapalı. */
   fastTasks: boolean;
+  /**
+   * Nadir/efsanevi 4. aday (`RARE_TASKS`): "normal" nadir %10 ve efsanevi %2 olasılıkla çıkar;
+   * "demo" hep çıkar (%70 nadir, %30 efsanevi; production'da açılamaz); "off" hiç çıkmaz (testler).
+   */
+  rareTasks: "normal" | "demo" | "off";
 }
 
 export class AppConfigError extends Error {}
@@ -62,6 +67,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new AppConfigError("FAST_TASKS production'da açılamaz.");
   }
 
+  const rareTasks =
+    env.RARE_TASKS === "demo" ? "demo" : env.RARE_TASKS === "off" ? "off" : "normal";
+  if (production && rareTasks === "demo") {
+    throw new AppConfigError("RARE_TASKS=demo production'da açılamaz.");
+  }
+
   const corsOrigins = (env.CORS_ORIGINS ?? "http://localhost:8081")
     .split(",")
     .map((origin) => origin.trim())
@@ -79,5 +90,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     mailFrom: env.MAIL_FROM || "HayattaSim <noreply@hayattasim.local>",
     appUrl: (env.APP_URL || "http://localhost:8081").replace(/\/+$/, ""),
     fastTasks,
+    rareTasks,
   };
 }

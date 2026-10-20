@@ -31,6 +31,8 @@ export default defineConfig({
     {
       command: "node apps/api/dist/main.js",
       cwd: root,
+      // Testlerde nadir 4. aday çıkmasın (rastgele kart sayısı).
+      env: { RARE_TASKS: "off" },
       url: "http://localhost:3000/health",
       reuseExistingServer: true,
       timeout: 60_000,

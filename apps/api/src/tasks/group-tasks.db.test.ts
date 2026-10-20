@@ -88,6 +88,7 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
                 DATABASE_URL: url,
                 REDIS_URL: "redis://unused",
                 RATE_LIMIT: "off",
+                RARE_TASKS: "off",
               }),
             },
           ],

@@ -1,0 +1,497 @@
+[
+  {
+    "id": "rare-finding-hidden-treasure-in-the-schoolyard",
+    "rarity": "rare",
+    "categories": ["physical", "mental"],
+    "hours": 2,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Okul bahçesinde gizli hazine bulmak",
+      "en": "Finding hidden treasure in the schoolyard"
+    }
+  },
+  {
+    "id": "rare-winning-the-neighborhood-riddle-contest",
+    "rarity": "rare",
+    "categories": ["mental", "financial"],
+    "hours": 2,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Mahalle bilmece yarışmasını kazanmak",
+      "en": "Winning the neighborhood riddle contest"
+    }
+  },
+  {
+    "id": "rare-performing-on-stage-at-the-circus",
+    "rarity": "rare",
+    "categories": ["physical", "mental", "financial"],
+    "hours": 4,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Sirk gösterisinde sahneye çıkmak",
+      "en": "Performing on stage at the circus"
+    }
+  },
+  {
+    "id": "rare-playing-the-lead-in-the-school-play",
+    "rarity": "rare",
+    "categories": ["mental", "physical"],
+    "hours": 4,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Okul tiyatrosunda baş rolü oynamak",
+      "en": "Playing the lead in the school play"
+    }
+  },
+  {
+    "id": "rare-running-the-cashbox-at-the-big-fair",
+    "rarity": "rare",
+    "categories": ["financial", "mental"],
+    "hours": 4,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Büyük kermesin kasasından sorumlu olmak",
+      "en": "Running the cashbox at the big fair"
+    }
+  },
+  {
+    "id": "rare-joining-the-intercity-bicycle-race",
+    "rarity": "rare",
+    "categories": ["physical", "financial"],
+    "hours": 8,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Şehirler arası bisiklet yarışına katılmak",
+      "en": "Joining the intercity bicycle race"
+    }
+  },
+  {
+    "id": "rare-showing-your-own-invention-at-the-science-fair",
+    "rarity": "rare",
+    "categories": ["mental", "physical", "financial"],
+    "hours": 8,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Bilim fuarında kendi icadını sergilemek",
+      "en": "Showing your own invention at the science fair"
+    }
+  },
+  {
+    "id": "rare-competing-in-the-inter-school-swimming-championship",
+    "rarity": "rare",
+    "categories": ["physical", "mental"],
+    "hours": 8,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Okullar arası yüzme şampiyonasına katılmak",
+      "en": "Competing in the inter-school swimming championship"
+    }
+  },
+  {
+    "id": "rare-organizing-the-town-s-biggest-book-fair",
+    "rarity": "rare",
+    "categories": ["mental", "physical", "financial"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Kasabanın en büyük kitap fuarını düzenlemek",
+      "en": "Organizing the town's biggest book fair"
+    }
+  },
+  {
+    "id": "rare-playing-a-giant-exhibition-match-with-the-whole-neighborhood",
+    "rarity": "rare",
+    "categories": ["physical", "mental", "financial"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Tüm mahalleyle dev bir gösteri maçı oynamak",
+      "en": "Playing a giant exhibition match with the whole neighborhood"
+    }
+  },
+  {
+    "id": "legend-being-mayor-for-a-day",
+    "rarity": "legendary",
+    "categories": ["physical", "mental", "financial"],
+    "hours": 2,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Bir günlüğüne belediye başkanı olmak",
+      "en": "Being mayor for a day"
+    }
+  },
+  {
+    "id": "legend-breaking-the-record-with-a-giant-kite",
+    "rarity": "legendary",
+    "categories": ["physical", "mental"],
+    "hours": 4,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Dev bir uçurtmayla rekor kırmak",
+      "en": "Breaking the record with a giant kite"
+    }
+  },
+  {
+    "id": "legend-finding-the-secret-cave-treasure",
+    "rarity": "legendary",
+    "categories": ["mental", "physical", "financial"],
+    "hours": 8,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Gizli mağara hazinesini bulmak",
+      "en": "Finding the secret cave treasure"
+    }
+  },
+  {
+    "id": "legend-becoming-the-hero-of-the-dragon-tale-and-saving-the-village",
+    "rarity": "legendary",
+    "categories": ["physical", "mental", "financial"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Ejderha masalının kahramanı olup köyü kurtarmak",
+      "en": "Becoming the hero of the dragon tale and saving the village"
+    }
+  },
+  {
+    "id": "legend-winning-the-year-s-prize-at-the-young-entrepreneurs-summit",
+    "rarity": "legendary",
+    "categories": ["financial", "mental", "physical"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Çocuk girişimciler zirvesinde yılın ödülünü almak",
+      "en": "Winning the year's prize at the young entrepreneurs summit"
+    }
+  },
+  {
+    "id": "rare-beating-the-city-record-on-the-morning-run",
+    "rarity": "rare",
+    "categories": ["physical", "mental"],
+    "hours": 2,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Sabah koşusunda şehir rekorunu yenmek",
+      "en": "Beating the city record on the morning run"
+    }
+  },
+  {
+    "id": "rare-catching-a-quick-profit-on-the-flash-market",
+    "rarity": "rare",
+    "categories": ["financial", "mental"],
+    "hours": 2,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Fırsat borsasında hızlı bir kâr yakalamak",
+      "en": "Catching a quick profit on the flash market"
+    }
+  },
+  {
+    "id": "rare-organizing-the-religion-ceremony",
+    "rarity": "rare",
+    "categories": ["religion", "mental", "physical"],
+    "hours": 4,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{religion} törenine organizatör olmak",
+      "en": "Organizing the {religion} ceremony"
+    }
+  },
+  {
+    "id": "rare-firing-up-the-stand-at-the-team-derby",
+    "rarity": "rare",
+    "categories": ["team", "physical"],
+    "hours": 4,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{team} derbisinde tribünü coşturmak",
+      "en": "Firing up the stand at the {team} derby"
+    }
+  },
+  {
+    "id": "rare-giving-the-keynote-at-the-ideology-festival",
+    "rarity": "rare",
+    "categories": ["ideology", "mental", "financial"],
+    "hours": 4,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{ideology} festivalinde açılış konuşması yapmak",
+      "en": "Giving the keynote at the {ideology} festival"
+    }
+  },
+  {
+    "id": "rare-finding-a-sponsor-and-running-the-ultramarathon",
+    "rarity": "rare",
+    "categories": ["physical", "financial", "mental"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Ultra maratona sponsor bulup koşmak",
+      "en": "Finding a sponsor and running the ultramarathon"
+    }
+  },
+  {
+    "id": "rare-organizing-a-symposium-on-faiths-and-ideas",
+    "rarity": "rare",
+    "categories": ["mental", "religion", "ideology"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "İnanç ve fikirler üzerine bir sempozyum düzenlemek",
+      "en": "Organizing a symposium on faiths and ideas"
+    }
+  },
+  {
+    "id": "rare-organizing-a-giant-charity-match-for-team",
+    "rarity": "rare",
+    "categories": ["team", "financial", "physical"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{team} için dev bir hayır maçı düzenlemek",
+      "en": "Organizing a giant charity match for {team}"
+    }
+  },
+  {
+    "id": "rare-running-the-city-cup-tournament-from-start-to-finish",
+    "rarity": "rare",
+    "categories": ["physical", "mental", "financial", "team"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Şehir kupası turnuvasını baştan sona yönetmek",
+      "en": "Running the city cup tournament from start to finish"
+    }
+  },
+  {
+    "id": "rare-founding-an-independent-film-festival-for-ideology",
+    "rarity": "rare",
+    "categories": ["financial", "mental", "ideology"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{ideology} temalı bağımsız bir film festivali kurmak",
+      "en": "Founding an independent film festival for {ideology}"
+    }
+  },
+  {
+    "id": "legend-taking-your-company-public-in-one-move",
+    "rarity": "legendary",
+    "categories": ["financial", "mental", "physical"],
+    "hours": 2,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Şirketini tek hamlede halka açmak",
+      "en": "Taking your company public in one move"
+    }
+  },
+  {
+    "id": "legend-scoring-the-title-winning-goal-for-team",
+    "rarity": "legendary",
+    "categories": ["team", "physical", "ideology", "religion"],
+    "hours": 4,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Şampiyonluk golünü {team} adına atmak",
+      "en": "Scoring the title-winning goal for {team}"
+    }
+  },
+  {
+    "id": "legend-leading-a-sacred-march-up-the-mountain",
+    "rarity": "legendary",
+    "categories": ["religion", "ideology", "mental", "physical"],
+    "hours": 8,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Dağ başında kutsal bir yürüyüşe öncülük etmek",
+      "en": "Leading a sacred march up the mountain"
+    }
+  },
+  {
+    "id": "legend-setting-out-on-an-intercontinental-charity-tour",
+    "rarity": "legendary",
+    "categories": ["physical", "mental", "financial", "religion"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Kıtalar arası bir hayır turuna çıkmak",
+      "en": "Setting out on an intercontinental charity tour"
+    }
+  },
+  {
+    "id": "legend-coaching-team-in-the-world-cup-final",
+    "rarity": "legendary",
+    "categories": ["mental", "financial", "team", "ideology"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Dünya kupası finalinde {team} teknik direktörlüğü yapmak",
+      "en": "Coaching {team} in the world cup final"
+    }
+  },
+  {
+    "id": "rare-winning-the-bonsai-prize-in-the-morning-garden",
+    "rarity": "rare",
+    "categories": ["physical", "mental"],
+    "hours": 2,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Sabah bahçesinde bonsai ödülü kazanmak",
+      "en": "Winning the bonsai prize in the morning garden"
+    }
+  },
+  {
+    "id": "rare-running-a-family-budget-contest-with-the-grandchildren",
+    "rarity": "rare",
+    "categories": ["mental", "financial"],
+    "hours": 2,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Torunlarla aile bütçesi yarışması yapmak",
+      "en": "Running a family budget contest with the grandchildren"
+    }
+  },
+  {
+    "id": "rare-playing-the-final-at-the-seniors-chess-championship",
+    "rarity": "rare",
+    "categories": ["mental", "physical"],
+    "hours": 4,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Yaşlılar satranç şampiyonasında final oynamak",
+      "en": "Playing the final at the seniors' chess championship"
+    }
+  },
+  {
+    "id": "rare-giving-a-wisdom-talk-to-the-religion-community",
+    "rarity": "rare",
+    "categories": ["religion", "mental", "physical"],
+    "hours": 4,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{religion} cemaatine bilgelik konuşması yapmak",
+      "en": "Giving a wisdom talk to the {religion} community"
+    }
+  },
+  {
+    "id": "rare-organizing-a-memory-match-with-team-veterans",
+    "rarity": "rare",
+    "categories": ["team", "financial"],
+    "hours": 4,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{team} eski oyuncularıyla anı maçı düzenlemek",
+      "en": "Organizing a memory match with {team} veterans"
+    }
+  },
+  {
+    "id": "rare-turning-your-memories-into-a-book-and-holding-a-signing",
+    "rarity": "rare",
+    "categories": ["mental", "financial", "physical"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Anılarını kitaplaştırıp imza günü yapmak",
+      "en": "Turning your memories into a book and holding a signing"
+    }
+  },
+  {
+    "id": "rare-turning-the-ideology-talks-into-a-documentary",
+    "rarity": "rare",
+    "categories": ["ideology", "mental", "religion"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{ideology} sohbetlerini bir belgesele dönüştürmek",
+      "en": "Turning the {ideology} talks into a documentary"
+    }
+  },
+  {
+    "id": "rare-being-honored-as-the-oldest-fan-in-the-team-stand",
+    "rarity": "rare",
+    "categories": ["physical", "team"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{team} tribününde en yaşlı taraftar olarak onurlandırılmak",
+      "en": "Being honored as the oldest fan in the {team} stand"
+    }
+  },
+  {
+    "id": "rare-founding-a-charity-and-building-a-library-for-the-neighborhood",
+    "rarity": "rare",
+    "categories": ["mental", "financial", "physical", "religion"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Vakıf kurup mahalleye kütüphane yaptırmak",
+      "en": "Founding a charity and building a library for the neighborhood"
+    }
+  },
+  {
+    "id": "rare-walking-to-the-mountain-village-to-plant-a-memorial-forest",
+    "rarity": "rare",
+    "categories": ["physical", "mental", "ideology"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Dağ köyüne yürüyerek hatıra ormanı dikmek",
+      "en": "Walking to the mountain village to plant a memorial forest"
+    }
+  },
+  {
+    "id": "legend-enchanting-the-whole-university-with-a-single-lecture",
+    "rarity": "legendary",
+    "categories": ["mental", "physical", "financial"],
+    "hours": 2,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Tek bir dersle bütün üniversiteyi büyülemek",
+      "en": "Enchanting the whole university with a single lecture"
+    }
+  },
+  {
+    "id": "legend-giving-the-peace-speech-of-the-century",
+    "rarity": "legendary",
+    "categories": ["religion", "ideology", "mental"],
+    "hours": 4,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Yüzyılın barış konuşmasını yapmak",
+      "en": "Giving the peace speech of the century"
+    }
+  },
+  {
+    "id": "legend-taking-the-opening-kick-at-the-cup-final-at-eighty",
+    "rarity": "legendary",
+    "categories": ["physical", "mental", "financial", "team"],
+    "hours": 8,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Seksen yaşında kupa finalinde ilk vuruşu yapmak",
+      "en": "Taking the opening kick at the cup final at eighty"
+    }
+  },
+  {
+    "id": "legend-sharing-a-lifetime-of-wisdom-at-the-world-summit",
+    "rarity": "legendary",
+    "categories": ["mental", "financial", "religion", "ideology"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Ömürlük bilgeliğini dünya zirvesine anlatmak",
+      "en": "Sharing a lifetime of wisdom at the world summit"
+    }
+  },
+  {
+    "id": "legend-finishing-the-centenary-run-and-setting-the-record",
+    "rarity": "legendary",
+    "categories": ["physical", "mental", "financial"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Yüzüncü yaş koşusunu bitirip rekor kırmak",
+      "en": "Finishing the centenary run and setting the record"
+    }
+  }
+]

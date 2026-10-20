@@ -14,7 +14,7 @@ import { authClient } from "@/auth/auth-context";
 import { useCharacter } from "@/character/character-context";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
-import { duration, durationKey, taskColors } from "@/tasks/task-model";
+import { duration, durationKey, rarityGlow, taskColors } from "@/tasks/task-model";
 import { Amounts, useTitle } from "@/tasks/task-text";
 import {
   fetchCandidates,
@@ -132,8 +132,17 @@ function Cards({
               style={[
                 styles.card,
                 { backgroundColor: colors.background, borderColor: colors.border },
+                rarityGlow(card.rarity),
               ]}
             >
+              {card.rarity !== "common" ? (
+                <Text
+                  testID={`task-rarity-${card.rarity}`}
+                  style={[styles.badge, card.rarity === "legendary" && styles.badgeLegendary]}
+                >
+                  {t(`tasks.rarity.${card.rarity}`)}
+                </Text>
+              ) : null}
               <Text style={styles.cardTitle}>{title(card.title)}</Text>
               <Text style={styles.meta}>
                 {card.categories.map((c) => t(`categories.${c}`)).join(" + ")}
@@ -176,5 +185,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 17, fontWeight: "700", color: "#11181c" },
   meta: { fontSize: 14, color: "#3c3f45" },
   sub: { fontSize: 13, fontWeight: "600", color: "#60646c", marginTop: 4 },
+  badge: { alignSelf: "flex-start", fontSize: 13, fontWeight: "800", color: "#1d4ed8" },
+  badgeLegendary: { color: "#a16207" },
   noSeason: { fontSize: 14, fontWeight: "600", color: "#b4232a" },
 });

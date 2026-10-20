@@ -50,6 +50,7 @@ describe.skipIf(!url)("arkadaşlık ve engelleme (görev 6.1)", () => {
                 DATABASE_URL: url,
                 REDIS_URL: "redis://unused",
                 RATE_LIMIT: "off",
+                RARE_TASKS: "off",
               }),
             },
           ],

@@ -32,7 +32,7 @@ export type PointAmounts = Partial<Record<RewardKey, number>>;
 export interface TaskInput {
   difficulty: Difficulty;
   /** Saf task tek, karma task iki kategorilidir. */
-  categories: readonly [TaskCategory] | readonly [TaskCategory, TaskCategory];
+  categories: readonly TaskCategory[];
   /** Şablonun temel ödül paketi (×10 ölçek), ör. { physical: 40, religion: 40, happiness: 20 }. */
   rewards: PointAmounts;
   stage: LifeStage;
@@ -42,6 +42,13 @@ export interface TaskInput {
   kind?: "normal" | "group";
   /** Günün eventinin etkileri (task başlatıldığı günün eventi). */
   dailyEffects?: readonly DailyEffect[];
+  /**
+   * Nadir ve efsanevi tasklar zorluğun süresi, başarı şansı ve kayıp kuralını değiştirir (T45):
+   * `hours` temel süre, `baseSuccessPct` temel şans (%), `baseLosses` azaltmalardan önceki kayıp.
+   */
+  hours?: number;
+  baseSuccessPct?: number;
+  baseLosses?: PointAmounts;
 }
 
 export interface TaskPreview {
@@ -108,7 +115,7 @@ export function previewTask(input: TaskInput): TaskPreview {
   const skillSpeedTimesN =
     n * skills.speedAll + input.categories.reduce((sum, c) => sum + skills.speed[c], 0);
   const minutes = ceilDiv(
-    difficulty.hours *
+    (input.hours ?? difficulty.hours) *
       60 *
       (100 * n - skillSpeedTimesN) *
       (100 - life.speedPct) *
@@ -120,7 +127,7 @@ export function previewTask(input: TaskInput): TaskPreview {
     0,
     Math.min(
       MAX_SUCCESS_CHANCE * 100,
-      Math.round(difficulty.baseSuccess * 100) +
+      (input.baseSuccessPct ?? Math.round(difficulty.baseSuccess * 100)) +
         input.categories.reduce((sum, c) => sum + skills.success[c], 0) +
         event.chancePct,
     ),
@@ -133,7 +140,7 @@ export function previewTask(input: TaskInput): TaskPreview {
     if (!Number.isInteger(base) || base <= 0) {
       throw new RangeError(`Ödül pozitif tam sayı olmalı: ${key}=${base}`);
     }
-    const baseLoss = ceilDiv(base, 2);
+    const baseLoss = input.baseLosses?.[key] ?? ceilDiv(base, 2);
     if (key === "happiness") {
       // Kazancı artıran her bonus mutluluk kazancını da artırır (Doruk, T25). Kategoriye özel beceri
       // ve event kazancı karma taskta iki kategorinin ortalamasıyla uygulanır; kayıp değişmez.

@@ -73,4 +73,20 @@ describe("loadConfig: e-posta", () => {
       }),
     ).toThrow(/FAST_TASKS/);
   });
+
+  it("RARE_TASKS=demo nadir task denemesini açar, off kapatır; production'da demo reddedilir", () => {
+    expect(loadConfig(base).rareTasks).toBe("normal");
+    expect(loadConfig({ ...base, RARE_TASKS: "demo" }).rareTasks).toBe("demo");
+    expect(loadConfig({ ...base, RARE_TASKS: "off" }).rareTasks).toBe("off");
+    expect(() =>
+      loadConfig({
+        ...base,
+        NODE_ENV: "production",
+        JWT_SECRET: "x".repeat(40),
+        SMTP_URL: "smtp://mail.test:25",
+        APP_URL: "https://oyun.test",
+        RARE_TASKS: "demo",
+      }),
+    ).toThrow(/RARE_TASKS/);
+  });
 });

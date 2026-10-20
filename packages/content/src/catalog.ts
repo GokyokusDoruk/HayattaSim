@@ -9,12 +9,14 @@ import {
   groupTaskTemplateSchema,
   identityGroupSchema,
   personalEventSchema,
+  rareTaskTemplateSchema,
   taskTemplateSchema,
 } from "./schema.js";
 
 export const CATALOG_FILES = {
   tasks: { file: "tasks.json", schema: taskTemplateSchema },
   groupTasks: { file: "group-tasks.json", schema: groupTaskTemplateSchema },
+  rareTasks: { file: "rare-tasks.json", schema: rareTaskTemplateSchema },
   dailyEvents: { file: "daily-events.json", schema: dailyEventSchema },
   personalEvents: { file: "personal-events.json", schema: personalEventSchema },
   identityGroups: { file: "identity-groups.json", schema: identityGroupSchema },

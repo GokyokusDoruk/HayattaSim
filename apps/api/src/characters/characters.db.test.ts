@@ -36,6 +36,7 @@ describe.skipIf(!url)("karakter oluşturma", () => {
                 DATABASE_URL: url,
                 REDIS_URL: "redis://unused",
                 RATE_LIMIT: "off",
+                RARE_TASKS: "off",
               }),
             },
           ],
