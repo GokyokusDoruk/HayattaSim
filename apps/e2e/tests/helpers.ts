@@ -31,7 +31,10 @@ async function post(path: string, body: unknown, token?: string) {
 }
 
 /** Arayüzü kullanmadan, API ile oyuna başlamış bir oyuncu açar. */
-export async function createPlayer(prefix: string): Promise<Player> {
+export async function createPlayer(
+  prefix: string,
+  { chooseEvent = true }: { chooseEvent?: boolean } = {},
+): Promise<Player> {
   const name = uniqueName(prefix);
   const email = `${name.replace(/\s/g, "").toLowerCase()}@example.com`;
   const auth = await post("/auth/register", {
@@ -44,6 +47,14 @@ export async function createPlayer(prefix: string): Promise<Player> {
   const token = auth?.accessToken as string;
   await post("/characters", { name, avatarId: "fox" }, token);
   await post("/skills/start", { physical: 2000, mental: 0, financial: 0 }, token);
+  // Bugünün seçimli eventi seçilmeden diğer sekmeler kilitlidir; çoğu test için baştan seçilir.
+  if (chooseEvent) {
+    const res = await fetch(`${API}/events/personal/today`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    const { event } = (await res.json()) as { event: { id: string } };
+    await post(`/events/personal/${event.id}/choose`, { choice: 1 }, token);
+  }
   return { email, name, token };
 }
 
@@ -55,12 +66,20 @@ export async function dismissWelcome(page: Page): Promise<void> {
     .catch(() => {});
 }
 
-export async function login(page: Page, player: Pick<Player, "email">): Promise<void> {
+export async function login(
+  page: Page,
+  player: Pick<Player, "email">,
+  { landing = "home" }: { landing?: "home" | "events" } = {},
+): Promise<void> {
   await page.goto("/login");
   await page.getByTestId("language-tr").last().click();
   await page.getByTestId("login-email").fill(player.email);
   await page.getByTestId("login-password").fill(PASSWORD);
   await page.getByTestId("login-submit").click();
+  if (landing === "events") {
+    await expect(page.getByTestId("personal-welcome")).toBeVisible();
+    return;
+  }
   await expect(page.getByTestId("greeting")).toBeVisible();
   await dismissWelcome(page);
 }

@@ -1,4 +1,4 @@
-import { lifeStatus } from "@hayattasim/game-engine";
+import { lifeStatus, skillUnlockCost } from "@hayattasim/game-engine";
 import {
   ATTRIBUTE_CATEGORIES,
   type SkillBranch,
@@ -35,9 +35,10 @@ const LOCKED_LINE = "#d0d1d8";
 /**
  * Yetenek ağacı ekranı: üstte seçili alanın harcanmamış puanı, ortada ağaç, altta alan sekmeleri.
  * Din, Takım ve İdeoloji ağaçları çocuklukta (oyunun başında) gösterilmez. `intro` en üstte
- * gösterilir (ör. oyun başındaki "Oyuna başla" düğmesi).
+ * gösterilir (ör. oyun başındaki "Oyuna başla" düğmesi). `preview` ağaçları yalnızca gösterir: puan
+ * dağıtılmadan önce neyin kaça açıldığını görmek için (Doruk, 2026-10-20); açma düğmesi ve cüzdan yoktur.
  */
-export function SkillsPanel({ intro }: { intro?: ReactNode }) {
+export function SkillsPanel({ intro, preview = false }: { intro?: ReactNode; preview?: boolean }) {
   const { t } = useTranslation();
   const { state, busy, error, run, reload } = usePoints();
   const { state: characterState } = useCharacter();
@@ -66,17 +67,21 @@ export function SkillsPanel({ intro }: { intro?: ReactNode }) {
     >
       {intro}
       {error ? <FormError>{t(`skills.errors.${error}`)}</FormError> : null}
-      <Unspent category={category} amount={points.wallets[category]} />
+      {preview ? null : <Unspent category={category} amount={points.wallets[category]} />}
       <Tree
         category={category}
         rows={rows}
         busy={busy}
+        preview={preview}
         onUnlock={(branch) => run(`unlock-${branch}`, () => unlockSkill(authClient, branch))}
         onUpgrade={(branch, level) =>
           run(`upgrade-${branch}-${level}`, () => upgradeSkill(authClient, branch, level))
         }
       />
-      {category === "physical" || category === "mental" || category === "financial" ? null : (
+      {preview ||
+      category === "physical" ||
+      category === "mental" ||
+      category === "financial" ? null : (
         <Identity category={category} points={points} busy={busy} run={run} />
       )}
     </Screen>
@@ -157,12 +162,14 @@ function Tree({
   category,
   rows,
   busy,
+  preview,
   onUnlock,
   onUpgrade,
 }: {
   category: TaskCategory;
   rows: SkillBranchRow[];
   busy: string | null;
+  preview: boolean;
   onUnlock(branch: SkillBranch): void;
   onUpgrade(branch: SkillBranch, level: SkillLevelRow["level"]): void;
 }) {
@@ -180,6 +187,7 @@ function Tree({
       count={stacked ? 1 : rows.length}
       stacked={stacked}
       busy={busy}
+      preview={preview}
       onUnlock={() => onUnlock(row.branch)}
       onUpgrade={(level) => onUpgrade(row.branch, level)}
     />
@@ -209,6 +217,7 @@ function Branch({
   count,
   stacked,
   busy,
+  preview,
   onUnlock,
   onUpgrade,
 }: {
@@ -218,6 +227,7 @@ function Branch({
   count: number;
   stacked: boolean;
   busy: string | null;
+  preview: boolean;
   onUnlock(): void;
   onUpgrade(level: SkillLevelRow["level"]): void;
 }) {
@@ -243,6 +253,7 @@ function Branch({
                 level={level}
                 category={category}
                 busy={busy}
+                preview={preview}
                 canUnlock={row.next?.level === level.level}
                 onUnlock={onUnlock}
               />
@@ -259,6 +270,7 @@ function Branch({
                     level={level}
                     category={category}
                     busy={busy}
+                    preview={preview}
                     onUpgrade={() => onUpgrade(level.level)}
                   />
                 </>
@@ -348,6 +360,7 @@ function LevelNode({
   level,
   category,
   busy,
+  preview,
   canUnlock,
   onUnlock,
 }: {
@@ -355,6 +368,7 @@ function LevelNode({
   level: SkillLevelRow;
   category: TaskCategory;
   busy: string | null;
+  preview: boolean;
   canUnlock: boolean;
   onUnlock(): void;
 }) {
@@ -373,7 +387,9 @@ function LevelNode({
           {line}
         </Text>
       ))}
-      {level.owned ? (
+      {preview ? (
+        <Text style={styles.needs}>{t("skills.cost", { cost: skillUnlockCost(level.level) })}</Text>
+      ) : level.owned ? (
         <Text style={[styles.state, { color }]}>{t("skills.unlockedState")}</Text>
       ) : canUnlock && row.next ? (
         row.next.affordable ? (
@@ -400,12 +416,14 @@ function UpgradeNode({
   level,
   category,
   busy,
+  preview,
   onUpgrade,
 }: {
   row: SkillBranchRow;
   level: SkillLevelRow;
   category: TaskCategory;
   busy: string | null;
+  preview: boolean;
   onUpgrade(): void;
 }) {
   const { t } = useTranslation();
@@ -418,7 +436,7 @@ function UpgradeNode({
           {line}
         </Text>
       ))}
-      {level.upgraded ? (
+      {preview ? null : level.upgraded ? (
         <Text style={[styles.state, { color }]}>{t("skills.upgraded")}</Text>
       ) : level.canUpgrade ? (
         <View style={styles.action}>

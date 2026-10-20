@@ -9,7 +9,6 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
 import { useCharacter } from "@/character/character-context";
-import { Screen } from "@/layout/screen";
 import { SkillsPanel } from "@/skills/skills-panel";
 import { claimStartingPoints, type PointsErrorKey, pointsErrorKey } from "@/skills/skills-client";
 import { authStyles } from "@/ui/auth-styles";
@@ -78,42 +77,47 @@ export default function StartPointsScreen() {
     setBusy(false);
   };
 
+  // Puanlar dağıtılmadan önce ağaçlar salt okunur gösterilir: oyuncu neyin kaça açıldığını görüp
+  // ona göre böler (Doruk, 2026-10-20).
   return (
-    <Screen>
-      <View style={authStyles.form}>
-        <Text style={authStyles.title} accessibilityRole="header">
-          {t("skills.start.title")}
-        </Text>
-        <Text style={authStyles.note}>
-          {t("skills.start.intro", { total: STARTING_ATTRIBUTE_POINTS })}
-        </Text>
-        {error ? <FormError>{t(`skills.errors.${error}`)}</FormError> : null}
-        {ATTRIBUTE_CATEGORIES.map((kind, i) => (
-          <TextField
-            key={kind}
-            testID={`start-${kind}`}
-            label={t(`categories.${kind}`)}
-            value={split[kind]}
-            placeholder="0"
-            keyboardType="number-pad"
-            error={Number.isNaN(amounts[i]) ? t("skills.start.invalid") : undefined}
-            onChangeText={(text) => {
-              setError(null);
-              setSplit((s) => ({ ...s, [kind]: text }));
-            }}
+    <SkillsPanel
+      preview
+      intro={
+        <View style={authStyles.form}>
+          <Text style={authStyles.title} accessibilityRole="header">
+            {t("skills.start.title")}
+          </Text>
+          <Text style={authStyles.note}>
+            {t("skills.start.intro", { total: STARTING_ATTRIBUTE_POINTS })}
+          </Text>
+          {error ? <FormError>{t(`skills.errors.${error}`)}</FormError> : null}
+          {ATTRIBUTE_CATEGORIES.map((kind, i) => (
+            <TextField
+              key={kind}
+              testID={`start-${kind}`}
+              label={t(`categories.${kind}`)}
+              value={split[kind]}
+              placeholder="0"
+              keyboardType="number-pad"
+              error={Number.isNaN(amounts[i]) ? t("skills.start.invalid") : undefined}
+              onChangeText={(text) => {
+                setError(null);
+                setSplit((s) => ({ ...s, [kind]: text }));
+              }}
+            />
+          ))}
+          <Text testID="start-remaining" style={styles.remaining}>
+            {t("skills.start.remaining", { amount: remaining })}
+          </Text>
+          <Button
+            testID="start-submit"
+            title={t("skills.start.submit")}
+            busy={busy}
+            onPress={() => void submit()}
           />
-        ))}
-        <Text testID="start-remaining" style={styles.remaining}>
-          {t("skills.start.remaining", { amount: remaining })}
-        </Text>
-        <Button
-          testID="start-submit"
-          title={t("skills.start.submit")}
-          busy={busy}
-          onPress={() => void submit()}
-        />
-      </View>
-    </Screen>
+        </View>
+      }
+    />
   );
 }
 

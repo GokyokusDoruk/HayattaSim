@@ -10,6 +10,7 @@ import { useNow } from "@/tasks/use-now";
 import { Button, FormError } from "@/ui/form";
 
 import { untilChange } from "./daily-event-model";
+import { usePersonalGate } from "./personal-gate";
 import {
   choosePersonalOption,
   collectPersonalEvent,
@@ -27,7 +28,14 @@ import {
  */
 export function PersonalEventCard({
   onActivity,
-}: { /** Seçim ya da Topla sonrası (görevler yenilensin). */ onActivity?: () => void } = {}) {
+  resultOnly = false,
+}: {
+  /** Seçim ya da Topla sonrası (görevler yenilensin). */
+  onActivity?: () => void;
+  /** Ana Sayfa görünümü: yalnızca seçilmiş eventin sonucu gösterilir, karşılama penceresi açılmaz. */
+  resultOnly?: boolean;
+} = {}) {
+  const gate = usePersonalGate();
   const { t } = useTranslation();
   const title = useTitle();
   const now = useNow(30_000);
@@ -43,12 +51,13 @@ export function PersonalEventCard({
     try {
       const event = await fetchPersonalEvent(authClient);
       show(event);
-      if (event?.isNew && !event.result) setWelcome(true);
+      // Seçilmemiş event her zaman pencerede açılır: seçmeden başlanamaz (Doruk, 2026-10-20).
+      if (!resultOnly && event && !event.result) setWelcome(true);
     } catch {
       // Henüz seçim yapılamıyorsa (ör. meslek seçilmedi) kart gizli kalır; bir an okunamazsa
       // son bilinen kart görünür kalır.
     }
-  }, []);
+  }, [resultOnly]);
 
   useFocusEffect(
     useCallback(() => {
@@ -64,12 +73,14 @@ export function PersonalEventCard({
 
   if (!state || !left) return null;
   const { event } = state;
+  if (resultOnly && !event.result) return null;
 
   const act = async (call: () => Promise<PersonalEvent>) => {
     setBusy(true);
     setError(null);
     try {
       show(await call());
+      gate.refresh();
       onActivity?.();
     } catch (err) {
       setError(personalErrorKey(err));
@@ -105,7 +116,7 @@ export function PersonalEventCard({
     </>
   );
   return (
-    <View testID="personal-event" style={styles.card}>
+    <View testID={resultOnly ? "personal-event-home" : "personal-event"} style={styles.card}>
       <Text style={styles.title} accessibilityRole="header">
         {t("personalEvent.title")}
       </Text>
@@ -115,7 +126,9 @@ export function PersonalEventCard({
         visible={welcome}
         transparent
         animationType="fade"
-        onRequestClose={() => setWelcome(false)}
+        onRequestClose={() => {
+          if (event.result) setWelcome(false);
+        }}
       >
         <View style={styles.backdrop}>
           <View testID="personal-welcome" style={[styles.card, styles.welcome]}>
@@ -123,14 +136,19 @@ export function PersonalEventCard({
               {t("personalEvent.welcomeTitle")}
             </Text>
             {body}
-            <View style={styles.action}>
-              <Button
-                testID="personal-welcome-close"
-                variant="secondary"
-                title={event.result ? t("personalEvent.close") : t("personalEvent.later")}
-                onPress={() => setWelcome(false)}
-              />
-            </View>
+            {event.result ? (
+              <View style={styles.action}>
+                <Button
+                  testID="personal-welcome-close"
+                  variant="secondary"
+                  title={t("personalEvent.close")}
+                  onPress={() => setWelcome(false)}
+                />
+              </View>
+            ) : (
+              // Seçmeden başlanamaz: seçim yapılana kadar pencere kapanmaz (Doruk, 2026-10-20).
+              <Text style={styles.hint}>{t("personalEvent.gate")}</Text>
+            )}
           </View>
         </View>
       </Modal>

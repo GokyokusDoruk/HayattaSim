@@ -19,6 +19,7 @@ export interface PointsOverview {
   /** Henüz dağıtılmamış başlangıç puanı; dağıtıldıysa null. */
   startingPoints: number | null;
   wallets: Record<TaskCategory, number>;
+  happiness: number;
   skills: OwnedSkill[];
   identity: {
     category: IdentityCategory;

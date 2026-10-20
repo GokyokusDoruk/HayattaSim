@@ -14,7 +14,7 @@ import { authClient } from "@/auth/auth-context";
 import { useCharacter } from "@/character/character-context";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
-import { duration, taskColors } from "@/tasks/task-model";
+import { duration, durationKey, taskColors } from "@/tasks/task-model";
 import { Amounts, useTitle } from "@/tasks/task-text";
 import {
   fetchCandidates,
@@ -140,7 +140,7 @@ function Cards({
                 {card.mixed ? ` · ${t("tasks.mixed")}` : ""}
               </Text>
               <Text style={styles.meta}>
-                {t("tasks.duration", duration(card.durationMs))} ·{" "}
+                {t(durationKey(duration(card.durationMs)), duration(card.durationMs))} ·{" "}
                 {t("tasks.success", { pct: card.successPct })}
               </Text>
               <Text style={styles.sub}>{t("tasks.gains")}</Text>

@@ -35,6 +35,8 @@ export interface PointsOverview {
   startingPoints: number | null;
   /** Harcanmamış puanlar. */
   wallets: Record<TaskCategory, number>;
+  /** Mutluluk cüzdanı (görev ve eventlerden gelir, harcanmaz). */
+  happiness: number;
   skills: OwnedSkill[];
   identity: {
     category: IdentityCategory;
@@ -94,6 +96,7 @@ export class SkillsService {
     return {
       startingPoints: character.startingPointsAt ? null : STARTING_ATTRIBUTE_POINTS,
       wallets: balance,
+      happiness: wallets.find((w) => w.kind === "happiness")?.balance ?? 0,
       skills: skills.map((s) => ({
         branch: s.branch as SkillBranch,
         level: s.level as SkillLevel,

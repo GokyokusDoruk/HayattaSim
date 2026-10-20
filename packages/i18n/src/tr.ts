@@ -145,6 +145,9 @@ export const tr = {
       unknown: "Bir şeyler ters gitti, tekrar dene.",
     },
   },
+  pointsStrip: {
+    label: "Puanların",
+  },
   categories: {
     physical: "Fiziksel",
     mental: "Zihinsel",
@@ -167,7 +170,9 @@ export const tr = {
     pickIntro:
       "Kategori ve zorluk seç; sana 3 aday çıkar. Adaylar sen birini başlatana kadar değişmez.",
     mixed: "Karma",
-    duration: "{{h}} sa {{m}} dk",
+    duration: "{{h}} sa {{m}} dk {{s}} sn",
+    durationMin: "{{m}} dk {{s}} sn",
+    durationSec: "{{s}} sn",
     success: "Başarı şansı %{{pct}}",
     gains: "Başarıda kazanç",
     losses: "Başarısızlıkta kayıp",
@@ -450,6 +455,7 @@ export const tr = {
     },
   },
   personalEvent: {
+    gate: "Önce bugünün seçimli eventini seç; sonra diğer sekmeler açılır.",
     title: "Günün Seçimli Eventi",
     risky: "🎲 Riskli · şans %{{pct}}",
     safe: "✅ Kesin sonuç",
@@ -584,9 +590,10 @@ export const tr = {
     },
     unspent: "Harcanmamış {{category}} puanın",
     unlockedState: "Açık",
-    unlock: "S{{level}} aç · {{cost}} puan",
+    unlock: "{{cost}} puan",
+    cost: "{{cost}} puan",
     upgrade: "Geliştir · {{cost}} puan",
-    needs: "S{{level}} için {{cost}} puan gerekir",
+    needs: "{{cost}} puan gerekir",
     upgradeNeeds: "Geliştirmek için {{cost}} puan gerekir",
     upgraded: "Geliştirildi",
     complete: "Dal tamamlandı",
@@ -603,7 +610,7 @@ export const tr = {
     start: {
       title: "Başlangıç puanların",
       intro:
-        "{{total}} puanın var. Bunları Fiziksel, Zihinsel ve Finansal puanlarına dilediğin gibi böl. Toplam tam {{total}} olmalı.",
+        "{{total}} puanın var. Bunları Fiziksel, Zihinsel ve Finansal puanlarına dilediğin gibi böl. Toplam tam {{total}} olmalı. Önce aşağıdaki yetenek ağaçlarına göz at: hangi yetenek kaç puana açılıyor, ona göre dağıt.",
       invalid: "Tam sayı yaz (0 da olur).",
       remaining: "Kalan puan: {{amount}}",
       submit: "Puanları dağıt",

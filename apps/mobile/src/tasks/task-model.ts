@@ -46,10 +46,18 @@ export function remaining(endsAt: string, now: Date): { h: number; m: number; s:
   return { h: Math.floor(total / 3600), m: Math.floor((total % 3600) / 60), s: total % 60 };
 }
 
-/** Süre saat ve dakika olarak (kartta "3 sa 36 dk"). */
-export function duration(ms: number): { h: number; m: number } {
-  const minutes = Math.round(ms / 60_000);
-  return { h: Math.floor(minutes / 60), m: minutes % 60 };
+/** Süre saat, dakika ve saniye olarak (kartta "3 sa 36 dk 0 sn"). */
+export function duration(ms: number): { h: number; m: number; s: number } {
+  const seconds = Math.round(ms / 1000);
+  return { h: Math.floor(seconds / 3600), m: Math.floor((seconds % 3600) / 60), s: seconds % 60 };
+}
+
+/** `tasks.duration*` anahtarlarından hangisinin kullanılacağı: baştaki sıfır birimler yazılmaz. */
+export function durationKey(parts: {
+  h: number;
+  m: number;
+}): "tasks.duration" | "tasks.durationMin" | "tasks.durationSec" {
+  return parts.h > 0 ? "tasks.duration" : parts.m > 0 ? "tasks.durationMin" : "tasks.durationSec";
 }
 
 const KEY_ORDER: readonly RewardKey[] = [...TASK_CATEGORIES, "happiness"];

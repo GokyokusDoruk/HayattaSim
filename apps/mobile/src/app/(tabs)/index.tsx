@@ -7,6 +7,7 @@ import { AVATAR_EMOJI } from "@/character/avatars";
 import { useCharacter } from "@/character/character-context";
 import { useUnreadTotal } from "@/chat/use-unread";
 import { useCoins } from "@/coins/use-coins";
+import { PersonalEventCard } from "@/events/personal-event-card";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { QuestsPanel } from "@/quests/quests-panel";
@@ -38,6 +39,7 @@ export default function HomeScreen() {
         </Text>
       </View>
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
+      <PersonalEventCard resultOnly />
       <QuestsPanel onCoins={setCoins} />
       <View style={styles.action}>
         <Button
