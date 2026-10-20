@@ -1,6 +1,6 @@
 # HayattaSim — Task Kalıpları ve Örnek Taslağı
 
-Durum: **kataloğa dönüştürüldü (görev 3.2).** 204 şablonun tamamı tr + en olarak `packages/content/catalog/tasks.json` dosyasındadır; asıl kaynak artık o dosyadır, bu belge kalıpları anlatır. Puanlar ×10 ölçektedir.
+Durum: **kataloğa dönüştürüldü (görev 3.2).** 227 şablonun tamamı tr + en olarak `packages/content/catalog/tasks.json` dosyasındadır; asıl kaynak artık o dosyadır, bu belge kalıpları anlatır. Puanlar ×10 ölçektedir.
 
 ## Kart renkleri
 

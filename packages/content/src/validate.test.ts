@@ -47,22 +47,22 @@ describe("paketle gelen katalog", () => {
     expect(() => loadCatalog()).not.toThrow();
   });
 
-  it("204 task, hepsi zorunlu kontrollerden uyarısız geçer", () => {
+  it("227 task, hepsi zorunlu kontrollerden uyarısız geçer", () => {
     restoreTargets();
     expect(ENFORCED.tasks).toBe(true);
     const result = validateCatalogDir();
-    expect(result.catalog.tasks).toHaveLength(204);
+    expect(result.catalog.tasks).toHaveLength(227);
     expect(result.issues.filter((i) => i.file === "tasks.json")).toEqual([]);
   });
 
-  it("task dağılımı: çocukluk 63 (36 saf + 27 karma), sonrası 54 saf + 87 karma; her hücrede seçenek var", () => {
+  it("task dağılımı: çocukluk 72 (36 saf + 36 karma), sonrası 54 saf + 101 karma; her hücrede seçenek var", () => {
     const { tasks } = validateCatalogDir().catalog;
     const kids = tasks.filter((t) => t.stages.includes("childhood"));
     const later = tasks.filter((t) => !t.stages.includes("childhood"));
-    expect(kids).toHaveLength(63);
+    expect(kids).toHaveLength(72);
     expect(kids.filter((t) => t.categories.length === 1)).toHaveLength(36);
     expect(later.filter((t) => t.categories.length === 1)).toHaveLength(54);
-    expect(later.filter((t) => t.pattern === "C")).toHaveLength(87);
+    expect(later.filter((t) => t.pattern === "C")).toHaveLength(101);
     // Her kalıp ve zorlukta ★ olan ve olmayan şablon bulunur (çocukluk da dahil).
     const groups = [
       kids,
@@ -251,10 +251,10 @@ describe("katalog geneli", () => {
       const warn = validateCatalog({ tasks: [task()] });
       expect(warn.errors).toBe(0);
       expect(warn.issues).toContainEqual(
-        expect.objectContaining({ level: "warning", message: "task sayısı: 1 / hedef 204" }),
+        expect.objectContaining({ level: "warning", message: "task sayısı: 1 / hedef 227" }),
       );
       CATALOG_TARGETS.tasks.enforced = true;
-      expect(errorsOf({ tasks: [task()] })).toContain(": task sayısı: 1 / hedef 204");
+      expect(errorsOf({ tasks: [task()] })).toContain(": task sayısı: 1 / hedef 227");
     });
 
     it("aday çıkmayan task hücresi: uyarı, zorunlu olunca hata", () => {
@@ -276,10 +276,10 @@ describe("katalog geneli", () => {
       // Fiziksel kolay: 1 saf var ama karma yok (karma ana kategorisi Takım); Takım kolay: karma
       // var, saf yok.
       expect(warnings).toContain(
-        "adulthood/physical/easy: aday çıkmaz: 1 saf, 0 karma (en az 1 saf + 2 karma)",
+        "adulthood/physical/easy: aday çeşidi yetersiz: 1 saf, 0 karma, 0 karma ★ (en az 2 saf + 2 karma + 2 karma ★)",
       );
       expect(warnings).toContain(
-        "adulthood/team/easy: aday çıkmaz: 0 saf, 1 karma (en az 1 saf + 2 karma)",
+        "adulthood/team/easy: aday çeşidi yetersiz: 0 saf, 1 karma, 0 karma ★ (en az 2 saf + 2 karma + 2 karma ★)",
       );
       CATALOG_TARGETS.tasks.enforced = true;
       expect(where("error")).toEqual(warnings);
@@ -296,7 +296,7 @@ describe("katalog geneli", () => {
       );
       const childhood = errorsOf({ tasks: kids }).filter((m) => m.startsWith("childhood/"));
       expect(childhood).toContain(
-        "childhood/physical/easy: aday çıkmaz: 2 saf, 0 karma (en az 1 saf + 2 karma)",
+        "childhood/physical/easy: aday çeşidi yetersiz: 2 saf, 0 karma, 0 karma ★ (en az 2 saf + 2 karma + 2 karma ★)",
       );
       expect(childhood.some((m) => m.startsWith("childhood/religion"))).toBe(false);
       expect(childhood).toHaveLength(9);
