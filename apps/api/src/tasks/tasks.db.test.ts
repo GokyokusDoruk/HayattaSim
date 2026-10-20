@@ -61,7 +61,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
     }),
   };
   const config = loadConfig({
-    DATABASE_URL: url,
+    DATABASE_URL: url ?? "postgres://unused",
     REDIS_URL: "redis://unused",
     RATE_LIMIT: "off",
     RARE_TASKS: "off",
