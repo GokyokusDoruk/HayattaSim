@@ -1,7 +1,7 @@
 import { Tabs, useRouter, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Text } from "react-native";
+import { View } from "react-native";
 
 import { photoTabButton } from "@/backgrounds/photo-tab-button";
 import { PersonalGateProvider, usePersonalGate } from "@/events/personal-gate";
@@ -44,8 +44,8 @@ function TabBar() {
     },
   });
   const pendingItemStyle = {
-    paddingTop: 8,
-    paddingBottom: 8,
+    paddingTop: 0,
+    paddingBottom: 0,
     ...(pending ? { opacity: 0.4 } : {}),
   };
   return (
@@ -62,8 +62,9 @@ function TabBar() {
         },
         tabBarActiveTintColor: "#ffffff",
         tabBarInactiveTintColor: "#f1f3f5",
-        tabBarStyle: { height: 72, paddingTop: 0, paddingBottom: 0 },
-        tabBarItemStyle: { paddingTop: 8, paddingBottom: 8 },
+        tabBarStyle: { height: 64, paddingTop: 0, paddingBottom: 0 },
+        tabBarItemStyle: { paddingTop: 0, paddingBottom: 0 },
+        tabBarIconStyle: { flex: 0, height: 2 },
       }}
     >
       <Tabs.Screen
@@ -75,7 +76,7 @@ function TabBar() {
           title: t("tabs.skills"),
           tabBarLabel: t("tabs.short.skills"),
           tabBarButtonTestID: "tab-skills",
-          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🌳</Text>,
+          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
       />
       <Tabs.Screen
@@ -86,7 +87,7 @@ function TabBar() {
           tabBarItemStyle: pendingItemStyle,
           title: t("tabs.tasks"),
           tabBarButtonTestID: "tab-tasks",
-          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>📋</Text>,
+          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
       />
       <Tabs.Screen
@@ -99,7 +100,7 @@ function TabBar() {
           tabBarLabel: t("tabs.short.home"),
           headerTitle: t("common.appName"),
           tabBarButtonTestID: "tab-home",
-          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🏠</Text>,
+          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
       />
       <Tabs.Screen
@@ -109,7 +110,7 @@ function TabBar() {
           lazy: false,
           title: t("tabs.events"),
           tabBarButtonTestID: "tab-events",
-          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🎲</Text>,
+          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
       />
       <Tabs.Screen
@@ -120,7 +121,7 @@ function TabBar() {
           tabBarItemStyle: pendingItemStyle,
           title: t("tabs.quests"),
           tabBarButtonTestID: "tab-quests",
-          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🎯</Text>,
+          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
       />
       <Tabs.Screen
@@ -133,7 +134,7 @@ function TabBar() {
           tabBarLabel: t("tabs.short.friends"),
           tabBarButtonTestID: "tab-friends",
           tabBarBadge: incoming > 0 ? incoming : undefined,
-          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>👫</Text>,
+          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
       />
       <Tabs.Screen
@@ -144,7 +145,7 @@ function TabBar() {
           tabBarItemStyle: pendingItemStyle,
           title: t("tabs.trades"),
           tabBarButtonTestID: "tab-trades",
-          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🔁</Text>,
+          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
       />
       <Tabs.Screen
@@ -157,7 +158,7 @@ function TabBar() {
           tabBarLabel: t("tabs.short.messages"),
           tabBarButtonTestID: "tab-messages",
           tabBarBadge: unread > 0 ? unread : undefined,
-          tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>💬</Text>,
+          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
       />
     </Tabs>

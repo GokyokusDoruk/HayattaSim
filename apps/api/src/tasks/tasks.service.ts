@@ -561,18 +561,26 @@ export class TasksService {
     };
     const preview = previewTask(input);
     const explained = explainTask(input);
-    // Deneme ayarında (FAST_TASKS) süre bonusları gerçek süreyi yansıtmaz: süre dökümü gösterilmez.
     const breakdown: CardBreakdown = {
       stage: player.stage,
       base: { ...explained.base },
-      parts: explained.parts.map((p) => (this.config.fastTasks ? { ...p, durationMs: 0 } : p)),
+      parts: explained.parts.map((p) => ({ ...p })),
     };
-    preview.durationMs = taskDurationMs(
-      this.config.fastTasks,
-      template.difficulty,
-      preview.durationMs,
-    );
-    if (this.config.fastTasks) breakdown.base.durationMs = preview.durationMs;
+    const baseMs = explained.base.durationMs;
+    if (this.config.fastTasks) {
+      // Deneme ayarında süreler aynı oranda küçülür; döküm toplamı gerçek süreye eşit kalır.
+      const scale = (ms: number) => taskDurationMs(true, template.difficulty, ms, baseMs);
+      preview.durationMs = scale(preview.durationMs);
+      breakdown.base.durationMs = scale(baseMs);
+      let sum = breakdown.base.durationMs;
+      for (const part of breakdown.parts) {
+        part.durationMs =
+          Math.round((part.durationMs * (breakdown.base.durationMs / baseMs)) / 1000) * 1000;
+        sum += part.durationMs;
+      }
+      const last = breakdown.parts[breakdown.parts.length - 1];
+      if (last) last.durationMs += preview.durationMs - sum;
+    }
     const endsAt = new Date(this.clock.now().getTime() + preview.durationMs);
     return {
       templateId: template.id,

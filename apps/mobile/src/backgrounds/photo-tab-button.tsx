@@ -48,7 +48,7 @@ export function photoTabButton(name: TabPhotoName | null) {
               testID={`tab-photo-${name}`}
               source={TAB_PHOTOS[name]}
               resizeMode="cover"
-              style={StyleSheet.absoluteFill}
+              style={styles.photo}
             />
           ) : (
             <View style={[StyleSheet.absoluteFill, { backgroundColor: PLAIN_TAB_COLOR }]} />
@@ -56,19 +56,31 @@ export function photoTabButton(name: TabPhotoName | null) {
           <View
             style={[
               StyleSheet.absoluteFill,
-              { backgroundColor: selected ? "rgba(0,0,0,0.18)" : "rgba(0,0,0,0.38)" },
+              { backgroundColor: selected ? "rgba(0,0,0,0)" : "rgba(0,0,0,0.22)" },
             ]}
           />
           {selected ? <View style={styles.marker} /> : null}
         </View>
-        {props.children}
+        <View style={styles.band}>{props.children}</View>
       </Pressable>
     );
   };
 }
 
 const styles = StyleSheet.create({
-  button: { overflow: "hidden", justifyContent: "center", alignItems: "center" },
+  photo: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
+  button: { overflow: "hidden", justifyContent: "flex-end", alignItems: "stretch" },
+  // Yazı fotoğrafı kapatmasın diye alt şeritte durur; fotoğrafın geri kalanı açıkça görünür.
+  band: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0,0,0,0.6)",
+    paddingVertical: 3,
+  },
   marker: {
     position: "absolute",
     top: 0,
