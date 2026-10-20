@@ -169,7 +169,7 @@ export const en: Messages = {
     difficulty: "Difficulty",
     pickIntro:
       "Pick a category and difficulty to get 3 candidates; now and then a rare or legendary task shows up as a 4th. They stay the same until you start one.",
-    rarity: { rare: "✦ Rare task", legendary: "★ Legendary task" },
+    rarity: { common: "Common task", rare: "✦ Rare task", legendary: "★ Legendary task" },
     mixed: "Mixed",
     duration: "{{h}} h {{m}} min {{s}} s",
     durationMin: "{{m}} min {{s}} s",
@@ -544,12 +544,12 @@ export const en: Messages = {
   tabs: {
     skills: "Skill Tree",
     tasks: "Tasks",
-    home: "Home",
+    home: "Profile",
     events: "Events",
     quests: "Quests",
     friends: "Friends",
     trades: "Trade",
-    short: { skills: "Skills", home: "Home", friends: "Friends", messages: "Chat" },
+    short: { skills: "Skills", home: "Profile", friends: "Friends", messages: "Chat" },
     messages: "Messages",
   },
   events: {

@@ -1,10 +1,11 @@
-import { nextTaskSlotPrice, speedUpCost } from "@hayattasim/shared";
+import { nextTaskSlotPrice, speedUpCost, type TaskCategory } from "@hayattasim/shared";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
+import { CardBackground } from "@/backgrounds/card-background";
 import { useQuests } from "@/quests/quests-context";
 import { useGroupTaskEvents, useTaskFinished } from "@/realtime/realtime-context";
 import { Dialog } from "@/ui/dialog";
@@ -321,6 +322,12 @@ function Slot({
   const percent = state === "running" || state === "waiting" ? progressPercent(run, now) : 100;
   const body = (
     <>
+      <CardBackground
+        category={run.categories[0] as TaskCategory}
+        seed={run.templateId}
+        color={colors.background}
+        radius={12}
+      />
       <SmoothFill
         testID="task-progress"
         accessibilityLabel={`${percent}%`}
@@ -334,14 +341,16 @@ function Slot({
           },
         ]}
       />
-      {run.rarity !== "common" ? (
-        <Text
-          testID={`task-rarity-${run.rarity}`}
-          style={[styles.badge, run.rarity === "legendary" && styles.badgeLegendary]}
-        >
-          {t(`tasks.rarity.${run.rarity}`)}
-        </Text>
-      ) : null}
+      <Text
+        testID={`task-rarity-${run.rarity}`}
+        style={[
+          styles.badge,
+          run.rarity === "common" && styles.badgeCommon,
+          run.rarity === "legendary" && styles.badgeLegendary,
+        ]}
+      >
+        {run.group ? t("tasks.rarity.common") : t(`tasks.rarity.${run.rarity}`)}
+      </Text>
       <Text style={styles.slotTitle}>{title(run.title)}</Text>
       <Text style={styles.meta}>
         {t(`difficulties.${run.difficulty}`)} · {t("tasks.success", { pct: run.successPct })}
@@ -356,10 +365,14 @@ function Slot({
           <Text testID="task-remaining" style={styles.status}>
             {t("tasks.remaining", remaining(run.endsAt, now))}
           </Text>
+          <Pending run={run} />
           <Text style={styles.hint}>{t("tasks.runningTap")}</Text>
         </>
       ) : state === "waiting" ? (
-        <Text style={styles.status}>{t("tasks.waiting")}</Text>
+        <>
+          <Text style={styles.status}>{t("tasks.waiting")}</Text>
+          <Pending run={run} />
+        </>
       ) : (
         <>
           <Text testID="task-result" style={styles.status}>
@@ -401,6 +414,21 @@ function Slot({
   );
 }
 
+/** Süren işin başarıda kazandıkları ve başarısızlıkta kaybettikleri (başlarken kilitlenen değerler). */
+function Pending({ run }: { run: TaskRun }) {
+  const { t } = useTranslation();
+  return (
+    <View testID="task-pending" style={styles.pending}>
+      <Text style={styles.hint}>{t("tasks.gains")}</Text>
+      <Amounts amounts={run.rewards} />
+      <Text style={styles.hint}>{t("tasks.losses")}</Text>
+      <Amounts
+        amounts={Object.fromEntries(Object.entries(run.losses).map(([k, v]) => [k, -(v ?? 0)]))}
+      />
+    </View>
+  );
+}
+
 /** Süren taskın ilerleme dolgusu: kartın renginin üstünde yarı saydam gri. */
 const PROGRESS_GREY = "rgba(96, 100, 108, 0.28)";
 
@@ -414,10 +442,12 @@ const styles = StyleSheet.create({
   progress: { position: "absolute", top: 0, bottom: 0, left: 0 },
   slotTitle: { fontSize: 17, fontWeight: "700", color: "#11181c" },
   badge: { fontSize: 13, fontWeight: "800", color: "#1d4ed8" },
+  badgeCommon: { color: "#60646c" },
   badgeLegendary: { color: "#a16207" },
   meta: { fontSize: 14, color: "#3c3f45" },
   status: { fontSize: 16, fontWeight: "600", color: "#11181c" },
   hint: { fontSize: 13, color: "#60646c" },
+  pending: { gap: 2 },
   empty: {
     padding: 14,
     borderRadius: 14,

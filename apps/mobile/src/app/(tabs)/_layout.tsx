@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 
+import { photoTabButton } from "@/backgrounds/photo-tab-button";
 import { PersonalGateProvider, usePersonalGate } from "@/events/personal-gate";
 import { useUnreadTotal } from "@/chat/use-unread";
 import { useSocial } from "@/social/social-context";
@@ -42,22 +43,35 @@ function TabBar() {
       if (pending && name !== "events") e.preventDefault();
     },
   });
-  const itemStyle = pending ? { opacity: 0.4 } : undefined;
+  const pendingItemStyle = {
+    paddingTop: 8,
+    paddingBottom: 8,
+    ...(pending ? { opacity: 0.4 } : {}),
+  };
   return (
     <Tabs
       screenOptions={{
         headerTitleAlign: "center",
         headerRight: () => <LanguageSwitcher />,
-        tabBarLabelStyle: { fontSize: 9, fontWeight: "700" },
-        tabBarActiveTintColor: "#11181c",
-        tabBarStyle: { height: 64, paddingTop: 6, paddingBottom: 8 },
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: "800",
+          textShadowColor: "rgba(0,0,0,0.85)",
+          textShadowRadius: 3,
+          textShadowOffset: { width: 0, height: 1 },
+        },
+        tabBarActiveTintColor: "#ffffff",
+        tabBarInactiveTintColor: "#f1f3f5",
+        tabBarStyle: { height: 72, paddingTop: 0, paddingBottom: 0 },
+        tabBarItemStyle: { paddingTop: 8, paddingBottom: 8 },
       }}
     >
       <Tabs.Screen
         name="skills"
         listeners={lock("skills")}
         options={{
-          tabBarItemStyle: itemStyle,
+          tabBarButton: photoTabButton("skills"),
+          tabBarItemStyle: pendingItemStyle,
           title: t("tabs.skills"),
           tabBarLabel: t("tabs.short.skills"),
           tabBarButtonTestID: "tab-skills",
@@ -68,7 +82,8 @@ function TabBar() {
         name="tasks"
         listeners={lock("tasks")}
         options={{
-          tabBarItemStyle: itemStyle,
+          tabBarButton: photoTabButton(null),
+          tabBarItemStyle: pendingItemStyle,
           title: t("tabs.tasks"),
           tabBarButtonTestID: "tab-tasks",
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>📋</Text>,
@@ -78,7 +93,8 @@ function TabBar() {
         name="index"
         listeners={lock("index")}
         options={{
-          tabBarItemStyle: itemStyle,
+          tabBarButton: photoTabButton("profile"),
+          tabBarItemStyle: pendingItemStyle,
           title: t("tabs.home"),
           tabBarLabel: t("tabs.short.home"),
           headerTitle: t("common.appName"),
@@ -89,6 +105,7 @@ function TabBar() {
       <Tabs.Screen
         name="events"
         options={{
+          tabBarButton: photoTabButton("events"),
           lazy: false,
           title: t("tabs.events"),
           tabBarButtonTestID: "tab-events",
@@ -99,7 +116,8 @@ function TabBar() {
         name="quests"
         listeners={lock("quests")}
         options={{
-          tabBarItemStyle: itemStyle,
+          tabBarButton: photoTabButton("quests"),
+          tabBarItemStyle: pendingItemStyle,
           title: t("tabs.quests"),
           tabBarButtonTestID: "tab-quests",
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🎯</Text>,
@@ -109,7 +127,8 @@ function TabBar() {
         name="friends"
         listeners={lock("friends")}
         options={{
-          tabBarItemStyle: itemStyle,
+          tabBarButton: photoTabButton("friends"),
+          tabBarItemStyle: pendingItemStyle,
           title: t("tabs.friends"),
           tabBarLabel: t("tabs.short.friends"),
           tabBarButtonTestID: "tab-friends",
@@ -121,7 +140,8 @@ function TabBar() {
         name="trades"
         listeners={lock("trades")}
         options={{
-          tabBarItemStyle: itemStyle,
+          tabBarButton: photoTabButton("trades"),
+          tabBarItemStyle: pendingItemStyle,
           title: t("tabs.trades"),
           tabBarButtonTestID: "tab-trades",
           tabBarIcon: () => <Text style={{ fontSize: 18, lineHeight: 22 }}>🔁</Text>,
@@ -131,7 +151,8 @@ function TabBar() {
         name="messages"
         listeners={lock("messages")}
         options={{
-          tabBarItemStyle: itemStyle,
+          tabBarButton: photoTabButton("messages"),
+          tabBarItemStyle: pendingItemStyle,
           title: t("tabs.messages"),
           tabBarLabel: t("tabs.short.messages"),
           tabBarButtonTestID: "tab-messages",

@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
+import { CardBackground } from "@/backgrounds/card-background";
 import { authClient } from "@/auth/auth-context";
 import { useCharacter } from "@/character/character-context";
 import { Screen } from "@/layout/screen";
@@ -136,14 +137,22 @@ function Cards({
                 rarityGlow(card.rarity),
               ]}
             >
-              {card.rarity !== "common" ? (
-                <Text
-                  testID={`task-rarity-${card.rarity}`}
-                  style={[styles.badge, card.rarity === "legendary" && styles.badgeLegendary]}
-                >
-                  {t(`tasks.rarity.${card.rarity}`)}
-                </Text>
-              ) : null}
+              <CardBackground
+                category={card.categories[0] as TaskCategory}
+                seed={card.templateId}
+                color={colors.background}
+                radius={12}
+              />
+              <Text
+                testID={`task-rarity-${card.rarity}`}
+                style={[
+                  styles.badge,
+                  card.rarity === "common" && styles.badgeCommon,
+                  card.rarity === "legendary" && styles.badgeLegendary,
+                ]}
+              >
+                {t(`tasks.rarity.${card.rarity}`)}
+              </Text>
               <Text style={styles.cardTitle}>{title(card.title)}</Text>
               <Text style={styles.meta}>
                 {card.categories.map((c) => t(`categories.${c}`)).join(" + ")}
@@ -185,6 +194,7 @@ const styles = StyleSheet.create({
   meta: { fontSize: 14, color: "#3c3f45" },
   sub: { fontSize: 13, fontWeight: "600", color: "#60646c", marginTop: 4 },
   badge: { alignSelf: "flex-start", fontSize: 13, fontWeight: "800", color: "#1d4ed8" },
+  badgeCommon: { color: "#60646c" },
   badgeLegendary: { color: "#a16207" },
   noSeason: { fontSize: 14, fontWeight: "600", color: "#b4232a" },
 });

@@ -1,10 +1,16 @@
-import { DIFFICULTIES, type Difficulty, GROUP_TASK_MAX_MEMBERS } from "@hayattasim/shared";
+import {
+  DIFFICULTIES,
+  type Difficulty,
+  GROUP_TASK_MAX_MEMBERS,
+  type TaskCategory,
+} from "@hayattasim/shared";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
+import { CardBackground } from "@/backgrounds/card-background";
 import { Screen } from "@/layout/screen";
 import { useGroupTaskEvents } from "@/realtime/realtime-context";
 import { Chips } from "@/ui/chips";
@@ -228,6 +234,12 @@ export function GroupTaskPanel() {
                       active && styles.templateActive,
                     ]}
                   >
+                    <CardBackground
+                      category={tpl.categories[0] as TaskCategory}
+                      seed={tpl.templateId}
+                      color={colors.background}
+                    />
+                    <Text style={styles.commonBadge}>{t("tasks.rarity.common")}</Text>
                     <Text style={styles.strong}>{title(tpl.title)}</Text>
                     <Text style={styles.muted}>
                       {tpl.categories.map((c) => t(`categories.${c}`)).join(" + ")} ·{" "}
@@ -327,7 +339,13 @@ function Lobby({
       testID="group-lobby"
       style={[styles.card, { backgroundColor: colors.background, borderColor: colors.border }]}
     >
+      <CardBackground
+        category={lobby.categories[0] as TaskCategory}
+        seed={lobby.templateId}
+        color={colors.background}
+      />
       <Text style={styles.cardTitle}>{t("groupTasks.lobby")}</Text>
+      <Text style={styles.commonBadge}>{t("tasks.rarity.common")}</Text>
       <Text style={styles.strong}>{title(lobby.title)}</Text>
       <Text style={styles.muted}>
         {t(`difficulties.${lobby.difficulty}`)} ·{" "}
@@ -367,6 +385,7 @@ function Lobby({
 }
 
 const styles = StyleSheet.create({
+  commonBadge: { fontSize: 13, fontWeight: "800", color: "#60646c" },
   back: { alignSelf: "flex-start" },
   card: {
     padding: 16,

@@ -104,9 +104,14 @@ test("task başlatma", async ({ page }) => {
   await page.getByTestId("task-category-physical").click();
   await page.getByTestId("task-difficulty-easy").click();
   await expect(page.getByTestId("task-card-easy").first()).toBeVisible();
+  // Her kartta kategori fotoğrafı ve tür etiketi vardır (T52); sekmeler fotoğraflı gelir.
+  await expect(page.getByTestId("card-photo").first()).toBeAttached();
+  await expect(page.getByTestId("task-rarity-common").first()).toHaveText("Sıradan İş");
   await page.getByTestId("task-start").first().click();
   await expect(page.getByTestId("task-run-running")).toBeVisible();
   await expect(page.getByTestId("task-remaining")).toBeVisible();
+  // Süren işte kazanç ve kayıp görünür.
+  await expect(page.getByTestId("task-pending")).toBeVisible();
 
   // Süren slota dokununca "hemen bitir" penceresi açılır; coin yoksa uyarı verir.
   await page.getByTestId("task-run-running").click();
