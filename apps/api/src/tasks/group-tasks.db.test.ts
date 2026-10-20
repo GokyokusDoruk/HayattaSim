@@ -31,7 +31,7 @@ type Overview = {
     id: string;
     creatorName: string;
     members: { name: string; status: string; isCreator: boolean }[];
-    preview: { successPct: number; harmonyPct: number; skillBonusPct: number; rewards: object };
+    preview: { successPct: number; skillBonusPct: number; rewards: object };
   } | null;
   invites: { id: string; fromName: string; joined: number; size: number; others: string[] }[];
   friends: { name: string; stage: string | null; busy: string | null }[];
@@ -204,10 +204,10 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
     const templates = (await overview(ada)).templates;
     expect(templates.map((t) => t.templateId)).toContain("group-picnic");
     expect(templates.every((t) => t.templateId.startsWith("group-"))).toBe(true);
-    // Grup kazancı %50 fazla, mutluluk dahil: çocuklukta Kolay Fiziksel ★ 50 → 75, mutluluk 10 → 15.
+    // Grup kazancı %50 artık yok (T48): çocuklukta Kolay Fiziksel ★ 50, mutluluk 10.
     expect(templates.find((t) => t.templateId === "group-picnic")?.rewards).toEqual({
-      physical: 75,
-      happiness: 15,
+      physical: 50,
+      happiness: 10,
     });
 
     const created = (await create(ada, "group-picnic", [can, ece]).expect(200)).body as Overview;
@@ -239,10 +239,9 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
       lobby: { id, joined: ["Ada", "Can"] },
       slots: { used: 1, total: 3 },
     });
-    // Kolay temel %75; beceri ve mensubiyet yok.
+    // Kolay temel %65; beceri yok.
     expect((await overview(ada)).lobby!.preview).toMatchObject({
       successPct: 65,
-      harmonyPct: 0,
       skillBonusPct: 0,
     });
 
@@ -261,7 +260,7 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
       templateId: "group-picnic",
       successPct: 65,
       status: "RUNNING",
-      rewards: { physical: 75, happiness: 15 },
+      rewards: { physical: 50, happiness: 10 },
       group: { members: expect.arrayContaining(["Ada", "Can", "Ece"]) },
     });
     // Grup taskı sürerken ikinci bir grup taskı kurulamaz.
@@ -289,7 +288,7 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
     expect(finished).toHaveLength(3);
   });
 
-  it("şans: üyelerin beceri bonuslarının ortalaması ve uyum bonusu eklenir", async () => {
+  it("şans: üyelerin beceri bonuslarının ortalaması eklenir, uyum bonusu yok", async () => {
     const { ada, can } = await trio();
     // Ada Güç S1 (+5 Fiziksel şans), Can yok: ortalama 2,5 → 3.
     const adaCharacter = await characterOf(ada);
@@ -299,7 +298,7 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
     const { lobby } = (await create(ada, "group-picnic", [can]).expect(200)).body as Overview;
     await action(can, lobby!.id, "join").expect(200);
     const group = await db.groupTask.findUniqueOrThrow({ where: { id: lobby!.id } });
-    expect(group).toMatchObject({ status: "STARTED", successPct: 68, harmonyPct: 0 });
+    expect(group).toMatchObject({ status: "STARTED", successPct: 68 });
   });
 
   it("kurallar: yalnızca arkadaşlar, en fazla 4 kişi, boş slotu olan ve grup taskında olmayanlar", async () => {

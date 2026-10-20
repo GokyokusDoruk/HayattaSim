@@ -30,11 +30,3 @@ export function groupHarmonyPct(members: readonly Affiliations[]): number {
     pairs.length,
   );
 }
-
-/** Grup taskında uyumun başarı şansına eklediği yüzde: ≥%25 → +3, ≥%50 → +5, ≥%75 → +8. */
-export function harmonySuccessBonusPct(harmony: number): number {
-  if (harmony >= 75) return 8;
-  if (harmony >= 50) return 5;
-  if (harmony >= 25) return 3;
-  return 0;
-}

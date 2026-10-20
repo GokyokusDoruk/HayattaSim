@@ -345,8 +345,6 @@ function Lobby({
         {t("groupTasks.shared", {
           pct: preview.successPct,
           skill: preview.skillBonusPct,
-          harmony: preview.harmonyPct,
-          bonus: preview.harmonyBonusPct,
         })}
       </Text>
       <Text style={styles.sub}>{t("groupTasks.yours")}</Text>

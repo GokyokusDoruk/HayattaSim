@@ -247,7 +247,7 @@ export const tr = {
     creatorLine: "Kuran: {{name}}",
     creator: "kuran",
     status: { JOINED: "Kabul etti", INVITED: "Bekleniyor", DECLINED: "Reddetti", LEFT: "Vazgeçti" },
-    shared: "Ortak şans %{{pct}} (yetenek ortalaması +{{skill}}, uyum %{{harmony}} → +{{bonus}})",
+    shared: "Ortak şans %{{pct}} (katılanların yetenek ortalaması +{{skill}})",
     yours: "Senin kazancın ve kaybın",
     waitAll:
       "Herkes kabul edince task kendiliğinden başlar. Biri reddeder ya da vazgeçerse iptal olur.",

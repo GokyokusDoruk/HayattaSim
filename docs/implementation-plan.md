@@ -179,3 +179,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-20 — PR F2 (#61) birleşti. PR G: nadir ve efsanevi başarı şansı +15 puan, yetenekler bu taskları etkilemez, 4 özel günlük event (nadir/efsanevi çıkma +%50, şans +%10); T46 🟡.
 - 2026-10-20 — PR G (#62) birleşti. PR H: seçim kartında bonus dökümü (kaynağa göre: yetenek ağacı, günlük event, dönem, meslek; şans, süre, kazanç, kayıp) ve akıcı ilerleme çizgisi; T47 🟡.
 - 2026-10-20 — PR H (#63) birleşti. Doruk'un 12:07 cevaplarıyla üç PR: I = ana kategori kuralı, tüm şanslardan -10, yeni döküm yazımı (T48); J = ortak task ortalamaları; K = nadir/efsanevi kategorisi ve yeni task'lar. Resimler Doruk fotoları gönderince.
+- 2026-10-20 — PR I (#64) birleşti. PR J: ortak task ortalamaları (şans, süre, kazanç, kayıp tüm katılımcıların yetenek ortalaması; uyum bonusu ve grup +%50 kalktı); T49 🟡.

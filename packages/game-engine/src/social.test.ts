@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupHarmonyPct, harmonyPct, harmonySuccessBonusPct } from "./social.js";
+import { groupHarmonyPct, harmonyPct } from "./social.js";
 
 const ada = { religion: "r1", team: "t1", ideology: "i1" };
 
@@ -23,11 +23,5 @@ describe("uyum yüzdesi (game-rules §10)", () => {
     expect(groupHarmonyPct([ada, can, ece])).toBe(55);
     expect(groupHarmonyPct([ada, can])).toBe(100);
     expect(groupHarmonyPct([ada])).toBe(0);
-  });
-
-  it("grup taskı bonusu: ≥%25 +3, ≥%50 +5, ≥%75 +8", () => {
-    expect([0, 24, 25, 33, 50, 67, 75, 100].map(harmonySuccessBonusPct)).toEqual([
-      0, 0, 3, 3, 5, 5, 8, 8,
-    ]);
   });
 });

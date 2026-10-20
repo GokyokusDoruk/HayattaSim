@@ -245,7 +245,7 @@ export const en: Messages = {
     creatorLine: "Started by {{name}}",
     creator: "creator",
     status: { JOINED: "Accepted", INVITED: "Waiting", DECLINED: "Declined", LEFT: "Backed out" },
-    shared: "Shared chance {{pct}}% (skill average +{{skill}}, harmony {{harmony}}% → +{{bonus}})",
+    shared: "Shared chance {{pct}}% (average skill of members +{{skill}})",
     yours: "Your gains and losses",
     waitAll:
       "The task starts on its own once everyone accepts. If anyone declines or backs out, it is cancelled.",

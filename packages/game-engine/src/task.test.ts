@@ -141,10 +141,10 @@ describe("previewTask — game-rules örnekleri", () => {
     expect(p.rewards.physical).toBe(47);
   });
 
-  it("grup tasklarında meslek bonusu yok, dönem bonusu ve %50 grup kazancı var", () => {
+  it("grup tasklarında meslek bonusu yok, dönem bonusu var, %50 grup kazancı yok (T48)", () => {
     const p = previewTask(task({ profession: "WHITE_COLLAR", kind: "group" }));
-    // 80 × 1,5 dönem × 1,5 grup = 180; kayıp değişmez.
-    expect(p.rewards.physical).toBe(180);
+    // 80 × 1,5 dönem = 120; kayıp değişmez.
+    expect(p.rewards.physical).toBe(120);
     expect(p.losses).toEqual(previewTask(task({})).losses);
   });
 
@@ -172,10 +172,10 @@ describe("previewTask — game-rules örnekleri", () => {
     expect(previewTask(task({ ...happy, skills: skill("strength", 2) })).rewards.happiness).toBe(
       38,
     );
-    // Beyaz Yaka normal taskta +%50: 20 × 2 = 40; grup taskında meslek yok, grup +%50: 20 × 1,5 × 1,5 = 45.
+    // Beyaz Yaka normal taskta +%50: 20 × 2 = 40; grup taskında meslek yok, grup +%50 da yok: 20 × 1,5 = 30.
     expect(previewTask(task({ ...happy, profession: "WHITE_COLLAR" })).rewards.happiness).toBe(40);
     const group = previewTask(task({ ...happy, profession: "WHITE_COLLAR", kind: "group" }));
-    expect(group.rewards.happiness).toBe(45);
+    expect(group.rewards.happiness).toBe(30);
     expect(group.losses.happiness).toBe(10);
   });
 });

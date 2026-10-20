@@ -60,11 +60,6 @@ export const TRADES_PER_DAY = 1;
 export const TRADE_MIN_AMOUNT = 4;
 
 export const GROUP_TASK_MAX_MEMBERS = 4;
-/**
- * Grup taskı ek kazancı (Doruk, T25): Mutluluk dışındaki kazanç diğer bonuslardan sonra ayrıca
- * %50 artar (ör. yetişkinlikte Kolay Fiziksel 40 × 1,5 dönem × 1,5 grup = 90).
- */
-export const GROUP_TASK_GAIN_PCT = 50;
 
 export const AFFILIATION_HAPPINESS_MULTIPLIER = { first: 1.2, middle: 1, last: 0.8 } as const;
 export const PROFESSION_HAPPINESS_MULTIPLIER = 1.2;
