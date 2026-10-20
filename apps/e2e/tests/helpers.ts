@@ -33,7 +33,13 @@ async function post(path: string, body: unknown, token?: string) {
 /** Arayüzü kullanmadan, API ile oyuna başlamış bir oyuncu açar. */
 export async function createPlayer(
   prefix: string,
-  { chooseEvent = true }: { chooseEvent?: boolean } = {},
+  {
+    chooseEvent = true,
+    points = { physical: 2000, mental: 0, financial: 0 },
+  }: {
+    chooseEvent?: boolean;
+    points?: { physical: number; mental: number; financial: number };
+  } = {},
 ): Promise<Player> {
   const name = uniqueName(prefix);
   const email = `${name.replace(/\s/g, "").toLowerCase()}@example.com`;
@@ -46,7 +52,7 @@ export async function createPlayer(
   });
   const token = auth?.accessToken as string;
   await post("/characters", { name, avatarId: "fox" }, token);
-  await post("/skills/start", { physical: 2000, mental: 0, financial: 0 }, token);
+  await post("/skills/start", points, token);
   // Bugünün seçimli eventi seçilmeden diğer sekmeler kilitlidir; çoğu test için baştan seçilir.
   if (chooseEvent) {
     const res = await fetch(`${API}/events/personal/today`, {
@@ -56,6 +62,16 @@ export async function createPlayer(
     await post(`/events/personal/${event.id}/choose`, { choice: 1 }, token);
   }
   return { email, name, token };
+}
+
+/** İki oyuncuyu API ile arkadaş yapar (istek gönderir, öteki kabul eder). */
+export async function befriend(from: Player, to: Player): Promise<void> {
+  await post("/friends/requests", { name: to.name }, from.token);
+  const res = await fetch(`${API}/friends`, { headers: { authorization: `Bearer ${to.token}` } });
+  const { incoming } = (await res.json()) as { incoming: { id: string }[] };
+  const request = incoming[0];
+  if (!request) throw new Error("arkadaşlık isteği gelmedi");
+  await post(`/friends/requests/${request.id}/accept`, {}, to.token);
 }
 
 /** Günün seçimli event karşılaması açılırsa kapatır. */

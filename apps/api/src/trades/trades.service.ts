@@ -37,7 +37,7 @@ export interface TradeView {
   give: TradeSide;
   /** Teklifi verenin istediği puan (teklifi veren `received` kadar alır). */
   want: TradeSide;
-  status: "PENDING" | "ACCEPTED" | "DECLINED" | "CANCELLED";
+  status: "PENDING" | "ACCEPTED" | "DECLINED" | "CANCELLED" | "COUNTERED";
   createdAt: string;
 }
 
@@ -59,12 +59,15 @@ export interface TradesOverview {
   friendsTradedToday: string[];
 }
 
-export interface TradeProposal {
-  playerId: string;
+export interface TradeTerms {
   giveKind: TradableKind;
   giveAmount: number;
   wantKind: TradableKind;
   wantAmount: number;
+}
+
+export interface TradeProposal extends TradeTerms {
+  playerId: string;
 }
 
 export type TradeErrorCode =
@@ -306,6 +309,72 @@ export class TradesService {
         await recordQuestEvent(tx, id, { kind: "tradeCompleted" }, now);
       }
     });
+    return this.overview(accountId);
+  }
+
+  /**
+   * Teklifi alan değerleri değiştirerek karşı teklif verir (Doruk, 2026-10-20): ilk teklif
+   * COUNTERED olur, teklifi alan artık kendi verdiği ve istediği puanla ilk oyuncuya teklif verir.
+   * Kabul edilince takas olur; ilk oyuncu da yine karşı teklif verebilir.
+   */
+  async counter(accountId: string, tradeId: string, terms: TradeTerms): Promise<TradesOverview> {
+    if (terms.giveKind === terms.wantKind) throw conflict("TRADE_SAME_KIND");
+    const character = await this.playing(accountId);
+    const now = this.clock.now();
+    const today = dateColumn(gameDayAt(now).date);
+    let created: TradeOffer;
+    let partner: Character;
+    try {
+      ({ created, partner } = await this.db.$transaction(async (tx) => {
+        const found = await tx.tradeOffer.findUnique({ where: { id: tradeId } });
+        if (!found || found.receiverId !== character.id) throw notFound();
+        await this.lockCharacters(tx, [found.proposerId, found.receiverId]);
+        const offer = await this.lockOffer(tx, tradeId);
+        if (!offer || offer.status !== "PENDING") throw notFound();
+        if (offer.day.getTime() !== today.getTime()) throw conflict("TRADE_EXPIRED");
+        const other = await tx.character.findUniqueOrThrow({ where: { id: offer.proposerId } });
+        if (
+          !(await this.friends.areFriends(accountId, other.accountId)) ||
+          (await this.friends.blockedBetween(accountId, other.accountId))
+        ) {
+          throw conflict("NOT_FRIENDS");
+        }
+        if ((await this.tradesOn(tx, character.id, today)) >= TRADES_PER_DAY) {
+          throw conflict("TRADE_DAILY_LIMIT");
+        }
+        if ((await this.tradesOn(tx, other.id, today)) >= TRADES_PER_DAY) {
+          throw conflict("TRADE_DAILY_LIMIT_OTHER");
+        }
+        if ((await this.balance(tx, character.id, terms.giveKind)) < terms.giveAmount) {
+          throw conflict("INSUFFICIENT_POINTS");
+        }
+        await tx.tradeOffer.update({
+          where: { id: offer.id },
+          data: { status: "COUNTERED", decidedAt: now },
+        });
+        const created = await tx.tradeOffer.create({
+          data: {
+            proposerId: character.id,
+            receiverId: other.id,
+            day: today,
+            giveKind: terms.giveKind,
+            giveAmount: terms.giveAmount,
+            wantKind: terms.wantKind,
+            wantAmount: terms.wantAmount,
+            createdAt: now,
+          },
+        });
+        return { created, partner: other };
+      }));
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        throw conflict("TRADE_PENDING_EXISTS");
+      }
+      throw err;
+    }
+    await this.notifier
+      .tradeOffer(partner.accountId, { tradeId: created.id, fromName: character.displayName })
+      .catch(() => undefined);
     return this.overview(accountId);
   }
 

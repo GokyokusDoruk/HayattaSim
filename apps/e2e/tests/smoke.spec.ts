@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createPlayer, dismissWelcome, login, PASSWORD, uniqueName } from "./helpers.js";
+import { befriend, createPlayer, dismissWelcome, login, PASSWORD, uniqueName } from "./helpers.js";
 
 // Web smoke testleri (görev 8.2): oyunun ana yollarından her biri bir kez, gerçek API ve
 // veritabanıyla uçtan uca denenir.
@@ -173,6 +173,43 @@ test("arkadaşlık isteği ve mesaj", async ({ browser }) => {
   await expect(canPage.getByTestId("friend-profile-dialog")).toBeVisible();
   await canPage.getByTestId("friend-profile-yes").click();
   await expect(canPage.getByTestId("friend-list").last()).toContainText("Henüz arkadaşın yok");
+});
+
+test("takas sekmesi: teklif penceresi, vergi, karşı teklif ve kabul", async ({ browser }) => {
+  const ada = await createPlayer("Ada");
+  const can = await createPlayer("Can", { points: { physical: 0, mental: 2000, financial: 0 } });
+  await befriend(ada, can);
+  const adaPage = await (await browser.newContext({ locale: "tr-TR" })).newPage();
+  const canPage = await (await browser.newContext({ locale: "tr-TR" })).newPage();
+  await login(adaPage, ada);
+  await login(canPage, can);
+
+  // Arkadaş profilinden "Takas": Takas sekmesi açılır, teklif penceresi hazırdır.
+  await adaPage.getByTestId("tab-friends").click();
+  await adaPage.getByTestId(`friend-open-${can.name}`).click();
+  await adaPage.getByTestId("friend-profile-trade").click();
+  await expect(adaPage.getByTestId("trade-form")).toBeVisible();
+  await adaPage.getByTestId("trade-give-physical").click();
+  await adaPage.getByTestId("trade-give-amount").fill("100");
+  await adaPage.getByTestId("trade-want-mental").click();
+  await adaPage.getByTestId("trade-want-amount").fill("100");
+  await expect(adaPage.getByTestId("trade-tax-give")).toContainText("75");
+  await expect(adaPage.getByTestId("trade-tax-want")).toContainText("75");
+  await adaPage.getByTestId("trade-send").click();
+  await expect(adaPage.getByTestId("trade-outgoing")).toBeVisible();
+
+  // Can değerleri değiştirip karşı teklif verir; Ada'ya düşer.
+  await canPage.getByTestId("tab-trades").click();
+  await canPage.getByTestId(`trade-counter-${ada.name}`).click();
+  await canPage.getByTestId("trade-give-amount").fill("80");
+  await canPage.getByTestId("trade-want-amount").fill("60");
+  await canPage.getByTestId("trade-send").click();
+  await expect(canPage.getByTestId("trade-outgoing")).toBeVisible();
+
+  await adaPage.reload();
+  await adaPage.getByTestId("tab-trades").click();
+  await adaPage.getByTestId(`trade-accept-${can.name}`).click();
+  await expect(adaPage.getByTestId("trade-completed")).toBeVisible();
 });
 
 test("sıralama sayfası ve görevler sekmesi açılır", async ({ page }) => {

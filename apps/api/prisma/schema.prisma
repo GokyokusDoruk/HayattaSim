@@ -602,6 +602,8 @@ enum TradeStatus {
   DECLINED
   /// Teklifi veren geri aldı ya da iki taraftan biri o gün başka bir takas yaptı.
   CANCELLED
+  /// Teklifi alan değerleri değiştirip karşı teklif verdi; yerine yeni teklif açıldı.
+  COUNTERED
 }
 
 /// Puan takası teklifi (game-rules §10, OD-16). Karakterler arasındadır: puanlar sezonluk cüzdandan
