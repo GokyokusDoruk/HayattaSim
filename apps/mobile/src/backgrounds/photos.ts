@@ -50,9 +50,10 @@ export const CATEGORY_PHOTOS: Record<TaskCategory, readonly ImageSourcePropType[
 };
 
 export type TabPhotoName =
-  "skills" | "events" | "quests" | "friends" | "trades" | "messages" | "profile";
+  "skills" | "tasks" | "events" | "quests" | "friends" | "trades" | "messages" | "profile";
 export const TAB_PHOTOS: Record<TabPhotoName, ImageSourcePropType> = {
   skills: require("../../assets/backgrounds/tabs/skills.jpg"),
+  tasks: require("../../assets/backgrounds/tabs/tasks.jpg"),
   events: require("../../assets/backgrounds/tabs/events.jpg"),
   quests: require("../../assets/backgrounds/tabs/quests.jpg"),
   friends: require("../../assets/backgrounds/tabs/friends.jpg"),

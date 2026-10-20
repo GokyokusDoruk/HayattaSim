@@ -83,7 +83,7 @@ function TabBar() {
         name="tasks"
         listeners={lock("tasks")}
         options={{
-          tabBarButton: photoTabButton(null),
+          tabBarButton: photoTabButton("tasks"),
           tabBarItemStyle: pendingItemStyle,
           title: t("tabs.tasks"),
           tabBarButtonTestID: "tab-tasks",
