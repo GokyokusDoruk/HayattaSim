@@ -28,6 +28,7 @@ type TradeView = {
 type Overview = {
   date: string;
   remainingToday: number;
+  taxFree: boolean;
   wallets: Record<string, number>;
   incoming: TradeView[];
   outgoing: TradeView | null;
@@ -192,6 +193,21 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
     expect(await balances(can)).toEqual({ ideology: 200, physical: 75 });
     const ledger = await db.pointLedger.findMany({ where: { reason: "trade" } });
     expect(ledger.map((l) => l.delta).sort((a, b) => a - b)).toEqual([-100, -100, 75, 75]);
+  });
+
+  it("vergisi sıfırlanmış oyuncunun verdiği puan eksiksiz ulaşır; öteki taraf yine vergilenir", async () => {
+    const { ada, can } = await pair();
+    await db.account.update({ where: { id: ada.id }, data: { tradeTaxFree: true } });
+    const sent = (await propose(ada, can, ["physical", 100], ["ideology", 100]).expect(200))
+      .body as Overview;
+    expect(sent.taxFree).toBe(true);
+    expect(sent.outgoing).toMatchObject({
+      give: { amount: 100, received: 100 },
+      want: { amount: 100, received: 75 },
+    });
+    await accept(can, (await overview(can)).incoming[0]!.id).expect(200);
+    expect(await balances(can)).toEqual({ ideology: 200, physical: 100 });
+    expect(await balances(ada)).toEqual({ physical: 400, mental: 50, ideology: 75 });
   });
 
   it("vergiyi yukarı yuvarlar: 10 verene 7 ulaşır; miktarlar farklı olabilir", async () => {

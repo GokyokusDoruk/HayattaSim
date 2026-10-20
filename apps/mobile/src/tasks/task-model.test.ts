@@ -5,6 +5,7 @@ import {
   duration,
   durationKey,
   KIND_BACKGROUNDS,
+  progressPercent,
   remaining,
   slotState,
   taskColors,
@@ -57,5 +58,21 @@ describe("task ekranı modeli", () => {
     expect(group.background).toBe(KIND_BACKGROUNDS.group);
     expect(mixed.border).toBe(group.border);
     expect(pure.border).not.toBe(mixed.border);
+  });
+});
+
+describe("task ilerleme çubuğu", () => {
+  const run = { startedAt: "2026-10-19T08:00:00Z", endsAt: "2026-10-19T12:00:00Z" };
+  it("geçen sürenin toplama oranı", () => {
+    expect(progressPercent(run, new Date("2026-10-19T08:00:00Z"))).toBe(0);
+    expect(progressPercent(run, new Date("2026-10-19T09:00:00Z"))).toBe(25);
+    expect(progressPercent(run, new Date("2026-10-19T10:00:00Z"))).toBe(50);
+    expect(progressPercent(run, new Date("2026-10-19T11:59:59Z"))).toBe(99);
+  });
+  it("bitince ve bozuk sürede %100, başlamadan önce %0", () => {
+    expect(progressPercent(run, new Date("2026-10-19T12:00:00Z"))).toBe(100);
+    expect(progressPercent(run, new Date("2026-10-19T13:00:00Z"))).toBe(100);
+    expect(progressPercent(run, new Date("2026-10-19T07:00:00Z"))).toBe(0);
+    expect(progressPercent({ startedAt: run.endsAt, endsAt: run.endsAt }, now)).toBe(100);
   });
 });

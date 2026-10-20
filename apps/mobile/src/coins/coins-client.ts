@@ -9,6 +9,8 @@ export interface CoinsOverview {
   nextTaskSlotPrice: number | null;
   friendSlots: number;
   nextFriendSlotPrice: number | null;
+  tradeTaxFree: boolean;
+  tradeTaxFreePrice: number | null;
   history: { id: string; delta: number; reason: CoinReason; balanceAfter: number; at: string }[];
 }
 
@@ -17,10 +19,19 @@ export const fetchCoins = (client: AuthClient) => client.request<CoinsOverview>(
 export const buyTaskSlot = (client: AuthClient) =>
   client.request<CoinsOverview>("POST", "/coins/task-slot");
 
+export const buyTradeTaxFree = (client: AuthClient) =>
+  client.request<CoinsOverview>("POST", "/coins/trade-tax-free");
+
 export const buyFriendSlot = (client: AuthClient) =>
   client.request<CoinsOverview>("POST", "/coins/friend-slot");
 
-const COIN_ERRORS = ["NOT_ENOUGH_COINS", "MAX_TASK_SLOTS", "MAX_FRIEND_SLOTS", "NETWORK"] as const;
+const COIN_ERRORS = [
+  "NOT_ENOUGH_COINS",
+  "MAX_TASK_SLOTS",
+  "MAX_FRIEND_SLOTS",
+  "ALREADY_TAX_FREE",
+  "NETWORK",
+] as const;
 export type CoinErrorKey = (typeof COIN_ERRORS)[number] | "UNKNOWN";
 
 export function coinErrorKey(err: unknown): CoinErrorKey {

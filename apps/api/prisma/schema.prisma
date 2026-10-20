@@ -50,6 +50,8 @@ model Account {
   friendSlots      Int                  @default(4) @map("friend_slots")
   /// Aktif task slotu: başta 3, coinle 4 ve 5 (görev 7.1). Sezonlar arasında korunur.
   taskSlots        Int                  @default(3) @map("task_slots")
+  /// "Takas vergisini sıfırla" hakkı alındı mı (coinle, kalıcı).
+  tradeTaxFree     Boolean              @default(false) @map("trade_tax_free")
   /// Coin bakiyesi (CHECK ile eksiye inmez); her değişim `coin_ledger`'da. Sezonlar arasında korunur.
   coins            Int                  @default(0)
   coinLedger       CoinLedger[]
@@ -696,6 +698,8 @@ enum CoinReason {
   friend_slot
   /// Süren taskı hemen bitirmek.
   speed_up
+  /// Takas vergisini sıfırlama hakkı.
+  trade_tax_free
 }
 
 /// Coin defteri (game-rules §11): hesap düzeyinde, gerçek parayla coin alınamaz.

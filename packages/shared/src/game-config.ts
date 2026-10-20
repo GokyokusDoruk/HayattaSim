@@ -45,14 +45,16 @@ export const STARTING_IDENTITY_POINTS = 0;
 
 export const BASE_TASK_SLOTS = 3;
 export const MAX_TASK_SLOTS = 5;
-export const EXTRA_TASK_SLOT_COIN_COST = 2000;
+export const EXTRA_TASK_SLOT_COIN_COST = 5000;
 
 export const BASE_FRIEND_LIMIT = 4;
-export const EXTRA_FRIEND_SLOT_COIN_COSTS = [1000, 1500] as const;
+export const EXTRA_FRIEND_SLOT_COIN_COSTS = [1000, 1000] as const;
 
 export const SPEED_UP_COIN_COST_PER_HOUR = 10;
 
 export const TRADE_TAX_RATE = 0.25;
+/** "Takas vergisini sıfırla" hakkının coin fiyatı (Doruk, T41); hesaba kalıcı eklenir. */
+export const TRADE_TAX_FREE_COIN_COST = 5000;
 export const TRADES_PER_DAY = 1;
 /** Takasta verilen ve istenen en az puan (Doruk, T24): 4 verene vergiden sonra 3 ulaşır. */
 export const TRADE_MIN_AMOUNT = 4;

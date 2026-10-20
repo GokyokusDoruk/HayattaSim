@@ -100,6 +100,7 @@ function AppStack() {
         <Stack.Screen name="group-task" options={{ title: t("groupTasks.title") }} />
         <Stack.Screen name="trades" options={{ title: t("trades.title") }} />
         <Stack.Screen name="coins" options={{ title: t("coins.title") }} />
+        <Stack.Screen name="coin-shop" options={{ title: t("coins.shop.title") }} />
         <Stack.Screen name="leaderboard" options={{ title: t("leaderboard.title") }} />
         <Stack.Screen
           name="leaderboard-archive"

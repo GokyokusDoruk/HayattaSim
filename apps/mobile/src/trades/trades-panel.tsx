@@ -80,7 +80,7 @@ export function TradesPanel({ to }: { to?: string | undefined }) {
   const side = (kind: TradableKind, amount: number) =>
     t("trades.side", { amount, kind: t(`categories.${kind}`) });
   const chosen = friends.find((f) => f.playerId === partner) ?? null;
-  const giveGets = receivedFor(giveText);
+  const giveGets = receivedFor(giveText, trades.taxFree);
   const wantGets = receivedFor(wantText);
 
   const send = () => {

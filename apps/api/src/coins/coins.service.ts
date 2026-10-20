@@ -1,5 +1,5 @@
 import { ConflictException, Inject, Injectable } from "@nestjs/common";
-import { nextFriendSlotPrice, nextTaskSlotPrice } from "@hayattasim/shared";
+import { nextFriendSlotPrice, nextTaskSlotPrice, tradeTaxFreePrice } from "@hayattasim/shared";
 import { Clock } from "../clock/clock.js";
 import type { CoinReason, Prisma } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
@@ -12,19 +12,22 @@ export interface CoinsOverview {
   nextTaskSlotPrice: number | null;
   friendSlots: number;
   nextFriendSlotPrice: number | null;
+  /** "Takas vergisini sıfırla" hakkı alındı mı ve alınmadıysa fiyatı. */
+  tradeTaxFree: boolean;
+  tradeTaxFreePrice: number | null;
   history: { id: string; delta: number; reason: CoinReason; balanceAfter: number; at: string }[];
 }
 
 /** Coin sayfasında gösterilen son hareket sayısı. */
 export const COIN_HISTORY_SIZE = 20;
 
-function conflict(code: "MAX_TASK_SLOTS" | "MAX_FRIEND_SLOTS") {
+function conflict(code: "MAX_TASK_SLOTS" | "MAX_FRIEND_SLOTS" | "ALREADY_TAX_FREE") {
   return new ConflictException({ statusCode: 409, code, message: code });
 }
 
 /**
  * Coin (game-rules §11): hesap düzeyindedir, sezon bitince korunur. Kalıcı haklar: 4. ve 5. task
- * slotu (2000'er coin), 5. ve 6. arkadaş yeri (1000 / 1500 coin). Süre kısaltma TasksService'te.
+ * slotu (5000'er coin), 5. ve 6. arkadaş yeri (1000'er coin), takas vergisini sıfırlama (5000 coin). Süre kısaltma TasksService'te.
  */
 @Injectable()
 export class CoinsService {
@@ -48,6 +51,8 @@ export class CoinsService {
       nextTaskSlotPrice: nextTaskSlotPrice(account.taskSlots),
       friendSlots: account.friendSlots,
       nextFriendSlotPrice: nextFriendSlotPrice(account.friendSlots),
+      tradeTaxFree: account.tradeTaxFree,
+      tradeTaxFreePrice: tradeTaxFreePrice(account.tradeTaxFree),
       history: history.map((h) => ({
         id: h.id,
         delta: h.delta,
@@ -88,6 +93,22 @@ export class CoinsService {
         at: this.clock.now(),
       });
       await tx.account.update({ where: { id: accountId }, data: { friendSlots: next } });
+    });
+    return this.overview(accountId);
+  }
+
+  /** Takas vergisini sıfırlama hakkını alır; kalıcıdır, bir kez alınır. */
+  async buyTradeTaxFree(accountId: string): Promise<CoinsOverview> {
+    await this.db.$transaction(async (tx) => {
+      const account = await this.lockAccount(tx, accountId);
+      const price = tradeTaxFreePrice(account.tradeTaxFree);
+      if (price === null) throw conflict("ALREADY_TAX_FREE");
+      await changeCoins(tx, accountId, -price, {
+        reason: "trade_tax_free",
+        idempotencyKey: `trade-tax-free:${accountId}`,
+        at: this.clock.now(),
+      });
+      await tx.account.update({ where: { id: accountId }, data: { tradeTaxFree: true } });
     });
     return this.overview(accountId);
   }

@@ -1,4 +1,4 @@
-import type { AvatarId } from "@hayattasim/shared";
+import { type AvatarId, nextFriendSlotPrice } from "@hayattasim/shared";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,6 +6,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
 import { AVATAR_EMOJI } from "@/character/avatars";
+import { useCoins } from "@/coins/use-coins";
+import { usePurchase } from "@/coins/use-purchase";
 import { Screen } from "@/layout/screen";
 import { Chips } from "@/ui/chips";
 import { Button, FormError, TextField } from "@/ui/form";
@@ -40,6 +42,7 @@ export function FriendsPanel() {
   const router = useRouter();
   const { refresh: refreshSocial } = useSocial();
   const [view, setView] = useState<View_>("friends");
+  const [coins, setCoins] = useCoins();
   const [friends, setFriends] = useState<FriendsOverview | null>(null);
   const [blocked, setBlocked] = useState<Player[]>([]);
   const [name, setName] = useState("");
@@ -91,6 +94,16 @@ export function FriendsPanel() {
   const confirmThen = (key: string, action: () => void) => () =>
     confirming === key ? action() : setConfirming(key);
 
+  const friendSlot = usePurchase({
+    kind: "friendSlot",
+    price: friends ? nextFriendSlotPrice(friends.slots) : null,
+    coins,
+    onBought: (overview) => {
+      setCoins(overview.coins);
+      void load();
+    },
+  });
+
   const send = () =>
     run(async () => {
       setFriends(await sendFriendRequest(authClient, name));
@@ -101,6 +114,7 @@ export function FriendsPanel() {
     return <Screen>{error ? <FormError>{t(`friends.errors.${error}`)}</FormError> : null}</Screen>;
   }
   const full = friends.friends.length >= friends.slots;
+  const slotPrice = nextFriendSlotPrice(friends.slots);
   const errorText = error ? <FormError>{t(`friends.errors.${error}`)}</FormError> : null;
   const label = (value: View_) =>
     value === "requests"
@@ -159,6 +173,17 @@ export function FriendsPanel() {
               <Text style={styles.muted}>{t("friends.openHint")}</Text>
             ) : null}
             {full ? <Text style={styles.muted}>{t("friends.full")}</Text> : null}
+            {slotPrice !== null ? (
+              <View style={styles.action}>
+                <Button
+                  testID="friends-buy-slot"
+                  title={t("coins.buyFriendSlot", { price: slotPrice })}
+                  variant="secondary"
+                  onPress={friendSlot.press}
+                />
+              </View>
+            ) : null}
+            {friendSlot.dialog}
           </View>
 
           {friends.outgoing.length > 0 ? (

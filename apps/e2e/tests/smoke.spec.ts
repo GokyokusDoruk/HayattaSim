@@ -111,16 +111,18 @@ test("task başlatma", async ({ page }) => {
   // Süren slota dokununca "hemen bitir" penceresi açılır; coin yoksa uyarı verir.
   await page.getByTestId("task-run-running").click();
   await expect(page.getByTestId("task-speed-up-dialog")).toBeVisible();
+  await expect(page.getByTestId("task-progress")).toBeAttached();
   await page.getByTestId("task-speed-up-yes").click();
-  await expect(page.getByTestId("task-speed-up-no-coins")).toHaveText("Coin yetersizdir.");
-  await page.getByTestId("task-speed-up-no").click();
-  await expect(page.getByTestId("task-speed-up-dialog")).toHaveCount(0);
+  // Coin yetmiyorsa Kasa açılır ve coin satın alma yeri gösterilir.
+  await expect(page.getByTestId("coins-short")).toBeVisible();
+  await expect(page.getByTestId("coins-buy-coins")).toBeVisible();
+  await page.goBack();
 
-  // 4. slot kilitli görünür, fiyatı yazar; coin yokken dokunmak pencere açmaz.
+  // 4. slot kilitli görünür, fiyatı yazar; coin yokken dokunmak Kasa'yı açar.
   await expect(page.getByTestId("task-buy-slot")).toContainText("4. slot");
-  await expect(page.getByTestId("task-buy-slot")).toContainText("2000");
+  await expect(page.getByTestId("task-buy-slot")).toContainText("5000");
   await page.getByTestId("task-buy-slot").click();
-  await expect(page.getByTestId("task-buy-slot-dialog")).toHaveCount(0);
+  await expect(page.getByTestId("coins-short")).toBeVisible();
 });
 
 test("eventler sekmesi: günün eventi ve seçimli event", async ({ page }) => {
