@@ -27,4 +27,10 @@ export class CoinsController {
   buyFriendSlot(@CurrentAccountId() accountId: string): Promise<CoinsOverview> {
     return this.coins.buyFriendSlot(accountId);
   }
+
+  @Post("trade-tax-free")
+  @HttpCode(200)
+  buyTradeTaxFree(@CurrentAccountId() accountId: string): Promise<CoinsOverview> {
+    return this.coins.buyTradeTaxFree(accountId);
+  }
 }

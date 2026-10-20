@@ -31,6 +31,8 @@ type Overview = {
   nextTaskSlotPrice: number | null;
   friendSlots: number;
   nextFriendSlotPrice: number | null;
+  tradeTaxFree: boolean;
+  tradeTaxFreePrice: number | null;
   history: { delta: number; reason: string; balanceAfter: number }[];
 };
 
@@ -147,6 +149,7 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     (await http().get("/coins").set(auth(p.token)).expect(200)).body as Overview;
   const buy = (p: Player, what: "task-slot" | "friend-slot") =>
     http().post(`/coins/${what}`).set(auth(p.token));
+  const buyTax = (p: Player) => http().post("/coins/trade-tax-free").set(auth(p.token));
   async function startTask(p: Player) {
     const res = await http()
       .get("/tasks/candidates?category=physical&difficulty=easy")
@@ -169,18 +172,20 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect(await coins(poor)).toMatchObject({
       coins: 0,
       taskSlots: 3,
-      nextTaskSlotPrice: 2000,
+      nextTaskSlotPrice: 5000,
       friendSlots: 4,
+      tradeTaxFree: false,
+      tradeTaxFreePrice: 5000,
       nextFriendSlotPrice: 1000,
       history: [],
     });
     expect((await buy(poor, "task-slot").expect(409)).body.code).toBe("NOT_ENOUGH_COINS");
 
-    const rich = await player(5200);
+    const rich = await player(11200);
     const first = (await buy(rich, "task-slot").expect(200)).body as Overview;
-    expect(first).toMatchObject({ coins: 3200, taskSlots: 4, nextTaskSlotPrice: 2000 });
+    expect(first).toMatchObject({ coins: 6200, taskSlots: 4, nextTaskSlotPrice: 5000 });
     expect(first.history).toEqual([
-      { ...first.history[0], delta: -2000, reason: "task_slot", balanceAfter: 3200 },
+      { ...first.history[0], delta: -5000, reason: "task_slot", balanceAfter: 6200 },
     ]);
     // Ana ekrandaki slot sayısı da artar.
     const active = (await http().get("/tasks/active").set(auth(rich.token)).expect(200)).body;
@@ -196,22 +201,35 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect((await buy(rich, "friend-slot").expect(200)).body).toMatchObject({
       coins: 200,
       friendSlots: 5,
-      nextFriendSlotPrice: 1500,
+      nextFriendSlotPrice: 1000,
     });
     expect((await buy(rich, "friend-slot").expect(409)).body.code).toBe("NOT_ENOUGH_COINS");
     const after = await coins(rich);
     expect(after.history.map((h) => h.reason)).toEqual(["friend_slot", "task_slot", "task_slot"]);
   });
 
+  it("takas vergisini sıfırla: 5000 coin, bir kez; yetmezse 409", async () => {
+    const poor = await player(4999);
+    expect((await buyTax(poor).expect(409)).body.code).toBe("NOT_ENOUGH_COINS");
+    const rich = await player(5000);
+    expect((await buyTax(rich).expect(200)).body).toMatchObject({
+      coins: 0,
+      tradeTaxFree: true,
+      tradeTaxFreePrice: null,
+    });
+    expect((await buyTax(rich).expect(409)).body.code).toBe("ALREADY_TAX_FREE");
+    expect((await coins(rich)).history.map((h) => h.reason)).toEqual(["trade_tax_free"]);
+  });
+
   it("aynı anda iki satın alma bakiyeyi iki kez harcamaz", async () => {
-    const p = await player(2000);
+    const p = await player(5000);
     const results = await Promise.all([buy(p, "task-slot"), buy(p, "task-slot")]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await coins(p)).toMatchObject({ coins: 0, taskSlots: 4 });
   });
 
   it("4. slotla 4 task aynı anda çalışır", async () => {
-    const p = await player(2000);
+    const p = await player(5000);
     for (let i = 0; i < 3; i++) await startTask(p);
     await http()
       .get("/tasks/candidates?category=mental&difficulty=easy")

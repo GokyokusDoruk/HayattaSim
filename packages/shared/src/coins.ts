@@ -4,6 +4,7 @@ import {
   BASE_FRIEND_LIMIT,
   EXTRA_FRIEND_SLOT_COIN_COSTS,
   EXTRA_TASK_SLOT_COIN_COST,
+  TRADE_TAX_FREE_COIN_COST,
   MAX_TASK_SLOTS,
   SPEED_UP_COIN_COST_PER_HOUR,
 } from "./game-config.js";
@@ -15,7 +16,12 @@ export function nextTaskSlotPrice(taskSlots: number): number | null {
   return taskSlots < MAX_TASK_SLOTS ? EXTRA_TASK_SLOT_COIN_COST : null;
 }
 
-/** Sonraki arkadaş yerinin fiyatı: 5. yer 1000, 6. yer 1500; 6 yere ulaşılmışsa null. */
+/** "Takas vergisini sıfırla" hakkının fiyatı; zaten alınmışsa null. */
+export function tradeTaxFreePrice(owned: boolean): number | null {
+  return owned ? null : TRADE_TAX_FREE_COIN_COST;
+}
+
+/** Sonraki arkadaş yerinin fiyatı: 5. ve 6. yer 1000'er coin; 6 yere ulaşılmışsa null. */
 export function nextFriendSlotPrice(friendSlots: number): number | null {
   return EXTRA_FRIEND_SLOT_COIN_COSTS[friendSlots - BASE_FRIEND_LIMIT] ?? null;
 }

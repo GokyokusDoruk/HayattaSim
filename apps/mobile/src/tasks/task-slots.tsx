@@ -10,9 +10,16 @@ import { useGroupTaskEvents, useTaskFinished } from "@/realtime/realtime-context
 import { Dialog } from "@/ui/dialog";
 import { Button, FormError } from "@/ui/form";
 
-import { KIND_BACKGROUNDS, RESULT_COLORS, remaining, slotState, taskColors } from "./task-model";
+import {
+  KIND_BACKGROUNDS,
+  progressPercent,
+  RESULT_COLORS,
+  remaining,
+  slotState,
+  taskColors,
+} from "./task-model";
 import { Amounts, useTitle } from "./task-text";
-import { buyTaskSlot, type CoinErrorKey, coinErrorKey } from "@/coins/coins-client";
+import { usePurchase } from "@/coins/use-purchase";
 import { fetchGroupTasks } from "./group-tasks-client";
 import {
   type ActiveLobby,
@@ -59,9 +66,6 @@ export function TaskSlots({
   const [error, setError] = useState<TaskErrorKey | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
-  const [noCoins, setNoCoins] = useState(false);
-  const [buying, setBuying] = useState<"ask" | "busy" | null>(null);
-  const [buyError, setBuyError] = useState<CoinErrorKey | null>(null);
 
   const loaded = useRef(false);
   const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -152,20 +156,16 @@ export function TaskSlots({
   const notEnough = askingCost !== null && (coins ?? 0) < askingCost;
 
   const slotPrice = nextTaskSlotPrice(slots.total);
-  const canBuy = slotPrice !== null && (coins ?? 0) >= slotPrice;
-  const buySlot = async () => {
-    setBuying("busy");
-    setBuyError(null);
-    try {
-      const res = await buyTaskSlot(authClient);
-      onCoins(res.coins);
-      setBuying(null);
-      await load();
-    } catch (err) {
-      setBuyError(coinErrorKey(err));
-      setBuying("ask");
-    }
-  };
+  const purchase = usePurchase({
+    kind: "taskSlot",
+    price: slotPrice,
+    coins,
+    slot: slots.total + 1,
+    onBought: (overview) => {
+      onCoins(overview.coins);
+      void load();
+    },
+  });
 
   const empty = Math.max(0, slots.total - (runs?.length ?? 0) - (lobby ? 1 : 0));
   return (
@@ -188,7 +188,6 @@ export function TaskSlots({
           onCollect={() => void collect(run)}
           onTap={() => {
             setError(null);
-            setNoCoins(false);
             setAsking(run.id);
           }}
         />
@@ -226,20 +225,11 @@ export function TaskSlots({
         <Pressable
           testID="task-buy-slot"
           accessibilityRole="button"
-          accessibilityState={{ disabled: !canBuy }}
-          onPress={() => {
-            if (!canBuy) return;
-            setBuyError(null);
-            setBuying("ask");
-          }}
-          style={[styles.locked, !canBuy && styles.lockedOff]}
+          onPress={purchase.press}
+          style={styles.locked}
         >
           <Text style={styles.emptyText}>{t("tasks.lockedSlot", { n: slots.total + 1 })}</Text>
-          <Text style={styles.hint}>
-            {canBuy
-              ? t("tasks.lockedSlotPrice", { price: slotPrice })
-              : t("tasks.lockedSlotNoCoins", { price: slotPrice, coins: coins ?? 0 })}
-          </Text>
+          <Text style={styles.hint}>{t("tasks.lockedSlotPrice", { price: slotPrice })}</Text>
         </Pressable>
       ) : null}
       {runs && empty === 0 ? <Text style={styles.hint}>{t("tasks.slotsFull")}</Text> : null}
@@ -253,33 +243,7 @@ export function TaskSlots({
           onPress={() => router.push("/group-task")}
         />
       ) : null}
-      <Dialog
-        visible={buying !== null}
-        title={t("tasks.buySlotTitle")}
-        testID="task-buy-slot-dialog"
-        onClose={() => buying === "ask" && setBuying(null)}
-      >
-        <Text style={styles.meta}>
-          {t("tasks.buySlotAsk", { price: slotPrice ?? 0, coins: coins ?? 0 })}
-        </Text>
-        {buyError ? (
-          <Text testID="task-buy-slot-error" style={styles.error}>
-            {t(`coins.errors.${buyError}` as const)}
-          </Text>
-        ) : null}
-        <Button
-          testID="task-buy-slot-yes"
-          title={t("tasks.buySlotYes", { price: slotPrice ?? 0 })}
-          busy={buying === "busy"}
-          onPress={() => void buySlot()}
-        />
-        <Button
-          testID="task-buy-slot-no"
-          title={t("tasks.speedUpNo")}
-          variant="secondary"
-          onPress={() => setBuying(null)}
-        />
-      </Dialog>
+      {purchase.dialog}
       <Dialog
         visible={askingRun !== null}
         title={t("tasks.speedUpTitle")}
@@ -303,18 +267,16 @@ export function TaskSlots({
               {t("tasks.speedUpAsk")}{" "}
               {t("tasks.speedUpConfirm", { cost: askingCost ?? 0, coins: coins ?? 0 })}
             </Text>
-            {noCoins ? (
-              <Text testID="task-speed-up-no-coins" style={styles.error}>
-                {t("tasks.speedUpNoCoins")}
-              </Text>
-            ) : null}
             <Button
               testID="task-speed-up-yes"
               title={t("tasks.speedUpYes")}
               busy={askingRun ? busy === askingRun.id : false}
               onPress={() => {
-                if (notEnough) setNoCoins(true);
-                else if (askingRun) void speedUp(askingRun);
+                if (notEnough) {
+                  // Coini yetmiyorsa Kasa açılır; orada coin satın alma yeri gösterilir.
+                  setAsking(null);
+                  router.push({ pathname: "/coins", params: { short: "1" } });
+                } else if (askingRun) void speedUp(askingRun);
               }}
             />
             <Button
@@ -352,8 +314,23 @@ function Slot({
       : state === "failed"
         ? RESULT_COLORS.failed
         : taskColors({ ...run, group: run.group !== null });
+  // Süre geçtikçe kartın soldan sağa gri dolgusu uzar; task bitince kart sonuç rengine (yeşil ya da
+  // kırmızı) döner (Doruk, T42).
+  const percent = state === "running" || state === "waiting" ? progressPercent(run, now) : 100;
   const body = (
     <>
+      <View
+        testID="task-progress"
+        accessibilityLabel={`${percent}%`}
+        style={[
+          styles.progress,
+          {
+            width: `${percent}%`,
+            backgroundColor:
+              state === "running" || state === "waiting" ? PROGRESS_GREY : "transparent",
+          },
+        ]}
+      />
       <Text style={styles.slotTitle}>{title(run.title)}</Text>
       <Text style={styles.meta}>
         {t(`difficulties.${run.difficulty}`)} · {t("tasks.success", { pct: run.successPct })}
@@ -409,13 +386,17 @@ function Slot({
   );
 }
 
+/** Süren taskın ilerleme dolgusu: kartın renginin üstünde yarı saydam gri. */
+const PROGRESS_GREY = "rgba(96, 100, 108, 0.28)";
+
 const styles = StyleSheet.create({
   error: { fontSize: 14, fontWeight: "600", color: "#b42318" },
   section: { gap: 10 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   title: { fontSize: 22, fontWeight: "700", color: "#11181c" },
   count: { fontSize: 15, color: "#60646c" },
-  slot: { gap: 6, padding: 14, borderRadius: 14, borderWidth: 2 },
+  slot: { gap: 6, padding: 14, borderRadius: 14, borderWidth: 2, overflow: "hidden" },
+  progress: { position: "absolute", top: 0, bottom: 0, left: 0 },
   slotTitle: { fontSize: 17, fontWeight: "700", color: "#11181c" },
   meta: { fontSize: 14, color: "#3c3f45" },
   status: { fontSize: 16, fontWeight: "600", color: "#11181c" },
@@ -436,7 +417,6 @@ const styles = StyleSheet.create({
     borderColor: "#f0c45a",
     backgroundColor: "#fff8e6",
   },
-  lockedOff: { opacity: 0.6, borderStyle: "dashed" },
   lobby: {
     gap: 6,
     padding: 14,

@@ -47,6 +47,8 @@ export interface TradesOverview {
   remainingToday: number;
   /** Takas edilebilen bakiyeler. */
   wallets: Record<TradableKind, number>;
+  /** Takas vergisini sıfırlama hakkım var mı (Kasa'dan alınır). */
+  taxFree: boolean;
   /** Bugün bana gelen, bekleyen teklifler. */
   incoming: TradeView[];
   /** Bugün verdiğim, bekleyen teklif (günde en fazla bir). */
@@ -113,20 +115,27 @@ export class TradesService {
     const character = await this.playing(accountId);
     const { date } = gameDayAt(this.clock.now());
     const day = dateColumn(date);
-    const [rows, wallets, friendsTradedToday] = await Promise.all([
+    const [rows, wallets, friendsTradedToday, mine] = await Promise.all([
       this.db.tradeOffer.findMany({
         where: { day, OR: [{ proposerId: character.id }, { receiverId: character.id }] },
-        include: { proposer: true, receiver: true },
+        include: {
+          proposer: { include: { account: true } },
+          receiver: { include: { account: true } },
+        },
         orderBy: { createdAt: "asc" },
       }),
       this.db.pointWallet.findMany({ where: { characterId: character.id } }),
       this.friendsTradedOn(accountId, character.seasonId, day),
+      this.db.account.findUniqueOrThrow({ where: { id: accountId } }),
     ]);
     const otherAccount = (r: (typeof rows)[number]) =>
       r.proposerId === character.id ? r.receiver.accountId : r.proposer.accountId;
     const players = await this.friends.players(accountId, rows.map(otherAccount));
     const view = (r: (typeof rows)[number]) =>
-      toView(r, character.id, players.get(otherAccount(r)) as PlayerView);
+      toView(r, character.id, players.get(otherAccount(r)) as PlayerView, {
+        proposer: r.proposer.account.tradeTaxFree,
+        receiver: r.receiver.account.tradeTaxFree,
+      });
     const completed = rows.find((r) => r.status === "ACCEPTED");
     const outgoing = rows.find((r) => r.status === "PENDING" && r.proposerId === character.id);
     return {
@@ -135,6 +144,7 @@ export class TradesService {
         0,
         TRADES_PER_DAY - rows.filter((r) => r.status === "ACCEPTED").length,
       ),
+      taxFree: mine.tradeTaxFree,
       wallets: Object.fromEntries(
         TRADABLE_KINDS.map((kind) => [kind, wallets.find((w) => w.kind === kind)?.balance ?? 0]),
       ) as Record<TradableKind, number>,
@@ -231,7 +241,16 @@ export class TradesService {
       const offer = await this.lockOffer(tx, tradeId);
       if (!offer || offer.status !== "PENDING") throw notFound();
       if (offer.day.getTime() !== today.getTime()) throw conflict("TRADE_EXPIRED");
-      const proposer = await tx.character.findUniqueOrThrow({ where: { id: offer.proposerId } });
+      const proposer = await tx.character.findUniqueOrThrow({
+        where: { id: offer.proposerId },
+        include: { account: true },
+      });
+      const receiverAccount = await tx.account.findUniqueOrThrow({ where: { id: accountId } });
+      // Vergi, puanı verenin hakkına bağlıdır: hakkı olan oyuncunun verdiği puan eksiksiz ulaşır.
+      const taxFree = {
+        proposer: proposer.account.tradeTaxFree,
+        receiver: receiverAccount.tradeTaxFree,
+      };
       if (
         !(await this.friends.areFriends(accountId, proposer.accountId)) ||
         (await this.friends.blockedBetween(accountId, proposer.accountId))
@@ -256,7 +275,7 @@ export class TradesService {
         offer.proposerId,
         {
           [offer.giveKind]: -offer.giveAmount,
-          [offer.wantKind]: tradeReceivedAmount(offer.wantAmount),
+          [offer.wantKind]: tradeReceivedAmount(offer.wantAmount, taxFree.receiver),
         },
         { reason: "trade", keyPrefix: `trade:${offer.id}:${offer.proposerId}` },
       );
@@ -265,7 +284,7 @@ export class TradesService {
         offer.receiverId,
         {
           [offer.wantKind]: -offer.wantAmount,
-          [offer.giveKind]: tradeReceivedAmount(offer.giveAmount),
+          [offer.giveKind]: tradeReceivedAmount(offer.giveAmount, taxFree.proposer),
         },
         { reason: "trade", keyPrefix: `trade:${offer.id}:${offer.receiverId}` },
       );
@@ -374,19 +393,24 @@ export class TradesService {
   }
 }
 
-function toView(row: TradeOffer, viewerCharacterId: string, player: PlayerView): TradeView {
+function toView(
+  row: TradeOffer,
+  viewerCharacterId: string,
+  player: PlayerView,
+  taxFree: { proposer: boolean; receiver: boolean },
+): TradeView {
   const { playerId, name, avatarId, activeThisSeason } = player;
-  const side = (kind: string, amount: number): TradeSide => ({
+  const side = (kind: string, amount: number, free: boolean): TradeSide => ({
     kind: kind as TradableKind,
     amount,
-    received: tradeReceivedAmount(amount),
+    received: tradeReceivedAmount(amount, free),
   });
   return {
     id: row.id,
     player: { playerId, name, avatarId, activeThisSeason },
     mine: row.proposerId === viewerCharacterId,
-    give: side(row.giveKind, row.giveAmount),
-    want: side(row.wantKind, row.wantAmount),
+    give: side(row.giveKind, row.giveAmount, taxFree.proposer),
+    want: side(row.wantKind, row.wantAmount, taxFree.receiver),
     status: row.status,
     createdAt: row.createdAt.toISOString(),
   };

@@ -40,6 +40,18 @@ export function slotState(run: Pick<TaskRun, "status" | "endsAt">, now: Date): S
   return new Date(run.endsAt).getTime() <= now.getTime() ? "waiting" : "running";
 }
 
+/**
+ * Süren taskın ilerleme çubuğu: geçen sürenin toplama oranı, yüzde olarak (0–100). Bitiş anı geçtiyse
+ * ya da süre bilinmiyorsa %100.
+ */
+export function progressPercent(run: Pick<TaskRun, "startedAt" | "endsAt">, now: Date): number {
+  const start = new Date(run.startedAt).getTime();
+  const end = new Date(run.endsAt).getTime();
+  if (!(end > start)) return 100;
+  const done = (now.getTime() - start) / (end - start);
+  return Math.min(100, Math.max(0, Math.floor(done * 100)));
+}
+
 /** Kalan süre saat / dakika / saniye olarak; geçmişteyse sıfır. */
 export function remaining(endsAt: string, now: Date): { h: number; m: number; s: number } {
   const total = Math.max(0, Math.ceil((new Date(endsAt).getTime() - now.getTime()) / 1000));

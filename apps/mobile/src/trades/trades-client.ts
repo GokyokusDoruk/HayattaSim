@@ -27,6 +27,8 @@ export interface Trade {
 export interface TradesOverview {
   date: string;
   remainingToday: number;
+  /** Takas vergisini sıfırlama hakkım var mı (Kasa). */
+  taxFree: boolean;
   wallets: Record<TradableKind, number>;
   incoming: Trade[];
   outgoing: Trade | null;

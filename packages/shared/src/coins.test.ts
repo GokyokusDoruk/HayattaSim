@@ -1,17 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { nextFriendSlotPrice, nextTaskSlotPrice, speedUpCost } from "./coins.js";
+import { nextFriendSlotPrice, nextTaskSlotPrice, speedUpCost, tradeTaxFreePrice } from "./coins.js";
 
 describe("coin fiyatları", () => {
-  it("task slotu: 4. ve 5. slot 2000'er coin, sonra yok", () => {
-    expect(nextTaskSlotPrice(3)).toBe(2000);
-    expect(nextTaskSlotPrice(4)).toBe(2000);
+  it("task slotu: 4. ve 5. slot 5000'er coin, sonra yok", () => {
+    expect(nextTaskSlotPrice(3)).toBe(5000);
+    expect(nextTaskSlotPrice(4)).toBe(5000);
     expect(nextTaskSlotPrice(5)).toBeNull();
   });
 
-  it("arkadaş yeri: 5. yer 1000, 6. yer 1500, sonra yok", () => {
+  it("arkadaş yeri: 5. ve 6. yer 1000'er coin, sonra yok", () => {
     expect(nextFriendSlotPrice(4)).toBe(1000);
-    expect(nextFriendSlotPrice(5)).toBe(1500);
+    expect(nextFriendSlotPrice(5)).toBe(1000);
     expect(nextFriendSlotPrice(6)).toBeNull();
+  });
+
+  it("takas vergisini sıfırla: 5000 coin, bir kez", () => {
+    expect(tradeTaxFreePrice(false)).toBe(5000);
+    expect(tradeTaxFreePrice(true)).toBeNull();
   });
 
   it("süre kısaltma: kalan saat aşağı yuvarlanır, her saat 10 coin", () => {

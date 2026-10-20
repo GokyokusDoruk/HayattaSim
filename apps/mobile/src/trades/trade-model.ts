@@ -8,8 +8,11 @@ export function parseTradeAmount(text: string): number | null {
   return amount >= TRADE_MIN_AMOUNT ? amount : null;
 }
 
-/** Karşıya ulaşacak miktar; geçersiz miktarda null (ör. "100" → 75, "10" → 7). */
-export function receivedFor(text: string): number | null {
+/**
+ * Karşıya ulaşacak miktar; geçersiz miktarda null (ör. "100" → 75, "10" → 7). Puanı veren vergisini
+ * sıfırlamışsa (`taxFree`) eksiksiz ulaşır.
+ */
+export function receivedFor(text: string, taxFree = false): number | null {
   const amount = parseTradeAmount(text);
-  return amount === null ? null : tradeReceivedAmount(amount);
+  return amount === null ? null : tradeReceivedAmount(amount, taxFree);
 }
