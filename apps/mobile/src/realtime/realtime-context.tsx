@@ -10,6 +10,7 @@ import {
   TRADE_OFFER,
   type TradeOfferEvent,
 } from "@hayattasim/shared";
+import { useRouter } from "expo-router";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -30,6 +31,14 @@ interface Realtime {
   groupTasks: Set<GroupTaskListener>;
   /** Açık sohbet ekranı; o sohbetin mesajları için kart çıkmaz. */
   activeConversation: { current: string | null };
+  /** Bir görev bitince üstte kart çıkarır (görevler sağlayıcısı çağırır). */
+  showQuest(event: QuestNoticeEvent): void;
+}
+
+/** Biten görevin kartı: dönemi ve başlığı. */
+export interface QuestNoticeEvent {
+  period: "daily" | "weekly" | "seasonal";
+  title: { tr: string; en: string };
 }
 
 type NoticeState =
@@ -37,7 +46,8 @@ type NoticeState =
   | { kind: "chat"; event: ChatMessageEvent }
   | { kind: "trade"; event: TradeOfferEvent }
   | { kind: "groupInvite"; event: GroupTaskInviteEvent }
-  | { kind: "groupUpdate"; event: GroupTaskUpdateEvent };
+  | { kind: "groupUpdate"; event: GroupTaskUpdateEvent }
+  | { kind: "quest"; event: QuestNoticeEvent };
 
 /** Bildirim kartı ekranda bu kadar kalır (dokununca hemen kapanır). */
 const NOTICE_MS = 6000;
@@ -58,8 +68,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     trades: new Set(),
     groupTasks: new Set(),
     activeConversation: { current: null },
+    showQuest: () => {},
   }).current;
   const [notice, setNotice] = useState<NoticeState | null>(null);
+  realtime.showQuest = (event) => setNotice({ kind: "quest", event });
   const accountId = state.status === "signedIn" ? state.account.id : null;
   const signedIn = state.status === "signedIn";
 
@@ -121,6 +133,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
           <GroupInviteNotice event={notice.event} onClose={() => setNotice(null)} />
         ) : notice?.kind === "groupUpdate" ? (
           <GroupUpdateNotice event={notice.event} onClose={() => setNotice(null)} />
+        ) : notice?.kind === "quest" ? (
+          <QuestNotice event={notice.event} onClose={() => setNotice(null)} />
         ) : null}
       </View>
     </RealtimeContext.Provider>
@@ -187,6 +201,12 @@ export function useGroupTaskEvents(listener: GroupTaskListener): void {
   }, [realtime]);
 }
 
+/** Görev bitti kartını çıkaran işlev (bağlam yoksa hiçbir şey yapmaz). */
+export function useShowQuestNotice(): (event: QuestNoticeEvent) => void {
+  const realtime = useContext(RealtimeContext);
+  return (event) => realtime?.showQuest(event);
+}
+
 /** Sohbet ekranı açıkken o sohbetin mesajları için kart çıkmaz. */
 export function useActiveConversation(conversationId: string | null): void {
   const realtime = useContext(RealtimeContext);
@@ -219,6 +239,29 @@ function ChatNotice({ event, onClose }: { event: ChatMessageEvent; onClose(): vo
       </Text>
       <Text style={styles.noticeBody} numberOfLines={2}>
         {event.message.body}
+      </Text>
+    </Pressable>
+  );
+}
+
+function QuestNotice({ event, onClose }: { event: QuestNoticeEvent; onClose(): void }) {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const title = i18n.language === "en" ? event.title.en : event.title.tr;
+  return (
+    <Pressable
+      testID="quest-notice"
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      onPress={() => {
+        onClose();
+        router.navigate("/quests");
+      }}
+      style={[styles.notice, styles.success]}
+    >
+      <Text style={styles.noticeTitle}>{t(`notices.quest.${event.period}`)}</Text>
+      <Text style={styles.noticeBody}>
+        {title} · {t("notices.quest.open")}
       </Text>
     </Pressable>
   );

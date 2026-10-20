@@ -115,6 +115,12 @@ test("task başlatma", async ({ page }) => {
   await expect(page.getByTestId("task-speed-up-no-coins")).toHaveText("Coin yetersizdir.");
   await page.getByTestId("task-speed-up-no").click();
   await expect(page.getByTestId("task-speed-up-dialog")).toHaveCount(0);
+
+  // 4. slot kilitli görünür, fiyatı yazar; coin yokken dokunmak pencere açmaz.
+  await expect(page.getByTestId("task-buy-slot")).toContainText("4. slot");
+  await expect(page.getByTestId("task-buy-slot")).toContainText("2000");
+  await page.getByTestId("task-buy-slot").click();
+  await expect(page.getByTestId("task-buy-slot-dialog")).toHaveCount(0);
 });
 
 test("eventler sekmesi: günün eventi ve seçimli event", async ({ page }) => {
@@ -153,7 +159,7 @@ test("arkadaşlık isteği ve mesaj", async ({ browser }) => {
   await expect(canPage.getByTestId("chat-messages")).toContainText("Selam, nasılsın?");
 });
 
-test("sıralama ve görevler sayfaları açılır", async ({ page }) => {
+test("sıralama sayfası ve görevler sekmesi açılır", async ({ page }) => {
   const player = await createPlayer("Sira");
   await login(page, player);
   await page.getByTestId("open-leaderboard").click();
@@ -161,9 +167,13 @@ test("sıralama ve görevler sayfaları açılır", async ({ page }) => {
   await expect(page.getByTestId("leaderboard-me")).toContainText("sıra");
   await page.goto("/");
   await dismissWelcome(page);
-  await page.getByTestId("open-quests").click();
-  // Yığındaki önceki sayfalar da DOM'da kalır; son açılan sayfaya bakılır.
+  await page.getByTestId("tab-quests").click();
+  await expect(page.getByTestId("quests-coins").last()).toContainText("coin");
+  await expect(page.getByTestId("quests-daily").last()).toBeVisible();
+  await expect(page.getByTestId("quest-fill").first()).toBeAttached();
+  await page.getByTestId("quests-tab-weekly").last().click();
   await expect(page.getByTestId("quests-weekly").last()).toBeVisible();
+  await page.getByTestId("quests-tab-seasonal").last().click();
   await expect(page.getByTestId("quests-seasonal").last()).toBeVisible();
 });
 

@@ -10,7 +10,6 @@ import { useCoins } from "@/coins/use-coins";
 import { PersonalEventCard } from "@/events/personal-event-card";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
-import { QuestsPanel } from "@/quests/quests-panel";
 import { useTradesLeft } from "@/trades/use-trades-left";
 import { Button } from "@/ui/form";
 
@@ -28,7 +27,7 @@ export default function HomeScreen() {
   const character = characterState.status === "ready" ? characterState.character : null;
   const unread = useUnreadTotal();
   const tradesLeft = useTradesLeft();
-  const [coins, setCoins] = useCoins();
+  const [coins] = useCoins();
 
   return (
     <Screen>
@@ -40,7 +39,6 @@ export default function HomeScreen() {
       </View>
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
       <PersonalEventCard resultOnly />
-      <QuestsPanel onCoins={setCoins} />
       <View style={styles.action}>
         <Button
           testID="open-friends"

@@ -1,16 +1,18 @@
-import { speedUpCost } from "@hayattasim/shared";
+import { nextTaskSlotPrice, speedUpCost } from "@hayattasim/shared";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
+import { useQuests } from "@/quests/quests-context";
 import { useGroupTaskEvents, useTaskFinished } from "@/realtime/realtime-context";
 import { Dialog } from "@/ui/dialog";
 import { Button, FormError } from "@/ui/form";
 
 import { KIND_BACKGROUNDS, RESULT_COLORS, remaining, slotState, taskColors } from "./task-model";
 import { Amounts, useTitle } from "./task-text";
+import { buyTaskSlot, type CoinErrorKey, coinErrorKey } from "@/coins/coins-client";
 import { fetchGroupTasks } from "./group-tasks-client";
 import {
   type ActiveLobby,
@@ -47,6 +49,7 @@ export function TaskSlots({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const { refresh: refreshQuests } = useQuests();
   const title = useTitle();
   const now = useNow();
   const [runs, setRuns] = useState<TaskRun[] | null>(null);
@@ -57,6 +60,8 @@ export function TaskSlots({
   const [busy, setBusy] = useState<string | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [noCoins, setNoCoins] = useState(false);
+  const [buying, setBuying] = useState<"ask" | "busy" | null>(null);
+  const [buyError, setBuyError] = useState<CoinErrorKey | null>(null);
 
   const loaded = useRef(false);
   const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -110,6 +115,7 @@ export function TaskSlots({
       setRuns((list) => list?.filter((r) => r.id !== run.id) ?? null);
       setSlots(res.slots);
       onActivity?.();
+      void refreshQuests();
     } catch (err) {
       setError(taskErrorKey(err));
       void load();
@@ -144,6 +150,22 @@ export function TaskSlots({
       )
     : null;
   const notEnough = askingCost !== null && (coins ?? 0) < askingCost;
+
+  const slotPrice = nextTaskSlotPrice(slots.total);
+  const canBuy = slotPrice !== null && (coins ?? 0) >= slotPrice;
+  const buySlot = async () => {
+    setBuying("busy");
+    setBuyError(null);
+    try {
+      const res = await buyTaskSlot(authClient);
+      onCoins(res.coins);
+      setBuying(null);
+      await load();
+    } catch (err) {
+      setBuyError(coinErrorKey(err));
+      setBuying("ask");
+    }
+  };
 
   const empty = Math.max(0, slots.total - (runs?.length ?? 0) - (lobby ? 1 : 0));
   return (
@@ -200,6 +222,26 @@ export function TaskSlots({
             </Pressable>
           ))
         : null}
+      {runs && slotPrice !== null ? (
+        <Pressable
+          testID="task-buy-slot"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !canBuy }}
+          onPress={() => {
+            if (!canBuy) return;
+            setBuyError(null);
+            setBuying("ask");
+          }}
+          style={[styles.locked, !canBuy && styles.lockedOff]}
+        >
+          <Text style={styles.emptyText}>{t("tasks.lockedSlot", { n: slots.total + 1 })}</Text>
+          <Text style={styles.hint}>
+            {canBuy
+              ? t("tasks.lockedSlotPrice", { price: slotPrice })
+              : t("tasks.lockedSlotNoCoins", { price: slotPrice, coins: coins ?? 0 })}
+          </Text>
+        </Pressable>
+      ) : null}
       {runs && empty === 0 ? <Text style={styles.hint}>{t("tasks.slotsFull")}</Text> : null}
       {runs ? (
         <Button
@@ -211,6 +253,33 @@ export function TaskSlots({
           onPress={() => router.push("/group-task")}
         />
       ) : null}
+      <Dialog
+        visible={buying !== null}
+        title={t("tasks.buySlotTitle")}
+        testID="task-buy-slot-dialog"
+        onClose={() => buying === "ask" && setBuying(null)}
+      >
+        <Text style={styles.meta}>
+          {t("tasks.buySlotAsk", { price: slotPrice ?? 0, coins: coins ?? 0 })}
+        </Text>
+        {buyError ? (
+          <Text testID="task-buy-slot-error" style={styles.error}>
+            {t(`coins.errors.${buyError}` as const)}
+          </Text>
+        ) : null}
+        <Button
+          testID="task-buy-slot-yes"
+          title={t("tasks.buySlotYes", { price: slotPrice ?? 0 })}
+          busy={buying === "busy"}
+          onPress={() => void buySlot()}
+        />
+        <Button
+          testID="task-buy-slot-no"
+          title={t("tasks.speedUpNo")}
+          variant="secondary"
+          onPress={() => setBuying(null)}
+        />
+      </Dialog>
       <Dialog
         visible={askingRun !== null}
         title={t("tasks.speedUpTitle")}
@@ -359,6 +428,15 @@ const styles = StyleSheet.create({
     borderColor: "#d0d1d8",
   },
   emptyText: { fontSize: 15, color: "#8b8d98" },
+  locked: {
+    gap: 4,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: "#f0c45a",
+    backgroundColor: "#fff8e6",
+  },
+  lockedOff: { opacity: 0.6, borderStyle: "dashed" },
   lobby: {
     gap: 6,
     padding: 14,

@@ -9,6 +9,7 @@ import { Amounts, useTitle } from "@/tasks/task-text";
 import { useNow } from "@/tasks/use-now";
 import { Button, FormError } from "@/ui/form";
 
+import { useQuests } from "@/quests/quests-context";
 import { untilChange } from "./daily-event-model";
 import { usePersonalGate } from "./personal-gate";
 import {
@@ -36,6 +37,7 @@ export function PersonalEventCard({
   resultOnly?: boolean;
 } = {}) {
   const gate = usePersonalGate();
+  const { refresh: refreshQuests } = useQuests();
   const { t } = useTranslation();
   const title = useTitle();
   const now = useNow(30_000);
@@ -82,6 +84,7 @@ export function PersonalEventCard({
       show(await call());
       gate.refresh();
       onActivity?.();
+      void refreshQuests();
     } catch (err) {
       setError(personalErrorKey(err));
       void load();
