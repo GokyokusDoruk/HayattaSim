@@ -360,11 +360,11 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
     expect(view.daily.map((q) => q.completed)).toEqual([true]);
     expect(view.weekly.map((q) => q.progress)).toEqual([1]);
     expect(view.seasonal.map((q) => q.progress)).toEqual([0]);
-    // Karakter 21. gününde: yaşlılık.
+    // Karakter 25. gününde: yaşlılık.
     const character = await db.character.findFirstOrThrow({ where: { accountId: p.id } });
     await db.character.update({
       where: { id: character.id },
-      data: { birthDate: new Date("2026-09-27T00:00:00Z") },
+      data: { birthDate: new Date("2026-09-24T00:00:00Z") },
     });
     view = await quests(p);
     expect(view.seasonal.map((q) => [q.progress, q.completed])).toEqual([[1, true]]);

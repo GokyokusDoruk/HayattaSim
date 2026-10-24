@@ -25,7 +25,7 @@ export function personalDay(birthDate: string, today: string): number {
   return days + 1;
 }
 
-/** Kişisel güne göre yaş: 1. gün 0, 11. gün 30, 21. gün 60. */
+/** Kişisel güne göre yaş: 1. gün 0, 13. gün 36, 25. gün 72. */
 export function ageOnDay(day: number): number {
   return (day - 1) * AGE_YEARS_PER_DAY;
 }
@@ -43,7 +43,7 @@ export interface LifeStatus {
   age: number;
   stage: LifeStage;
   stageBonus: TaskBonus;
-  /** Sonraki dönem ve ona kalan gün (ör. 8. günde yetişkinliğe 3 gün); son dönemde null. */
+  /** Sonraki dönem ve ona kalan gün (ör. 4. günde gençliğe 3 gün); son dönemde null. */
   next: { stage: Exclude<LifeStage, "childhood">; inDays: number } | null;
 }
 
@@ -51,12 +51,15 @@ export interface LifeStatus {
 export function lifeStatus(birthDate: string, now: Date): LifeStatus {
   const day = personalDay(birthDate, toGameDate(now));
   const stage = lifeStageOnDay(day);
-  const nextStage = stage === "childhood" ? "adulthood" : stage === "adulthood" ? "oldAge" : null;
+  const nextStage = LIFE_STAGES[LIFE_STAGES.indexOf(stage) + 1] as
+    Exclude<LifeStage, "childhood"> | undefined;
   return {
     personalDay: day,
     age: ageOnDay(day),
     stage,
     stageBonus: LIFE_STAGE_BONUS[stage],
-    next: nextStage && { stage: nextStage, inDays: LIFE_STAGE_DAYS[nextStage].firstDay - day },
+    next: nextStage
+      ? { stage: nextStage, inDays: LIFE_STAGE_DAYS[nextStage].firstDay - day }
+      : null,
   };
 }

@@ -352,6 +352,11 @@ function Slot({
         {run.group ? t("tasks.rarity.common") : t(`tasks.rarity.${run.rarity}`)}
       </Text>
       <Text style={styles.slotTitle}>{title(run.title)}</Text>
+      {run.skills ? (
+        <Text testID="run-skills" style={styles.meta}>
+          {t("tasks.skills", { skills: title(run.skills) })}
+        </Text>
+      ) : null}
       <Text style={styles.meta}>
         {t(`difficulties.${run.difficulty}`)} · {t("tasks.success", { pct: run.successPct })}
       </Text>

@@ -19,6 +19,8 @@ export interface CardBreakdown {
 export interface TaskCard {
   templateId: string;
   title: Localized;
+  /** Kazanılan yetenekler; yazılmamışsa null. */
+  skills: Localized | null;
   categories: TaskCategory[];
   difficulty: Difficulty;
   /** Sıradan, nadir (mavi parıltı) ya da efsanevi (altın parıltı). */
@@ -39,6 +41,7 @@ export interface TaskRun {
   id: string;
   templateId: string;
   title: Localized;
+  skills: Localized | null;
   categories: TaskCategory[];
   difficulty: Difficulty;
   rarity: TaskRarity;

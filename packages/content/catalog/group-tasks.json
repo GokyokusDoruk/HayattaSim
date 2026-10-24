@@ -9,6 +9,10 @@
     "title": {
       "tr": "Arkadaşlarla piknik yapmak",
       "en": "Having a picnic with friends"
+    },
+    "skills": {
+      "tr": "Sosyal Bağlar",
+      "en": "Social Ties"
     }
   },
   {
@@ -21,6 +25,10 @@
     "title": {
       "tr": "Mahalle futbol turnuvasında oynamak",
       "en": "Playing in the neighbourhood football tournament"
+    },
+    "skills": {
+      "tr": "Takım Ruhu",
+      "en": "Team Spirit"
     }
   },
   {
@@ -33,6 +41,10 @@
     "title": {
       "tr": "Birlikte büyük bir yapboz yapmak",
       "en": "Doing a big jigsaw puzzle together"
+    },
+    "skills": {
+      "tr": "Ortak Akıl",
+      "en": "Collective Wisdom"
     }
   },
   {
@@ -45,6 +57,10 @@
     "title": {
       "tr": "Okul projesine birlikte hazırlanmak",
       "en": "Preparing a school project together"
+    },
+    "skills": {
+      "tr": "İşbirliği",
+      "en": "Cooperation"
     }
   },
   {
@@ -57,6 +73,10 @@
     "title": {
       "tr": "Mahallede oyuncak pazarı kurmak",
       "en": "Setting up a toy market in the neighbourhood"
+    },
+    "skills": {
+      "tr": "Kolektif Ticaret",
+      "en": "Collective Trade"
     }
   },
   {
@@ -69,6 +89,10 @@
     "title": {
       "tr": "Birlikte gazete dağıtmak",
       "en": "Doing a paper round together"
+    },
+    "skills": {
+      "tr": "Ortak Sorumluluk",
+      "en": "Shared Responsibility"
     }
   },
   {
@@ -76,11 +100,15 @@
     "pattern": "A",
     "categories": ["physical"],
     "difficulty": "easy",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": true,
     "title": {
       "tr": "Birlikte sabah koşusuna çıkmak",
       "en": "Going for a morning run together"
+    },
+    "skills": {
+      "tr": "Dayanıklılık, Motivasyon",
+      "en": "Endurance, Motivation"
     }
   },
   {
@@ -88,11 +116,15 @@
     "pattern": "A",
     "categories": ["physical"],
     "difficulty": "hard",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": true,
     "title": {
       "tr": "Birlikte zirveye tırmanmak",
       "en": "Climbing to the summit together"
+    },
+    "skills": {
+      "tr": "Cesaret, Takım Çalışması",
+      "en": "Courage, Teamwork"
     }
   },
   {
@@ -100,11 +132,15 @@
     "pattern": "A",
     "categories": ["mental"],
     "difficulty": "easy",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": true,
     "title": {
       "tr": "Kutu oyunu gecesi yapmak",
       "en": "Having a board game night"
+    },
+    "skills": {
+      "tr": "Strateji, Sosyallik",
+      "en": "Strategy, Sociability"
     }
   },
   {
@@ -112,11 +148,15 @@
     "pattern": "A",
     "categories": ["mental"],
     "difficulty": "hard",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "Kaçış odasını çözmek",
       "en": "Solving an escape room"
+    },
+    "skills": {
+      "tr": "Problem Çözme, İşbirliği",
+      "en": "Problem Solving, Cooperation"
     }
   },
   {
@@ -124,11 +164,15 @@
     "pattern": "A",
     "categories": ["financial"],
     "difficulty": "easy",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "Eski eşyaları birlikte satmak",
       "en": "Selling old things together"
+    },
+    "skills": {
+      "tr": "Satış, İşbirliği",
+      "en": "Sales, Cooperation"
     }
   },
   {
@@ -136,11 +180,15 @@
     "pattern": "A",
     "categories": ["financial"],
     "difficulty": "hard",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "Ortak bir girişim kurmak",
       "en": "Starting a joint venture"
+    },
+    "skills": {
+      "tr": "Ortaklık, Girişimcilik",
+      "en": "Partnership, Entrepreneurship"
     }
   },
   {
@@ -148,11 +196,15 @@
     "pattern": "B",
     "categories": ["religion"],
     "difficulty": "easy",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": true,
     "title": {
       "tr": "Birlikte ibadete gitmek",
       "en": "Going to worship together"
+    },
+    "skills": {
+      "tr": "Maneviyat, Topluluk",
+      "en": "Spirituality, Community"
     }
   },
   {
@@ -160,11 +212,15 @@
     "pattern": "B",
     "categories": ["religion"],
     "difficulty": "hard",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "Uzun bir hac yolculuğuna çıkmak",
       "en": "Setting out on a long pilgrimage"
+    },
+    "skills": {
+      "tr": "Sabır, Dayanıklılık",
+      "en": "Patience, Endurance"
     }
   },
   {
@@ -172,11 +228,15 @@
     "pattern": "B",
     "categories": ["team"],
     "difficulty": "easy",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": true,
     "title": {
       "tr": "Maçı birlikte izlemek",
       "en": "Watching the match together"
+    },
+    "skills": {
+      "tr": "Taraftarlık, Sosyallik",
+      "en": "Fandom, Sociability"
     }
   },
   {
@@ -184,11 +244,15 @@
     "pattern": "B",
     "categories": ["team"],
     "difficulty": "hard",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "Birlikte deplasman maçına gitmek",
       "en": "Travelling together to an away game"
+    },
+    "skills": {
+      "tr": "Taraftarlık, Dayanıklılık",
+      "en": "Fandom, Endurance"
     }
   },
   {
@@ -196,11 +260,15 @@
     "pattern": "B",
     "categories": ["ideology"],
     "difficulty": "easy",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "Belgesel izleyip tartışmak",
       "en": "Watching a documentary and debating it"
+    },
+    "skills": {
+      "tr": "Eleştirel Düşünme, Tartışma",
+      "en": "Critical Thinking, Debate"
     }
   },
   {
@@ -208,11 +276,15 @@
     "pattern": "B",
     "categories": ["ideology"],
     "difficulty": "hard",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": true,
     "title": {
       "tr": "Birlikte bir dernek kurmak",
       "en": "Founding an association together"
+    },
+    "skills": {
+      "tr": "Örgütlenme, Liderlik",
+      "en": "Organizing, Leadership"
     }
   },
   {
@@ -220,11 +292,15 @@
     "pattern": "C",
     "categories": ["team", "physical"],
     "difficulty": "medium",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": true,
     "title": {
       "tr": "Tribün koreografisi hazırlamak",
       "en": "Preparing a stand choreography"
+    },
+    "skills": {
+      "tr": "Koordinasyon, Taraftarlık",
+      "en": "Coordination, Fandom"
     }
   },
   {
@@ -232,11 +308,15 @@
     "pattern": "C",
     "categories": ["religion", "physical"],
     "difficulty": "medium",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "Hayır yürüyüşüne katılmak",
       "en": "Joining a charity walk"
+    },
+    "skills": {
+      "tr": "Dayanıklılık, Cömertlik",
+      "en": "Endurance, Generosity"
     }
   },
   {
@@ -244,11 +324,15 @@
     "pattern": "C",
     "categories": ["ideology", "mental"],
     "difficulty": "medium",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "Birlikte manifesto yazmak",
       "en": "Writing a manifesto together"
+    },
+    "skills": {
+      "tr": "Yazarlık, İşbirliği",
+      "en": "Writing, Cooperation"
     }
   },
   {
@@ -256,11 +340,15 @@
     "pattern": "C",
     "categories": ["team", "mental"],
     "difficulty": "medium",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "Taraftar dergisi çıkarmak",
       "en": "Publishing a fanzine"
+    },
+    "skills": {
+      "tr": "Editörlük, Taraftarlık",
+      "en": "Editing, Fandom"
     }
   },
   {
@@ -268,11 +356,15 @@
     "pattern": "C",
     "categories": ["religion", "financial"],
     "difficulty": "medium",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": true,
     "title": {
       "tr": "Hayır çarşısı düzenlemek",
       "en": "Organising a charity bazaar"
+    },
+    "skills": {
+      "tr": "Organizasyon, Cömertlik",
+      "en": "Organization, Generosity"
     }
   },
   {
@@ -280,11 +372,15 @@
     "pattern": "C",
     "categories": ["ideology", "financial"],
     "difficulty": "medium",
-    "stages": ["adulthood", "oldAge"],
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
     "happiness": false,
     "title": {
       "tr": "Dava için bağış toplamak",
       "en": "Raising funds for the cause"
+    },
+    "skills": {
+      "tr": "Bağış Toplama, İkna",
+      "en": "Fundraising, Persuasion"
     }
   }
 ]

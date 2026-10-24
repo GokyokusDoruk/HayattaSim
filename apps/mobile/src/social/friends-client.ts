@@ -1,3 +1,4 @@
+import type { LifeStage } from "@hayattasim/shared";
 import { ApiError, type AuthClient } from "@/auth/auth-client";
 
 /** Başka bir oyuncu: oyuncu kimliği, karakter adı, avatar. */
@@ -37,7 +38,7 @@ export interface FriendProfile {
   avatarId: string;
   activeThisSeason: boolean;
   harmonyPct: number | null;
-  stage: "childhood" | "adulthood" | "oldAge" | null;
+  stage: LifeStage | null;
   score: number | null;
   rank: number | null;
   players: number;

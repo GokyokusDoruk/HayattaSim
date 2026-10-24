@@ -103,6 +103,8 @@ function makeTaskTemplateSchema(prefix: string) {
       /** ★ Mutluluk eki: kalıbın ödülüne mutluluk da eklenir. */
       happiness: z.boolean(),
       title: localizedSchema,
+      /** Kazanılan yetenekler: kartta ve çalışan taskta gösterilen kısa metin (etkisi yok). */
+      skills: localizedSchema.optional(),
     })
     .superRefine((t, ctx) => {
       const [first, second] = t.categories;
@@ -175,6 +177,7 @@ export const rareTaskTemplateSchema = z
     /** Task tek bir yaşam döneminde çıkar (çocukluk, yetişkinlik ve yaşlılık ayrı yazılır). */
     stages: uniqueList(lifeStage),
     title: localizedSchema,
+    skills: localizedSchema.optional(),
   })
   .superRefine((t, ctx) => {
     if (!t.id.startsWith(t.rarity === "rare" ? "rare-" : "legend-")) {

@@ -154,6 +154,11 @@ function Cards({
                 {t(`tasks.rarity.${card.rarity}`)}
               </Text>
               <Text style={styles.cardTitle}>{title(card.title)}</Text>
+              {card.skills ? (
+                <Text testID="task-skills" style={styles.meta}>
+                  {t("tasks.skills", { skills: title(card.skills) })}
+                </Text>
+              ) : null}
               <Text style={styles.meta}>
                 {card.categories.map((c) => t(`categories.${c}`)).join(" + ")}
                 {card.mixed ? ` · ${t("tasks.mixed")}` : ""}

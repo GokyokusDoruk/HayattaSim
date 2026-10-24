@@ -1,6 +1,6 @@
 import type { Catalog, CatalogName } from "@hayattasim/content";
 import { rareDifficulty } from "@hayattasim/shared";
-import type { Prisma, PrismaClient } from "../generated/prisma/client.js";
+import { Prisma, type PrismaClient } from "../generated/prisma/client.js";
 
 /** Katalog başına yazılan (eklenen ya da güncellenen) ve kullanımdan kaldırılan öğe sayısı. */
 export type SeedSummary = Record<CatalogName, { upserted: number; retired: number }>;
@@ -36,6 +36,7 @@ export async function seedCatalog(
             stages: t.stages,
             happiness: t.happiness,
             title: t.title,
+            skills: t.skills ?? Prisma.DbNull,
             retiredAt: null,
           };
           await tx.taskTemplate.upsert({
@@ -61,6 +62,7 @@ export async function seedCatalog(
           happiness: true,
           hours: t.hours,
           title: t.title,
+          skills: t.skills ?? Prisma.DbNull,
           retiredAt: null,
         };
         await tx.taskTemplate.upsert({

@@ -5,7 +5,13 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Character } from "./character-client";
 import { lifeStripModel } from "./life-strip-model";
 
-const STAGE_COLOR = { childhood: "#0d74ce", adulthood: "#218358", oldAge: "#8e4ec6" } as const;
+const STAGE_COLOR = {
+  childhood: "#0d74ce",
+  youth: "#12a594",
+  adulthood: "#218358",
+  middleAge: "#cc7a00",
+  oldAge: "#8e4ec6",
+} as const;
 
 /** Ana ekranın üstündeki sabit şerit: yaş, dönem, dönem bonusu, sonraki dönem, sezon bitişi. */
 export function LifeStrip({ character }: { character: Character }) {

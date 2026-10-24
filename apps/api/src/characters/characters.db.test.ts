@@ -175,9 +175,9 @@ describe.skipIf(!url)("karakter oluşturma", () => {
   });
 
   describe("zorunlu meslek (görev 3.6)", () => {
-    // Karakter 18 Ekim'de doğar: 27 Ekim 10. gün (çocukluk), 28 Ekim 11. gün (yetişkinlik).
-    const DAY_10 = "2026-10-27T09:00:00Z";
-    const DAY_11 = "2026-10-28T09:00:00Z";
+    // Karakter 18 Ekim'de doğar: 23 Ekim 6. gün (çocukluk), 29 Ekim 12. gün (gençlik), 30 Ekim 13. gün (yetişkinlik).
+    const DAY_10 = "2026-10-23T09:00:00Z";
+    const DAY_11 = "2026-10-30T09:00:00Z";
     const choose = (token: string, body: object) =>
       http().post("/characters/me/profession").set("Authorization", `Bearer ${token}`).send(body);
 
@@ -203,7 +203,7 @@ describe.skipIf(!url)("karakter oluşturma", () => {
           (err: { response?: { code?: string } }) => err.response?.code,
         );
 
-    it("11. gün ve sonrasında meslek yokken task başlatma reddedilir", async () => {
+    it("13. gün ve sonrasında meslek yokken task başlatma reddedilir", async () => {
       const { accountId } = await characterOn(DAY_11);
       expect(await startCode(accountId)).toBe("PROFESSION_REQUIRED");
     });
@@ -224,7 +224,7 @@ describe.skipIf(!url)("karakter oluşturma", () => {
       const again = await choose(token, { profession: "ARTIST" }).expect(409);
       expect(again.body.code).toBe("PROFESSION_ALREADY_CHOSEN");
       const stored = await db.character.findFirstOrThrow({ where: { accountId } });
-      expect(stored.professionChosenAt?.toISOString()).toBe("2026-10-28T09:00:00.000Z");
+      expect(stored.professionChosenAt?.toISOString()).toBe("2026-10-30T09:00:00.000Z");
     });
 
     it("aynı anda iki seçimden yalnızca biri yazılır", async () => {

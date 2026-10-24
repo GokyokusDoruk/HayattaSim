@@ -313,7 +313,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       await db.identityInvestment.create({
         data: { characterId: character.id, groupId: group.id, amount: 100, reachedAt: clock.now() },
       });
-      clock.set("2026-10-28T10:00:00Z"); // 11. gün
+      clock.set("2026-10-30T10:00:00Z"); // 13. gün
       const token = await login(email);
 
       const cards = (await candidates(token, "religion", "easy").expect(200)).body
@@ -332,14 +332,14 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       }
     });
 
-    it("başlangıç puanı dağıtılmadan ya da 11. günden sonra meslek seçilmeden task yok", async () => {
+    it("başlangıç puanı dağıtılmadan ya da 13. günden sonra meslek seçilmeden task yok", async () => {
       const pending = await player(false);
       expect((await candidates(pending.token, "physical", "easy").expect(409)).body.code).toBe(
         "START_PENDING",
       );
 
       const { email } = await player();
-      clock.set("2026-10-28T10:00:00Z");
+      clock.set("2026-10-30T10:00:00Z");
       const token = await login(email);
       expect((await candidates(token, "physical", "easy").expect(409)).body.code).toBe(
         "PROFESSION_REQUIRED",

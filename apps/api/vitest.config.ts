@@ -9,5 +9,7 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     // Veritabanı testleri aynı test veritabanını boşaltıp doldurur; dosyalar sırayla çalışsın.
     fileParallelism: false,
+    // Katalog seed'i yüzlerce satırı sırayla yazar; varsayılan 5 saniye yetmeyebilir.
+    testTimeout: 30_000,
   },
 });

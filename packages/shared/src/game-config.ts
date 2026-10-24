@@ -27,14 +27,16 @@ export const MAX_SUCCESS_CHANCE = 1;
 
 export const AGE_YEARS_PER_DAY = 3;
 
-export const LIFE_STAGES = ["childhood", "adulthood", "oldAge"] as const;
+export const LIFE_STAGES = ["childhood", "youth", "adulthood", "middleAge", "oldAge"] as const;
 export type LifeStage = (typeof LIFE_STAGES)[number];
 
 /** Kişisel gün aralıkları (1'den başlar, `lastDay` dahil). */
 export const LIFE_STAGE_DAYS: Record<LifeStage, { firstDay: number; lastDay: number | null }> = {
-  childhood: { firstDay: 1, lastDay: 10 },
-  adulthood: { firstDay: 11, lastDay: 20 },
-  oldAge: { firstDay: 21, lastDay: null },
+  childhood: { firstDay: 1, lastDay: 6 },
+  youth: { firstDay: 7, lastDay: 12 },
+  adulthood: { firstDay: 13, lastDay: 18 },
+  middleAge: { firstDay: 19, lastDay: 24 },
+  oldAge: { firstDay: 25, lastDay: null },
 };
 
 export const SKILL_LEVEL_COST = [400, 4000, 8000, 10000] as const;
@@ -82,7 +84,9 @@ export interface TaskBonus {
 
 export const LIFE_STAGE_BONUS: Record<LifeStage, TaskBonus> = {
   childhood: { speedPct: 10 },
+  youth: { gainPct: 25 },
   adulthood: { gainPct: 50 },
+  middleAge: { lossReductionPct: 25 },
   oldAge: { lossReductionPct: 50 },
 };
 
