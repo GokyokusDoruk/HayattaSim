@@ -1,5 +1,5 @@
 import { SkillsPanel } from "@/skills/skills-panel";
 
-export default function SkillsScreen() {
+export function SkillsScreen() {
   return <SkillsPanel />;
 }

@@ -5,14 +5,13 @@ import { View } from "react-native";
 
 import { photoTabButton } from "@/backgrounds/photo-tab-button";
 import { PersonalGateProvider, usePersonalGate } from "@/events/personal-gate";
-import { useUnreadTotal } from "@/chat/use-unread";
-import { useSocial } from "@/social/social-context";
+import { MessagesButton } from "@/chat/messages-button";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 
 export const unstable_settings = { initialRouteName: "index" };
 
 /**
- * Ana ekranın alt sekmeleri: soldan sağa Yetenek Ağacı, Tasklar, Ana Sayfa, Eventler, Görevler, Arkadaşlar, Takas, Mesajlar (Doruk, T35/T36/T39/T40). Diğer
+ * Ana ekranın alt sekmeleri: İşler ve Yetenekler, Profil ve Arkadaşlar, Olaylar ve Görevler, Takas; mesajlar sağ üstteki simgeden açılır (Doruk, T56). Diğer
  * ekranlar (task seçimi, arkadaşlar, sohbet...) sekmelerin üstüne açılır.
  */
 export default function TabsLayout() {
@@ -32,8 +31,6 @@ function TabBar() {
   const router = useRouter();
   const segments = useSegments();
   const { pending } = usePersonalGate();
-  const unread = useUnreadTotal();
-  const { incoming } = useSocial();
   const onEvents = segments[segments.length - 1] === "events";
   useEffect(() => {
     if (pending && !onEvents) router.replace("/events");
@@ -52,7 +49,12 @@ function TabBar() {
     <Tabs
       screenOptions={{
         headerTitleAlign: "center",
-        headerRight: () => <LanguageSwitcher />,
+        headerRight: () => (
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <MessagesButton />
+            <LanguageSwitcher />
+          </View>
+        ),
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: "800",
@@ -68,24 +70,14 @@ function TabBar() {
       }}
     >
       <Tabs.Screen
-        name="skills"
-        listeners={lock("skills")}
-        options={{
-          tabBarButton: photoTabButton("skills"),
-          tabBarItemStyle: pendingItemStyle,
-          title: t("tabs.skills"),
-          tabBarLabel: t("tabs.short.skills"),
-          tabBarButtonTestID: "tab-skills",
-          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
-        }}
-      />
-      <Tabs.Screen
         name="tasks"
         listeners={lock("tasks")}
         options={{
           tabBarButton: photoTabButton("tasks"),
           tabBarItemStyle: pendingItemStyle,
-          title: t("tabs.tasks"),
+          title: t("tabs.tasksAndSkills"),
+          headerTitle: t("common.appName"),
+          tabBarLabel: t("tabs.short.tasks"),
           tabBarButtonTestID: "tab-tasks",
           tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
@@ -94,9 +86,9 @@ function TabBar() {
         name="index"
         listeners={lock("index")}
         options={{
-          tabBarButton: photoTabButton("profile"),
+          tabBarButton: photoTabButton("friends"),
           tabBarItemStyle: pendingItemStyle,
-          title: t("tabs.home"),
+          title: t("tabs.homeAndFriends"),
           tabBarLabel: t("tabs.short.home"),
           headerTitle: t("common.appName"),
           tabBarButtonTestID: "tab-home",
@@ -106,34 +98,12 @@ function TabBar() {
       <Tabs.Screen
         name="events"
         options={{
-          tabBarButton: photoTabButton("events"),
-          lazy: false,
-          title: t("tabs.events"),
-          tabBarButtonTestID: "tab-events",
-          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
-        }}
-      />
-      <Tabs.Screen
-        name="quests"
-        listeners={lock("quests")}
-        options={{
           tabBarButton: photoTabButton("quests"),
-          tabBarItemStyle: pendingItemStyle,
-          title: t("tabs.quests"),
-          tabBarButtonTestID: "tab-quests",
-          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
-        }}
-      />
-      <Tabs.Screen
-        name="friends"
-        listeners={lock("friends")}
-        options={{
-          tabBarButton: photoTabButton("friends"),
-          tabBarItemStyle: pendingItemStyle,
-          title: t("tabs.friends"),
-          tabBarLabel: t("tabs.short.friends"),
-          tabBarButtonTestID: "tab-friends",
-          tabBarBadge: incoming > 0 ? incoming : undefined,
+          lazy: false,
+          title: t("tabs.eventsAndQuests"),
+          headerTitle: t("common.appName"),
+          tabBarLabel: t("tabs.short.events"),
+          tabBarButtonTestID: "tab-events",
           tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
       />
@@ -145,19 +115,6 @@ function TabBar() {
           tabBarItemStyle: pendingItemStyle,
           title: t("tabs.trades"),
           tabBarButtonTestID: "tab-trades",
-          tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
-        }}
-      />
-      <Tabs.Screen
-        name="messages"
-        listeners={lock("messages")}
-        options={{
-          tabBarButton: photoTabButton("messages"),
-          tabBarItemStyle: pendingItemStyle,
-          title: t("tabs.messages"),
-          tabBarLabel: t("tabs.short.messages"),
-          tabBarButtonTestID: "tab-messages",
-          tabBarBadge: unread > 0 ? unread : undefined,
           tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
         }}
       />

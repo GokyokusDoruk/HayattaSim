@@ -10,7 +10,7 @@ import { Chips } from "@/ui/chips";
 const PERIODS: readonly Period[] = ["daily", "weekly", "seasonal"];
 
 /** Görevler sekmesi: üstte coin sayımız, altında günlük / haftalık / sezonluk alt sekmeleri (Doruk, T39). */
-export default function QuestsScreen() {
+export function QuestsScreen() {
   const { t } = useTranslation();
   const { overview } = useQuests();
   const [period, setPeriod] = useState<Period>("daily");
