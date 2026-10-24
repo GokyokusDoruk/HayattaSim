@@ -332,7 +332,9 @@ export const tr = {
     send: "İstek gönder",
     pageTitle: "Arkadaş",
     tabs: { friends: "Arkadaşlar", requests: "İstekler ({{count}})", blocked: "Engellenenler" },
-    openHint: "Mesaj, takas ve diğer işlemler için arkadaşına dokun.",
+    openHint:
+      "Mesajlaşmak için arkadaşına dokun; takas ve diğer işlemler için Profil düğmesine bas.",
+    profileButton: "Profil",
     groupTask: "Grup işi",
     removeFriend: "Arkadaşlıktan çıkar",
     profile: {
@@ -554,7 +556,25 @@ export const tr = {
     quests: "Görevler",
     friends: "Arkadaşlar",
     trades: "Takas",
-    short: { skills: "Yetenek", home: "Profil", friends: "Arkadaş", messages: "Mesajlar" },
+    tasksAndSkills: "İşler ve Yetenekler",
+    homeAndFriends: "Profil ve Arkadaşlar",
+    eventsAndQuests: "Olaylar ve Görevler",
+    short: {
+      skills: "Yetenek",
+      home: "Profil ve Arkadaşlar",
+      friends: "Arkadaş",
+      messages: "Mesajlar",
+      tasks: "İşler ve Yetenekler",
+      events: "Olaylar ve Görevler",
+    },
+    segments: {
+      tasks: "İşler",
+      skills: "Yetenek Ağacı",
+      profile: "Profil",
+      friends: "Arkadaşlar",
+      events: "Olaylar",
+      quests: "Görevler",
+    },
     messages: "Mesajlar",
   },
   events: {

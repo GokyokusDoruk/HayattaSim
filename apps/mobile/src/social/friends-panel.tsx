@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
+import { openDirect } from "@/chat/chat-client";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { useCoins } from "@/coins/use-coins";
 import { usePurchase } from "@/coins/use-purchase";
@@ -166,7 +167,13 @@ export function FriendsPanel() {
                 key={f.friendshipId}
                 player={f}
                 harmonyPct={f.harmonyPct}
-                onPress={() => router.push(`/friend/${f.playerId}`)}
+                onPress={() =>
+                  void openDirect(authClient, f.playerId).then(
+                    (conversation) => router.push(`/chat/${conversation.id}`),
+                    () => router.push(`/friend/${f.playerId}`),
+                  )
+                }
+                onProfile={() => router.push(`/friend/${f.playerId}`)}
               />
             ))}
             {friends.friends.length > 0 ? (
@@ -272,12 +279,15 @@ function Row({
   player,
   harmonyPct,
   onPress,
+  onProfile,
   children,
 }: {
   player: Player;
   harmonyPct?: number | null;
   /** Verilirse satır dokunulabilir (arkadaş sayfasını açar). */
   onPress?: () => void;
+  /** Verilirse satırın sağında "Profil" düğmesi çıkar. */
+  onProfile?: () => void;
   children?: React.ReactNode;
 }) {
   const { t } = useTranslation();
@@ -305,6 +315,16 @@ function Row({
         </View>
         {onPress ? <Text style={styles.chevron}>›</Text> : null}
       </Pressable>
+      {onProfile ? (
+        <Pressable
+          testID={`friend-profile-${player.name}`}
+          accessibilityRole="button"
+          onPress={onProfile}
+          style={styles.profileButton}
+        >
+          <Text style={styles.profileText}>{t("friends.profileButton")}</Text>
+        </Pressable>
+      ) : null}
       {children ? <View style={styles.buttons}>{children}</View> : null}
     </View>
   );
@@ -326,6 +346,8 @@ const styles = StyleSheet.create({
   avatar: { fontSize: 28 },
   names: { flexShrink: 1 },
   name: { fontSize: 16, fontWeight: "600", color: "#11181c" },
+  profileButton: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4 },
+  profileText: { fontSize: 14, fontWeight: "600", color: "#1c64d9" },
   chevron: { marginLeft: "auto", fontSize: 24, color: "#8b8d98" },
   muted: { fontSize: 14, color: "#60646c" },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

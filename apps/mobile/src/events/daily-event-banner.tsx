@@ -74,7 +74,13 @@ export function DailyEventBanner() {
   );
 }
 
-function specialText(t: ReturnType<typeof useTranslation>["t"], special: DailySpecial): string {
+function specialText(
+  typedT: ReturnType<typeof useTranslation>["t"],
+  special: DailySpecial,
+): string {
+  // Anahtarlar özel etkinin türünden kurulur; tür denetimi bu kadar derin çözümlenemediği için
+  // çeviri işlevi düz anahtarla çağrılır.
+  const t = typedT as unknown as (key: string, options?: Record<string, unknown>) => string;
   switch (special.type) {
     case "dominantGroupHappiness":
       return t("dailyEvent.special.dominantGroupHappiness", {

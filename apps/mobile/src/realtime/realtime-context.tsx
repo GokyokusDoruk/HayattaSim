@@ -267,7 +267,7 @@ function FriendRequestNotice({ name, onClose }: { name: string; onClose(): void 
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.navigate("/friends");
+        router.navigate({ pathname: "/", params: { segment: "friends" } });
       }}
       style={[styles.notice, styles.chat]}
     >
@@ -288,7 +288,7 @@ function QuestNotice({ event, onClose }: { event: QuestNoticeEvent; onClose(): v
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.navigate("/quests");
+        router.navigate({ pathname: "/events", params: { segment: "quests" } });
       }}
       style={[styles.notice, styles.success]}
     >

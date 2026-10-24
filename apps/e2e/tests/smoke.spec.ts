@@ -63,7 +63,8 @@ test("yetenek ağacı sekmesi: puan, ağaç, alt sekmeler, yetenek açma", async
   const player = await createPlayer("Agac");
   await login(page, player);
   await dismissWelcome(page);
-  await page.getByTestId("tab-skills").click();
+  await page.getByTestId("tab-tasks").click();
+  await page.getByTestId("segment-tasks-skills").click();
 
   // 2000 Fiziksel puan harcanmamış; ağaç ve Fiziksel/Zihinsel/Finansal sekmeleri görünür.
   await expect(page.getByTestId("wallet-physical")).toHaveText("2000");
@@ -146,18 +147,21 @@ test("arkadaşlık isteği ve mesaj", async ({ browser }) => {
   await login(adaPage, ada);
   await login(canPage, can);
 
-  await adaPage.getByTestId("tab-friends").click();
+  await adaPage.getByTestId("tab-home").click();
+  await adaPage.getByTestId("segment-home-friends").click();
   await adaPage.getByTestId("friend-name").fill(can.name);
   await adaPage.getByTestId("friend-send").click();
   await expect(adaPage.getByTestId("friend-outgoing")).toBeVisible();
 
-  await canPage.getByTestId("tab-friends").click();
+  await canPage.getByTestId("tab-home").click();
+  await canPage.getByTestId("segment-home-friends").click();
   await canPage.getByTestId("friends-tab-requests").click();
   await canPage.getByTestId(`friend-accept-${ada.name}`).click();
 
   await adaPage.reload();
-  await adaPage.getByTestId("tab-friends").click();
-  await adaPage.getByTestId(`friend-open-${can.name}`).click();
+  await adaPage.getByTestId("tab-home").click();
+  await adaPage.getByTestId("segment-home-friends").click();
+  await adaPage.getByTestId(`friend-profile-${can.name}`).click();
   // Arkadaş sayfası: ad, dönem, uyum; yetenek puanı yok.
   await expect(adaPage.getByTestId("friend-profile-name")).toHaveText(can.name);
   await expect(adaPage.getByTestId("friend-profile-stage")).toBeVisible();
@@ -167,13 +171,15 @@ test("arkadaşlık isteği ve mesaj", async ({ browser }) => {
   await adaPage.getByTestId("chat-send").click();
   await expect(adaPage.getByTestId("chat-messages")).toContainText("Selam, nasılsın?");
 
-  await canPage.goto("/messages");
+  // Sağ üstteki mesaj simgesi mesajlar sayfasını açar.
+  await canPage.goto("/");
+  await canPage.getByTestId("open-messages").first().click();
   await canPage.getByTestId(`conversation-${ada.name}`).click();
   await expect(canPage.getByTestId("chat-messages")).toContainText("Selam, nasılsın?");
 
   // Arkadaş sayfasından çıkarma onay penceresiyle sorulur.
-  await canPage.goto("/friends");
-  await canPage.getByTestId(`friend-open-${ada.name}`).click();
+  await canPage.goto("/?segment=friends");
+  await canPage.getByTestId(`friend-profile-${ada.name}`).click();
   await canPage.getByTestId("friend-profile-remove").click();
   await expect(canPage.getByTestId("friend-profile-dialog")).toBeVisible();
   await canPage.getByTestId("friend-profile-yes").click();
@@ -190,8 +196,9 @@ test("takas sekmesi: teklif penceresi, vergi, karşı teklif ve kabul", async ({
   await login(canPage, can);
 
   // Arkadaş profilinden "Takas": Takas sekmesi açılır, teklif penceresi hazırdır.
-  await adaPage.getByTestId("tab-friends").click();
-  await adaPage.getByTestId(`friend-open-${can.name}`).click();
+  await adaPage.getByTestId("tab-home").click();
+  await adaPage.getByTestId("segment-home-friends").click();
+  await adaPage.getByTestId(`friend-profile-${can.name}`).click();
   await adaPage.getByTestId("friend-profile-trade").click();
   await expect(adaPage.getByTestId("trade-form")).toBeVisible();
   await adaPage.getByTestId("trade-give-physical").click();
@@ -225,7 +232,8 @@ test("sıralama sayfası ve görevler sekmesi açılır", async ({ page }) => {
   await expect(page.getByTestId("leaderboard-me")).toContainText("sıra");
   await page.goto("/");
   await dismissWelcome(page);
-  await page.getByTestId("tab-quests").click();
+  await page.getByTestId("tab-events").click();
+  await page.getByTestId("segment-events-quests").click();
   await expect(page.getByTestId("quests-coins").last()).toContainText("coin");
   await expect(page.getByTestId("quests-daily").last()).toBeVisible();
   await expect(page.getByTestId("quest-fill").first()).toBeAttached();
