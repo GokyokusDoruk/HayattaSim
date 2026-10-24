@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 
 import { authClient } from "@/auth/auth-context";
 
@@ -22,17 +23,22 @@ export function usePoints() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<PointsErrorKey | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    setState({ status: "loading" });
-    fetchPoints(authClient).then(
-      (points) => active && setState({ status: "ready", points }),
-      () => active && setState({ status: "error" }),
-    );
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
+  // Sekmeler açık kaldığından ekran her odaklandığında yenilenir: başka ekranda (task toplama,
+  // olay, takas) değişen puanlar yetenek ağacında da güncel görünür. Veri varken "yükleniyor"
+  // göstermeden arka planda yenilenir.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      if (attempt > 0) setState({ status: "loading" });
+      fetchPoints(authClient).then(
+        (points) => active && setState({ status: "ready", points }),
+        () => active && setState((prev) => (prev.status === "ready" ? prev : { status: "error" })),
+      );
+      return () => {
+        active = false;
+      };
+    }, [attempt]),
+  );
 
   const run = useCallback(async (key: string, action: () => Promise<PointsOverview>) => {
     setBusy(key);
