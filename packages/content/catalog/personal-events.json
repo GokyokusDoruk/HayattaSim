@@ -695,7 +695,7 @@
   },
   {
     "id": "personal-business-partner",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Bir arkadaşın iş ortaklığı teklif ediyor.",
       "en": "A friend offers you a business partnership."
@@ -716,7 +716,7 @@
   },
   {
     "id": "personal-city-marathon",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Şehirde bir maraton düzenleniyor.",
       "en": "The city is holding a marathon."
@@ -743,7 +743,7 @@
   },
   {
     "id": "personal-rent-increase",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Ev sahibi kirayı artırmak istiyor.",
       "en": "Your landlord wants to raise the rent."
@@ -764,7 +764,7 @@
   },
   {
     "id": "personal-religion-ceremony",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "{religion} cemaati büyük bir tören hazırlıyor.",
       "en": "The {religion} congregation is preparing a big ceremony."
@@ -785,7 +785,7 @@
   },
   {
     "id": "personal-derby-tickets",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "{team} derbiye çıkıyor, bilet karaborsada.",
       "en": "{team} plays the derby and tickets are only on the black market."
@@ -810,7 +810,7 @@
   },
   {
     "id": "personal-ideology-talk",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "{ideology} film kulübü senden bir konuşma istiyor.",
       "en": "The {ideology} film club asks you to give a talk."
@@ -831,7 +831,7 @@
   },
   {
     "id": "personal-promotion-pitch",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "İş yerinde terfi için sunum fırsatı var.",
       "en": "There's a chance to pitch for a promotion at work."
@@ -852,7 +852,7 @@
   },
   {
     "id": "personal-crypto-hype",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": { "tr": "Kripto para haberi her yerde.", "en": "Crypto news is everywhere." },
     "options": [
       {
@@ -870,7 +870,7 @@
   },
   {
     "id": "personal-mountain-camp",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Arkadaşların seni dağ kampına çağırıyor.",
       "en": "Your friends invite you on a mountain camp."
@@ -897,7 +897,7 @@
   },
   {
     "id": "personal-professor-seminar",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Ünlü bir profesör seminer veriyor, kontenjan az.",
       "en": "A famous professor is giving a seminar with few seats."
@@ -918,7 +918,7 @@
   },
   {
     "id": "personal-faith-film-debate",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "{religion} ile {ideology} çevresi arasında tartışma çıktı.",
       "en": "A dispute broke out between {religion} and the {ideology} crowd."
@@ -945,7 +945,7 @@
   },
   {
     "id": "personal-team-chant",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "{team} taraftar grubu yeni bir tezahürat arıyor.",
       "en": "The {team} supporters' group wants a new chant."
@@ -972,7 +972,7 @@
   },
   {
     "id": "personal-personal-record",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Spor salonunda kişisel rekor denemesi yapacaksın.",
       "en": "You're going for a personal record at the gym."
@@ -993,7 +993,7 @@
   },
   {
     "id": "personal-friend-loan",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Eski bir dostun borç istiyor.",
       "en": "An old friend asks to borrow money."
@@ -1014,7 +1014,7 @@
   },
   {
     "id": "personal-game-show",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Bir yarışma programına katılım daveti aldın.",
       "en": "You've been invited onto a game show."
@@ -1041,7 +1041,7 @@
   },
   {
     "id": "personal-cheap-loan",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Banka uygun faizli kredi teklif ediyor.",
       "en": "The bank offers you a low-interest loan."
@@ -1062,7 +1062,7 @@
   },
   {
     "id": "personal-religion-charity",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "{religion} topluluğu yardım kampanyası başlatıyor.",
       "en": "The {religion} community is launching a charity drive."
@@ -1086,7 +1086,7 @@
   },
   {
     "id": "personal-team-trials",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "{team} kulübü amatör takım için seçme yapıyor.",
       "en": "The {team} club is holding trials for its amateur squad."
@@ -1113,7 +1113,7 @@
   },
   {
     "id": "personal-ideology-short-film",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "{ideology} topluluğu kısa film yarışması düzenliyor.",
       "en": "The {ideology} community is running a short film contest."
@@ -1140,7 +1140,7 @@
   },
   {
     "id": "personal-neighbour-flat",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Komşun evini cazip bir fiyata satıyor.",
       "en": "Your neighbour is selling their flat at a tempting price."
@@ -1161,7 +1161,7 @@
   },
   {
     "id": "personal-midnight-gym",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Gece yarısı karnın acıktı ama spor salonu hâlâ açık.",
       "en": "You're hungry at midnight but the gym is still open."
@@ -1182,7 +1182,7 @@
   },
   {
     "id": "personal-language-scholarship",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Bir dil okulu sana burs veriyor.",
       "en": "A language school offers you a scholarship."
@@ -1203,7 +1203,7 @@
   },
   {
     "id": "personal-team-or-faith",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "{team} maçı ile {religion} etkinliği aynı güne denk geldi.",
       "en": "The {team} match and the {religion} gathering fall on the same day."
@@ -1230,7 +1230,7 @@
   },
   {
     "id": "personal-cycling-tour",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "Arkadaşların seni bisiklet turuna çağırıyor.",
       "en": "Your friends invite you on a cycling tour."
@@ -1257,7 +1257,7 @@
   },
   {
     "id": "personal-resale-deal",
-    "stages": ["adulthood"],
+    "stages": ["youth", "adulthood", "middleAge"],
     "situation": {
       "tr": "İkinci el sitesinde toplu eşya fırsatı gördün.",
       "en": "You spot a bulk deal on a second-hand site."
@@ -1278,7 +1278,7 @@
   },
   {
     "id": "personal-company-merger",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["WHITE_COLLAR"],
     "situation": {
       "tr": "Şirket birleşmesi var, departmanın riskte.",
@@ -1300,7 +1300,7 @@
   },
   {
     "id": "personal-weekend-overtime",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["WHITE_COLLAR"],
     "situation": {
       "tr": "Patron hafta sonu mesai istiyor.",
@@ -1323,7 +1323,7 @@
   },
   {
     "id": "personal-key-client",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["WHITE_COLLAR"],
     "situation": {
       "tr": "Önemli bir müşteri toplantısı sana verildi.",
@@ -1345,7 +1345,7 @@
   },
   {
     "id": "personal-rival-offer",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["WHITE_COLLAR"],
     "situation": {
       "tr": "Rakip şirketten iş teklifi geldi.",
@@ -1367,7 +1367,7 @@
   },
   {
     "id": "personal-performance-review",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["WHITE_COLLAR"],
     "situation": {
       "tr": "Yıl sonu performans değerlendirmesi yaklaşıyor.",
@@ -1389,7 +1389,7 @@
   },
   {
     "id": "personal-gallery-show",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["ARTIST"],
     "situation": {
       "tr": "Bir galeri sergi açmanı teklif ediyor.",
@@ -1417,7 +1417,7 @@
   },
   {
     "id": "personal-lost-muse",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["ARTIST"],
     "situation": { "tr": "İlham perin kaçtı.", "en": "Your muse has deserted you." },
     "options": [
@@ -1437,7 +1437,7 @@
   },
   {
     "id": "personal-book-cover",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["ARTIST"],
     "situation": {
       "tr": "Bir yayınevi kitap kapağı tasarlamanı istiyor.",
@@ -1459,7 +1459,7 @@
   },
   {
     "id": "personal-street-festival",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["ARTIST"],
     "situation": {
       "tr": "Sokak festivalinde sahne alma fırsatı çıktı.",
@@ -1487,7 +1487,7 @@
   },
   {
     "id": "personal-collector-offer",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["ARTIST"],
     "situation": {
       "tr": "Ünlü bir koleksiyoncu eserini satın almak istiyor.",
@@ -1509,7 +1509,7 @@
   },
   {
     "id": "personal-double-shift",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["WORKER"],
     "situation": {
       "tr": "Fabrikada fazla mesai fırsatı var.",
@@ -1532,7 +1532,7 @@
   },
   {
     "id": "personal-union-election",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["WORKER"],
     "situation": {
       "tr": "Sendika seçimlerinde aday olman isteniyor.",
@@ -1554,7 +1554,7 @@
   },
   {
     "id": "personal-heavy-lift",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["WORKER"],
     "situation": {
       "tr": "Şantiyede ağır bir yük kaldırılacak.",
@@ -1576,7 +1576,7 @@
   },
   {
     "id": "personal-new-machine",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["WORKER"],
     "situation": {
       "tr": "Usta sana yeni bir makine kullanmayı öğretmek istiyor.",
@@ -1598,7 +1598,7 @@
   },
   {
     "id": "personal-weekend-renovation",
-    "stages": ["adulthood"],
+    "stages": ["adulthood", "middleAge"],
     "professions": ["WORKER"],
     "situation": {
       "tr": "Hafta sonu için bir tadilat işi teklif edildi.",

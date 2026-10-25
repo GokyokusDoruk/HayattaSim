@@ -9,11 +9,15 @@ describe("yaş ve dönem (game-rules §5)", () => {
     expect(ageOnDay(2)).toBe(3);
   });
 
-  it("tablodaki sınırlar: 1–10 çocukluk, 11–20 yetişkinlik, 21+ yaşlılık", () => {
-    expect([lifeStageOnDay(10), ageOnDay(10)]).toEqual(["childhood", 27]);
-    expect([lifeStageOnDay(11), ageOnDay(11)]).toEqual(["adulthood", 30]);
-    expect([lifeStageOnDay(20), ageOnDay(20)]).toEqual(["adulthood", 57]);
-    expect([lifeStageOnDay(21), ageOnDay(21)]).toEqual(["oldAge", 60]);
+  it("tablodaki sınırlar: 1–6 çocukluk, 7–12 gençlik, 13–18 yetişkinlik, 19–24 orta yaş, 25+ yaşlılık", () => {
+    expect([lifeStageOnDay(6), ageOnDay(6)]).toEqual(["childhood", 15]);
+    expect([lifeStageOnDay(7), ageOnDay(7)]).toEqual(["youth", 18]);
+    expect([lifeStageOnDay(12), ageOnDay(12)]).toEqual(["youth", 33]);
+    expect([lifeStageOnDay(13), ageOnDay(13)]).toEqual(["adulthood", 36]);
+    expect([lifeStageOnDay(18), ageOnDay(18)]).toEqual(["adulthood", 51]);
+    expect([lifeStageOnDay(19), ageOnDay(19)]).toEqual(["middleAge", 54]);
+    expect([lifeStageOnDay(24), ageOnDay(24)]).toEqual(["middleAge", 69]);
+    expect([lifeStageOnDay(25), ageOnDay(25)]).toEqual(["oldAge", 72]);
     expect([lifeStageOnDay(31), ageOnDay(31)]).toEqual(["oldAge", 90]);
   });
 
@@ -24,13 +28,19 @@ describe("yaş ve dönem (game-rules §5)", () => {
   });
 
   it("şerit bilgisi: sonraki döneme kalan gün ve dönem bonusu", () => {
-    const child = lifeStatus("2026-10-01", new Date("2026-10-08T09:00:00Z"));
+    const child = lifeStatus("2026-10-01", new Date("2026-10-04T09:00:00Z"));
     expect(child).toEqual({
-      personalDay: 8,
-      age: 21,
+      personalDay: 4,
+      age: 9,
       stage: "childhood",
       stageBonus: { speedPct: 10 },
-      next: { stage: "adulthood", inDays: 3 },
+      next: { stage: "youth", inDays: 3 },
+    });
+    const middle = lifeStatus("2026-10-01", new Date("2026-10-20T09:00:00Z"));
+    expect(middle).toMatchObject({
+      stage: "middleAge",
+      stageBonus: { lossReductionPct: 25 },
+      next: { stage: "oldAge", inDays: 5 },
     });
     const old = lifeStatus("2026-10-01", new Date("2026-10-25T09:00:00Z"));
     expect(old).toMatchObject({ stage: "oldAge", next: null });

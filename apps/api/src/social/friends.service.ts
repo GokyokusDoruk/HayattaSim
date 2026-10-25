@@ -4,6 +4,7 @@ import {
   characterNameKey,
   IDENTITY_CATEGORIES,
   type IdentityCategory,
+  type LifeStage,
   normalizeCharacterName,
 } from "@hayattasim/shared";
 import { CharactersService } from "../characters/characters.service.js";
@@ -48,7 +49,7 @@ export interface FriendProfile {
   activeThisSeason: boolean;
   harmonyPct: number | null;
   /** Yaşam dönemi; arkadaş bu sezon oynamıyorsa null. */
-  stage: "childhood" | "adulthood" | "oldAge" | null;
+  stage: LifeStage | null;
   /** Sezon profil puanı ve sırası; oyuna henüz başlamamışsa null. */
   score: number | null;
   rank: number | null;

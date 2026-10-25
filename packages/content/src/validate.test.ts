@@ -1,6 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { LIFE_STAGES } from "@hayattasim/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type RawCatalog, readCatalogFiles } from "./catalog.js";
 import { rareLosses, rareRewards, templateRewards } from "./rewards.js";
@@ -47,22 +48,28 @@ describe("paketle gelen katalog", () => {
     expect(() => loadCatalog()).not.toThrow();
   });
 
-  it("227 task, hepsi zorunlu kontrollerden uyarısız geçer", () => {
+  it("563 task, hepsi zorunlu kontrollerden uyarısız geçer", () => {
     restoreTargets();
     expect(ENFORCED.tasks).toBe(true);
     const result = validateCatalogDir();
-    expect(result.catalog.tasks).toHaveLength(227);
+    expect(result.catalog.tasks).toHaveLength(563);
     expect(result.issues.filter((i) => i.file === "tasks.json")).toEqual([]);
   });
 
-  it("task dağılımı: çocukluk 72 (36 saf + 36 karma), sonrası 54 saf + 101 karma; her hücrede seçenek var", () => {
+  it("her normal, grup ve nadir taskta kazanılan yetenekler metni vardır (T57)", () => {
+    const { tasks, groupTasks, rareTasks } = validateCatalogDir().catalog;
+    const missing = [...tasks, ...groupTasks, ...rareTasks].filter((t) => !t.skills);
+    expect(missing.map((t) => t.id)).toEqual([]);
+  });
+
+  it("task dağılımı: çocukluk 102 (54 saf + 48 karma), sonrası 235 saf + 226 karma; her hücrede seçenek var", () => {
     const { tasks } = validateCatalogDir().catalog;
     const kids = tasks.filter((t) => t.stages.includes("childhood"));
     const later = tasks.filter((t) => !t.stages.includes("childhood"));
-    expect(kids).toHaveLength(72);
-    expect(kids.filter((t) => t.categories.length === 1)).toHaveLength(36);
-    expect(later.filter((t) => t.categories.length === 1)).toHaveLength(54);
-    expect(later.filter((t) => t.pattern === "C")).toHaveLength(101);
+    expect(kids).toHaveLength(102);
+    expect(kids.filter((t) => t.categories.length === 1)).toHaveLength(54);
+    expect(later.filter((t) => t.categories.length === 1)).toHaveLength(235);
+    expect(later.filter((t) => t.pattern === "C")).toHaveLength(226);
     // Her kalıp ve zorlukta ★ olan ve olmayan şablon bulunur (çocukluk da dahil).
     const groups = [
       kids,
@@ -132,7 +139,7 @@ describe("paketle gelen event ve grup katalogları", () => {
     ]);
   });
 
-  it("seçimli eventler: çocukluk 30, yetişkinlik 25 + meslek 15 (5'er), yaşlılık 30", () => {
+  it("seçimli eventler: çocukluk 30, gençlik 25, yetişkinlik 25 + meslek 15 (5'er), orta yaş 25 + meslek 15, yaşlılık 30", () => {
     const { personalEvents } = validateCatalogDir().catalog;
     const count = (stage: string, profession?: string) =>
       personalEvents.filter(
@@ -140,7 +147,13 @@ describe("paketle gelen event ve grup katalogları", () => {
           e.stages.includes(stage as never) &&
           (profession ? e.professions?.includes(profession as never) : !e.professions),
       ).length;
-    expect([count("childhood"), count("adulthood"), count("oldAge")]).toEqual([30, 25, 30]);
+    expect([
+      count("childhood"),
+      count("youth"),
+      count("adulthood"),
+      count("middleAge"),
+      count("oldAge"),
+    ]).toEqual([30, 25, 25, 25, 30]);
     expect(["WHITE_COLLAR", "ARTIST", "WORKER"].map((p) => count("adulthood", p))).toEqual([
       5, 5, 5,
     ]);
@@ -236,9 +249,9 @@ describe("task şablonu", () => {
 describe("grup taskı", () => {
   it("her dönem ve zorlukta en az bir grup taskı olmalı", () => {
     CATALOG_TARGETS.groupTasks.enforced = true;
-    const picnic = task({ id: "group-picnic", stages: ["childhood", "adulthood", "oldAge"] });
+    const picnic = task({ id: "group-picnic", stages: [...LIFE_STAGES] });
     expect(errorsOf({ groupTasks: [picnic] }).filter((m) => !m.startsWith(":"))).toEqual(
-      ["childhood", "adulthood", "oldAge"].flatMap((stage) =>
+      LIFE_STAGES.flatMap((stage) =>
         ["medium", "hard"].map((d) => `${stage}/${d}: bu dönem ve zorlukta grup taskı yok`),
       ),
     );
@@ -267,10 +280,10 @@ describe("katalog geneli", () => {
       const warn = validateCatalog({ tasks: [task()] });
       expect(warn.errors).toBe(0);
       expect(warn.issues).toContainEqual(
-        expect.objectContaining({ level: "warning", message: "task sayısı: 1 / hedef 227" }),
+        expect.objectContaining({ level: "warning", message: "task sayısı: 1 / hedef 563" }),
       );
       CATALOG_TARGETS.tasks.enforced = true;
-      expect(errorsOf({ tasks: [task()] })).toContain(": task sayısı: 1 / hedef 227");
+      expect(errorsOf({ tasks: [task()] })).toContain(": task sayısı: 1 / hedef 563");
     });
 
     it("aday çıkmayan task hücresi: uyarı, zorunlu olunca hata", () => {
@@ -382,7 +395,9 @@ describe("seçimli event", () => {
     expect(
       errorsOf({ personalEvents: [event(), adultOnlyWorker] }).filter((m) => !m.startsWith(":")),
     ).toEqual([
+      "youth: bu dönemde herkese açık seçimli event yok",
       "adulthood: bu dönemde herkese açık seçimli event yok",
+      "middleAge: bu dönemde herkese açık seçimli event yok",
       "oldAge: bu dönemde herkese açık seçimli event yok",
     ]);
   });
@@ -472,9 +487,9 @@ describe("şablon ödülü", () => {
 });
 
 describe("nadir ve efsanevi tasklar (T45)", () => {
-  it("95 task: her dönem, ana kategori, tür ve zorlukta en az biri vardır (T51)", () => {
+  it("218 task: her dönem, ana kategori, tür ve zorlukta en az biri vardır (T51)", () => {
     const { rareTasks } = validateCatalogDir().catalog;
-    expect(rareTasks).toHaveLength(95);
+    expect(rareTasks).toHaveLength(218);
     expect(
       rareTasks.filter(
         (t) =>

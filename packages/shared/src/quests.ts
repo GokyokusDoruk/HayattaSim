@@ -97,7 +97,7 @@ export interface QuestDefinition {
   stages?: LifeStage[];
 }
 
-const GROWN: LifeStage[] = ["adulthood", "oldAge"];
+const GROWN: LifeStage[] = ["youth", "adulthood", "middleAge", "oldAge"];
 
 const daily = (
   id: string,

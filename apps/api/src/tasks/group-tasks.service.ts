@@ -23,12 +23,12 @@ import { CharactersService } from "../characters/characters.service.js";
 import { type PlayerState, playerState } from "../characters/player-state.js";
 import { Clock } from "../clock/clock.js";
 import { DailyEventsService, eventEffects } from "../events/daily-events.service.js";
-import type {
-  Character,
-  GroupTask,
-  GroupTaskMember,
+import {
+  type Character,
+  type GroupTask,
+  type GroupTaskMember,
   Prisma,
-  TaskTemplate,
+  type TaskTemplate,
 } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 import { JobsService } from "../jobs/jobs.module.js";
@@ -337,6 +337,7 @@ export class GroupTasksService {
             categories: categoriesOf(group.template),
             difficulty: group.template.difficulty,
             title: fillTitle(title, state.groups),
+            skills: (group.template.skills as Localized | null) ?? Prisma.DbNull,
             successPct: plan.successPct,
             rewards: own.rewards,
             losses: own.losses,

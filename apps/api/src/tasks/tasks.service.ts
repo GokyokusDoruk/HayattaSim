@@ -36,7 +36,13 @@ import {
 import { CharactersService } from "../characters/characters.service.js";
 import { playerState } from "../characters/player-state.js";
 import { Clock } from "../clock/clock.js";
-import type { Character, Season, TaskRun, TaskTemplate } from "../generated/prisma/client.js";
+import {
+  Prisma,
+  type Character,
+  type Season,
+  type TaskRun,
+  type TaskTemplate,
+} from "../generated/prisma/client.js";
 import {
   DailyEventsService,
   type DailySpecial,
@@ -64,6 +70,8 @@ export interface CardBreakdown {
 export interface TaskCard {
   templateId: string;
   title: Localized;
+  /** Kazanılan yetenekler (kısa metin); yazılmamışsa null. */
+  skills: Localized | null;
   categories: TaskCategory[];
   difficulty: Difficulty;
   /** Sıradan, nadir (mavi parıltı) ya da efsanevi. */
@@ -86,6 +94,7 @@ export interface PublicTaskRun {
   id: string;
   templateId: string;
   title: Localized;
+  skills: Localized | null;
   categories: TaskCategory[];
   difficulty: Difficulty;
   rarity: TaskRarity;
@@ -148,6 +157,7 @@ export function toPublicRun(run: TaskRun, groupMembers?: string[]): PublicTaskRu
     id: run.id,
     templateId: run.templateId,
     title: run.title as Localized,
+    skills: (run.skills as Localized | null) ?? null,
     categories: run.categories,
     difficulty: run.difficulty,
     rarity: run.rarity,
@@ -238,6 +248,7 @@ export class TasksService {
           difficulty,
           rarity: card.rarity,
           title: card.title,
+          skills: card.skills ?? Prisma.DbNull,
           successPct: card.successPct,
           rewards: card.rewards,
           losses: card.losses,
@@ -415,7 +426,7 @@ export class TasksService {
     return { run: toPublicRun(run), slots: await this.slots(character.id), coins, cost };
   }
 
-  /** Meslek seçmemiş (11. gün ve sonrası) ya da başlangıç puanını dağıtmamış oyuncu task göremez. */
+  /** Meslek seçmemiş (13. gün ve sonrası) ya da başlangıç puanını dağıtmamış oyuncu task göremez. */
   private async player(accountId: string): Promise<PlayerState> {
     const { character, season } = await this.characters.characterForTaskStart(accountId);
     if (!character.startingPointsAt) throw conflict("START_PENDING");
@@ -585,6 +596,7 @@ export class TasksService {
     return {
       templateId: template.id,
       title: fillTitle(template.title as Localized, player.groups),
+      skills: (template.skills as Localized | null) ?? null,
       categories,
       difficulty: template.difficulty,
       rarity,

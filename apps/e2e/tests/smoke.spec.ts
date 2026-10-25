@@ -108,8 +108,11 @@ test("task başlatma", async ({ page }) => {
   // Her kartta kategori fotoğrafı ve tür etiketi vardır (T52); sekmeler fotoğraflı gelir.
   await expect(page.getByTestId("card-photo").first()).toBeAttached();
   await expect(page.getByTestId("task-rarity-common").first()).toHaveText("Sıradan İş");
+  // Kartta ve süren işte "Kazanılan yetenekler" yazısı görünür (T57).
+  await expect(page.getByTestId("task-skills").first()).toContainText("Kazanılan yetenekler:");
   await page.getByTestId("task-start").first().click();
   await expect(page.getByTestId("task-run-running")).toBeVisible();
+  await expect(page.getByTestId("run-skills")).toContainText("Kazanılan yetenekler:");
   await expect(page.getByTestId("task-remaining")).toBeVisible();
   // Süren işte kazanç ve kayıp görünür.
   await expect(page.getByTestId("task-pending")).toBeVisible();

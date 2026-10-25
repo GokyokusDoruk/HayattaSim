@@ -180,7 +180,9 @@ enum Difficulty {
 
 enum LifeStage {
   childhood
+  youth
   adulthood
+  middleAge
   oldAge
 }
 
@@ -240,6 +242,8 @@ model TaskTemplate {
   /// ★ Mutluluk eki.
   happiness  Boolean
   title      Json
+  /// Kazanılan yetenekler (kısa açıklama) { tr, en }; kartta ve çalışan taskta gösterilir.
+  skills     Json?
   /// Yalnız nadir ve efsanevi tasklarda: süre (2/4/8/12 saat). Zorluk bundan türer.
   hours      Int?
   retiredAt  DateTime?      @map("retired_at") @db.Timestamptz(3)
@@ -476,6 +480,8 @@ model TaskRun {
   rarity       TaskRarity     @default(common)
   /// Grup adları doldurulmuş başlık { tr, en }.
   title        Json
+  /// Kazanılan yetenekler { tr, en }; başlangıçta şablondan kopyalanır.
+  skills       Json?
   successPct   Int            @map("success_pct")
   /// Başarıda kazanılacaklar, ör. { physical: 60, happiness: 10 }.
   rewards      Json

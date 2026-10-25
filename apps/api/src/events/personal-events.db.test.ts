@@ -292,7 +292,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     const { email } = await player();
     const character = await db.character.findFirstOrThrow();
     await db.character.update({ where: { id: character.id }, data: { profession: "ARTIST" } });
-    clock.set("2026-10-28T10:00:00Z"); // 11. gün, yetişkinlik
+    clock.set("2026-10-30T10:00:00Z"); // 13. gün, yetişkinlik
     const token = await login(email);
     // Aynı gün 30 kez yeniden seçtirilir (satır silinip): hep uygun eventlerden çıkar.
     const seen = new Set<string>();
@@ -324,11 +324,11 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     expect(view.options[1]?.always).toEqual({ mental: 30 });
   });
 
-  it("başlangıç puanı dağıtılmadan 409 START_PENDING; 11. gün meslek yoksa PROFESSION_REQUIRED", async () => {
+  it("başlangıç puanı dağıtılmadan 409 START_PENDING; 13. gün meslek yoksa PROFESSION_REQUIRED", async () => {
     const { token } = await player(false);
     await today(token).expect(409, /START_PENDING/);
     const second = await player();
-    clock.set("2026-10-28T10:00:00Z");
+    clock.set("2026-10-30T10:00:00Z");
     await today(await login(second.email)).expect(409, /PROFESSION_REQUIRED/);
   });
 });

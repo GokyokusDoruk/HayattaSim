@@ -59,15 +59,18 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 
 | Dönem | Kişisel gün | Yaş (0'dan başlar, günde +3) | Bonus |
 |---|---|---|---|
-| Çocukluk | 1–10 | 0–29 | Tüm tasklar %10 daha hızlı |
-| Yetişkinlik | 11–20 | 30–59 | Başarılı task ödülleri %50 artar |
-| Yaşlılık | 21+ | 60–90+ | Task kayıpları %50 azalır |
+| Çocukluk | 1–6 | 0–15 | Tüm tasklar %10 daha hızlı |
+| Gençlik | 7–12 | 18–33 | Başarılı task ödülleri %25 artar |
+| Yetişkinlik | 13–18 | 36–51 | Başarılı task ödülleri %50 artar |
+| Orta yaş | 19–24 | 54–69 | Task kayıpları %25 azalır |
+| Yaşlılık | 25+ | 72–90+ | Task kayıpları %50 azalır |
 
-- Yetişkinliğe geçerken oyuncudan **meslek seçmesi istenir** (Beyaz Yaka / İşçi / Sanatçı). Seçim **zorunludur**: oyuncu 11. gün veya sonra ne zaman bağlanırsa bağlansın, meslek seçmeden yeni task başlatamaz (Doruk).
+- Yetişkinliğe geçerken oyuncudan **meslek seçmesi istenir** (Beyaz Yaka / İşçi / Sanatçı). Seçim **zorunludur**: oyuncu 13. gün veya sonra ne zaman bağlanırsa bağlansın, meslek seçmeden yeni task başlatamaz (Doruk).
+- Dönem sayısı ve günleri T57 ile 3'ten 5'e çıktı (Doruk). Din, Takım ve İdeoloji tasklarının kilidi Gençlikte açılır; meslek yetişkinlikte seçilir. Yetişkinlik tasklarının tamamı Gençlik, Orta yaş ve Yaşlılıkta da çıkar; her dönemin kendine özel tasklari da vardır.
 - Çocuklukta tasklar kendi özelliğinin puanını verir; bazıları ek mutluluk da verir (bkz. §8).
 
 Dönem, yaş, bonus ve kalan süre ana ekranın üstünde sabit bir bilgi şeridinde sürekli gösterilir.
-Sezonun herhangi bir gününde karakter açılabilir; geç katılan daha kısa yaşar, yetişkinliğe/yaşlılığa ulaşamayabilir. Bu bilinçli bir dezavantajdır (Doruk).
+Sezonun herhangi bir gününde karakter açılabilir; geç katılan daha kısa yaşar, sonraki dönemlere ulaşamayabilir. Bu bilinçli bir dezavantajdır (Doruk).
 
 ## 6. Beceri ağaçları (Doruk, 2026-10-18)
 

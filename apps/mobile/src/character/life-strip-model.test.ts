@@ -5,16 +5,16 @@ import { lifeStripModel } from "./life-strip-model";
 describe("lifeStripModel", () => {
   const character = { birthDate: "2026-10-01", seasonKey: "2026-10" };
 
-  it("çocuk: yaş, bonus ve yetişkinliğe kalan gün", () => {
-    // 8 Ekim 12:00 İstanbul → 8. gün, 21 yaş; sezon 1 Kasım 00:00 İstanbul'da biter.
-    const model = lifeStripModel(character, new Date("2026-10-08T09:00:00Z"));
+  it("çocuk: yaş, bonus ve gençliğe kalan gün", () => {
+    // 4 Ekim 12:00 İstanbul → 4. gün, 9 yaş; sezon 1 Kasım 00:00 İstanbul'da biter.
+    const model = lifeStripModel(character, new Date("2026-10-04T09:00:00Z"));
     expect(model).toMatchObject({
-      personalDay: 8,
-      age: 21,
+      personalDay: 4,
+      age: 9,
       stage: "childhood",
       bonusPct: 10,
-      next: { stage: "adulthood", inDays: 3 },
-      seasonLeft: { days: 23, hours: 12, minutes: 0 },
+      next: { stage: "youth", inDays: 3 },
+      seasonLeft: { days: 27, hours: 12, minutes: 0 },
     });
   });
 
