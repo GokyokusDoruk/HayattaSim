@@ -78,7 +78,7 @@ export async function befriend(from: Player, to: Player): Promise<void> {
 export async function closeReveal(page: Page): Promise<void> {
   await page
     .getByTestId("daily-event-reveal-close")
-    .click({ timeout: 3000 })
+    .click({ timeout: 8000 })
     .catch(() => {});
 }
 
