@@ -302,6 +302,7 @@ export const en: Messages = {
     },
   },
   dailyEvent: {
+    reveal: { close: "Continue" },
     label: "Event of the Day",
     tone: { good: "Beneficial", bad: "Harmful", mixed: "Mixed" },
     size: { small: "Small event", medium: "Medium event", large: "Big event" },
@@ -364,7 +365,6 @@ export const en: Messages = {
     list: "Your friends ({{count}}/{{slots}})",
     empty: "You have no friends yet.",
     full: "Your friend slots are full. You'll be able to unlock more with coins later.",
-    harmony: "Harmony {{pct}}%",
     notThisSeason: "Not playing this season",
     trade: "Trade",
     message: "Message",
@@ -676,6 +676,18 @@ export const en: Messages = {
     cost: "{{cost}} points",
     upgrade: "Upgrade · {{cost}} points",
     needs: "{{cost}} points needed",
+    readyUnlock: "✨ You can unlock this now",
+    readyUpgrade: "⬆ You can upgrade this now",
+    confirm: {
+      unlockTitle: "Unlock this skill?",
+      upgradeTitle: "Upgrade this skill?",
+      unlockBody:
+        "Unlock {{name}}? It costs {{cost}} {{category}} points and they do not come back.",
+      upgradeBody:
+        "Upgrade {{name}}? It costs {{cost}} {{category}} points and they do not come back.",
+      yes: "Yes, confirm",
+      no: "Cancel",
+    },
     upgradeNeeds: "Upgrading needs {{cost}} points",
     upgraded: "Upgraded",
     complete: "Branch complete",

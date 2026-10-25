@@ -17,6 +17,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { io, type Socket } from "socket.io-client";
 
 import { API_URL, authClient, useAuth } from "@/auth/auth-context";
+import { celebrateTask } from "@/effects/screen-flash";
 
 type Listener = (event: TaskFinishedEvent) => void;
 type ChatListener = (event: ChatMessageEvent) => void;
@@ -91,6 +92,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       void authClient.refreshAccess().then((ok) => ok && socket.connect());
     });
     socket.on(TASK_FINISHED, (event: TaskFinishedEvent) => {
+      celebrateTask(event.status === "SUCCEEDED");
       setNotice({ kind: "task", event });
       for (const listener of realtime.tasks) listener(event);
     });

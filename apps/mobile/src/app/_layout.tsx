@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, useAuth } from "@/auth/auth-context";
 import { CharacterProvider, useCharacter } from "@/character/character-context";
+import { ScreenFlash } from "@/effects/screen-flash";
 import { initI18n } from "@/i18n";
 import { IntroProvider, useIntro } from "@/intro/intro-context";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
@@ -33,6 +34,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
+      <ScreenFlash />
       <AuthProvider>
         <IntroGate>
           <CharacterProvider>

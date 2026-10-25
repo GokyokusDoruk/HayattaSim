@@ -36,13 +36,8 @@ export function pointsEvent(applied: PointAmounts): QuestEvent {
   return { kind: "pointsCollected", points, happiness };
 }
 
-/** Toplanan taskın görev olayları; `harmony` grup taskında grubun uyumu. */
-export function collectedEvents(
-  run: TaskRun,
-  applied: PointAmounts,
-  now: Date,
-  harmony: number | null,
-): QuestEvent[] {
+/** Toplanan taskın görev olayları. */
+export function collectedEvents(run: TaskRun, applied: PointAmounts, now: Date): QuestEvent[] {
   return [
     {
       kind: "taskCollected",
@@ -52,7 +47,6 @@ export function collectedEvents(
       star: ((run.rewards as PointAmounts).happiness ?? 0) > 0,
       succeeded: run.status === "SUCCEEDED",
       day: gameDayAt(now).date,
-      harmony,
     },
     pointsEvent(applied),
   ];

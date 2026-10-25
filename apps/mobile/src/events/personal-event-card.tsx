@@ -11,6 +11,7 @@ import { Button, FormError } from "@/ui/form";
 
 import { useQuests } from "@/quests/quests-context";
 import { untilChange } from "./daily-event-model";
+import { useRevealing } from "./reveal-store";
 import { usePersonalGate } from "./personal-gate";
 import {
   choosePersonalOption,
@@ -45,6 +46,7 @@ export function PersonalEventCard({
   const [error, setError] = useState<PersonalErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [welcome, setWelcome] = useState(false);
+  const revealing = useRevealing();
 
   const show = (event: PersonalEvent | null) =>
     setState(event ? { event, offsetMs: new Date(event.serverTime).getTime() - Date.now() } : null);
@@ -126,7 +128,7 @@ export function PersonalEventCard({
       {welcome ? null : body}
       <Text style={styles.hint}>{t("personalEvent.hint", { h: left.h, m: left.m })}</Text>
       <Modal
-        visible={welcome}
+        visible={welcome && !revealing}
         transparent
         animationType="fade"
         onRequestClose={() => {
