@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export interface Segment {
@@ -13,14 +13,21 @@ export interface Segment {
  * parça çizilir. `?segment=<anahtar>` ile doğrudan bir parçada açılabilir (ör. bildirimden).
  */
 export function Segments({ segments, testPrefix }: { segments: Segment[]; testPrefix: string }) {
-  const { segment: requested } = useLocalSearchParams<{ segment?: string }>();
+  const { segment: requested, n: nonce } = useLocalSearchParams<{ segment?: string; n?: string }>();
   const first = segments[0]?.key ?? "";
   const [active, setActive] = useState(
     segments.some((s) => s.key === requested) ? (requested as string) : first,
   );
+  // İstek her seferinde bir kez uygulanır; sonradan elle başka parçaya geçince geri sıçramaz.
+  // `n` aynı parçayı yeniden istemek için değişen bir sayıdır (ör. puan şeridinden).
+  const handled = useRef(`${requested}|${nonce}`);
   useEffect(() => {
-    if (requested && segments.some((s) => s.key === requested)) setActive(requested);
-  }, [requested, segments]);
+    const stamp = `${requested}|${nonce}`;
+    if (requested && handled.current !== stamp && segments.some((s) => s.key === requested)) {
+      handled.current = stamp;
+      setActive(requested);
+    }
+  });
   const current = segments.find((s) => s.key === active) ?? segments[0];
   return (
     <View style={styles.root}>

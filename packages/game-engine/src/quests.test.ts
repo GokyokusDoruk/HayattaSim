@@ -24,7 +24,6 @@ const collected = (over: Partial<Extract<QuestEvent, { kind: "taskCollected" }>>
     star: false,
     succeeded: true,
     day: "2026-10-19",
-    harmony: null,
     ...over,
   }) as const;
 const skill = (over: Partial<Extract<QuestEvent, { kind: "skillChanged" }>> = {}) =>
@@ -188,10 +187,10 @@ describe("haftalık ve sezonluk görev havuzları", () => {
     ).toBe(3);
   });
 
-  it("uyum, beceri, kimlik puanı, dönem, arkadaş ve günlüklerin hepsi", () => {
-    const harmony = seasonal("harmony");
-    expect(run(harmony, collected({ group: true, harmony: 75 })).progress).toBe(0);
-    expect(run(harmony, collected({ group: true, harmony: 80 })).progress).toBe(1);
+  it("grup, beceri, kimlik puanı, dönem, arkadaş ve günlüklerin hepsi", () => {
+    const groupFirst = seasonal("group-first");
+    expect(run(groupFirst, collected({ group: false })).progress).toBe(0);
+    expect(run(groupFirst, collected({ group: true })).progress).toBe(1);
     expect(run(seasonal("skill-s3"), skill({ level: 2 })).progress).toBe(0);
     expect(run(seasonal("skill-s3"), skill({ level: 3 })).progress).toBe(1);
     expect(run(seasonal("skill-s3"), skill({ level: 3, upgrade: true })).progress).toBe(0);

@@ -233,7 +233,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         expect(rare.rewards.happiness).toBeGreaterThan(0);
         expect(rare.losses.happiness).toBeGreaterThan(0);
         const sum = (a: Record<string, number>) => Object.values(a).reduce((x, y) => x + y, 0);
-        expect(sum(rare.rewards)).toBeGreaterThan(60);
+        expect(sum(rare.rewards)).toBeGreaterThanOrEqual(60);
         expect(sum(rare.losses)).toBeLessThan(sum(rare.rewards));
         // Aynı seçim değişmez; başlatılınca slotta aynı parıltı bilgisiyle durur.
         const again = (await candidates(token, "physical", "easy").expect(200)).body

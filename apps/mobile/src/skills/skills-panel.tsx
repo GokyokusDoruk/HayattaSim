@@ -5,6 +5,7 @@ import {
   TASK_CATEGORIES,
   type TaskCategory,
 } from "@hayattasim/shared";
+import { useLocalSearchParams } from "expo-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -13,6 +14,7 @@ import { authClient } from "@/auth/auth-context";
 import { useCharacter } from "@/character/character-context";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
+import { Dialog } from "@/ui/dialog";
 import { Button, FormError, TextField } from "@/ui/form";
 
 import { type SkillBranchRow, type SkillLevelRow, skillRows } from "./skill-model";
@@ -32,6 +34,15 @@ export const CATEGORY_COLOR: Record<TaskCategory, string> = {
 
 const LOCKED_LINE = "#d0d1d8";
 
+/** Onay penceresinde sorulan açma ya da geliştirme. */
+interface SkillConfirm {
+  kind: "unlock" | "upgrade";
+  branch: SkillBranch;
+  level: SkillLevelRow["level"];
+  cost: number;
+  name: string;
+}
+
 /**
  * Yetenek ağacı ekranı: üstte seçili alanın harcanmamış puanı, ortada ağaç, altta alan sekmeleri.
  * Din, Takım ve İdeoloji ağaçları çocuklukta (oyunun başında) gösterilmez. `intro` en üstte
@@ -43,6 +54,17 @@ export function SkillsPanel({ intro, preview = false }: { intro?: ReactNode; pre
   const { state, busy, error, run, reload } = usePoints();
   const { state: characterState } = useCharacter();
   const [selected, setSelected] = useState<TaskCategory>("physical");
+  const [confirm, setConfirm] = useState<SkillConfirm | null>(null);
+  // Puan şeridinden bir puana basılınca o alanın ağacı açılır (Doruk, T59).
+  const { category: requested, n: requestNonce } = useLocalSearchParams<{
+    category?: string;
+    n?: string;
+  }>();
+  useEffect(() => {
+    if (requested && (TASK_CATEGORIES as readonly string[]).includes(requested)) {
+      setSelected(requested as TaskCategory);
+    }
+  }, [requested, requestNonce]);
 
   if (state.status === "loading") return <Screen>{null}</Screen>;
   if (state.status === "error") {
@@ -61,6 +83,40 @@ export function SkillsPanel({ intro, preview = false }: { intro?: ReactNode; pre
   const category = categories.includes(selected) ? selected : "physical";
   const rows = skillRows(points).filter((row) => row.wallet === category);
 
+  // Açma ve geliştirme önce onay penceresine düşer (Doruk, T59).
+  const askUnlock = (branch: SkillBranch) => {
+    const next = rows.find((row) => row.branch === branch)?.next;
+    if (next) {
+      setConfirm({
+        kind: "unlock",
+        branch,
+        level: next.level,
+        cost: next.cost,
+        name: skillName(t, branch, next.level),
+      });
+    }
+  };
+  const askUpgrade = (branch: SkillBranch, level: SkillLevelRow["level"]) => {
+    const row = rows.find((r) => r.branch === branch)?.levels.find((l) => l.level === level);
+    if (row) {
+      setConfirm({
+        kind: "upgrade",
+        branch,
+        level,
+        cost: row.upgradeCost,
+        name: skillName(t, branch, level, true),
+      });
+    }
+  };
+  const approve = () => {
+    if (!confirm) return;
+    const { kind, branch, level } = confirm;
+    setConfirm(null);
+    void run(kind === "unlock" ? `unlock-${branch}` : `upgrade-${branch}-${level}`, () =>
+      kind === "unlock" ? unlockSkill(authClient, branch) : upgradeSkill(authClient, branch, level),
+    );
+  };
+
   return (
     <Screen
       footer={<CategoryTabs categories={categories} selected={category} onSelect={setSelected} />}
@@ -73,11 +129,41 @@ export function SkillsPanel({ intro, preview = false }: { intro?: ReactNode; pre
         rows={rows}
         busy={busy}
         preview={preview}
-        onUnlock={(branch) => run(`unlock-${branch}`, () => unlockSkill(authClient, branch))}
-        onUpgrade={(branch, level) =>
-          run(`upgrade-${branch}-${level}`, () => upgradeSkill(authClient, branch, level))
-        }
+        onUnlock={askUnlock}
+        onUpgrade={askUpgrade}
       />
+      <Dialog
+        visible={confirm !== null}
+        title={t(
+          confirm?.kind === "upgrade"
+            ? "skills.confirm.upgradeTitle"
+            : "skills.confirm.unlockTitle",
+        )}
+        onClose={() => setConfirm(null)}
+        testID="skill-confirm"
+      >
+        {confirm ? (
+          <Text style={styles.confirmBody}>
+            {t(
+              confirm.kind === "upgrade"
+                ? "skills.confirm.upgradeBody"
+                : "skills.confirm.unlockBody",
+              {
+                name: confirm.name,
+                cost: confirm.cost,
+                category: t(`categories.${category}`),
+              },
+            )}
+          </Text>
+        ) : null}
+        <Button testID="skill-confirm-yes" title={t("skills.confirm.yes")} onPress={approve} />
+        <Button
+          testID="skill-confirm-no"
+          variant="secondary"
+          title={t("skills.confirm.no")}
+          onPress={() => setConfirm(null)}
+        />
+      </Dialog>
       {preview ||
       category === "physical" ||
       category === "mental" ||
@@ -288,12 +374,15 @@ function Branch({
 /** Açık düğüm renkli çerçeve, hafif parlama ve nabız gibi atan bir ışıkla görünür; kapalı düğüm silik. */
 function Node({
   active,
+  ready = false,
   soft = false,
   color,
   style,
   children,
 }: {
   active: boolean;
+  /** Puanı yetiyor, şimdi açılabilir ya da geliştirilebilir: renkli, parlak, belirgin (T59). */
+  ready?: boolean;
   /** Kapalı ama sırası gelmiş düğüm (açma düğmesi var): daha az silik. */
   soft?: boolean;
   color: string;
@@ -301,8 +390,9 @@ function Node({
   children: ReactNode;
 }) {
   const pulse = useRef(new Animated.Value(0)).current;
+  const lit = active || ready;
   useEffect(() => {
-    if (!active) return;
+    if (!lit) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, {
@@ -319,9 +409,9 @@ function Node({
     );
     loop.start();
     return () => loop.stop();
-  }, [active, pulse]);
+  }, [lit, pulse]);
 
-  if (!active) {
+  if (!lit) {
     return (
       <View style={[styles.node, styles.nodeLocked, soft && styles.nodeSoft, style]}>
         {children}
@@ -334,8 +424,17 @@ function Node({
         styles.node,
         {
           borderColor: color,
-          backgroundColor: "#ffffff",
-          boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 14, spreadDistance: 1, color }],
+          backgroundColor: ready && !active ? `${color}1f` : "#ffffff",
+          borderWidth: ready && !active ? 3 : 2,
+          boxShadow: [
+            {
+              offsetX: 0,
+              offsetY: 0,
+              blurRadius: ready && !active ? 22 : 14,
+              spreadDistance: ready && !active ? 3 : 1,
+              color,
+            },
+          ],
         },
         style,
       ]}
@@ -346,7 +445,10 @@ function Node({
           styles.glow,
           {
             backgroundColor: color,
-            opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.05, 0.18] }),
+            opacity: pulse.interpolate({
+              inputRange: [0, 1],
+              outputRange: ready && !active ? [0.12, 0.34] : [0.05, 0.18],
+            }),
           },
         ]}
       />
@@ -375,7 +477,13 @@ function LevelNode({
   const { t } = useTranslation();
   const color = CATEGORY_COLOR[category];
   return (
-    <Node active={level.owned} soft={canUnlock} color={color} style={styles.levelNode}>
+    <Node
+      active={level.owned}
+      ready={!preview && !level.owned && canUnlock && row.next?.affordable === true}
+      soft={canUnlock}
+      color={color}
+      style={styles.levelNode}
+    >
       <Text style={styles.nodeTitle}>
         {t("skills.levelLabel", {
           level: level.level,
@@ -394,6 +502,7 @@ function LevelNode({
       ) : canUnlock && row.next ? (
         row.next.affordable ? (
           <View style={styles.action}>
+            <Text style={[styles.readyBadge, { color }]}>{t("skills.readyUnlock")}</Text>
             <Button
               testID={`unlock-${row.branch}`}
               title={t("skills.unlock", { level: row.next.level, cost: row.next.cost })}
@@ -429,7 +538,12 @@ function UpgradeNode({
   const { t } = useTranslation();
   const color = CATEGORY_COLOR[category];
   return (
-    <Node active={level.upgraded} color={color} style={styles.upgradeNode}>
+    <Node
+      active={level.upgraded}
+      ready={!preview && !level.upgraded && level.canUpgrade}
+      color={color}
+      style={styles.upgradeNode}
+    >
       <Text style={styles.nodeTitle}>{skillName(t, row.branch, level.level, true)}</Text>
       {effectLines(t, level.upgradeExtras, category, true).map((line) => (
         <Text key={line} style={styles.effect}>
@@ -440,9 +554,9 @@ function UpgradeNode({
         <Text style={[styles.state, { color }]}>{t("skills.upgraded")}</Text>
       ) : level.canUpgrade ? (
         <View style={styles.action}>
+          <Text style={[styles.readyBadge, { color }]}>{t("skills.readyUpgrade")}</Text>
           <Button
             testID={`upgrade-${row.branch}-${level.level}`}
-            variant="secondary"
             title={t("skills.upgrade", { cost: level.upgradeCost })}
             busy={busy === `upgrade-${row.branch}-${level.level}`}
             onPress={onUpgrade}
@@ -585,7 +699,9 @@ const styles = StyleSheet.create({
   effect: { fontSize: 12, color: "#3a3f46" },
   state: { fontSize: 12, fontWeight: "700" },
   needs: { fontSize: 12, color: "#60646c" },
-  action: { alignSelf: "stretch", marginTop: 4 },
+  action: { alignSelf: "stretch", marginTop: 4, gap: 4 },
+  readyBadge: { fontSize: 12, fontWeight: "800" },
+  confirmBody: { fontSize: 16, lineHeight: 22, color: "#11181c" },
   card: {
     padding: 16,
     borderRadius: 12,

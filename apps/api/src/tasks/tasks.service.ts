@@ -358,15 +358,7 @@ export class TasksService {
         reason: succeeded ? "task_reward" : "task_loss",
         keyPrefix: `${succeeded ? "task-reward" : "task-loss"}:${runId}`,
       });
-      const harmony = found.groupTaskId
-        ? (
-            await tx.groupTask.findUniqueOrThrow({
-              where: { id: found.groupTaskId },
-              select: { harmonyPct: true },
-            })
-          ).harmonyPct
-        : null;
-      for (const event of collectedEvents(found, outcome, this.clock.now(), harmony)) {
+      for (const event of collectedEvents(found, outcome, this.clock.now())) {
         await recordQuestEvent(tx, characterId, event, this.clock.now());
       }
       return tx.taskRun.update({

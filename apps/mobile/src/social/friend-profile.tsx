@@ -24,7 +24,7 @@ import { useSocial } from "./social-context";
 type Asking = "remove" | "block" | null;
 
 /**
- * Arkadaş sayfası (Doruk, T40): avatar, ad, yaşam dönemi, sezon puanı ve sırası, uyum yüzdesi; altında
+ * Arkadaş sayfası (Doruk, T40): avatar, ad, yaşam dönemi, sezon puanı ve sırası; altında
  * mesaj, takas, grup taskı, arkadaşlıktan çıkarma ve engelleme. Yetenek ve kimlik puanları gösterilmez.
  * Çıkarma ve engelleme onay penceresiyle sorulur.
  */
@@ -103,11 +103,6 @@ export function FriendProfileView({ playerId }: { playerId: string }) {
             ? t("friends.profile.score", { score: profile.score, rank: profile.rank })
             : t("friends.profile.noScore")}
         </Text>
-        {profile.harmonyPct !== null ? (
-          <Text testID="friend-profile-harmony" style={styles.line}>
-            {t("friends.harmony", { pct: profile.harmonyPct })}
-          </Text>
-        ) : null}
       </View>
       {error ? <FormError>{t(`friends.errors.${error}`)}</FormError> : null}
       <View style={styles.buttons}>

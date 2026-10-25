@@ -1,9 +1,9 @@
 import { lifeStatus } from "@hayattasim/game-engine";
 import { ATTRIBUTE_CATEGORIES, TASK_CATEGORIES, type TaskCategory } from "@hayattasim/shared";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
 import { useCharacter } from "@/character/character-context";
@@ -18,6 +18,7 @@ import { fetchPoints, type PointsOverview } from "@/skills/skills-client";
 export function PointsStrip({ refreshKey = 0 }: { refreshKey?: number }) {
   const { t } = useTranslation();
   const { state } = useCharacter();
+  const router = useRouter();
   const [points, setPoints] = useState<PointsOverview | null>(null);
 
   const load = useCallback(async () => {
@@ -55,6 +56,9 @@ export function PointsStrip({ refreshKey = 0 }: { refreshKey?: number }) {
           label={t(`categories.${kind}`)}
           value={points.wallets[kind]}
           color={CATEGORY_COLOR[kind]}
+          onPress={() =>
+            router.setParams({ segment: "skills", category: kind, n: String(Date.now()) })
+          }
         />
       ))}
       <Item
@@ -72,19 +76,34 @@ function Item({
   value,
   color,
   testID,
+  onPress,
 }: {
   label: string;
   value: number;
   color: string;
   testID: string;
+  /** Verilirse puana basınca o alanın yetenek ağacı açılır. */
+  onPress?: () => void;
 }) {
-  return (
-    <View style={[styles.item, { borderColor: color }]}>
+  const content = (
+    <>
       <Text style={styles.label}>{label}</Text>
       <Text testID={testID} style={[styles.value, { color }]}>
         {value}
       </Text>
-    </View>
+    </>
+  );
+  if (!onPress) return <View style={[styles.item, { borderColor: color }]}>{content}</View>;
+  return (
+    <Pressable
+      testID={`${testID}-open`}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={[styles.item, { borderColor: color }]}
+    >
+      {content}
+    </Pressable>
   );
 }
 

@@ -34,7 +34,7 @@ const VIEWS: readonly View_[] = ["friends", "requests", "blocked"];
 
 /**
  * Arkadaşlar sekmesi (game-rules §10, Doruk T40). Üç alt sekme: `friends` (adla istek gönderme,
- * arkadaşlar ve uyum yüzdesi, gönderilen istekler; arkadaşa dokununca arkadaş sayfası açılır),
+ * arkadaşlar, gönderilen istekler; arkadaşa dokununca arkadaş sayfası açılır),
  * `requests` (gelen istekleri kabul, ret ya da engelleme) ve `blocked` (engellenenler). Engelleme
  * ikinci dokunuşla onaylanır.
  */
@@ -166,7 +166,6 @@ export function FriendsPanel() {
               <Row
                 key={f.friendshipId}
                 player={f}
-                harmonyPct={f.harmonyPct}
                 onPress={() =>
                   void openDirect(authClient, f.playerId).then(
                     (conversation) => router.push(`/chat/${conversation.id}`),
@@ -277,13 +276,11 @@ export function FriendsPanel() {
 
 function Row({
   player,
-  harmonyPct,
   onPress,
   onProfile,
   children,
 }: {
   player: Player;
-  harmonyPct?: number | null;
   /** Verilirse satır dokunulabilir (arkadaş sayfasını açar). */
   onPress?: () => void;
   /** Verilirse satırın sağında "Profil" düğmesi çıkar. */
@@ -303,13 +300,7 @@ function Row({
         <Text style={styles.avatar}>{AVATAR_EMOJI[player.avatarId as AvatarId] ?? "🙂"}</Text>
         <View style={styles.names}>
           <Text style={styles.name}>{player.name}</Text>
-          {harmonyPct !== undefined ? (
-            <Text testID={`friend-harmony-${player.name}`} style={styles.muted}>
-              {harmonyPct === null
-                ? t("friends.notThisSeason")
-                : t("friends.harmony", { pct: harmonyPct })}
-            </Text>
-          ) : !player.activeThisSeason ? (
+          {!player.activeThisSeason ? (
             <Text style={styles.muted}>{t("friends.notThisSeason")}</Text>
           ) : null}
         </View>

@@ -117,7 +117,7 @@ export const tr = {
       WORKER: "Normal iş kayıpları %50 az",
     },
     happiness: "Sezon sonunda {{category}} puanın ×1,2 mutluluk verir",
-    note: "Meslek bonusu normal işlerde, grup işlerinde ve seçimli eventlerde geçer.",
+    note: "Meslek bonusu normal işlerde, grup işlerinde ve seçimli olaylarda geçer.",
     submit: "Bu mesleği seç",
     confirm: "{{name}} mesleğini seçiyorsun. Sezon sonuna kadar değiştiremezsin. Emin misin?",
     confirmYes: "Evet, seç",
@@ -302,9 +302,10 @@ export const tr = {
     },
   },
   dailyEvent: {
-    label: "Günün Eventi",
+    reveal: { close: "Devam" },
+    label: "Günün Olayı",
     tone: { good: "Avantajlı", bad: "Dezavantajlı", mixed: "Karışık" },
-    size: { small: "Küçük event", medium: "Orta event", large: "Büyük event" },
+    size: { small: "Küçük olay", medium: "Orta olay", large: "Büyük olay" },
     scope: {
       physical: "Fiziksel işlerde",
       mental: "Zihinsel işlerde",
@@ -326,8 +327,8 @@ export const tr = {
     },
     effect: "{{scope}} {{stat}} {{sign}}%{{pct}}",
     special: {
-      safeOptionHappiness: "Seçimli eventte güvenli seçenekler +{{amount}} Mutluluk",
-      riskyOptionChance: "Seçimli eventte riskli seçeneklerin şansı +%{{pct}}",
+      safeOptionHappiness: "Seçimli olayda güvenli seçenekler +{{amount}} Mutluluk",
+      riskyOptionChance: "Seçimli olayda riskli seçeneklerin şansı +%{{pct}}",
       dominantGroupHappiness:
         "{{category}} alanında baskın gruba mensup olanlara +{{amount}} Mutluluk",
       rareAppearPct: "Nadir iş çıkma olasılığı +%{{pct}}",
@@ -366,7 +367,6 @@ export const tr = {
     list: "Arkadaşların ({{count}}/{{slots}})",
     empty: "Henüz arkadaşın yok.",
     full: "Arkadaş yerin doldu. Yeni yerleri ileride coinle açabileceksin.",
-    harmony: "Uyum %{{pct}}",
     notThisSeason: "Bu sezon oynamıyor",
     trade: "Takas",
     message: "Mesaj",
@@ -511,8 +511,8 @@ export const tr = {
     },
   },
   personalEvent: {
-    gate: "Önce bugünün seçimli eventini seç; sonra diğer sekmeler açılır.",
-    title: "Günün Seçimli Eventi",
+    gate: "Önce bugünün seçimli olayını seç; sonra diğer sekmeler açılır.",
+    title: "Günün Seçimli Olayı",
     risky: "🎲 Riskli · şans %{{pct}}",
     safe: "✅ Kesin sonuç",
     onSuccess: "Başarıda",
@@ -681,6 +681,18 @@ export const tr = {
     cost: "{{cost}} puan",
     upgrade: "Geliştir · {{cost}} puan",
     needs: "{{cost}} puan gerekir",
+    readyUnlock: "✨ Şimdi açabilirsin",
+    readyUpgrade: "⬆ Şimdi geliştirebilirsin",
+    confirm: {
+      unlockTitle: "Yetenek açılsın mı?",
+      upgradeTitle: "Yetenek geliştirilsin mi?",
+      unlockBody:
+        "{{name}} yeteneği açılsın mı? {{cost}} {{category}} puanı harcanır ve geri gelmez.",
+      upgradeBody:
+        "{{name}} geliştirilsin mi? {{cost}} {{category}} puanı harcanır ve geri gelmez.",
+      yes: "Evet, onayla",
+      no: "Vazgeç",
+    },
     upgradeNeeds: "Geliştirmek için {{cost}} puan gerekir",
     upgraded: "Geliştirildi",
     complete: "Dal tamamlandı",

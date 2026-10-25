@@ -74,6 +74,14 @@ export async function befriend(from: Player, to: Player): Promise<void> {
   await post(`/friends/requests/${request.id}/accept`, {}, to.token);
 }
 
+/** Günün olayının ilk açılış gösterisi çıkarsa kapatır (seçimli olay penceresi onu bekler). */
+export async function closeReveal(page: Page): Promise<void> {
+  await page
+    .getByTestId("daily-event-reveal-close")
+    .click({ timeout: 3000 })
+    .catch(() => {});
+}
+
 /** Günün seçimli event karşılaması açılırsa kapatır. */
 export async function dismissWelcome(page: Page): Promise<void> {
   await page
@@ -93,9 +101,11 @@ export async function login(
   await page.getByTestId("login-password").fill(PASSWORD);
   await page.getByTestId("login-submit").click();
   if (landing === "events") {
+    await closeReveal(page);
     await expect(page.getByTestId("personal-welcome")).toBeVisible();
     return;
   }
   await expect(page.getByTestId("greeting")).toBeVisible();
+  await closeReveal(page);
   await dismissWelcome(page);
 }

@@ -28,8 +28,6 @@ export type QuestEvent =
       succeeded: boolean;
       /** Toplandığı oyun günü (YYYY-MM-DD). */
       day: string;
-      /** Grup taskında grubun uyumu (%); normal taskta null. */
-      harmony: number | null;
     }
   | { kind: "personalEvent"; risky: boolean; succeeded: boolean | null }
   /** Bakiyelere eklenen puanlar (task ya da seçimli event toplanınca). */
@@ -88,9 +86,6 @@ function step(def: QuestDefinition, current: QuestProgress, event: QuestEvent): 
     case "taskCollected": {
       if (event.kind !== "taskCollected") return current;
       if (!event.succeeded) return current;
-      if (metric.minHarmony !== undefined && (event.harmony ?? -1) < metric.minHarmony) {
-        return current;
-      }
       if (metric.difficulty && metric.difficulty !== event.difficulty) return current;
       if (metric.star && !event.star) return current;
       if (metric.categories && !event.categories.some((c) => metric.categories?.includes(c))) {

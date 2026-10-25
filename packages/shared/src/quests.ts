@@ -35,8 +35,6 @@ export type QuestMetric =
       star?: boolean;
       /** Hepsi aynı oyun gününde: gün değişince sayaç yeniden başlar. */
       sameDay?: boolean;
-      /** Grup taskında uyum en az bu yüzde. */
-      minHarmony?: number;
     }
   /** Başarıyla toplanan tasklardaki farklı kategori sayısı. */
   | { kind: "distinctCollectedCategories" }
@@ -183,12 +181,12 @@ export const DAILY_QUESTS: readonly QuestDefinition[] = [
   ),
   daily(
     "personal-event",
-    { tr: "Bugünkü seçimli eventi oyna", en: "Play today's choice event" },
+    { tr: "Bugünkü seçimli olayı oyna", en: "Play today's choice event" },
     { kind: "personalEvent" },
   ),
   daily(
     "personal-risky",
-    { tr: "Seçimli eventte riskli seçeneği seç", en: "Pick the risky option in a choice event" },
+    { tr: "Seçimli olayda riskli seçeneği seç", en: "Pick the risky option in a choice event" },
     { kind: "personalEvent", risky: true },
   ),
   daily(
@@ -334,7 +332,7 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
   weekly(
     "personal-events",
     {
-      tr: "Bu hafta {n} gün seçimli event oyna",
+      tr: "Bu hafta {n} gün seçimli olay oyna",
       en: "Play the choice event on {n} days this week",
     },
     { kind: "personalEvent" },
@@ -446,7 +444,7 @@ export const WEEKLY_QUESTS: readonly QuestDefinition[] = [
   weekly(
     "risky",
     {
-      tr: "Bu hafta seçimli eventte {n} riskli seçeneği başar",
+      tr: "Bu hafta seçimli olayda {n} riskli seçeneği başar",
       en: "Succeed with the risky option {n} times this week",
     },
     { kind: "personalEvent", risky: true, succeeded: true },
@@ -540,18 +538,15 @@ export const SEASONAL_QUESTS: readonly QuestDefinition[] = [
     50,
   ),
   seasonal(
-    "harmony",
-    {
-      tr: "Uyumu %75'in üstünde olan bir grup taskını başar",
-      en: "Succeed at a group task with harmony above 75%",
-    },
-    { kind: "taskCollected", type: "group", minHarmony: 76 },
+    "group-first",
+    { tr: "Bir grup taskını başarıyla tamamla", en: "Successfully complete a group task" },
+    { kind: "taskCollected", type: "group" },
     1,
     50,
   ),
   seasonal(
     "personal-events",
-    { tr: "{n} seçimli event oyna", en: "Play {n} choice events" },
+    { tr: "{n} seçimli olay oyna", en: "Play {n} choice events" },
     { kind: "personalEvent" },
     20,
     50,
@@ -559,7 +554,7 @@ export const SEASONAL_QUESTS: readonly QuestDefinition[] = [
   seasonal(
     "risky",
     {
-      tr: "Seçimli eventlerde {n} riskli seçeneği başar",
+      tr: "Seçimli olaylarda {n} riskli seçeneği başar",
       en: "Succeed with the risky option {n} times",
     },
     { kind: "personalEvent", risky: true, succeeded: true },
