@@ -487,9 +487,9 @@ describe("şablon ödülü", () => {
 });
 
 describe("nadir ve efsanevi tasklar (T45)", () => {
-  it("218 task: her dönem, ana kategori, tür ve zorlukta en az biri vardır (T51)", () => {
+  it("248 task: her dönem, ana kategori, tür ve zorlukta en az biri vardır (T51)", () => {
     const { rareTasks } = validateCatalogDir().catalog;
-    expect(rareTasks).toHaveLength(218);
+    expect(rareTasks).toHaveLength(248);
     expect(
       rareTasks.filter(
         (t) =>
@@ -499,60 +499,45 @@ describe("nadir ve efsanevi tasklar (T45)", () => {
     ).toEqual([]);
   });
 
-  it("ödül ve kayıp: 4 saatlik nadir 100/20 + 10 Mutluluk, kayıp 25/5/2; efsanevi 400/80/40", () => {
+  it("ödül ve kayıp: nadir sıradan ×2, efsanevi ×8; kayıp sıradan taskla aynı (T58)", () => {
     const base = { categories: ["physical", "mental"] } as const;
-    expect(rareRewards({ ...base, rarity: "rare", hours: 4 })).toEqual({
-      physical: 100,
-      mental: 20,
-      happiness: 10,
-    });
-    expect(rareRewards({ ...base, rarity: "legendary", hours: 4 })).toEqual({
-      physical: 400,
-      mental: 80,
-      happiness: 40,
-    });
-    expect(rareLosses({ ...base, rarity: "rare", hours: 4 })).toEqual({
-      physical: 25,
-      mental: 5,
-      happiness: 2,
-    });
-    expect(rareLosses({ ...base, rarity: "legendary", hours: 4 })).toEqual({
-      physical: 25,
-      mental: 5,
-      happiness: 2,
-    });
-    // 12 saatlik nadir 3 katı.
-    expect(rareRewards({ ...base, rarity: "rare", hours: 12 })).toEqual({
-      physical: 300,
-      mental: 60,
-      happiness: 30,
-    });
-    expect(rareLosses({ ...base, rarity: "rare", hours: 12 })).toEqual({
-      physical: 75,
-      mental: 15,
-      happiness: 6,
-    });
-    // 2 saatlik nadir 4 saatlik sıradan taskın (50 + 10) üstünde kazandırır, kaybı onun yarısı.
+    // 2 saatlik sıradan bütçe 60 (40 + 10 + 10 Mutluluk): nadir 80/20/20, kayıp 20/5/5.
     expect(rareRewards({ ...base, rarity: "rare", hours: 2 })).toEqual({
-      physical: 75,
-      mental: 15,
-      happiness: 8,
+      physical: 80,
+      mental: 20,
+      happiness: 20,
     });
     expect(rareLosses({ ...base, rarity: "rare", hours: 2 })).toEqual({
-      physical: 13,
-      mental: 3,
-      happiness: 1,
-    });
-    // 2 saatlik efsanevi 12 saatlik sıradan task kadar (150 + 30) kazandırır, kaybı 4 saatlik gibi.
-    expect(rareRewards({ ...base, rarity: "legendary", hours: 2 })).toEqual({
-      physical: 150,
-      mental: 30,
-      happiness: 15,
-    });
-    expect(rareLosses({ ...base, rarity: "legendary", hours: 2 })).toEqual({
-      physical: 25,
+      physical: 20,
       mental: 5,
-      happiness: 2,
+      happiness: 5,
+    });
+    // 4 saatlik sıradan bütçe 120: efsanevi ×8 = 960 → 640/160/160, kayıp 40/10/10.
+    expect(rareRewards({ ...base, rarity: "legendary", hours: 4 })).toEqual({
+      physical: 640,
+      mental: 160,
+      happiness: 160,
+    });
+    expect(rareLosses({ ...base, rarity: "legendary", hours: 4 })).toEqual({
+      physical: 40,
+      mental: 10,
+      happiness: 10,
+    });
+    // 1 saatlik sıradan bütçe 30: kayıp yukarı yuvarlanır.
+    expect(rareRewards({ ...base, rarity: "rare", hours: 1 })).toEqual({
+      physical: 40,
+      mental: 10,
+      happiness: 10,
+    });
+    expect(rareLosses({ ...base, rarity: "rare", hours: 1 })).toEqual({
+      physical: 10,
+      mental: 3,
+      happiness: 3,
+    });
+    // 12 saatlik efsanevi: bütçe 270 × 8 = 2160 → tek kategori 5 birim + Mutluluk.
+    expect(rareRewards({ categories: ["financial"], rarity: "legendary", hours: 12 })).toEqual({
+      financial: 1800,
+      happiness: 360,
     });
   });
 });

@@ -247,8 +247,14 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     const run = await startTask(p);
     // Başarı şansı %0 olsa da hızlandırılan task başarılıdır.
     await db.taskRun.update({ where: { id: run.id }, data: { successPct: 0 } });
-    // Çocuklukta Kolay: 4 sa × 0,9 = 3 sa 36 dk; 10 dk sonra 3 sa 26 dk → 3 saat → 30 coin.
-    clock.set(new Date(clock.now().getTime() + 10 * 60_000).toISOString());
+    // Kalan 3 sa 26 dk → 3 saat → 30 coin (Kolay task 2 saattir; bitişi kısa süre öncesine çekmeyiz).
+    await db.taskRun.update({
+      where: { id: run.id },
+      data: {
+        startedAt: new Date(clock.now().getTime() - 10 * 60_000),
+        endsAt: new Date(clock.now().getTime() + 206 * 60_000),
+      },
+    });
     const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(200))
       .body;
     expect(res).toMatchObject({
@@ -313,7 +319,7 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
   });
 
   it("süre kısaltma: coin yetmezse ya da grup taskıysa 409", async () => {
-    const p = await player(20);
+    const p = await player(5);
     const run = await startTask(p);
     expect(
       (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(409)).body.code,

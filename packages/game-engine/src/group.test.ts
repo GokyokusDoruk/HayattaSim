@@ -13,7 +13,7 @@ describe("previewGroupTask", () => {
       categories: ["physical"],
       memberSkills: [[s1], []],
     });
-    expect(preview.durationMs).toBe(4 * 60 * 60_000);
+    expect(preview.durationMs).toBe(2 * 60 * 60_000);
     expect(preview.successPct).toBe(68);
     expect(preview.skills.successPct).toBe(3);
   });
@@ -33,7 +33,7 @@ describe("previewGroupTask", () => {
       ],
       dailyEffects: [{ scope: "group", stat: "duration", pct: -25 }],
     });
-    expect(hard.durationMs).toBe(9 * 60 * 60_000);
+    expect(hard.durationMs).toBe(6 * 60 * 60_000);
     expect(hard.successPct).toBe(15 + 10);
 
     const capped = previewGroupTask({

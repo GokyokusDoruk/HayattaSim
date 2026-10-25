@@ -12,15 +12,14 @@ describe("lifeStripModel", () => {
       personalDay: 4,
       age: 9,
       stage: "childhood",
-      bonusPct: 10,
       next: { stage: "youth", inDays: 3 },
       seasonLeft: { days: 27, hours: 12, minutes: 0 },
     });
   });
 
-  it("yaşlı: kayıp bonusu, sonraki dönem yok, son saatlerde dakika", () => {
+  it("yaşlı, sonraki dönem yok, son saatlerde dakika", () => {
     const model = lifeStripModel(character, new Date("2026-10-31T19:15:00Z"));
-    expect(model).toMatchObject({ stage: "oldAge", age: 90, bonusPct: 50, next: null });
+    expect(model).toMatchObject({ stage: "oldAge", age: 90, next: null });
     expect(model.seasonLeft).toEqual({ days: 0, hours: 1, minutes: 45 });
   });
 });

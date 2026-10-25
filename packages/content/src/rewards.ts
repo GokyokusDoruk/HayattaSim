@@ -5,9 +5,7 @@
 //   ödülün yarısıdır ve game-engine tarafından hesaplanır.
 
 import {
-  RARITY_LOSS_BASE,
-  RARITY_LOSS_MULTIPLIER,
-  RARITY_REWARD_BASE,
+  COMMON_REWARD_BY_HOURS,
   RARITY_REWARD_MULTIPLIER,
   TASK_DIFFICULTY,
   type TaskCategory,
@@ -35,40 +33,45 @@ export function templateRewards(
   return rewards;
 }
 
-/** Yarım yukarı yuvarlama (7,5 → 8). */
-const roundHalfUp = (value: number) => Math.floor(value + 0.5);
-
 /**
- * Nadir ya da efsanevi taskın temel ödülü: ana kategori, diğer kategoriler ve Mutluluk
- * (`RARITY_REWARD_BASE` × tür ve süre çarpanı). Ör. 4 saatlik nadir Fiziksel + Zihinsel:
- * 100 + 20 + 10 Mutluluk; efsanevi 400 + 80 + 40.
+ * Nadir ya da efsanevi taskın puan payları (T58): sıradan bütçe 6 birime bölünür; her kategori
+ * 1 birim, Mutluluk 1 birim, kalan ana kategoriye (1 kategori 5, 2 kategori 4, 3 kategori 3, 4
+ * kategori 2 birim). Birim = bütçe / 6.
  */
-export function rareRewards(
-  t: Readonly<Pick<RareTaskTemplate, "rarity" | "hours">> & {
-    categories: readonly RareTaskTemplate["categories"][number][];
-  },
-): TemplateRewards {
-  const k = RARITY_REWARD_MULTIPLIER[t.rarity][t.hours];
-  const [main, ...others] = t.categories;
-  const rewards: TemplateRewards = {};
-  if (main) rewards[main] = roundHalfUp(RARITY_REWARD_BASE.main * k);
-  for (const c of others) rewards[c] = roundHalfUp(RARITY_REWARD_BASE.other * k);
-  rewards.happiness = roundHalfUp(RARITY_REWARD_BASE.happiness * k);
-  return rewards;
+function rareUnits(categories: readonly string[]): Record<string, number> {
+  const [main, ...others] = categories;
+  const units: Record<string, number> = {};
+  if (main) units[main] = 6 - categories.length;
+  for (const c of others) units[c] = 1;
+  units.happiness = 1;
+  return units;
 }
 
-/** Nadir ya da efsanevi taskın temel kaybı (azaltmalardan önce); yukarı yuvarlanır, en az 1. */
-export function rareLosses(
-  t: Readonly<Pick<RareTaskTemplate, "rarity" | "hours">> & {
-    categories: readonly RareTaskTemplate["categories"][number][];
-  },
-): TemplateRewards {
-  const k = RARITY_LOSS_MULTIPLIER[t.rarity][t.hours];
-  const [main, ...others] = t.categories;
-  const up = (value: number) => Math.max(1, Math.ceil(value * k));
-  const losses: TemplateRewards = {};
-  if (main) losses[main] = up(RARITY_LOSS_BASE.main);
-  for (const c of others) losses[c] = up(RARITY_LOSS_BASE.other);
-  losses.happiness = up(RARITY_LOSS_BASE.happiness);
-  return losses;
+type RareInput = Readonly<Pick<RareTaskTemplate, "rarity" | "hours">> & {
+  categories: readonly RareTaskTemplate["categories"][number][];
+};
+
+/**
+ * Nadir ya da efsanevi taskın temel ödülü: sıradan bütçe × tür çarpanı (nadir ×2, efsanevi ×8).
+ * Ör. 2 saatlik nadir Fiziksel + Zihinsel: bütçe 60 × 2 = 120 → 80 + 20 + 20 Mutluluk.
+ */
+export function rareRewards(t: RareInput): TemplateRewards {
+  const unit = (COMMON_REWARD_BY_HOURS[t.hours] * RARITY_REWARD_MULTIPLIER[t.rarity]) / 6;
+  return Object.fromEntries(
+    Object.entries(rareUnits(t.categories)).map(([key, units]) => [key, units * unit]),
+  );
+}
+
+/**
+ * Nadir ya da efsanevi taskın temel kaybı (azaltmalardan önce): sıradan taskla aynı, yani sıradan
+ * ödülün yarısı (yukarı yuvarlanır, en az 1).
+ */
+export function rareLosses(t: RareInput): TemplateRewards {
+  const unit = COMMON_REWARD_BY_HOURS[t.hours] / 6;
+  return Object.fromEntries(
+    Object.entries(rareUnits(t.categories)).map(([key, units]) => [
+      key,
+      Math.max(1, Math.ceil((units * unit) / 2)),
+    ]),
+  );
 }

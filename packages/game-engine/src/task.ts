@@ -96,21 +96,25 @@ export function lifeBonuses(
   stage: LifeStage,
   profession: Profession | null,
   enabled: { stage?: boolean; profession?: boolean } = {},
+  /** Taskın ana kategorisi: dönemin kategoriye özel kazanç ve hız bonusu yalnız ona uygulanır (T58). */
+  main: TaskCategory | null = null,
 ) {
   const sources: TaskBonus[] = [];
   if (enabled.stage ?? true) sources.push(LIFE_STAGE_BONUS[stage]);
   if (profession && (enabled.profession ?? true)) {
     sources.push(PROFESSION_BONUS[profession]);
   }
+  const forMain = (b: TaskBonus) => (main ? (b.categoryGainPct?.[main] ?? 0) : 0);
+  const speedFor = (b: TaskBonus) => (main ? (b.categorySpeedPct?.[main] ?? 0) : 0);
   return {
-    gainPct: sources.reduce((sum, b) => sum + (b.gainPct ?? 0), 0),
-    speedPct: sources.reduce((sum, b) => sum + (b.speedPct ?? 0), 0),
+    gainPct: sources.reduce((sum, b) => sum + (b.gainPct ?? 0) + forMain(b), 0),
+    speedPct: sources.reduce((sum, b) => sum + (b.speedPct ?? 0) + speedFor(b), 0),
     lossReductions: sources.flatMap((b) => (b.lossReductionPct ? [b.lossReductionPct] : [])),
   };
 }
 
 /** Bonus kaynakları: yetenek ağacı, dönem, meslek, günün eventi, grup taskı kazancı. */
-export const BONUS_SOURCES = ["skills", "stage", "profession", "event"] as const;
+export const BONUS_SOURCES = ["stage", "skills", "profession", "event"] as const;
 export type BonusSource = (typeof BONUS_SOURCES)[number];
 type EnabledSources = Readonly<Record<BonusSource, boolean>>;
 const ALL_SOURCES: EnabledSources = {
@@ -135,10 +139,13 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
   const skills = enabled.skills
     ? (input.skillsOverride ?? skillBonuses(input.skills))
     : skillBonuses([]);
-  const life = lifeBonuses(input.stage, input.profession, {
-    stage: enabled.stage,
-    profession: enabled.profession,
-  });
+  const main = input.categories[0] as TaskCategory;
+  const life = lifeBonuses(
+    input.stage,
+    input.profession,
+    { stage: enabled.stage, profession: enabled.profession },
+    main,
+  );
   const event = dailyEffectTotals(enabled.event ? (input.dailyEffects ?? []) : [], {
     categories: input.categories,
     kind: input.kind ?? "normal",
@@ -150,7 +157,6 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
   // Grup taskında süre ortaktır: üyelerin kendi dönem hızı uygulanmaz.
   const speedPct = input.kind === "group" ? 0 : life.speedPct;
   const n = input.categories.length;
-  const main = input.categories[0] as TaskCategory;
   const minutes = ceilDiv(
     (input.hours ?? difficulty.hours) *
       60 *
@@ -260,7 +266,7 @@ export interface TaskBreakdown {
 }
 
 /**
- * Bonusları kaynağa göre ayırır: kaynaklar sırayla (yetenek, dönem, meslek, event, grup) tek tek
+ * Bonusları kaynağa göre ayırır: kaynaklar sırayla (dönem, yetenek, meslek, event) tek tek
  * açılır ve her adımda değerlerin artışı o kaynağa yazılır. Çarpımsal birleşimde sıra payı belirler;
  * toplam her zaman gerçek sonuca eşittir.
  */

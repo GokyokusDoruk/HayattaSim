@@ -33,13 +33,13 @@ describe("yaş ve dönem (game-rules §5)", () => {
       personalDay: 4,
       age: 9,
       stage: "childhood",
-      stageBonus: { speedPct: 10 },
+      stageBonus: { categoryGainPct: { mental: 10 }, categorySpeedPct: { mental: 10 } },
       next: { stage: "youth", inDays: 3 },
     });
     const middle = lifeStatus("2026-10-01", new Date("2026-10-20T09:00:00Z"));
     expect(middle).toMatchObject({
       stage: "middleAge",
-      stageBonus: { lossReductionPct: 25 },
+      stageBonus: { lossReductionPct: 25, categoryGainPct: { team: 10 } },
       next: { stage: "oldAge", inDays: 5 },
     });
     const old = lifeStatus("2026-10-01", new Date("2026-10-25T09:00:00Z"));

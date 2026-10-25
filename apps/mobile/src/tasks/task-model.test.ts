@@ -113,56 +113,60 @@ describe("bonus dökümü (T47, T48)", () => {
     const parts = [part("skills", 15), part("stage", 0), part("event", 5)];
     expect(bonusSummary(parts, (p) => p.successPct)).toEqual({
       delta: 20,
-      sources: ["skills", "event"],
+      items: [
+        { source: "skills", value: 15 },
+        { source: "event", value: 5 },
+      ],
     });
   });
 
-  it("kazanç: +50+10=60 (Yetenek ağacı)", () => {
+  it("kazanç kaynak kaynak: 50 (Task) +5 (Bedensel Gelişim) +15 (Yetenek Ağacı) −5 (Günün olayı) = 65", () => {
     expect(
       formatEquation({
         base: 50,
-        delta: 10,
-        final: 60,
-        labels: ["Yetenek ağacı"],
-        prefix: "+",
-        finalPrefix: "",
+        baseLabel: "Task",
+        items: [
+          { label: "Bedensel Gelişim", value: 5 },
+          { label: "Yetenek Ağacı", value: 15 },
+          { label: "Günün olayı", value: -5 },
+        ],
+        final: 65,
       }),
-    ).toBe("+50+10=60 (Yetenek ağacı)");
+    ).toBe("50 (Task) +5 (Bedensel Gelişim) +15 (Yetenek Ağacı) −5 (Günün olayı) = 65");
   });
 
-  it("şans: %65+15=%80 ve kaynaklar artıyla birleşir", () => {
+  it("şans ve kayıp: önek temel ve sonuca konur; bonus yoksa boş", () => {
     expect(
       formatEquation({
         base: 65,
-        delta: 15,
+        baseLabel: "Task",
+        items: [{ label: "Yetenek Ağacı", value: 15 }],
         final: 80,
-        labels: ["Yetenek ağacı", "Günlük event"],
         prefix: "%",
       }),
-    ).toBe("%65+15=%80 (Yetenek ağacı + Günlük event)");
+    ).toBe("%65 (Task) +15 (Yetenek Ağacı) = %80");
+    expect(
+      formatEquation({
+        base: 30,
+        baseLabel: "Task",
+        items: [{ label: "Gelir Geçer", value: 15 }],
+        final: 15,
+        prefix: "−",
+      }),
+    ).toBe("−30 (Task) +15 (Gelir Geçer) = −15");
+    expect(formatEquation({ base: 30, baseLabel: "Task", items: [], final: 30 })).toBe("");
   });
 
-  it("kayıp azaltma artı, kaybı artıran bonus eksi; bonus yoksa boş", () => {
-    expect(formatEquation({ base: 30, delta: 15, final: 15, labels: ["Dönem"], prefix: "−" })).toBe(
-      "−30+15=−15 (Dönem)",
-    );
-    expect(formatEquation({ base: 30, delta: -5, final: 35, labels: ["Event"], prefix: "−" })).toBe(
-      "−30−5=−35 (Event)",
-    );
-    expect(formatEquation({ base: 30, delta: 0, final: 30, labels: [] })).toBe("");
-  });
-
-  it("süre biçimlendirici ve boşluklu yazım", () => {
+  it("süre biçimlendirici", () => {
     expect(
       formatEquation({
         base: 4,
-        delta: -1,
+        baseLabel: "Task",
+        items: [{ label: "Zihni Açık", value: -1 }],
         final: 3,
-        labels: ["Çocukluk dönemi"],
-        spaced: true,
         format: (n) => `${n} sa`,
       }),
-    ).toBe("4 sa − 1 sa = 3 sa (Çocukluk dönemi)");
+    ).toBe("4 sa (Task) −1 sa (Zihni Açık) = 3 sa");
   });
 });
 

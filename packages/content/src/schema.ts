@@ -152,7 +152,7 @@ export type GroupTaskTemplate = z.infer<typeof groupTaskTemplateSchema>;
 
 /**
  * Nadir ve efsanevi task (T45): 1-4 farklı kategori (ilki ana kategori), her zaman Mutluluk verir.
- * Süre (2/4/8/12 saat) ve tür ödülü, kaybı ve başarı şansını belirler; zorluk seçimi süreden gelir.
+ * Süre (1/2/4/8/12 saat) ve tür ödülü, kaybı ve başarı şansını belirler; zorluk seçimi süreden gelir.
  */
 export const RARE_RARITIES = ["rare", "legendary"] as const;
 export const rareTaskTemplateSchema = z
@@ -168,6 +168,7 @@ export const rareTaskTemplateSchema = z
       .refine((list) => new Set(list).size === list.length, "aynı kategori iki kez yazılmış"),
     hours: z.union(
       RARE_TASK_HOURS.map((h) => z.literal(h)) as [
+        z.ZodLiteral<1>,
         z.ZodLiteral<2>,
         z.ZodLiteral<4>,
         z.ZodLiteral<8>,

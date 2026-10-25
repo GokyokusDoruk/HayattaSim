@@ -35,7 +35,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - **Gruba yatırmak:** her alanın 3 grubu vardır (3 din, 3 takım, 3 ideoloji). Oyuncu elindeki puanı gruplara istediği oranda dağıtır. Örnek: 1000 Din puanının 750'si 1. dine, 250'si 2. dine. Yatırılan puan cepten çıkar ve geri alınmaz. Yatırım başarı şansını etkilemez.
 
 **Başlangıç (bir kez):**
-- **2000 özellik puanı:** oyuncu karakteri oluşturunca 2000 puanı Fiziksel / Zihinsel / Finansal puanlarına dilediği gibi böler; toplam tam 2000 olmalı (ör. 1200 Fiziksel + 800 Zihinsel + 0 Finansal). Sonra oyun başlamadan becerileri inceleyebilir ve isterse bu puanlarla beceri açar (ör. Güç S1 = 400 → Fiziksel 800 kalır), istemezse puanı saklar. Hazır olunca "Oyuna başla" der (Doruk).
+- **2000 özellik puanı:** oyuncu karakteri oluşturunca 2000 puanı Fiziksel / Zihinsel / Finansal puanlarına dilediği gibi böler; toplam tam 2000 olmalı (ör. 1200 Fiziksel + 800 Zihinsel + 0 Finansal). Sonra oyun başlamadan becerileri inceleyebilir ve isterse bu puanlarla beceri açar (ör. Güç S1 = 150 → Fiziksel 1850 kalır), istemezse puanı saklar. Hazır olunca "Oyuna başla" der (Doruk).
 - **Başlangıçta kimlik puanı verilmez** (Doruk). Kimlik puanları yalnızca yetişkinlikten itibaren tasklardan kazanılır.
 
 ## 4. Kimlik seçenekleri ve mensubiyet
@@ -59,11 +59,13 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 
 | Dönem | Kişisel gün | Yaş (0'dan başlar, günde +3) | Bonus |
 |---|---|---|---|
-| Çocukluk | 1–6 | 0–15 | Tüm tasklar %10 daha hızlı |
-| Gençlik | 7–12 | 18–33 | Başarılı task ödülleri %25 artar |
-| Yetişkinlik | 13–18 | 36–51 | Başarılı task ödülleri %50 artar |
-| Orta yaş | 19–24 | 54–69 | Task kayıpları %25 azalır |
-| Yaşlılık | 25+ | 72–90+ | Task kayıpları %50 azalır |
+| Çocukluk | 1–6 | 0–15 | **Zihni Açık:** zihinsel kazanç +%10, zihinsel task süresi %10 kısa |
+| Gençlik | 7–12 | 18–33 | **Bedensel Gelişim:** fiziksel kazanç +%10, fiziksel task süresi %10 kısa |
+| Yetişkinlik | 13–18 | 36–51 | **İş Hayatı:** finansal kazanç +%10, finansal task süresi %10 kısa, ideoloji kazancı +%10 |
+| Orta yaş | 19–24 | 54–69 | **Gelir Geçer:** tüm kayıplar %25 az, takım kazancı +%10 |
+| Yaşlılık | 25+ | 72–90+ | **Olgunluk:** tüm tasklarda kazanç +%25, dini kazanç +%10 |
+
+Dönem bonusu yalnız o dönemde geçerlidir; sonraki döneme geçince kaybolur (Doruk, T58). Kategoriye özel kazanç ve süre bonusu taskın **ana kategorisi** (ilk kategori) eşleşince taskın tüm puanlarına (mutluluk dahil) uygulanır; seçimli eventlerde kazancı o puanın kategorisine göre eşleşir. Meslek bonusu ile toplanır.
 
 - Yetişkinliğe geçerken oyuncudan **meslek seçmesi istenir** (Beyaz Yaka / İşçi / Sanatçı). Seçim **zorunludur**: oyuncu 13. gün veya sonra ne zaman bağlanırsa bağlansın, meslek seçmeden yeni task başlatamaz (Doruk).
 - Dönem sayısı ve günleri T57 ile 3'ten 5'e çıktı (Doruk). Din, Takım ve İdeoloji tasklarının kilidi Gençlikte açılır; meslek yetişkinlikte seçilir. Yetişkinlik tasklarının tamamı Gençlik, Orta yaş ve Yaşlılıkta da çıkar; her dönemin kendine özel tasklari da vardır.
@@ -74,7 +76,7 @@ Sezonun herhangi bir gününde karakter açılabilir; geç katılan daha kısa y
 
 ## 6. Beceri ağaçları (Doruk, 2026-10-18)
 
-Maliyet: **S1 = 400, S2 = 4000, S3 = 8000, S4 = 10000** puan (Doruk: 4 katı, ×10 ölçek). Her dal kendi yolunda sırayla açılır: Güç S1'i açan Güç S2'ye geçebilir; dilerse önce Sağlık S1 veya Karizma S1'i açabilir. Dallar birbirinden bağımsızdır; bir dalın S2'si ancak o dalın S1'i açıkken açılır (S3 için S2, S4 için S3). Beceriler unvan değildir, oyuncuya kalıcı (sezonluk) bir etki verir.
+Maliyet: **S1 = 150, S2 = 500, S3 = 1000, S4 = 1200** puan; geliştirme (++) **300 / 700 / 1200 / 1500** (T58: oyuncu 1–2 günde bir yetenek ilerletebilsin diye düşürüldü). Her dal kendi yolunda sırayla açılır: Güç S1'i açan Güç S2'ye geçebilir; dilerse önce Sağlık S1 veya Karizma S1'i açabilir. Dallar birbirinden bağımsızdır; bir dalın S2'si ancak o dalın S1'i açıkken açılır (S3 için S2, S4 için S3). Beceriler unvan değildir, oyuncuya kalıcı (sezonluk) bir etki verir.
 
 Her seviye kendi kategorisinde **+%5 başarı şansı** verir; S2 ve sonrası buna ek bir etki ekler. "Tüm tasklar" etkileri her kategoride geçerlidir.
 
@@ -118,10 +120,11 @@ Geliştirme maliyeti: S1+ 2000, S2+ 6000, S3+ 10000, S4+ 12000. Açılmış her 
 Meslek bonusları normal tasklarda, grup tasklarında ve seçimli eventlerde **geçerlidir** (Doruk, T55). Meslek sezon sonuna kadar değişmez.
 
 **Bonusların birleşimi (Doruk, 2026-10-18):**
-- Dönem bonusu ile meslek bonusu **toplanır**: Yetişkin Beyaz Yaka → ödül ×(1 + 0,5 + 0,5) = ×2.
+- Dönem bonusu ile meslek bonusu **toplanır**: Genç Beyaz Yaka, fiziksel task → ödül ×(1 + 0,1 + 0,5) = ×1,6.
 - Kazançta ana kategorinin beceri bonusu ile "tüm tasklar" bonusu **çarpılır** (%115 × %105; Doruk, T50), sonra dönem+meslek çarpanıyla çarpılır. Şans, süre ve kayıp azaltması kendi kurallarında kalır.
-  Örnek: Kondisyon Yüklenmesi (+%25) olan yetişkin Beyaz Yaka, 80'lik fiziksel task → 80 × 1,25 × 2 = 200.
-- Süre: beceri hızları toplanır, dönem/meslek hızıyla çarpılır. Örnek: Çocuk + Hızlı Rehabilitasyon (−%10) → 8 saat × 0,9 × 0,9 = 6 sa 29 dk.
+  Örnek: Kondisyon Yüklenmesi (+%25) olan genç Beyaz Yaka, 80'lik fiziksel task → 80 × 1,25 × 1,6 = 160.
+- Süre: beceri hızları toplanır, dönem/meslek hızıyla çarpılır. Örnek: Çocuk + Hızlı Rehabilitasyon (−%10), zihinsel orta task → 4 saat × 0,9 × 0,9 = 3 sa 14 dk.
+- **Kartta döküm (Doruk, T58):** her değer kaynak kaynak yazılır; kazanç, kayıp, süre ve şans için: "Fiziksel: 50 (Task) +5 (Bedensel Gelişim) +15 (Yetenek Ağacı) −5 (Günün olayı) = 65". Sıra: Task, dönem bonusunun adı, Yetenek Ağacı, Meslek, Günün olayı.
 - Kayıp azaltmaları her durumda çarpılır (§6).
 
 ## 8. Tasklar
@@ -131,9 +134,11 @@ Meslek bonusları normal tasklarda, grup tasklarında ve seçimli eventlerde **g
 
 | Zorluk | Süre | Temel başarı olasılığı |
 |---|---|---|
-| Kolay | 4 saat | %75 |
-| Orta | 8 saat | %50 |
-| Zor | 12 saat | %25 |
+| Kolay | 2 saat | %65 |
+| Orta | 4 saat | %40 |
+| Zor | 8 saat | %15 |
+
+Sıradan task getirisi ve kaybı Kolay ×1, Orta ×2, Zor ×3'tür (Doruk, T58). Nadir task getirisi aynı süredeki sıradan taskın **×2**, efsanevi **×8** katıdır; kayıpları sıradan task kaybıyla aynıdır. Nadir ve efsanevi sürelerinde 1 saatlik hızlı tasklar da vardır; yalnız efsanevi 12 saatlik tasklar da vardır.
 
 Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik yatırımı başarı şansını etkilemez (Doruk, 2026-10-18; OD-21).
 
@@ -151,7 +156,7 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
   - **Topla (Doruk, 2026-10-18):** biten task slotta kalır; başarılıysa yeşil, yanında kazançlar ve kayıplar yazar. Puanlar ancak oyuncu **Topla** butonuna basınca eldeki puanlara eklenir ya da düşülür; toplanana kadar task slotu tutar. Kayıp eldeki puandan fazlaysa eldeki kadar düşülür, puan eksiye inmez (ör. kayıp 20 Fiziksel, elde 15 → 15 düşülür).
   - Hiçbir task sunucu hatası yüzünden takılı kalmamalıdır (Doruk): bitiş işi kuyruğa girmese bile worker her dakika bitiş anı geçmiş taskları bitirir.
 - Aktif task slotu: **3**. Coin ile 4. ve 5. slot açılabilir, çok pahalıdır (2000'er coin; coin bu ölçekten bağımsızdır) [OD-11].
-- Hız bonusları süreyi kısaltır (Çocukluk %10, Sanatçı %10). Coin ile süre kısaltma da var [OD-12].
+- Hız bonusları süreyi kısaltır (Çocukluk zihinsel %10, Gençlik fiziksel %10, Yetişkinlik finansal %10, Sanatçı %10). Coin ile süre kısaltma da var [OD-12].
 - **Task kartı (Doruk):** oyuncu seçmeden önce her aday kartta tüm bonuslar uygulanmış hâliyle görür: süre, başarı şansı, başarıda kazançlar, başarısızlıkta kayıplar. Kart arka planı task türüne göre: **tek özellik yükselten (saf) task mavi, iki özellik yükselten (karma) task yeşil, grup taskı kahverengi**; çerçeve rengi zorluğu gösterir (Kolay mavi, Orta sarı, Zor kırmızı) (Doruk, T25).
 - Task kalıpları ve örnekler: [task-catalog-draft.md](task-catalog-draft.md).
 
@@ -164,7 +169,7 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
 
 - **Arkadaşlık:** istek / kabul / ret / silme. Başta en fazla **4 arkadaş**; coin ile 5. (1000 coin) ve 6. (1500 coin) yer açılır, kalıcıdır (Doruk).
 - **Uyum yüzdesi** = din, takım ve ideolojiden kaçında aynı gruba mensup olunduğu: 1 ortak %33, 2 ortak %67, 3 ortak %100. Uyum artık grup taskının şansını etkilemez (Doruk, T49); arkadaş profilinde bilgi olarak görünür.
-- **Grup taskları:** 2–4 kişi (arkadaşlar arasında), 24 şablonluk ayrı katalog. Bir oyuncu taskı ve kişi sayısını seçer, boş slotu olan arkadaşlarını davet eder; davet edilenlerin hepsi kabul edince task kendiliğinden başlar, biri reddeder ya da vazgeçerse iptal olur. Kuranın ayrıca bir yetkisi yoktur. Katılan herkes bir slot kullanır; oyuncu aynı anda yalnızca bir grup taskında olabilir. Hep birlikte başarı ya da başarısızlık olur (tek sonuç). Şans, süre, kazanç ve kayıp tüm katılımcıların yeteneklerinin **ortalamasıyla** hesaplanır (ana kategoriye göre, en yakın tam sayıya yuvarlanır; ör. +15 ve +35 → +25). Kategori kazancı ile "tüm tasklar" kazancı çarpılır (%115 × %105); günün eventi de etkiler; ödül dökümünde bonuslar + olarak gösterilir. Grup +%50 kazancı kaldırıldı. Ödülü herkes kendi dönemiyle alır. Süreler 4/8/12 saat; günün eventleri normal tasklardaki gibi uygulanır: "tüm tasklar", "grup taskları" ve ana kategoriye özel etkiler (Doruk, T55; T25 değişti). Her üye kendi dönemi ve mesleğiyle alır. Katalog: çocukluk 6, yetişkinlik ve yaşlılık 18 grup taskı; grup taskı adlarında din, takım ve ideoloji adı geçmez (T12).
+- **Grup taskları:** 2–4 kişi (arkadaşlar arasında), 24 şablonluk ayrı katalog. Bir oyuncu taskı ve kişi sayısını seçer, boş slotu olan arkadaşlarını davet eder; davet edilenlerin hepsi kabul edince task kendiliğinden başlar, biri reddeder ya da vazgeçerse iptal olur. Kuranın ayrıca bir yetkisi yoktur. Katılan herkes bir slot kullanır; oyuncu aynı anda yalnızca bir grup taskında olabilir. Hep birlikte başarı ya da başarısızlık olur (tek sonuç). Şans, süre, kazanç ve kayıp tüm katılımcıların yeteneklerinin **ortalamasıyla** hesaplanır (ana kategoriye göre, en yakın tam sayıya yuvarlanır; ör. +15 ve +35 → +25). Kategori kazancı ile "tüm tasklar" kazancı çarpılır (%115 × %105); günün eventi de etkiler; ödül dökümünde bonuslar + olarak gösterilir. Grup +%50 kazancı kaldırıldı. Ödülü herkes kendi dönemiyle alır. Süreler 2/4/8 saat (T58); günün eventleri normal tasklardaki gibi uygulanır: "tüm tasklar", "grup taskları" ve ana kategoriye özel etkiler (Doruk, T55; T25 değişti). Her üye kendi dönemi ve mesleğiyle alır. Katalog: çocukluk 6, yetişkinlik ve yaşlılık 18 grup taskı; grup taskı adlarında din, takım ve ideoloji adı geçmez (T12).
 - **Şikâyet:** 3 farklı oyuncudan şikâyet alan mesaj otomatik gizlenir; yönetici sayfası sonra (Doruk).
 - **Bildirimler:** ilk sürümde yalnızca uygulama içi; iPhone push bildirimleri iOS aşamasında (Doruk).
 - **Takas** (Doruk): iki arkadaş harcanmamış puanlarını **karşılıklı** ve **farklı türden** takas eder; her oyuncu **günde en fazla 1** takas yapar. Her iki tarafa ulaşan miktardan %25 vergi (yukarı yuvarlanır) kesilir. Örnek: A 100 Fiziksel, B 100 İdeoloji verir → A 75 İdeoloji, B 75 Fiziksel alır. Bu hesap takas sayfasında oyunculara not olarak gösterilir. Takas teklifle olur: arkadaş kabul edince takas yapılır ve ikisinin de o günkü hakkı biter; kalan hak oyuncuya gösterilir. Miktarlar eşit olmak zorunda değil; Mutluluk takas edilmez; en az 4 puan takas edilir (4 → 3). Kesilen vergi oyundan çıkar (Doruk, T24).

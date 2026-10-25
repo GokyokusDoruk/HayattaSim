@@ -176,7 +176,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     expect(await db.personalEventDay.count()).toBe(1);
   });
 
-  it("Ç1 güvenli seçenek: kesin +30 Zihinsel Topla ile gelir; ikinci seçim ve ikinci Topla 409", async () => {
+  it("Ç1 güvenli seçenek: kesin +33 Zihinsel Topla ile gelir; ikinci seçim ve ikinci Topla 409", async () => {
     const { token } = await player();
     const view = await pin(token, "personal-park-race");
     expect(view.options.map((o) => [o.kind, o.chancePct])).toEqual([
@@ -188,17 +188,17 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     expect(res.body.event.result).toEqual({
       choice: 1,
       succeeded: null,
-      change: { mental: 30 },
+      change: { mental: 33 },
       collected: null,
     });
     expect(await balance("mental")).toBe(1000); // seçmek puan vermez
     await choose(token, view.id, 0).expect(409, /ALREADY_CHOSEN/);
     const collected = await collect(token, view.id).expect(200);
-    expect(collected.body.event.result.collected).toEqual({ mental: 30 });
-    expect(await balance("mental")).toBe(1030);
+    expect(collected.body.event.result.collected).toEqual({ mental: 33 });
+    expect(await balance("mental")).toBe(1033);
     await collect(token, view.id).expect(409, /ALREADY_COLLECTED/);
     expect(((await today(token).expect(200)).body.event as View).result?.collected).toEqual({
-      mental: 30,
+      mental: 33,
     });
   });
 
@@ -242,7 +242,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     expect(chosen.map((r) => r.status).sort()).toEqual([200, 409]);
     const collected = await Promise.all([collect(token, view.id), collect(token, view.id)]);
     expect(collected.map((r) => r.status).sort()).toEqual([200, 409]);
-    expect(await balance("mental")).toBe(1030);
+    expect(await balance("mental")).toBe(1033);
   });
 
   it("seçilmiş sonuç gece yarısından sonra da toplanabilir", async () => {
@@ -252,7 +252,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     clock.set("2026-10-18T21:30:00Z"); // İstanbul 19 Ekim 00:30
     const fresh = await login(email);
     await collect(fresh, view.id).expect(200);
-    expect(await balance("mental")).toBe(1030);
+    expect(await balance("mental")).toBe(1033);
   });
 
   it("toplanmamış dünkü sonuç, yeni günün eventi gelirken kendiliğinden toplanır", async () => {
@@ -263,7 +263,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     const fresh = await login(email);
     const next = (await today(fresh).expect(200)).body.event as View;
     expect(next.date).toBe("2026-10-19");
-    expect(await balance("mental")).toBe(1030);
+    expect(await balance("mental")).toBe(1033);
     await collect(fresh, view.id).expect(409, /ALREADY_COLLECTED/);
   });
 
@@ -288,7 +288,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     expect(next.id).not.toBe(yesterday.id);
   });
 
-  it("yetişkin Sanatçı: yalnızca herkese açık ve Sanatçı eventleri; kazanç dönem bonusuyla ×1,5", async () => {
+  it("yetişkin Sanatçı: yalnızca herkese açık ve Sanatçı eventleri; yetişkinlik bonusu fiziksel kazanca uygulanmaz", async () => {
     const { email } = await player();
     const character = await db.character.findFirstOrThrow();
     await db.character.update({ where: { id: character.id }, data: { profession: "ARTIST" } });
@@ -308,7 +308,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
 
     const view = await pin(token, "personal-park-race");
     expect(view.options[0]).toMatchObject({
-      success: { physical: 180 },
+      success: { physical: 120 },
       failure: { physical: -60 },
     });
   });
@@ -317,11 +317,11 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     const { token } = await player();
     dailyEventId = "daily-quiet-day";
     let view = await pin(token, "personal-park-race");
-    expect(view.options[1]?.always).toEqual({ mental: 30, happiness: 10 });
+    expect(view.options[1]?.always).toEqual({ mental: 33, happiness: 10 });
     dailyEventId = "daily-festival-month";
     view = (await today(token).expect(200)).body.event as View;
     expect(view.options[0]?.chancePct).toBe(75);
-    expect(view.options[1]?.always).toEqual({ mental: 30 });
+    expect(view.options[1]?.always).toEqual({ mental: 33 });
   });
 
   it("başlangıç puanı dağıtılmadan 409 START_PENDING; 13. gün meslek yoksa PROFESSION_REQUIRED", async () => {
