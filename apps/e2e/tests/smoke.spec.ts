@@ -73,8 +73,8 @@ test("yetenek ağacı sekmesi: puan, ağaç, alt sekmeler, yetenek açma", async
   await expect(page.getByTestId("skills-tab-religion")).toHaveCount(0);
 
   await page.getByTestId("unlock-strength").click();
-  await expect(page.getByTestId("wallet-physical")).toHaveText("1600");
-  // Açılan yeteneğin sağında geliştirme düğümü belirir (1600 puan 2000'e yetmez, düğme yok).
+  await expect(page.getByTestId("wallet-physical")).toHaveText("1850");
+  // Açılan yeteneğin sağında geliştirme düğümü belirir.
   await expect(page.getByText("Kaslı++")).toBeVisible();
   await page.getByTestId("skills-tab-mental").click();
   await expect(page.getByTestId("wallet-mental")).toHaveText("0");

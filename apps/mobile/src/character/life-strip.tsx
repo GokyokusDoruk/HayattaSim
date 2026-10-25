@@ -27,7 +27,7 @@ export function LifeStrip({ character }: { character: Character }) {
   const items = [
     t("lifeStrip.age", { age: model.age }),
     t("lifeStrip.day", { day: model.personalDay }),
-    t(`lifeStrip.bonus.${model.stage}`, { pct: model.bonusPct }),
+    t(`lifeStrip.bonus.${model.stage}`),
     model.next
       ? t(`lifeStrip.nextStage.${model.next.stage}`, { days: model.next.inDays })
       : t("lifeStrip.lastStage"),

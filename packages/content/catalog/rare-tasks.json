@@ -3,7 +3,7 @@
     "id": "rare-finding-hidden-treasure-in-the-schoolyard",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["childhood"],
     "title": {
       "tr": "Okul bahçesinde gizli hazine bulmak",
@@ -18,7 +18,7 @@
     "id": "rare-winning-the-neighborhood-riddle-contest",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["childhood"],
     "title": {
       "tr": "Mahalle bilmece yarışmasını kazanmak",
@@ -33,7 +33,7 @@
     "id": "rare-performing-on-stage-at-the-circus",
     "rarity": "rare",
     "categories": ["physical", "mental", "financial"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["childhood"],
     "title": {
       "tr": "Sirk gösterisinde sahneye çıkmak",
@@ -48,7 +48,7 @@
     "id": "rare-playing-the-lead-in-the-school-play",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["childhood"],
     "title": {
       "tr": "Okul tiyatrosunda baş rolü oynamak",
@@ -63,7 +63,7 @@
     "id": "rare-running-the-cashbox-at-the-big-fair",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["childhood"],
     "title": {
       "tr": "Büyük kermesin kasasından sorumlu olmak",
@@ -78,7 +78,7 @@
     "id": "rare-joining-the-intercity-bicycle-race",
     "rarity": "rare",
     "categories": ["physical", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["childhood"],
     "title": {
       "tr": "Şehirler arası bisiklet yarışına katılmak",
@@ -93,7 +93,7 @@
     "id": "rare-showing-your-own-invention-at-the-science-fair",
     "rarity": "rare",
     "categories": ["mental", "physical", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["childhood"],
     "title": {
       "tr": "Bilim fuarında kendi icadını sergilemek",
@@ -108,7 +108,7 @@
     "id": "rare-competing-in-the-inter-school-swimming-championship",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["childhood"],
     "title": {
       "tr": "Okullar arası yüzme şampiyonasına katılmak",
@@ -123,7 +123,7 @@
     "id": "rare-organizing-the-town-s-biggest-book-fair",
     "rarity": "rare",
     "categories": ["mental", "physical", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["childhood"],
     "title": {
       "tr": "Kasabanın en büyük kitap fuarını düzenlemek",
@@ -138,7 +138,7 @@
     "id": "rare-playing-a-giant-exhibition-match-with-the-whole-neighborhood",
     "rarity": "rare",
     "categories": ["physical", "mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["childhood"],
     "title": {
       "tr": "Tüm mahalleyle dev bir gösteri maçı oynamak",
@@ -153,7 +153,7 @@
     "id": "legend-being-mayor-for-a-day",
     "rarity": "legendary",
     "categories": ["physical", "mental", "financial"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["childhood"],
     "title": {
       "tr": "Bir günlüğüne belediye başkanı olmak",
@@ -168,7 +168,7 @@
     "id": "legend-breaking-the-record-with-a-giant-kite",
     "rarity": "legendary",
     "categories": ["physical", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["childhood"],
     "title": {
       "tr": "Dev bir uçurtmayla rekor kırmak",
@@ -183,7 +183,7 @@
     "id": "legend-finding-the-secret-cave-treasure",
     "rarity": "legendary",
     "categories": ["mental", "physical", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["childhood"],
     "title": {
       "tr": "Gizli mağara hazinesini bulmak",
@@ -198,7 +198,7 @@
     "id": "legend-becoming-the-hero-of-the-dragon-tale-and-saving-the-village",
     "rarity": "legendary",
     "categories": ["physical", "mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["childhood"],
     "title": {
       "tr": "Ejderha masalının kahramanı olup köyü kurtarmak",
@@ -213,7 +213,7 @@
     "id": "legend-winning-the-year-s-prize-at-the-young-entrepreneurs-summit",
     "rarity": "legendary",
     "categories": ["financial", "mental", "physical"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["childhood"],
     "title": {
       "tr": "Çocuk girişimciler zirvesinde yılın ödülünü almak",
@@ -228,7 +228,7 @@
     "id": "rare-beating-the-city-record-on-the-morning-run",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Sabah koşusunda şehir rekorunu yenmek",
@@ -243,7 +243,7 @@
     "id": "rare-catching-a-quick-profit-on-the-flash-market",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Fırsat borsasında hızlı bir kâr yakalamak",
@@ -258,7 +258,7 @@
     "id": "rare-organizing-the-religion-ceremony",
     "rarity": "rare",
     "categories": ["religion", "mental", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{religion} törenine organizatör olmak",
@@ -273,7 +273,7 @@
     "id": "rare-firing-up-the-stand-at-the-team-derby",
     "rarity": "rare",
     "categories": ["team", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{team} derbisinde tribünü coşturmak",
@@ -288,7 +288,7 @@
     "id": "rare-giving-the-keynote-at-the-ideology-festival",
     "rarity": "rare",
     "categories": ["ideology", "mental", "financial"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{ideology} festivalinde açılış konuşması yapmak",
@@ -303,7 +303,7 @@
     "id": "rare-finding-a-sponsor-and-running-the-ultramarathon",
     "rarity": "rare",
     "categories": ["physical", "financial", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Ultra maratona sponsor bulup koşmak",
@@ -318,7 +318,7 @@
     "id": "rare-organizing-a-symposium-on-faiths-and-ideas",
     "rarity": "rare",
     "categories": ["mental", "religion", "ideology"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "İnanç ve fikirler üzerine bir sempozyum düzenlemek",
@@ -333,7 +333,7 @@
     "id": "rare-organizing-a-giant-charity-match-for-team",
     "rarity": "rare",
     "categories": ["team", "financial", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{team} için dev bir hayır maçı düzenlemek",
@@ -348,7 +348,7 @@
     "id": "rare-running-the-city-cup-tournament-from-start-to-finish",
     "rarity": "rare",
     "categories": ["physical", "mental", "financial", "team"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Şehir kupası turnuvasını baştan sona yönetmek",
@@ -363,7 +363,7 @@
     "id": "rare-founding-an-independent-film-festival-for-ideology",
     "rarity": "rare",
     "categories": ["financial", "mental", "ideology"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{ideology} temalı bağımsız bir film festivali kurmak",
@@ -378,7 +378,7 @@
     "id": "legend-taking-your-company-public-in-one-move",
     "rarity": "legendary",
     "categories": ["financial", "mental", "physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Şirketini tek hamlede halka açmak",
@@ -393,7 +393,7 @@
     "id": "legend-scoring-the-title-winning-goal-for-team",
     "rarity": "legendary",
     "categories": ["team", "physical", "ideology", "religion"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Şampiyonluk golünü {team} adına atmak",
@@ -408,7 +408,7 @@
     "id": "legend-leading-a-sacred-march-up-the-mountain",
     "rarity": "legendary",
     "categories": ["religion", "ideology", "mental", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Dağ başında kutsal bir yürüyüşe öncülük etmek",
@@ -423,7 +423,7 @@
     "id": "legend-setting-out-on-an-intercontinental-charity-tour",
     "rarity": "legendary",
     "categories": ["physical", "mental", "financial", "religion"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Kıtalar arası bir hayır turuna çıkmak",
@@ -438,7 +438,7 @@
     "id": "legend-coaching-team-in-the-world-cup-final",
     "rarity": "legendary",
     "categories": ["mental", "financial", "team", "ideology"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Dünya kupası finalinde {team} teknik direktörlüğü yapmak",
@@ -453,7 +453,7 @@
     "id": "rare-winning-the-bonsai-prize-in-the-morning-garden",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "Sabah bahçesinde bonsai ödülü kazanmak",
@@ -468,7 +468,7 @@
     "id": "rare-running-a-family-budget-contest-with-the-grandchildren",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "Torunlarla aile bütçesi yarışması yapmak",
@@ -483,7 +483,7 @@
     "id": "rare-playing-the-final-at-the-seniors-chess-championship",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yaşlılar satranç şampiyonasında final oynamak",
@@ -498,7 +498,7 @@
     "id": "rare-giving-a-wisdom-talk-to-the-religion-community",
     "rarity": "rare",
     "categories": ["religion", "mental", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "{religion} cemaatine bilgelik konuşması yapmak",
@@ -513,7 +513,7 @@
     "id": "rare-organizing-a-memory-match-with-team-veterans",
     "rarity": "rare",
     "categories": ["team", "financial"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "{team} eski oyuncularıyla anı maçı düzenlemek",
@@ -528,7 +528,7 @@
     "id": "rare-turning-your-memories-into-a-book-and-holding-a-signing",
     "rarity": "rare",
     "categories": ["mental", "financial", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "Anılarını kitaplaştırıp imza günü yapmak",
@@ -543,7 +543,7 @@
     "id": "rare-turning-the-ideology-talks-into-a-documentary",
     "rarity": "rare",
     "categories": ["ideology", "mental", "religion"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "{ideology} sohbetlerini bir belgesele dönüştürmek",
@@ -558,7 +558,7 @@
     "id": "rare-being-honored-as-the-oldest-fan-in-the-team-stand",
     "rarity": "rare",
     "categories": ["physical", "team"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "{team} tribününde en yaşlı taraftar olarak onurlandırılmak",
@@ -573,7 +573,7 @@
     "id": "rare-founding-a-charity-and-building-a-library-for-the-neighborhood",
     "rarity": "rare",
     "categories": ["mental", "financial", "physical", "religion"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Vakıf kurup mahalleye kütüphane yaptırmak",
@@ -588,7 +588,7 @@
     "id": "rare-walking-to-the-mountain-village-to-plant-a-memorial-forest",
     "rarity": "rare",
     "categories": ["physical", "mental", "ideology"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Dağ köyüne yürüyerek hatıra ormanı dikmek",
@@ -603,7 +603,7 @@
     "id": "legend-enchanting-the-whole-university-with-a-single-lecture",
     "rarity": "legendary",
     "categories": ["mental", "physical", "financial"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "Tek bir dersle bütün üniversiteyi büyülemek",
@@ -618,7 +618,7 @@
     "id": "legend-giving-the-peace-speech-of-the-century",
     "rarity": "legendary",
     "categories": ["religion", "ideology", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yüzyılın barış konuşmasını yapmak",
@@ -633,7 +633,7 @@
     "id": "legend-taking-the-opening-kick-at-the-cup-final-at-eighty",
     "rarity": "legendary",
     "categories": ["physical", "mental", "financial", "team"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "Seksen yaşında kupa finalinde ilk vuruşu yapmak",
@@ -648,7 +648,7 @@
     "id": "legend-sharing-a-lifetime-of-wisdom-at-the-world-summit",
     "rarity": "legendary",
     "categories": ["mental", "financial", "religion", "ideology"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Ömürlük bilgeliğini dünya zirvesine anlatmak",
@@ -663,7 +663,7 @@
     "id": "legend-finishing-the-centenary-run-and-setting-the-record",
     "rarity": "legendary",
     "categories": ["physical", "mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yüzüncü yaş koşusunu bitirip rekor kırmak",
@@ -678,7 +678,7 @@
     "id": "rare-saving-up-for-a-whole-summer-to-buy-a-telescope",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["childhood"],
     "title": {
       "tr": "Teleskop almak için bütün yaz harçlık biriktirmek",
@@ -693,7 +693,7 @@
     "id": "rare-running-the-school-lemonade-stand-empire",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["childhood"],
     "title": {
       "tr": "Okulun limonata tezgâhı imparatorluğunu yönetmek",
@@ -708,7 +708,7 @@
     "id": "rare-solving-a-stubborn-bug-that-stumped-the-whole-office",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Bütün ofisi uğraştıran inatçı bir hatayı çözmek",
@@ -723,7 +723,7 @@
     "id": "rare-finishing-a-doctorate-in-a-single-sprint-of-a-year",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Bir yılda doktora tezini bitirmek",
@@ -738,7 +738,7 @@
     "id": "rare-closing-a-surprise-deal-at-the-biggest-fair-of-the-year",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Yılın en büyük fuarında sürpriz bir anlaşma imzalamak",
@@ -753,7 +753,7 @@
     "id": "rare-leading-the-pilgrimage-preparations-of-religion",
     "rarity": "rare",
     "categories": ["religion", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{religion} hac hazırlıklarına önderlik etmek",
@@ -768,7 +768,7 @@
     "id": "rare-building-a-community-hall-for-religion",
     "rarity": "rare",
     "categories": ["religion", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{religion} için bir cemaat salonu inşa ettirmek",
@@ -783,7 +783,7 @@
     "id": "rare-carrying-the-team-youth-side-through-a-whole-season",
     "rarity": "rare",
     "categories": ["team", "physical"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{team} genç takımını bir sezon boyunca taşımak",
@@ -798,7 +798,7 @@
     "id": "rare-winning-a-long-debate-for-ideology-on-live-television",
     "rarity": "rare",
     "categories": ["ideology", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{ideology} adına canlı yayında uzun bir tartışma kazanmak",
@@ -813,7 +813,7 @@
     "id": "rare-funding-a-year-of-ideology-workshops",
     "rarity": "rare",
     "categories": ["ideology", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Bir yıllık {ideology} atölyelerini finanse etmek",
@@ -828,7 +828,7 @@
     "id": "rare-selling-the-family-workshop-at-a-record-price",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "Aile atölyesini rekor fiyata satmak",
@@ -843,7 +843,7 @@
     "id": "rare-setting-up-a-pension-fund-for-the-neighborhood",
     "rarity": "rare",
     "categories": ["financial", "team"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "Mahalle için emeklilik fonu kurmak",
@@ -858,7 +858,7 @@
     "id": "rare-turning-a-lifetime-of-savings-into-a-scholarship",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Bir ömürlük birikimi burs fonuna çevirmek",
@@ -873,7 +873,7 @@
     "id": "rare-teaching-the-young-the-stories-of-religion",
     "rarity": "rare",
     "categories": ["religion", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "Gençlere {religion} hikâyelerini öğretmek",
@@ -888,7 +888,7 @@
     "id": "rare-restoring-the-old-house-of-worship-of-religion",
     "rarity": "rare",
     "categories": ["religion", "team"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "{religion} eski ibadethanesini restore ettirmek",
@@ -903,7 +903,7 @@
     "id": "rare-throwing-the-ceremonial-first-ball-for-team",
     "rarity": "rare",
     "categories": ["team", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "{team} için açılış vuruşunu yapmak",
@@ -918,7 +918,7 @@
     "id": "rare-naming-the-new-stadium-stand-after-team-veterans",
     "rarity": "rare",
     "categories": ["team", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yeni tribünün adını {team} emektarlarına vermek",
@@ -933,7 +933,7 @@
     "id": "rare-writing-a-short-letter-that-moves-the-ideology-circle",
     "rarity": "rare",
     "categories": ["ideology", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "{ideology} çevresini etkileyen kısa bir mektup yazmak",
@@ -948,7 +948,7 @@
     "id": "rare-publishing-the-memoirs-of-a-life-with-ideology",
     "rarity": "rare",
     "categories": ["ideology", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "{ideology} ile geçen bir ömrün anılarını yayımlamak",
@@ -963,7 +963,7 @@
     "id": "legend-winning-the-great-treehouse-expedition-of-the-summer",
     "rarity": "legendary",
     "categories": ["physical", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["childhood"],
     "title": {
       "tr": "Yazın büyük ağaç ev keşif gezisini kazanmak",
@@ -978,7 +978,7 @@
     "id": "legend-solving-the-riddle-hidden-in-the-old-library",
     "rarity": "legendary",
     "categories": ["mental", "physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["childhood"],
     "title": {
       "tr": "Eski kütüphanede saklı bilmeceyi çözmek",
@@ -993,7 +993,7 @@
     "id": "legend-inventing-a-game-the-whole-country-starts-playing",
     "rarity": "legendary",
     "categories": ["mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["childhood"],
     "title": {
       "tr": "Bütün ülkenin oynamaya başladığı bir oyun icat etmek",
@@ -1008,7 +1008,7 @@
     "id": "legend-finding-a-forgotten-coin-collection-in-the-attic",
     "rarity": "legendary",
     "categories": ["financial", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["childhood"],
     "title": {
       "tr": "Tavanarasında unutulmuş bir madeni para koleksiyonu bulmak",
@@ -1023,7 +1023,7 @@
     "id": "legend-opening-a-pocket-money-bank-for-the-whole-street",
     "rarity": "legendary",
     "categories": ["financial", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["childhood"],
     "title": {
       "tr": "Bütün sokak için harçlık bankası açmak",
@@ -1038,7 +1038,7 @@
     "id": "legend-breaking-the-city-record-in-a-single-sprint",
     "rarity": "legendary",
     "categories": ["physical", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Şehir rekorunu tek koşuda kırmak",
@@ -1053,7 +1053,7 @@
     "id": "legend-winning-the-national-triathlon-on-a-borrowed-bike",
     "rarity": "legendary",
     "categories": ["physical", "team"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Ödünç bir bisikletle ulusal triatlonu kazanmak",
@@ -1068,7 +1068,7 @@
     "id": "legend-cracking-an-impossible-puzzle-in-front-of-the-whole-country",
     "rarity": "legendary",
     "categories": ["mental", "financial"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Bütün ülkenin önünde imkânsız bir bulmacayı çözmek",
@@ -1083,7 +1083,7 @@
     "id": "legend-delivering-the-lecture-of-the-decade",
     "rarity": "legendary",
     "categories": ["mental", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "On yılın konferansını vermek",
@@ -1098,7 +1098,7 @@
     "id": "legend-turning-a-garage-idea-into-a-company-worth-a-fortune",
     "rarity": "legendary",
     "categories": ["financial", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Garajdaki bir fikri servet değerinde bir şirkete çevirmek",
@@ -1113,7 +1113,7 @@
     "id": "legend-saving-the-city-s-biggest-company-from-collapse",
     "rarity": "legendary",
     "categories": ["financial", "team"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "Şehrin en büyük şirketini çöküşten kurtarmak",
@@ -1128,7 +1128,7 @@
     "id": "legend-reciting-the-sacred-text-of-religion-flawlessly-in-front-of-thousands",
     "rarity": "legendary",
     "categories": ["religion", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{religion} kutsal metnini binlerce kişinin önünde kusursuz okumak",
@@ -1143,7 +1143,7 @@
     "id": "legend-founding-a-worldwide-aid-network-in-the-name-of-religion",
     "rarity": "legendary",
     "categories": ["religion", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{religion} adına dünya çapında bir yardım ağı kurmak",
@@ -1158,7 +1158,7 @@
     "id": "legend-scoring-the-unforgettable-goal-for-team",
     "rarity": "legendary",
     "categories": ["team", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{team} için unutulmaz golü atmak",
@@ -1173,7 +1173,7 @@
     "id": "legend-bringing-team-back-from-the-brink-of-bankruptcy",
     "rarity": "legendary",
     "categories": ["team", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{team} iflasın eşiğinden geri getirmek",
@@ -1188,7 +1188,7 @@
     "id": "legend-delivering-the-speech-of-a-lifetime-for-ideology",
     "rarity": "legendary",
     "categories": ["ideology", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{ideology} için hayatın konuşmasını yapmak",
@@ -1203,7 +1203,7 @@
     "id": "legend-launching-a-global-movement-for-ideology",
     "rarity": "legendary",
     "categories": ["ideology", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{ideology} için küresel bir hareket başlatmak",
@@ -1218,7 +1218,7 @@
     "id": "legend-writing-the-manifesto-that-defines-ideology",
     "rarity": "legendary",
     "categories": ["ideology", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth", "adulthood", "middleAge"],
     "title": {
       "tr": "{ideology} fikrini tanımlayan bildiriyi yazmak",
@@ -1233,7 +1233,7 @@
     "id": "legend-crossing-a-mountain-pass-the-whole-village-watched",
     "rarity": "legendary",
     "categories": ["physical", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "Bütün köyün izlediği bir dağ geçidini aşmak",
@@ -1248,7 +1248,7 @@
     "id": "legend-solving-the-riddle-that-stumped-scholars-for-a-century",
     "rarity": "legendary",
     "categories": ["mental", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "Bir asırdır bilginleri uğraştıran bilmeceyi çözmek",
@@ -1263,7 +1263,7 @@
     "id": "legend-winning-a-fortune-at-the-town-raffle-and-giving-it-away",
     "rarity": "legendary",
     "categories": ["financial", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "Kasaba çekilişinde servet kazanıp hepsini bağışlamak",
@@ -1278,7 +1278,7 @@
     "id": "legend-leaving-an-inheritance-that-feeds-the-whole-town",
     "rarity": "legendary",
     "categories": ["financial", "team"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "Bütün kasabayı doyuran bir miras bırakmak",
@@ -1293,7 +1293,7 @@
     "id": "legend-turning-an-old-shop-into-a-famous-landmark",
     "rarity": "legendary",
     "categories": ["financial", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Eski bir dükkânı ünlü bir simgeye dönüştürmek",
@@ -1308,7 +1308,7 @@
     "id": "legend-guiding-the-grand-gathering-of-religion",
     "rarity": "legendary",
     "categories": ["religion", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "{religion} büyük buluşmasına rehberlik etmek",
@@ -1323,7 +1323,7 @@
     "id": "legend-healing-an-old-rift-inside-the-religion-community",
     "rarity": "legendary",
     "categories": ["religion", "team"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "{religion} cemaatindeki eski bir kırgınlığı gidermek",
@@ -1338,7 +1338,7 @@
     "id": "legend-lighting-the-cauldron-at-the-team-centenary",
     "rarity": "legendary",
     "categories": ["team", "physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "{team} yüzüncü yıl törenini meşaleyle açmak",
@@ -1353,7 +1353,7 @@
     "id": "legend-leading-the-team-centenary-parade-through-the-city",
     "rarity": "legendary",
     "categories": ["team", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "{team} yüzüncü yıl yürüyüşüne şehir boyunca önderlik etmek",
@@ -1368,7 +1368,7 @@
     "id": "legend-handing-the-team-legacy-to-the-next-generation",
     "rarity": "legendary",
     "categories": ["team", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "{team} mirasını yeni nesle devretmek",
@@ -1383,7 +1383,7 @@
     "id": "legend-answering-the-one-question-ideology-followers-asked-for-decades",
     "rarity": "legendary",
     "categories": ["ideology", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "{ideology} takipçilerinin on yıllardır sorduğu soruyu yanıtlamak",
@@ -1398,7 +1398,7 @@
     "id": "legend-opening-a-lasting-academy-for-ideology",
     "rarity": "legendary",
     "categories": ["ideology", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "{ideology} için kalıcı bir akademi açmak",
@@ -1413,7 +1413,7 @@
     "id": "legend-seeing-the-dream-of-ideology-come-true-after-a-lifetime",
     "rarity": "legendary",
     "categories": ["ideology", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "{ideology} hayalinin bir ömür sonra gerçekleştiğini görmek",
@@ -1428,7 +1428,7 @@
     "id": "rare-winning-the-campus-wide-hackathon",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth"],
     "title": {
       "tr": "Kampüs genelinde hackathon birincisi olmak",
@@ -1443,7 +1443,7 @@
     "id": "rare-taking-the-inter-school-band-to-the-top",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth"],
     "title": {
       "tr": "Liseler arası müzik grubunu zirveye taşımak",
@@ -1458,7 +1458,7 @@
     "id": "rare-launching-a-viral-social-media-campaign",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth"],
     "title": {
       "tr": "Sosyal medyada viral olan bir kampanya başlatmak",
@@ -1473,7 +1473,7 @@
     "id": "rare-winning-an-international-mid-career-innovation-award",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["middleAge"],
     "title": {
       "tr": "Uluslararası orta yaş inovasyon ödülü almak",
@@ -1488,7 +1488,7 @@
     "id": "rare-completing-an-intercontinental-sailing-trip",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["middleAge"],
     "title": {
       "tr": "Kıtalar arası yelkenli seyahatini tamamlamak",
@@ -1503,7 +1503,7 @@
     "id": "rare-writing-and-publishing-the-industrys-standard-book",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["middleAge"],
     "title": {
       "tr": "Sektörün standart kitabını yazıp yayımlamak",
@@ -1518,7 +1518,7 @@
     "id": "legend-leading-the-construction-of-a-huge-charity-hospital",
     "rarity": "legendary",
     "categories": ["financial", "religion", "team"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["middleAge"],
     "title": {
       "tr": "Şehir genelinde dev bir hayır hastanesi inşasına liderlik etmek",
@@ -1533,7 +1533,7 @@
     "id": "legend-reading-the-market-right-in-a-global-crisis-and",
     "rarity": "legendary",
     "categories": ["financial", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["middleAge"],
     "title": {
       "tr": "Küresel bir krizde piyasayı doğru okuyup serveti ikiye katlamak",
@@ -1548,7 +1548,7 @@
     "id": "rare-being-picked-as-the-fastest-runner-in-class",
     "rarity": "rare",
     "categories": ["physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["childhood"],
     "title": {
       "tr": "Sınıfın en hızlı koşucusu seçilmek",
@@ -1563,7 +1563,7 @@
     "id": "rare-solving-a-riddle-alone-at-a-school-contest",
     "rarity": "rare",
     "categories": ["mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["childhood"],
     "title": {
       "tr": "Okulda yarışmada tek başına bilmece çözmek",
@@ -1578,7 +1578,7 @@
     "id": "rare-filling-a-giant-piggy-bank-all-by-yourself",
     "rarity": "rare",
     "categories": ["financial"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["childhood"],
     "title": {
       "tr": "Dev bir kumbarayı tek başına doldurmak",
@@ -1593,7 +1593,7 @@
     "id": "rare-drawing-the-map-of-a-secret-treehouse",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["childhood"],
     "title": {
       "tr": "Gizli bir ağaç evin haritasını çizmek",
@@ -1608,7 +1608,7 @@
     "id": "rare-building-a-huge-castle-in-the-schoolyard",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["childhood"],
     "title": {
       "tr": "Okul bahçesinde kocaman bir kale yapmak",
@@ -1623,7 +1623,7 @@
     "id": "rare-selling-tickets-for-the-neighborhood-puppet-theater",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["childhood"],
     "title": {
       "tr": "Mahalle kuklalı tiyatrosunun biletlerini satmak",
@@ -1638,7 +1638,7 @@
     "id": "rare-counting-and-handing-over-the-whole-fair-till",
     "rarity": "rare",
     "categories": ["financial", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["childhood"],
     "title": {
       "tr": "Kermes pazarının tüm kasasını sayıp teslim etmek",
@@ -1653,7 +1653,7 @@
     "id": "rare-winning-the-schools-giant-puzzle-run",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["childhood"],
     "title": {
       "tr": "Okulun dev bilmece koşusunu birincilikle bitirmek",
@@ -1668,7 +1668,7 @@
     "id": "rare-founding-a-huge-childrens-library-in-the-neighborhood",
     "rarity": "rare",
     "categories": ["mental", "physical", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["childhood"],
     "title": {
       "tr": "Mahalleye dev bir çocuk kütüphanesi kurmak",
@@ -1683,7 +1683,7 @@
     "id": "rare-producing-the-school-co-ops-first-yearly-profit-report",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["childhood"],
     "title": {
       "tr": "Okul kooperatifi için ilk yıllık kâr raporunu çıkarmak",
@@ -1698,7 +1698,7 @@
     "id": "legend-finding-a-lost-treasure-in-the-fairy-tale-forest",
     "rarity": "legendary",
     "categories": ["physical", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["childhood"],
     "title": {
       "tr": "Masal ormanında kayıp bir hazineyi bulmak",
@@ -1713,7 +1713,7 @@
     "id": "legend-becoming-king-of-the-childrens-kingdom-and-running-the",
     "rarity": "legendary",
     "categories": ["mental", "physical", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["childhood"],
     "title": {
       "tr": "Çocuk krallığının kralı olup tüm şenliği yönetmek",
@@ -1728,7 +1728,7 @@
     "id": "rare-breaking-a-school-record-in-a-single-run",
     "rarity": "rare",
     "categories": ["physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth"],
     "title": {
       "tr": "Okul rekorunu tek koşuda kırmak",
@@ -1743,7 +1743,7 @@
     "id": "rare-delivering-the-final-argument-in-a-debate-final",
     "rarity": "rare",
     "categories": ["mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth"],
     "title": {
       "tr": "Münazara finalinde son argümanı vermek",
@@ -1758,7 +1758,7 @@
     "id": "rare-flipping-allowance-into-a-profitable-digital-item",
     "rarity": "rare",
     "categories": ["financial"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth"],
     "title": {
       "tr": "Harçlığını dijital bir oyun varlığına çevirip kâr etmek",
@@ -1773,7 +1773,7 @@
     "id": "rare-being-elected-cross-country-team-captain",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth"],
     "title": {
       "tr": "Okul kros takımının kaptanı seçilmek",
@@ -1788,7 +1788,7 @@
     "id": "rare-taking-the-school-robot-to-the-regional-contest",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth"],
     "title": {
       "tr": "Okul robotunu bölge yarışmasına taşımak",
@@ -1803,7 +1803,7 @@
     "id": "rare-finding-a-sponsor-for-the-graduation-film",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth"],
     "title": {
       "tr": "Mezuniyet filmine sponsor bulmak",
@@ -1818,7 +1818,7 @@
     "id": "rare-preparing-a-year-long-sales-plan-for-the-school",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth"],
     "title": {
       "tr": "Okul mağazası için bir yıllık satış planı hazırlamak",
@@ -1833,7 +1833,7 @@
     "id": "rare-directing-the-choreography-at-an-inter-school-dance-contest",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth"],
     "title": {
       "tr": "Okullar arası dans yarışmasında koreografiyi yönetmek",
@@ -1848,7 +1848,7 @@
     "id": "rare-winning-a-medal-at-the-regional-science-olympiad",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth"],
     "title": {
       "tr": "Bölge bilim olimpiyatında madalya kazanmak",
@@ -1863,7 +1863,7 @@
     "id": "rare-running-the-school-cafeteria-with-other-teens",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth"],
     "title": {
       "tr": "Okul kafeteryasını gençlerle birlikte işletmek",
@@ -1878,7 +1878,7 @@
     "id": "rare-excelling-at-a-seasonal-summer-job",
     "rarity": "rare",
     "categories": ["financial", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth"],
     "title": {
       "tr": "Yaz boyunca mevsimlik işte parlak performans göstermek",
@@ -1893,7 +1893,7 @@
     "id": "rare-running-the-whole-school-sports-festival",
     "rarity": "rare",
     "categories": ["physical", "mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth"],
     "title": {
       "tr": "Okul spor şenliğini baştan sona yönetmek",
@@ -1908,7 +1908,7 @@
     "id": "rare-entering-a-national-science-contest-with-a-project",
     "rarity": "rare",
     "categories": ["mental", "physical", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth"],
     "title": {
       "tr": "Ulusal bilim yarışmasına projeyle katılmak",
@@ -1923,7 +1923,7 @@
     "id": "rare-winning-a-prize-at-the-youth-startup-fair",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth"],
     "title": {
       "tr": "Gençlik girişim fuarında ödül kazanmak",
@@ -1938,7 +1938,7 @@
     "id": "rare-singing-a-hymn-at-the-religion-youth-festival",
     "rarity": "rare",
     "categories": ["religion"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth"],
     "title": {
       "tr": "{religion} gençlik şenliğinde ilahi söylemek",
@@ -1953,7 +1953,7 @@
     "id": "rare-scoring-a-hat-trick-for-the-team-youth-side",
     "rarity": "rare",
     "categories": ["team"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth"],
     "title": {
       "tr": "{team} gençlik takımında hat-trick yapmak",
@@ -1968,7 +1968,7 @@
     "id": "rare-being-elected-head-of-the-ideology-high-school-club",
     "rarity": "rare",
     "categories": ["ideology"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["youth"],
     "title": {
       "tr": "{ideology} lise kulübünün başkanı seçilmek",
@@ -1983,7 +1983,7 @@
     "id": "rare-leading-the-religion-youth-march",
     "rarity": "rare",
     "categories": ["religion", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth"],
     "title": {
       "tr": "{religion} gençlik yürüyüşüne öncülük etmek",
@@ -1998,7 +1998,7 @@
     "id": "rare-presenting-a-team-goalkeeper-stats-report-to-the-club",
     "rarity": "rare",
     "categories": ["team", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth"],
     "title": {
       "tr": "{team} kalesinin istatistik raporunu kulübe sunmak",
@@ -2013,7 +2013,7 @@
     "id": "rare-writing-an-award-winning-essay-about-ideology",
     "rarity": "rare",
     "categories": ["ideology", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth"],
     "title": {
       "tr": "{ideology} üzerine ödüllü bir kompozisyon yazmak",
@@ -2028,7 +2028,7 @@
     "id": "rare-setting-a-record-in-the-religion-youth-fundraiser",
     "rarity": "rare",
     "categories": ["religion", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth"],
     "title": {
       "tr": "{religion} gençlik bağış kampanyasıyla rekor toplamak",
@@ -2043,7 +2043,7 @@
     "id": "rare-founding-the-team-youth-supporters-branch",
     "rarity": "rare",
     "categories": ["team", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth"],
     "title": {
       "tr": "{team} taraftar gençlik kolunu kurmak",
@@ -2058,7 +2058,7 @@
     "id": "rare-running-a-city-wide-ideology-youth-march",
     "rarity": "rare",
     "categories": ["ideology", "physical"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["youth"],
     "title": {
       "tr": "{ideology} gençlik yürüyüşünü şehir çapında yönetmek",
@@ -2073,7 +2073,7 @@
     "id": "legend-delivering-a-flawless-speech-in-front-of-the-whole",
     "rarity": "legendary",
     "categories": ["mental", "physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["youth"],
     "title": {
       "tr": "Tüm okulun önünde kusursuz bir konuşma yapmak",
@@ -2088,7 +2088,7 @@
     "id": "legend-winning-gold-at-the-national-youth-championship",
     "rarity": "legendary",
     "categories": ["physical", "mental", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["youth"],
     "title": {
       "tr": "Ulusal gençlik şampiyonasında altın madalya kazanmak",
@@ -2103,7 +2103,7 @@
     "id": "rare-breaking-a-personal-record-at-morning-training",
     "rarity": "rare",
     "categories": ["physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["adulthood"],
     "title": {
       "tr": "Sabah antrenmanında kişisel rekorunu kırmak",
@@ -2118,7 +2118,7 @@
     "id": "rare-passing-a-hard-professional-exam-on-the-first-try",
     "rarity": "rare",
     "categories": ["mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["adulthood"],
     "title": {
       "tr": "Zor bir mesleki sınavı ilk denemede geçmek",
@@ -2133,7 +2133,7 @@
     "id": "rare-making-a-well-timed-profitable-stock-sale",
     "rarity": "rare",
     "categories": ["financial"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["adulthood"],
     "title": {
       "tr": "Uygun bir anda kârlı bir hisse satışı yapmak",
@@ -2148,7 +2148,7 @@
     "id": "rare-organizing-and-winning-the-in-house-tournament",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["adulthood"],
     "title": {
       "tr": "Takım içi turnuvayı yönetip kazanmak",
@@ -2163,7 +2163,7 @@
     "id": "rare-filing-a-patent-for-your-own-design",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["adulthood"],
     "title": {
       "tr": "Kendi tasarımı bir alet için patent başvurusu yapmak",
@@ -2178,7 +2178,7 @@
     "id": "rare-persuading-a-tough-client-into-a-big-deal",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["adulthood"],
     "title": {
       "tr": "Zor bir müşteriyi büyük anlaşmaya ikna etmek",
@@ -2193,7 +2193,7 @@
     "id": "rare-addressing-the-great-religion-gathering",
     "rarity": "rare",
     "categories": ["religion"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["adulthood"],
     "title": {
       "tr": "{religion} büyük toplantısına kürsüden hitap etmek",
@@ -2208,7 +2208,7 @@
     "id": "rare-winning-the-team-supporters-association-election",
     "rarity": "rare",
     "categories": ["team"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["adulthood"],
     "title": {
       "tr": "{team} taraftar derneği seçimini kazanmak",
@@ -2223,7 +2223,7 @@
     "id": "rare-finishing-the-city-triathlon-near-the-top",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["adulthood"],
     "title": {
       "tr": "Şehir triatlonunu üst sıralarda bitirmek",
@@ -2238,7 +2238,7 @@
     "id": "rare-delivering-a-tough-engineering-project-on-time",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["adulthood"],
     "title": {
       "tr": "Zorlu bir mühendislik projesini zamanında teslim etmek",
@@ -2253,7 +2253,7 @@
     "id": "rare-landing-a-big-order-that-doubles-the-workshop",
     "rarity": "rare",
     "categories": ["financial", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["adulthood"],
     "title": {
       "tr": "Atölyeyi iki katına çıkaran büyük bir sipariş almak",
@@ -2268,7 +2268,7 @@
     "id": "rare-getting-a-new-product-line-launched-at-the-company",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["adulthood"],
     "title": {
       "tr": "Şirkete yeni bir ürün hattı kurdurmak",
@@ -2283,7 +2283,7 @@
     "id": "rare-winning-an-award-for-a-paper-at-the-ideology",
     "rarity": "rare",
     "categories": ["ideology", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["adulthood"],
     "title": {
       "tr": "{ideology} kongresinde yayımlanan makale ile ödül almak",
@@ -2298,7 +2298,7 @@
     "id": "rare-leading-the-religion-scripture-study-group",
     "rarity": "rare",
     "categories": ["religion", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["adulthood"],
     "title": {
       "tr": "{religion} kutsal metin çalışma grubuna liderlik etmek",
@@ -2313,7 +2313,7 @@
     "id": "rare-finishing-a-half-marathon-while-raising-charity-money",
     "rarity": "rare",
     "categories": ["physical", "mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["adulthood"],
     "title": {
       "tr": "Yarı maratonu hayır amaçlı bağışla birlikte tamamlamak",
@@ -2328,7 +2328,7 @@
     "id": "rare-designing-an-innovative-product-in-your-own-industry",
     "rarity": "rare",
     "categories": ["mental", "physical", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["adulthood"],
     "title": {
       "tr": "Kendi sektöründe yenilikçi bir ürün tasarlamak",
@@ -2343,7 +2343,7 @@
     "id": "rare-founding-and-stabilizing-a-company-with-first-funding",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["adulthood"],
     "title": {
       "tr": "İlk yatırımla küçük bir şirketi kurup ayağa kaldırmak",
@@ -2358,7 +2358,7 @@
     "id": "rare-winning-the-team-club-a-new-training-facility",
     "rarity": "rare",
     "categories": ["team", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["adulthood"],
     "title": {
       "tr": "{team} kulübüne yeni bir antrenman tesisi kazandırmak",
@@ -2373,7 +2373,7 @@
     "id": "rare-founding-a-district-wide-aid-network-for-religion",
     "rarity": "rare",
     "categories": ["religion", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["adulthood"],
     "title": {
       "tr": "{religion} için bölge çapında yardım ağı kurmak",
@@ -2388,7 +2388,7 @@
     "id": "rare-organizing-a-nationwide-ideology-march",
     "rarity": "rare",
     "categories": ["ideology", "physical"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["adulthood"],
     "title": {
       "tr": "{ideology} yürüyüşünü ülke çapında örgütlemek",
@@ -2403,7 +2403,7 @@
     "id": "rare-making-a-last-minute-save-for-the-team",
     "rarity": "rare",
     "categories": ["team", "physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["adulthood"],
     "title": {
       "tr": "{team} adına son dakikada kurtarış yapmak",
@@ -2418,7 +2418,7 @@
     "id": "rare-answering-questions-live-on-the-ideology-program",
     "rarity": "rare",
     "categories": ["ideology", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["adulthood"],
     "title": {
       "tr": "{ideology} programında canlı yayında soru yanıtlamak",
@@ -2433,7 +2433,7 @@
     "id": "legend-guiding-the-team-through-a-medical-crisis",
     "rarity": "legendary",
     "categories": ["mental", "physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["adulthood"],
     "title": {
       "tr": "Zor bir sağlık krizinde ekibi doğru yönlendirmek",
@@ -2448,7 +2448,7 @@
     "id": "legend-rescuing-a-firm-on-the-brink-of-collapse-all",
     "rarity": "legendary",
     "categories": ["financial", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["adulthood"],
     "title": {
       "tr": "Çöküşün eşiğindeki bir firmayı tek başına kurtarmak",
@@ -2463,7 +2463,7 @@
     "id": "rare-setting-a-personal-best-10-km-time-in-middle",
     "rarity": "rare",
     "categories": ["physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["middleAge"],
     "title": {
       "tr": "Orta yaşta kişisel en iyi 10 km derecesini yakalamak",
@@ -2478,7 +2478,7 @@
     "id": "rare-solving-a-decades-old-professional-problem",
     "rarity": "rare",
     "categories": ["mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["middleAge"],
     "title": {
       "tr": "Yıllardır çözülemeyen bir mesleki sorunu çözmek",
@@ -2493,7 +2493,7 @@
     "id": "rare-selling-a-property-at-exactly-the-right-time",
     "rarity": "rare",
     "categories": ["financial"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["middleAge"],
     "title": {
       "tr": "Doğru zamanda emlak satışı yapmak",
@@ -2508,7 +2508,7 @@
     "id": "rare-beating-the-young-to-win-a-table-tennis-tournament",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["middleAge"],
     "title": {
       "tr": "Gençleri geçip masa tenisi turnuvasını kazanmak",
@@ -2523,7 +2523,7 @@
     "id": "rare-turning-experience-into-a-professional-guide",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["middleAge"],
     "title": {
       "tr": "Deneyimini mesleki bir rehbere dönüştürmek",
@@ -2538,7 +2538,7 @@
     "id": "rare-closing-a-big-wholesale-contract-at-the-table",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["middleAge"],
     "title": {
       "tr": "Büyük bir toptan sözleşmeyi masada kapatmak",
@@ -2553,7 +2553,7 @@
     "id": "rare-brokering-peace-in-the-religion-community",
     "rarity": "rare",
     "categories": ["religion"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["middleAge"],
     "title": {
       "tr": "{religion} cemaatinde arabuluculukla bir barış sağlamak",
@@ -2568,7 +2568,7 @@
     "id": "rare-casting-the-decisive-vote-on-the-team-board",
     "rarity": "rare",
     "categories": ["team"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["middleAge"],
     "title": {
       "tr": "{team} yönetim kurulunda kritik oyu vermek",
@@ -2583,7 +2583,7 @@
     "id": "rare-completing-an-ultra-hiking-stage-in-middle-age",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["middleAge"],
     "title": {
       "tr": "Orta yaşta ultra yürüyüş etabını tamamlamak",
@@ -2598,7 +2598,7 @@
     "id": "rare-giving-a-guest-lecture-series-at-a-university",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["middleAge"],
     "title": {
       "tr": "Üniversitede konuk ders serisi vermek",
@@ -2613,7 +2613,7 @@
     "id": "rare-turning-the-workshop-into-a-modern-factory",
     "rarity": "rare",
     "categories": ["financial", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["middleAge"],
     "title": {
       "tr": "Atölyeyi modern bir fabrikaya dönüştürmek",
@@ -2628,7 +2628,7 @@
     "id": "rare-presenting-the-companys-new-market-strategy",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["middleAge"],
     "title": {
       "tr": "Şirketin yeni pazar stratejisini sunmak",
@@ -2643,7 +2643,7 @@
     "id": "rare-writing-an-award-winning-book-on-ideology",
     "rarity": "rare",
     "categories": ["ideology", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["middleAge"],
     "title": {
       "tr": "{ideology} üzerine ödüllü bir kitap yazmak",
@@ -2658,7 +2658,7 @@
     "id": "rare-consulting-on-a-documentary-about-religion-teachings",
     "rarity": "rare",
     "categories": ["religion", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["middleAge"],
     "title": {
       "tr": "{religion} öğretisini anlatan bir belgesele danışmanlık yapmak",
@@ -2673,7 +2673,7 @@
     "id": "rare-curating-an-exhibition-on-team-history",
     "rarity": "rare",
     "categories": ["team", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["middleAge"],
     "title": {
       "tr": "{team} tarihi üzerine sergi küratörlüğü yapmak",
@@ -2688,7 +2688,7 @@
     "id": "rare-presiding-over-a-sports-club-in-middle-age",
     "rarity": "rare",
     "categories": ["physical", "mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["middleAge"],
     "title": {
       "tr": "Orta yaşta bir spor kulübünü başkanlıkla yönetmek",
@@ -2703,7 +2703,7 @@
     "id": "rare-organizing-a-professional-associations-annual-congress",
     "rarity": "rare",
     "categories": ["mental", "physical", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["middleAge"],
     "title": {
       "tr": "Bir mesleki derneğin yıllık kongresini düzenlemek",
@@ -2718,7 +2718,7 @@
     "id": "rare-preparing-the-company-to-go-public",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["middleAge"],
     "title": {
       "tr": "Şirketi borsada işlem görecek duruma getirmek",
@@ -2733,7 +2733,7 @@
     "id": "rare-launching-a-new-stadium-fundraiser-for-the-team",
     "rarity": "rare",
     "categories": ["team", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["middleAge"],
     "title": {
       "tr": "{team} için yeni stadyum bağış kampanyası başlatmak",
@@ -2748,7 +2748,7 @@
     "id": "rare-having-a-new-school-built-for-the-religion-foundation",
     "rarity": "rare",
     "categories": ["religion", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["middleAge"],
     "title": {
       "tr": "{religion} vakfına yeni bir okul yaptırmak",
@@ -2763,7 +2763,7 @@
     "id": "rare-leading-a-long-distance-charity-march-for-ideology",
     "rarity": "rare",
     "categories": ["ideology", "physical"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["middleAge"],
     "title": {
       "tr": "{ideology} adına uzun mesafeli hayır yürüyüşü yürütmek",
@@ -2778,7 +2778,7 @@
     "id": "rare-lifting-the-team-veterans-cup-as-captain",
     "rarity": "rare",
     "categories": ["team", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["middleAge"],
     "title": {
       "tr": "{team} veteranlar kupasını kaptan olarak kaldırmak",
@@ -2793,7 +2793,7 @@
     "id": "rare-training-ideology-youth-in-march-organizing",
     "rarity": "rare",
     "categories": ["ideology", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["middleAge"],
     "title": {
       "tr": "{ideology} gençliğine yürüyüş eğitimi vermek",
@@ -2808,7 +2808,7 @@
     "id": "rare-guiding-a-walking-group-on-a-religion-sacred-route",
     "rarity": "rare",
     "categories": ["religion", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["middleAge"],
     "title": {
       "tr": "{religion} kutsal yolunda yürüyüş grubuna önderlik etmek",
@@ -2823,7 +2823,7 @@
     "id": "rare-suggesting-the-key-tactical-change-in-a-team-match",
     "rarity": "rare",
     "categories": ["team", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["middleAge"],
     "title": {
       "tr": "{team} maçında kritik taktik değişikliğini önermek",
@@ -2838,7 +2838,7 @@
     "id": "legend-making-the-toughest-decision-of-a-career-correctly",
     "rarity": "legendary",
     "categories": ["mental", "physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["middleAge"],
     "title": {
       "tr": "Kariyerin en zor kararını doğru vermek",
@@ -2853,7 +2853,7 @@
     "id": "legend-founding-a-life-changing-venture-in-middle-age",
     "rarity": "legendary",
     "categories": ["physical", "mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["middleAge"],
     "title": {
       "tr": "Orta yaşta tüm hayatı değiştiren bir girişim kurmak",
@@ -2868,7 +2868,7 @@
     "id": "rare-winning-your-age-group-at-the-seniors-run",
     "rarity": "rare",
     "categories": ["physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yaşlılar koşusunda yaş grubu birincisi olmak",
@@ -2883,7 +2883,7 @@
     "id": "rare-answering-the-final-question-at-a-seniors-quiz",
     "rarity": "rare",
     "categories": ["mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yaşlılar bilgi yarışmasında son soruyu bilmek",
@@ -2898,7 +2898,7 @@
     "id": "rare-seeing-a-long-kept-stamp-multiply-in-value",
     "rarity": "rare",
     "categories": ["financial"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yıllardır sakladığın bir pulun değerinin katlandığını görmek",
@@ -2913,7 +2913,7 @@
     "id": "rare-winning-a-seniors-swim-and-puzzle-contest",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yaşlılar yüzme-bulmaca yarışında birinci olmak",
@@ -2928,7 +2928,7 @@
     "id": "rare-building-a-toy-house-for-the-grandkids-by-hand",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "Torunlara kendi elinle bir oyuncak evi yapmak",
@@ -2943,7 +2943,7 @@
     "id": "rare-turning-family-memories-into-an-exhibition",
     "rarity": "rare",
     "categories": ["mental", "financial"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "Aile hatıralarını sergiye dönüştürmek",
@@ -2958,7 +2958,7 @@
     "id": "rare-being-honored-as-the-eldest-sage-of-the-religion",
     "rarity": "rare",
     "categories": ["religion"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "{religion} cemaatinin en yaşlı bilgesi olarak anılmak",
@@ -2973,7 +2973,7 @@
     "id": "rare-being-welcomed-with-respect-in-the-team-honor-stand",
     "rarity": "rare",
     "categories": ["team"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "{team} onur tribününde saygıyla karşılanmak",
@@ -2988,7 +2988,7 @@
     "id": "rare-writing-a-lifelong-conversation-for-ideology-friends",
     "rarity": "rare",
     "categories": ["ideology"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "{ideology} dostlarına bir ömürlük sohbet yazmak",
@@ -3003,7 +3003,7 @@
     "id": "rare-topping-the-seniors-hiking-championship",
     "rarity": "rare",
     "categories": ["physical", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yaşlılar yürüyüş şampiyonasında zirve yapmak",
@@ -3018,7 +3018,7 @@
     "id": "rare-assembling-a-book-collection-for-the-village-library",
     "rarity": "rare",
     "categories": ["mental", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "Köy kitaplığı için bir kitap koleksiyonu hazırlamak",
@@ -3033,7 +3033,7 @@
     "id": "rare-establishing-a-large-scholarship-fund-for-the-grandkids",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "Torunlar için büyük bir burs fonu kurmak",
@@ -3048,7 +3048,7 @@
     "id": "rare-reopening-the-oldest-stall-in-the-village-market",
     "rarity": "rare",
     "categories": ["financial", "physical"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "Köy pazarının en eski tezgâhını yeniden açmak",
@@ -3063,7 +3063,7 @@
     "id": "rare-compiling-religion-scripture-talks-into-a-book",
     "rarity": "rare",
     "categories": ["religion", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "{religion} kutsal metin sohbetlerini kitap haline getirmek",
@@ -3078,7 +3078,7 @@
     "id": "rare-giving-a-talk-on-legendary-team-matches",
     "rarity": "rare",
     "categories": ["team", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "{team} efsane maçlarını anlatan bir konuşma yapmak",
@@ -3093,7 +3093,7 @@
     "id": "rare-giving-a-lecture-series-passing-on-ideology-memories",
     "rarity": "rare",
     "categories": ["ideology", "mental"],
-    "hours": 8,
+    "hours": 4,
     "stages": ["oldAge"],
     "title": {
       "tr": "{ideology} anılarını gençlere aktaran bir seri vermek",
@@ -3108,7 +3108,7 @@
     "id": "rare-completing-a-seniors-ultra-walk-for-charity",
     "rarity": "rare",
     "categories": ["physical", "mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yaşlılar ultra yürüyüşünü hayır için tamamlamak",
@@ -3123,7 +3123,7 @@
     "id": "rare-gifting-your-street-a-library-and-a-workshop",
     "rarity": "rare",
     "categories": ["mental", "physical", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Kendi sokağına kütüphane ve atölye kazandırmak",
@@ -3138,7 +3138,7 @@
     "id": "rare-handing-your-estate-to-a-foundation-and-setting-up",
     "rarity": "rare",
     "categories": ["financial", "mental"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Mirasını vakfa devredip yönetimini kurmak",
@@ -3153,7 +3153,7 @@
     "id": "rare-founding-a-retirement-home-for-religion",
     "rarity": "rare",
     "categories": ["religion", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "{religion} için yaşlılar yurdu kurdurmak",
@@ -3168,7 +3168,7 @@
     "id": "rare-founding-an-aid-fund-for-former-team-players",
     "rarity": "rare",
     "categories": ["team", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "{team} eski oyuncuları için yardım fonu kurmak",
@@ -3183,7 +3183,7 @@
     "id": "rare-leading-the-annual-ideology-memorial-march",
     "rarity": "rare",
     "categories": ["ideology", "physical"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "{ideology} adına yıllık anma yürüyüşünü yönetmek",
@@ -3198,7 +3198,7 @@
     "id": "rare-walking-a-religion-sacred-route-with-the-grandkids",
     "rarity": "rare",
     "categories": ["religion", "physical"],
-    "hours": 4,
+    "hours": 2,
     "stages": ["oldAge"],
     "title": {
       "tr": "{religion} kutsal yoluna torunlarla gitmek",
@@ -3213,7 +3213,7 @@
     "id": "rare-taking-a-penalty-in-the-team-veterans-match",
     "rarity": "rare",
     "categories": ["team", "physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "{team} eski oyuncular maçında penaltı atmak",
@@ -3228,7 +3228,7 @@
     "id": "rare-ending-the-ideology-debate-with-one-calm-sentence",
     "rarity": "rare",
     "categories": ["ideology", "mental"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "{ideology} sohbetinde tartışmayı sakin bir cümleyle bitirmek",
@@ -3243,7 +3243,7 @@
     "id": "legend-summing-up-lifes-lesson-in-one-sentence-in-old",
     "rarity": "legendary",
     "categories": ["mental", "physical"],
-    "hours": 2,
+    "hours": 1,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yaşlılık yaşında hayatın dersini bir cümleyle anlatmak",
@@ -3258,7 +3258,7 @@
     "id": "legend-founding-a-nationwide-life-festival-for-seniors",
     "rarity": "legendary",
     "categories": ["physical", "mental", "financial"],
-    "hours": 12,
+    "hours": 8,
     "stages": ["oldAge"],
     "title": {
       "tr": "Yaşlılar için ülke çapında bir yaşam festivali kurmak",
@@ -3267,6 +3267,456 @@
     "skills": {
       "tr": "Vizyon, Liderlik",
       "en": "Vision, Leadership"
+    }
+  },
+  {
+    "id": "legend-becoming-a-champion-at-the-children-olympics",
+    "rarity": "legendary",
+    "categories": ["physical", "mental"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Çocuk Olimpiyatları'nda şampiyon olmak",
+      "en": "Becoming a champion at the Children's Olympics"
+    },
+    "skills": {
+      "tr": "Spor + Odak",
+      "en": "Sport + Focus"
+    }
+  },
+  {
+    "id": "legend-winning-the-national-quiz-competition",
+    "rarity": "legendary",
+    "categories": ["mental"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Ulusal bilgi yarışmasını kazanmak",
+      "en": "Winning the national quiz competition"
+    },
+    "skills": {
+      "tr": "Hafıza + Merak",
+      "en": "Memory + Curiosity"
+    }
+  },
+  {
+    "id": "legend-founding-a-real-mini-company-with-your-classmates",
+    "rarity": "legendary",
+    "categories": ["financial", "mental"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Sınıf arkadaşlarınla gerçek bir mini şirket kurmak",
+      "en": "Founding a real mini company with your classmates"
+    },
+    "skills": {
+      "tr": "Girişimcilik + Takım Çalışması",
+      "en": "Entrepreneurship + Teamwork"
+    }
+  },
+  {
+    "id": "legend-cycling-around-the-whole-city-on-your-own",
+    "rarity": "legendary",
+    "categories": ["physical"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Tek başına bisikletle tüm şehri dolaşmak",
+      "en": "Cycling around the whole city on your own"
+    },
+    "skills": {
+      "tr": "Dayanıklılık + Cesaret",
+      "en": "Endurance + Courage"
+    }
+  },
+  {
+    "id": "legend-taking-first-place-in-a-stock-market-contest-as-a-child",
+    "rarity": "legendary",
+    "categories": ["financial", "mental"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Çocuk yaşta borsa yarışmasında birinci olmak",
+      "en": "Taking first place in a stock market contest as a child"
+    },
+    "skills": {
+      "tr": "Risk Analizi + Sabır",
+      "en": "Risk Analysis + Patience"
+    }
+  },
+  {
+    "id": "legend-winning-the-country-biggest-science-fair",
+    "rarity": "legendary",
+    "categories": ["mental", "physical", "financial"],
+    "hours": 12,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Ülkenin en büyük bilim fuarını kazanmak",
+      "en": "Winning the country's biggest science fair"
+    },
+    "skills": {
+      "tr": "Yaratıcılık + Planlama",
+      "en": "Creativity + Planning"
+    }
+  },
+  {
+    "id": "legend-winning-the-inter-university-league-title",
+    "rarity": "legendary",
+    "categories": ["physical"],
+    "hours": 12,
+    "stages": ["youth"],
+    "title": {
+      "tr": "Üniversiteler arası ligi şampiyon bitirmek",
+      "en": "Winning the inter-university league title"
+    },
+    "skills": {
+      "tr": "Disiplin + Dayanıklılık",
+      "en": "Discipline + Endurance"
+    }
+  },
+  {
+    "id": "legend-earning-a-medal-at-an-international-science-olympiad",
+    "rarity": "legendary",
+    "categories": ["mental"],
+    "hours": 12,
+    "stages": ["youth"],
+    "title": {
+      "tr": "Uluslararası bilim olimpiyatında madalya almak",
+      "en": "Earning a medal at an international science olympiad"
+    },
+    "skills": {
+      "tr": "Analitik Düşünce + Odak",
+      "en": "Analytical Thinking + Focus"
+    }
+  },
+  {
+    "id": "legend-selling-your-first-startup-at-a-million-dollar-valuation",
+    "rarity": "legendary",
+    "categories": ["financial", "mental"],
+    "hours": 12,
+    "stages": ["youth"],
+    "title": {
+      "tr": "İlk girişimini milyonluk değerlemeyle satmak",
+      "en": "Selling your first startup at a million-dollar valuation"
+    },
+    "skills": {
+      "tr": "Girişimcilik + Pazarlık",
+      "en": "Entrepreneurship + Negotiation"
+    }
+  },
+  {
+    "id": "legend-delivering-the-keynote-at-the-religion-youth-congress",
+    "rarity": "legendary",
+    "categories": ["religion", "mental"],
+    "hours": 12,
+    "stages": ["youth"],
+    "title": {
+      "tr": "{religion} gençlik kongresinde ana konuşmayı yapmak",
+      "en": "Delivering the keynote at the {religion} youth congress"
+    },
+    "skills": {
+      "tr": "Hitabet + Manevi Liderlik",
+      "en": "Public Speaking + Spiritual Leadership"
+    }
+  },
+  {
+    "id": "legend-rising-from-the-team-academy-to-the-first-team",
+    "rarity": "legendary",
+    "categories": ["team", "physical"],
+    "hours": 12,
+    "stages": ["youth"],
+    "title": {
+      "tr": "{team} altyapısından A takıma yükselmek",
+      "en": "Rising from the {team} academy to the first team"
+    },
+    "skills": {
+      "tr": "Yetenek + Tutku",
+      "en": "Talent + Passion"
+    }
+  },
+  {
+    "id": "legend-presenting-the-declaration-at-the-ideology-youth-summit",
+    "rarity": "legendary",
+    "categories": ["ideology", "mental"],
+    "hours": 12,
+    "stages": ["youth"],
+    "title": {
+      "tr": "{ideology} gençlik zirvesinde bildiriyi sunmak",
+      "en": "Presenting the declaration at the {ideology} youth summit"
+    },
+    "skills": {
+      "tr": "Siyasi Bilinç + İkna",
+      "en": "Political Awareness + Persuasion"
+    }
+  },
+  {
+    "id": "legend-taking-the-company-you-built-from-scratch-public",
+    "rarity": "legendary",
+    "categories": ["financial", "mental"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Sıfırdan kurduğun şirketi halka arz etmek",
+      "en": "Taking the company you built from scratch public"
+    },
+    "skills": {
+      "tr": "Vizyon + Finansal Strateji",
+      "en": "Vision + Financial Strategy"
+    }
+  },
+  {
+    "id": "legend-breaking-an-ultramarathon-record",
+    "rarity": "legendary",
+    "categories": ["physical"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Ultra maraton rekorunu kırmak",
+      "en": "Breaking an ultramarathon record"
+    },
+    "skills": {
+      "tr": "Azim + Dayanıklılık",
+      "en": "Grit + Endurance"
+    }
+  },
+  {
+    "id": "legend-putting-your-name-on-a-world-renowned-invention",
+    "rarity": "legendary",
+    "categories": ["mental", "financial"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Dünyaca ödüllü bir buluşa imza atmak",
+      "en": "Putting your name on a world-renowned invention"
+    },
+    "skills": {
+      "tr": "Yaratıcılık + Araştırma",
+      "en": "Creativity + Research"
+    }
+  },
+  {
+    "id": "legend-laying-the-foundation-of-the-new-stadium-for-team",
+    "rarity": "legendary",
+    "categories": ["team", "financial"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{team} için yeni stadyumun temelini atmak",
+      "en": "Laying the foundation of the new stadium for {team}"
+    },
+    "skills": {
+      "tr": "Organizasyon + Aidiyet",
+      "en": "Organization + Belonging"
+    }
+  },
+  {
+    "id": "legend-founding-a-huge-charity-foundation-for-religion",
+    "rarity": "legendary",
+    "categories": ["religion", "financial"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "{religion} için dev bir yardım vakfı kurmak",
+      "en": "Founding a huge charity foundation for {religion}"
+    },
+    "skills": {
+      "tr": "Cömertlik + Yönetim",
+      "en": "Generosity + Management"
+    }
+  },
+  {
+    "id": "legend-writing-an-ideology-book-that-inspires-millions",
+    "rarity": "legendary",
+    "categories": ["ideology", "mental"],
+    "hours": 12,
+    "stages": ["adulthood"],
+    "title": {
+      "tr": "Milyonlara ilham veren bir {ideology} kitabı yazmak",
+      "en": "Writing the {ideology} book that inspires millions"
+    },
+    "skills": {
+      "tr": "Yazarlık + Karizma",
+      "en": "Writing + Charisma"
+    }
+  },
+  {
+    "id": "legend-directing-an-award-winning-documentary",
+    "rarity": "legendary",
+    "categories": ["mental"],
+    "hours": 12,
+    "stages": ["middleAge"],
+    "title": {
+      "tr": "Ödüllü bir belgesel yönetmek",
+      "en": "Directing an award-winning documentary"
+    },
+    "skills": {
+      "tr": "Hikâye Anlatımı + Liderlik",
+      "en": "Storytelling + Leadership"
+    }
+  },
+  {
+    "id": "legend-leading-the-largest-merger-in-the-industry",
+    "rarity": "legendary",
+    "categories": ["financial"],
+    "hours": 12,
+    "stages": ["middleAge"],
+    "title": {
+      "tr": "Sektörün en büyük birleşmesini yönetmek",
+      "en": "Leading the largest merger in the industry"
+    },
+    "skills": {
+      "tr": "Müzakere + Stratejik Vizyon",
+      "en": "Negotiation + Strategic Vision"
+    }
+  },
+  {
+    "id": "legend-climbing-one-of-the-highest-mountains-in-the-world",
+    "rarity": "legendary",
+    "categories": ["physical", "mental"],
+    "hours": 12,
+    "stages": ["middleAge"],
+    "title": {
+      "tr": "Dünyanın en yüksek dağlarından birine tırmanmak",
+      "en": "Climbing one of the highest mountains in the world"
+    },
+    "skills": {
+      "tr": "Cesaret + Planlama",
+      "en": "Courage + Planning"
+    }
+  },
+  {
+    "id": "legend-completing-a-conference-series-on-religion-teachings",
+    "rarity": "legendary",
+    "categories": ["religion", "mental"],
+    "hours": 12,
+    "stages": ["middleAge"],
+    "title": {
+      "tr": "{religion} öğretisini anlatan konferans serisini tamamlamak",
+      "en": "Completing a conference series on {religion} teachings"
+    },
+    "skills": {
+      "tr": "Bilgelik + Hitabet",
+      "en": "Wisdom + Public Speaking"
+    }
+  },
+  {
+    "id": "legend-winning-the-presidency-of-the-team-club",
+    "rarity": "legendary",
+    "categories": ["team", "mental"],
+    "hours": 12,
+    "stages": ["middleAge"],
+    "title": {
+      "tr": "{team} kulübünün başkanlığını kazanmak",
+      "en": "Winning the presidency of the {team} club"
+    },
+    "skills": {
+      "tr": "Karizma + Yönetim",
+      "en": "Charisma + Governance"
+    }
+  },
+  {
+    "id": "legend-founding-an-international-fund-for-ideology",
+    "rarity": "legendary",
+    "categories": ["ideology", "financial"],
+    "hours": 12,
+    "stages": ["middleAge"],
+    "title": {
+      "tr": "{ideology} adına uluslararası bir fon kurmak",
+      "en": "Founding an international fund for {ideology}"
+    },
+    "skills": {
+      "tr": "Organizasyon + Finans",
+      "en": "Organization + Finance"
+    }
+  },
+  {
+    "id": "legend-publishing-the-collected-works-of-your-lifetime",
+    "rarity": "legendary",
+    "categories": ["mental"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Ömür boyu çalışmanı kapsayan külliyatı yayımlamak",
+      "en": "Publishing the collected works of your lifetime"
+    },
+    "skills": {
+      "tr": "Yazarlık + Sabır",
+      "en": "Writing + Patience"
+    }
+  },
+  {
+    "id": "legend-entering-the-world-masters-championship-at-eighty",
+    "rarity": "legendary",
+    "categories": ["physical", "mental"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Seksen yaşında dünya masterlar şampiyonasına katılmak",
+      "en": "Entering the world masters championship at eighty"
+    },
+    "skills": {
+      "tr": "Azim + Disiplin",
+      "en": "Grit + Discipline"
+    }
+  },
+  {
+    "id": "legend-handing-your-fortune-to-a-foundation-that-will-last-generations",
+    "rarity": "legendary",
+    "categories": ["financial"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "Servetini nesillere yetecek bir vakfa devretmek",
+      "en": "Handing your fortune to a foundation that will last generations"
+    },
+    "skills": {
+      "tr": "Planlama + Cömertlik",
+      "en": "Planning + Generosity"
+    }
+  },
+  {
+    "id": "legend-being-honored-as-the-grand-elder-of-the-religion-community",
+    "rarity": "legendary",
+    "categories": ["religion", "mental"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{religion} cemaatinin ulu önderi olarak anılmak",
+      "en": "Being honored as the grand elder of the {religion} community"
+    },
+    "skills": {
+      "tr": "Bilgelik + Maneviyat",
+      "en": "Wisdom + Spirituality"
+    }
+  },
+  {
+    "id": "legend-being-elected-honorary-president-of-team-history",
+    "rarity": "legendary",
+    "categories": ["team", "mental"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{team} tarihinin fahri başkanı seçilmek",
+      "en": "Being elected honorary president of {team}'s history"
+    },
+    "skills": {
+      "tr": "Aidiyet + Hatıra",
+      "en": "Belonging + Memory"
+    }
+  },
+  {
+    "id": "legend-being-declared-a-living-legend-of-the-ideology-movement",
+    "rarity": "legendary",
+    "categories": ["ideology", "mental"],
+    "hours": 12,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{ideology} hareketinin yaşayan efsanesi ilan edilmek",
+      "en": "Being declared a living legend of the {ideology} movement"
+    },
+    "skills": {
+      "tr": "Aktarım + Bilgelik",
+      "en": "Passing On + Wisdom"
     }
   }
 ]

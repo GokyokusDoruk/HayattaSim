@@ -21,15 +21,15 @@ const code = (fn: () => unknown) => {
 };
 
 describe("beceri maliyeti ve sırası (game-rules §6)", () => {
-  it("S1 400, S2 4000, S3 8000, S4 10000; geliştirme 2000/6000/10000/12000", () => {
-    expect([1, 2, 3, 4].map((l) => skillUnlockCost(l as 1))).toEqual([400, 4000, 8000, 10000]);
+  it("S1 150, S2 500, S3 1000, S4 1200; geliştirme 300/700/1200/1500 (T58)", () => {
+    expect([1, 2, 3, 4].map((l) => skillUnlockCost(l as 1))).toEqual([150, 500, 1000, 1200]);
     const owned: OwnedSkill[] = [1, 2, 3, 4].map((level) => ({
       branch: "faith",
       level: level as 1,
       upgraded: false,
     }));
     expect([1, 2, 3, 4].map((l) => skillUpgradeCost(owned, "faith", l as 1))).toEqual([
-      2000, 6000, 10000, 12000,
+      300, 700, 1200, 1500,
     ]);
   });
 

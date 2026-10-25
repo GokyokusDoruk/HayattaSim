@@ -5,22 +5,30 @@ import { StyleSheet, Text, View } from "react-native";
 import { amountRows, bonusSummary, duration, durationKey, formatEquation } from "./task-model";
 import type { TaskCard } from "./tasks-client";
 
-/** Kaynağın kart üzerindeki adı: "Yetenek ağacı", "Günlük event", "Yetişkinlik dönemi". */
+/** Kaynağın kart üzerindeki adı: "Yetenek Ağacı", "Günün olayı", dönem bonusunun adı. */
 function useSourceLabel(stage: TaskCard["breakdown"]["stage"]): (source: BonusSource) => string {
   const { t } = useTranslation();
   return (source) =>
-    source === "stage" ? t(`tasks.bonus.stage.${stage}`) : t(`tasks.bonus.${source}`);
+    source === "stage" ? t(`lifeStrip.bonusName.${stage}`) : t(`tasks.bonus.${source}`);
 }
 
-/** "%65+15=80 (Yetenek ağacı + Günlük event)" satırı; bonus yoksa hiçbir şey çizilmez. */
+/** Kaynakların adlı katkıları: dönem bonusunun adı ("Zihni Açık"), "Yetenek Ağacı", "Günün olayı". */
+function useItems(stage: TaskCard["breakdown"]["stage"]) {
+  const label = useSourceLabel(stage);
+  return (items: { source: BonusSource; value: number }[]) =>
+    items.map(({ source, value }) => ({ label: label(source), value }));
+}
+
+/** "%65 (Task) +15 (Yetenek Ağacı) = %80" satırı; bonus yoksa hiçbir şey çizilmez. */
 export function SuccessDetail({ card }: { card: TaskCard }) {
-  const label = useSourceLabel(card.breakdown.stage);
-  const { delta, sources } = bonusSummary(card.breakdown.parts, (p) => p.successPct);
+  const { t } = useTranslation();
+  const named = useItems(card.breakdown.stage);
+  const { items } = bonusSummary(card.breakdown.parts, (p) => p.successPct);
   const text = formatEquation({
     base: card.breakdown.base.successPct,
-    delta,
+    baseLabel: t("tasks.bonus.base"),
+    items: named(items),
     final: card.successPct,
-    labels: sources.map(label),
     prefix: "%",
   });
   return text ? (
@@ -30,17 +38,16 @@ export function SuccessDetail({ card }: { card: TaskCard }) {
   ) : null;
 }
 
-/** Süre bonusu varsa "4 sa 0 dk 0 sn − 24 dk 0 sn = 3 sa 36 dk 0 sn (Çocukluk dönemi)". */
+/** Süre bonusu varsa "4 sa 0 dk 0 sn (Task) − 24 dk 0 sn (Zihni Açık) = 3 sa 36 dk 0 sn". */
 export function DurationDetail({ card }: { card: TaskCard }) {
   const { t } = useTranslation();
-  const label = useSourceLabel(card.breakdown.stage);
-  const { delta, sources } = bonusSummary(card.breakdown.parts, (p) => p.durationMs);
+  const named = useItems(card.breakdown.stage);
+  const { items } = bonusSummary(card.breakdown.parts, (p) => p.durationMs);
   const text = formatEquation({
     base: card.breakdown.base.durationMs,
-    delta,
+    baseLabel: t("tasks.bonus.base"),
+    items: named(items),
     final: card.durationMs,
-    labels: sources.map(label),
-    spaced: true,
     format: (ms) => {
       const parts = duration(ms);
       return t(durationKey(parts), parts);
@@ -54,41 +61,34 @@ export function DurationDetail({ card }: { card: TaskCard }) {
 }
 
 /**
- * Puan satırları ve altlarında döküm: "Fiziksel +50+10=60 (Yetenek ağacı)". Kayıpta sayılar eksi
- * yazılır: "Fiziksel −30+15=−15"; azaltma artı, kaybı artıran bonus eksi gösterilir.
+ * Puan satırları ve altlarında kaynak kaynak döküm (Doruk, T58): "Fiziksel: 50 (Task) +5 (Bedensel
+ * Gelişim) +15 (Yetenek Ağacı) −5 (Günün olayı) = 65". Kayıpta sayılar eksi yazılır; azaltma artı,
+ * kaybı artıran bonus eksi gösterilir: "Fiziksel: −30 (Task) +15 (Gelir Geçer) = −15".
  */
 export function DetailedAmounts({ card, side }: { card: TaskCard; side: "rewards" | "losses" }) {
   const { t } = useTranslation();
-  const label = useSourceLabel(card.breakdown.stage);
+  const named = useItems(card.breakdown.stage);
   const loss = side === "losses";
   return (
     <View testID={`amounts-${side}`} style={styles.list}>
       {amountRows(card[side]).map(([key, value]) => {
-        const { delta, sources } = bonusSummary(card.breakdown.parts, (p) => p[side][key] ?? 0);
-        const base = card.breakdown.base[side][key] ?? 0;
+        const { items } = bonusSummary(card.breakdown.parts, (p) => p[side][key] ?? 0);
         const detail = formatEquation({
-          base,
-          delta: loss ? -delta : delta,
+          base: card.breakdown.base[side][key] ?? 0,
+          baseLabel: t("tasks.bonus.base"),
+          items: named(items.map((i) => ({ ...i, value: loss ? -i.value : i.value }))),
           final: value,
-          labels: sources.map(label),
-          prefix: loss ? "−" : "+",
-          finalPrefix: loss ? "−" : "",
+          prefix: loss ? "−" : "",
         });
         return (
           <View key={key}>
-            {detail ? (
-              <Text
-                testID={`detail-${side}-${key}`}
-                style={[styles.amount, loss && styles.negative]}
-              >
-                {t(`categories.${key}`)} {detail}
-              </Text>
-            ) : (
-              <Text style={[styles.amount, loss && styles.negative]}>
-                {t(`categories.${key}`)} {loss ? "−" : "+"}
-                {value}
-              </Text>
-            )}
+            <Text
+              testID={detail ? `detail-${side}-${key}` : undefined}
+              style={[styles.amount, loss && styles.negative]}
+            >
+              {t(`categories.${key}`)}
+              {detail ? `: ${detail}` : ` ${loss ? "−" : "+"}${value}`}
+            </Text>
           </View>
         );
       })}

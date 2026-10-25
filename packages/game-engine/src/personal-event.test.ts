@@ -59,7 +59,8 @@ describe("previewOption", () => {
       chancePct: null,
       success: {},
       failure: {},
-      always: { mental: 30 },
+      // Zihni Açık: zihinsel kazanç +%10 (T58).
+      always: { mental: 33 },
     });
   });
 
@@ -79,13 +80,13 @@ describe("previewOption", () => {
     expect(p.chancePct).toBe(100);
   });
 
-  it("yetişkin Beyaz Yaka: kazanç ×2 (dönem +%50 ve meslek +%50 toplanır); kayıp değişmez", () => {
-    const p = previewOption(race, { stage: "adulthood", profession: "WHITE_COLLAR", skills: [] });
-    expect(p.success).toEqual({ physical: 240 });
+  it("genç Beyaz Yaka: kazanç ×1,6 (dönem +%10 ve meslek +%50 toplanır); kayıp değişmez", () => {
+    const p = previewOption(race, { stage: "youth", profession: "WHITE_COLLAR", skills: [] });
+    expect(p.success).toEqual({ physical: 192 });
     expect(p.failure).toEqual({ physical: -60 });
   });
 
-  it("yaşlı İşçi: kayıp azaltmaları çarpılır (−%50 × −%50 → 60 kayıp 15); kesin kayıp da azalır", () => {
+  it("orta yaş İşçi: kayıp azaltmaları çarpılır (−%25 × −%50 → 60 kayıp 23); kesin kayıp da azalır", () => {
     const tax: EventOption = {
       kind: "safe",
       always: [
@@ -93,9 +94,10 @@ describe("previewOption", () => {
         { target: "happiness", amount: 20 },
       ],
     };
-    const old = { stage: "oldAge", profession: "WORKER", skills: [] } as const;
-    expect(previewOption(race, old).failure).toEqual({ physical: -15 });
-    expect(previewOption(tax, old).always).toEqual({ financial: -10, happiness: 20 });
+    const old = { stage: "middleAge", profession: "WORKER", skills: [] } as const;
+    // 60 × 0,75 × 0,5 = 22,5 → 23; 40 × 0,375 = 15.
+    expect(previewOption(race, old).failure).toEqual({ physical: -23 });
+    expect(previewOption(tax, old).always).toEqual({ financial: -15, happiness: 20 });
   });
 
   it("mutluluk bonuslardan etkilenmez", () => {
@@ -115,7 +117,7 @@ describe("previewOption", () => {
   it("Sakin Gün: güvenli seçenekler +10 mutluluk; riskli seçeneğe eklenmez", () => {
     const modifiers = { safeOptionHappiness: 10 };
     expect(previewOption(watch, { ...child, modifiers }).always).toEqual({
-      mental: 30,
+      mental: 33,
       happiness: 10,
     });
     expect(previewOption(race, { ...child, modifiers }).always).toEqual({});
@@ -131,6 +133,6 @@ describe("optionOutcome", () => {
   });
 
   it("güvenli: kesin sonuç", () => {
-    expect(optionOutcome(previewOption(watch, child), false)).toEqual({ mental: 30 });
+    expect(optionOutcome(previewOption(watch, child), false)).toEqual({ mental: 33 });
   });
 });

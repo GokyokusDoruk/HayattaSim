@@ -18,9 +18,9 @@ export const TASK_DIFFICULTY: Record<
   Difficulty,
   { hours: number; baseSuccess: number; reward: number; loss: number }
 > = {
-  easy: { hours: 4, baseSuccess: 0.65, reward: 60, loss: 30 },
-  medium: { hours: 8, baseSuccess: 0.4, reward: 120, loss: 60 },
-  hard: { hours: 12, baseSuccess: 0.15, reward: 180, loss: 90 },
+  easy: { hours: 2, baseSuccess: 0.65, reward: 60, loss: 30 },
+  medium: { hours: 4, baseSuccess: 0.4, reward: 120, loss: 60 },
+  hard: { hours: 8, baseSuccess: 0.15, reward: 180, loss: 90 },
 };
 
 export const MAX_SUCCESS_CHANCE = 1;
@@ -39,8 +39,8 @@ export const LIFE_STAGE_DAYS: Record<LifeStage, { firstDay: number; lastDay: num
   oldAge: { firstDay: 25, lastDay: null },
 };
 
-export const SKILL_LEVEL_COST = [400, 4000, 8000, 10000] as const;
-export const SKILL_UPGRADE_COST = [2000, 6000, 10000, 12000] as const;
+export const SKILL_LEVEL_COST = [150, 500, 1000, 1200] as const;
+export const SKILL_UPGRADE_COST = [300, 700, 1200, 1500] as const;
 
 export const STARTING_ATTRIBUTE_POINTS = 2000;
 export const STARTING_IDENTITY_POINTS = 0;
@@ -80,14 +80,22 @@ export interface TaskBonus {
   speedPct?: number;
   /** Başarısızlık kaybı azalması (diğer azaltmalarla çarpılır). */
   lossReductionPct?: number;
+  /** Yalnız ana kategorisi eşleşen tasklarda kazanç artışı (T58). */
+  categoryGainPct?: Partial<Record<TaskCategory, number>>;
+  /** Yalnız ana kategorisi eşleşen tasklarda süre kısalması (T58). */
+  categorySpeedPct?: Partial<Record<TaskCategory, number>>;
 }
 
+/** Dönem bonusları yalnız kendi döneminde geçerlidir; ad çeviride `lifeStrip.bonus.<dönem>.name` (T58). */
 export const LIFE_STAGE_BONUS: Record<LifeStage, TaskBonus> = {
-  childhood: { speedPct: 10 },
-  youth: { gainPct: 25 },
-  adulthood: { gainPct: 50 },
-  middleAge: { lossReductionPct: 25 },
-  oldAge: { lossReductionPct: 50 },
+  childhood: { categoryGainPct: { mental: 10 }, categorySpeedPct: { mental: 10 } },
+  youth: { categoryGainPct: { physical: 10 }, categorySpeedPct: { physical: 10 } },
+  adulthood: {
+    categoryGainPct: { financial: 10, ideology: 10 },
+    categorySpeedPct: { financial: 10 },
+  },
+  middleAge: { lossReductionPct: 25, categoryGainPct: { team: 10 } },
+  oldAge: { gainPct: 25, categoryGainPct: { religion: 10 } },
 };
 
 /** Meslek bonusları yalnızca normal tasklarda ve seçimli eventlerde geçerlidir, grup tasklarında değil. */

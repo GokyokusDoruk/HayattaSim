@@ -128,44 +128,44 @@ export function progressFraction(
   return Math.min(1, Math.max(0, (nowMs - start) / (end - start)));
 }
 
-/** Bir değere kaynakların toplam katkısı ve katkısı olan kaynaklar (sabit sıra). */
+/** Bir değere kaynakların katkıları (sabit sıra) ve toplamları; yalnız katkısı olanlar. */
 export function bonusSummary(
   parts: readonly BonusPart[],
   pick: (part: BonusPart) => number,
-): { delta: number; sources: BonusSource[] } {
+): { delta: number; items: { source: BonusSource; value: number }[] } {
   let delta = 0;
-  const sources: BonusSource[] = [];
+  const items: { source: BonusSource; value: number }[] = [];
   for (const part of parts) {
     const value = pick(part);
     if (value === 0) continue;
     delta += value;
-    sources.push(part.source);
+    items.push({ source: part.source, value });
   }
-  return { delta, sources };
+  return { delta, items };
 }
 
 /**
- * "+50+10=60 (Yetenek ağacı + Günlük event)" biçimli döküm (Doruk, T48). Bonus yoksa boş metin.
- * `prefix` işareti her iki sayının önüne koyar (kayıpta "−"), `format` sayıyı yazıya çevirir.
+ * Kaynak kaynak döküm (Doruk, T58): "50 (Task) +5 (Zihni Açık) +15 (Yetenek Ağacı) −5 (Günün olayı)
+ * = 65". Bonus yoksa boş metin. `prefix` işareti temel ve sonuç sayının önüne koyar (kayıpta "−"),
+ * `format` sayıyı yazıya çevirir.
  */
 export function formatEquation(opts: {
   base: number;
-  delta: number;
+  baseLabel: string;
+  items: readonly { label: string; value: number }[];
   final: number;
-  labels: readonly string[];
   prefix?: string;
-  /** Sonucun önüne konan işaret; verilmezse `prefix`. */
-  finalPrefix?: string;
   format?: (value: number) => string;
   spaced?: boolean;
 }): string {
-  if (opts.delta === 0 || opts.labels.length === 0) return "";
+  if (opts.items.length === 0) return "";
   const format = opts.format ?? String;
   const prefix = opts.prefix ?? "";
   const gap = opts.spaced ? " " : "";
-  const sign = opts.delta < 0 ? "−" : "+";
-  return (
-    `${prefix}${format(opts.base)}${gap}${sign}${gap}${format(Math.abs(opts.delta))}${gap}=${gap}` +
-    `${opts.finalPrefix ?? prefix}${format(opts.final)} (${opts.labels.join(" + ")})`
-  );
+  const terms = opts.items
+    .map(
+      ({ label, value }) => `${value < 0 ? "−" : "+"}${gap}${format(Math.abs(value))} (${label})`,
+    )
+    .join(" ");
+  return `${prefix}${format(opts.base)} (${opts.baseLabel}) ${terms} = ${prefix}${format(opts.final)}`;
 }

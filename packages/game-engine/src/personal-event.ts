@@ -100,6 +100,9 @@ export function previewOption(option: EventOption, input: OptionInput): OptionPr
   const life = lifeBonuses(input.stage, input.profession);
   const kept = life.lossReductions.reduce((product, pct) => product * (100 - pct), 1);
   const scale = 100 ** life.lossReductions.length;
+  // Dönemin kategoriye özel kazancı hedef kategoriye uygulanır (T58).
+  const gainFor = (target: TaskCategory) =>
+    lifeBonuses(input.stage, input.profession, {}, target).gainPct;
   const apply = (changes: readonly EventPointChange[] = []): PointAmounts => {
     const result: PointAmounts = {};
     for (const { target, amount } of changes) {
@@ -107,7 +110,7 @@ export function previewOption(option: EventOption, input: OptionInput): OptionPr
       if (target !== "happiness") {
         value =
           amount > 0
-            ? roundHalfUp(amount * (100 + life.gainPct), 100)
+            ? roundHalfUp(amount * (100 + gainFor(target)), 100)
             : -Math.max(1, ceilDiv(-amount * kept, scale));
       }
       result[target] = (result[target] ?? 0) + value;

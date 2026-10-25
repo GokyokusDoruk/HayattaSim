@@ -98,19 +98,19 @@ describe("previewTask — günün eventi", () => {
 
   it("süre: Fiziksel +%10 yalnız ana kategorisi Fiziksel olan taskı etkiler (T48)", () => {
     const effects = [{ scope: "physical", stat: "duration", pct: 10 }] as const;
-    // Çocukluk: 4 saat × 0,9 = 216 dk; × 1,10 = 237,6 → 238 dk (yukarı yuvarlanır).
-    expect(plain.durationMs).toBe(216 * MINUTE_MS);
-    expect(previewTask(task({ dailyEffects: effects })).durationMs).toBe(238 * MINUTE_MS);
+    // Çocukluk bonusu yalnız zihinsel işi hızlandırır; fiziksel: 2 saat = 120 dk; × 1,10 = 132 dk.
+    expect(plain.durationMs).toBe(120 * MINUTE_MS);
+    expect(previewTask(task({ dailyEffects: effects })).durationMs).toBe(132 * MINUTE_MS);
     const mixed = task({
       categories: ["mental", "physical"],
       rewards: { mental: 40, physical: 40 },
     });
-    // Ana kategori Zihinsel: Fiziksel süre etkisi uygulanmaz.
-    expect(previewTask({ ...mixed, dailyEffects: effects }).durationMs).toBe(216 * MINUTE_MS);
+    // Ana kategori Zihinsel: Fiziksel süre etkisi uygulanmaz; Zihni Açık %10 hızlandırır (108 dk).
+    expect(previewTask({ ...mixed, dailyEffects: effects }).durationMs).toBe(108 * MINUTE_MS);
     // Ana kategori Fiziksel (karma): tam %10 uygulanır, yarısı değil.
     const physicalMain = { ...mixed, categories: ["physical", "mental"] } as const;
     expect(previewTask({ ...physicalMain, dailyEffects: effects }).durationMs).toBe(
-      238 * MINUTE_MS,
+      132 * MINUTE_MS,
     );
   });
 
@@ -130,8 +130,8 @@ describe("previewTask — günün eventi", () => {
     expect(p.rewards).toEqual({
       ...base.rewards,
       financial: Math.round((base.rewards.financial ?? 0) * 1.25),
-      // Mutluluk: karma taskta (0 + 25) / 2 = %12,5 → 20 × 1,125 = 22,5 → 23.
-      happiness: 23,
+      // Mutluluk: Zihni Açık ×1,1 ve karma taskta (0 + 25) / 2 = %12,5 → 20 × 1,1 × 1,125 = 24,75 → 25.
+      happiness: 25,
     });
     expect(p.losses).toEqual({
       ...base.losses,
@@ -147,8 +147,8 @@ describe("previewTask — günün eventi", () => {
     });
     const base = previewTask(mixed);
     const p = previewTask({ ...mixed, dailyEffects: [{ scope: "all", stat: "gain", pct: 25 }] });
-    expect(p.rewards).toEqual({ physical: 75, religion: 75 });
-    expect(base.rewards).toEqual({ physical: 60, religion: 60 });
+    expect(p.rewards).toEqual({ physical: 50, religion: 50 });
+    expect(base.rewards).toEqual({ physical: 40, religion: 40 });
   });
 
   it("Mutluluk Günü: tüm tasklarda mutluluk kazancı +%25; mutluluk vermeyen taska etkisi yok", () => {
@@ -167,8 +167,8 @@ describe("previewTask — günün eventi", () => {
       categories: ["team", "physical"],
       rewards: { team: 20, physical: 20, happiness: 20 },
     });
-    // 20 × 1,5 (yetişkinlik kazancı) × 1,5 (event) = 45.
-    expect(previewTask({ ...mixed, dailyEffects: effects }).rewards.happiness).toBe(45);
+    // Yetişkinlik bonusu takım işine uygulanmaz: 20 × 1,5 (event) = 30.
+    expect(previewTask({ ...mixed, dailyEffects: effects }).rewards.happiness).toBe(30);
     const physical = task({ rewards: { physical: 40, happiness: 20 } });
     expect(previewTask({ ...physical, dailyEffects: effects }).rewards.happiness).toBe(20);
   });
@@ -195,7 +195,7 @@ describe("previewTask — günün eventi", () => {
 
   it("Ulusal Tatil (tüm tasklarda süre −%10) dönem hızının üstüne çarpılır", () => {
     const p = previewTask(task({ dailyEffects: [{ scope: "all", stat: "duration", pct: -10 }] }));
-    // 216 dk × 0,9 = 194,4 → 195 dk.
-    expect(p.durationMs).toBe(195 * MINUTE_MS);
+    // 120 dk × 0,9 = 108 dk (fiziksel işe çocukluk bonusu yok).
+    expect(p.durationMs).toBe(108 * MINUTE_MS);
   });
 });

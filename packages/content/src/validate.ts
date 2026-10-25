@@ -39,7 +39,7 @@ export const CATALOG_TARGETS = {
   tasks: { count: 563, enforced: true },
   groupTasks: { count: 24, enforced: true },
   /** Nadir ve efsanevi tasklar; her dönem × kategori × tür × zorluk hücresinde en az biri (T51, T57). */
-  rareTasks: { count: 218, enforced: true },
+  rareTasks: { count: 248, enforced: true },
   dailyEvents: {
     count: 104,
     bySize: { small: 45, medium: 49, large: 10 } satisfies Record<EventSize, number>,
@@ -118,7 +118,7 @@ function groupCoverageIssues(tasks: GroupTaskTemplate[], enforced: boolean): Cat
 }
 
 /**
- * Her dönem × ana kategori × tür × zorlukta (Kolay: 2 ve 4 saat, Orta: 8, Zor: 12) en az bir
+ * Her dönem × ana kategori × tür × zorlukta (Kolay: 1 ve 2 saat, Orta: 4, Zor: 8 ve 12) en az bir
  * nadir/efsanevi task: seçilen kategoriye göre 4. aday hep o kategoriden çıkar (Doruk, T51).
  */
 function rareCoverageIssues(tasks: RareTaskTemplate[], enforced: boolean): CatalogIssue[] {
