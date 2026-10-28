@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
-import { rollSucceeded } from "@hayattasim/game-engine";
+import { rollAccessoryDrop, rollSucceeded } from "@hayattasim/game-engine";
+import { dropCandidates } from "../accessories/wearer.js";
 import { Clock } from "../clock/clock.js";
 import { Database } from "../infra/infra.module.js";
 import type { JobHandler, ScheduledJob } from "../jobs/jobs.js";
@@ -24,12 +25,14 @@ const ROLL_SIDES = 10_000;
  * Task bitişi (game-rules §8, architecture §7): sunucu zarı atar ve sonucu (başarılı / başarısız)
  * kaydeder. Puanlar burada değişmez; oyuncu "Topla"ya basınca eklenir ya da düşülür (Doruk, T16).
  * Aynı iş kaç kez çalışırsa çalışsın zar bir kez atılır: task satırı kilitlenir ve yalnızca RUNNING
- * durumundaysa işlenir. Grup taskında tek zar tüm üyelerin kaydına yazılır; kurtarma aynı grubun
+ * durumundaysa işlenir. Başarılı taskta aksesuar bulma zarı da burada, aynı işlemde atılır. Grup taskında tek zar tüm üyelerin kaydına yazılır; kurtarma aynı grubun
  * başka bir kaydını işlese de diğerleri artık RUNNING olmadığı için zar yeniden atılmaz.
  */
 @Injectable()
 export class TaskResolveHandler implements JobHandler<TaskResolveData> {
   readonly name = TASK_RESOLVE_JOB;
+  /** Aksesuar düşme zarı; testlerde sabitlenir. */
+  random: (max: number) => number = randomInt;
   private readonly logger = new Logger("TaskResolve");
 
   constructor(
@@ -87,13 +90,26 @@ export class TaskResolveHandler implements JobHandler<TaskResolveData> {
         where: { id: { in: runs.map((r) => r.id) } },
         data: { status, roll, resolvedAt: now },
       });
+      // Başarıyla biten her task (grup taskı dahil, her üye için ayrı zar) aksesuar bulabilir (T62).
+      const found = new Map<string, string>();
+      if (succeeded) {
+        for (const r of runs) {
+          const id = rollAccessoryDrop(await dropCandidates(tx, r.characterId), this.random);
+          if (!id) continue;
+          await tx.characterAccessory.create({
+            data: { characterId: r.characterId, accessoryId: id, source: "task", acquiredAt: now },
+          });
+          found.set(r.id, id);
+        }
+      }
       return runs.map((r) => ({
         accountId: r.character.accountId,
         event: {
           runId: r.id,
           status,
           title: r.title as TaskFinishedEvent["title"],
-        } satisfies TaskFinishedEvent,
+          ...(found.has(r.id) ? { accessory: found.get(r.id) } : {}),
+        } as TaskFinishedEvent,
       }));
     });
     // Bildirim sonuç kaydedildikten sonra gider; gitmezse oyuncu ekranı açınca sonucu yine görür.

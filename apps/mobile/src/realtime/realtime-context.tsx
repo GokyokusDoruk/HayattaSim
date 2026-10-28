@@ -1,4 +1,5 @@
 import {
+  accessoryById,
   CHAT_MESSAGE,
   type ChatMessageEvent,
   GROUP_TASK_INVITE,
@@ -380,6 +381,7 @@ function Notice({ event, onClose }: { event: TaskFinishedEvent; onClose(): void 
   const router = useRouter();
   const succeeded = event.status === "SUCCEEDED";
   const title = i18n.language === "en" ? event.title.en : event.title.tr;
+  const found = event.accessory ? accessoryById(event.accessory) : undefined;
   return (
     <Pressable
       testID="notice"
@@ -395,6 +397,11 @@ function Notice({ event, onClose }: { event: TaskFinishedEvent; onClose(): void 
         {t(succeeded ? "notices.taskSucceeded" : "notices.taskFailed", { title })}
       </Text>
       <Text style={styles.noticeBody}>{t("notices.collect")}</Text>
+      {found ? (
+        <Text testID="notice-accessory" style={styles.noticeBody}>
+          {t("notices.accessoryFound", { name: found.name[i18n.language === "en" ? "en" : "tr"] })}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }

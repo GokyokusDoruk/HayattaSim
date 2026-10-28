@@ -102,6 +102,12 @@ export function HomeScreen() {
           onPress={() => router.push("/coins")}
         />
         <Button
+          testID="open-shop"
+          title={t("shop.open")}
+          variant="secondary"
+          onPress={() => router.push("/shop")}
+        />
+        <Button
           testID="open-leaderboard"
           title={t("leaderboard.open")}
           variant="secondary"

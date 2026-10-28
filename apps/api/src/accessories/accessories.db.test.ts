@@ -168,6 +168,82 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
     expect((await playerState(db, after, clock.now())).accessorySuccess).toEqual({ physical: 1 });
   });
 
+  describe("günlük mağaza", () => {
+    const shop = (token: string) => http().get("/shop").set("Authorization", `Bearer ${token}`);
+    const buy = (token: string, accessoryId: string) =>
+      http().post("/shop/buy").set("Authorization", `Bearer ${token}`).send({ accessoryId });
+    const setCoins = (coins: number) => db.account.updateMany({ data: { coins } });
+
+    it("giriş yapınca bugünün teklifi, bakiye ve yenilenme anı gelir", async () => {
+      const { token } = await player();
+      const body = (await shop(token).expect(200)).body;
+      expect(body.date).toBe("2026-10-18");
+      expect(body.refreshesAt).toBe("2026-10-18T21:00:00.000Z"); // ertesi gün 00:00 İstanbul
+      expect(body.coins).toBe(0);
+      // Meslek yok: yalnız herkesin giyebildiği aksesuarlar; katalogda tek nadirlik sıradan.
+      expect(body.offers).toHaveLength(1);
+      expect(body.offers[0]).toMatchObject({ rarity: "common", price: 150, owned: false });
+    });
+
+    it("yeterli coin varsa satın alınır: coin düşer, envantere girer, defterde kayıt olur", async () => {
+      const { token, characterId } = await player();
+      await setCoins(500);
+      const offer = (await shop(token)).body.offers[0];
+      const bought = await buy(token, offer.accessoryId).expect(200);
+      expect(bought.body.coins).toBe(350);
+      expect(bought.body.offers[0]).toMatchObject({ accessoryId: offer.accessoryId, owned: true });
+      expect(await db.characterAccessory.findMany({ where: { characterId } })).toMatchObject([
+        { accessoryId: offer.accessoryId, source: "shop" },
+      ]);
+      expect(
+        await db.coinLedger.findMany({ where: { reason: "accessory_purchase" } }),
+      ).toMatchObject([{ delta: -150, balanceAfter: 350 }]);
+    });
+
+    it("coin yetmezse, zaten sahipse ya da teklifte yoksa 409 ve hiçbir şey değişmez", async () => {
+      const { token, characterId } = await player();
+      const offer = (await shop(token)).body.offers[0];
+      const poor = await buy(token, offer.accessoryId);
+      expect(poor.status).toBe(409);
+      expect(poor.body.code).toBe("NOT_ENOUGH_COINS");
+      expect(await db.characterAccessory.count({ where: { characterId } })).toBe(0);
+
+      expect((await buy(token, "worker-iron-man-mask")).body.code).toBe("NOT_IN_SHOP");
+      expect((await buy(token, "yok-boyle-bir-sey")).body.code).toBe("NOT_IN_SHOP");
+
+      await setCoins(1000);
+      await buy(token, offer.accessoryId).expect(200);
+      const again = await buy(token, offer.accessoryId);
+      expect(again.body.code).toBe("ALREADY_OWNED");
+      expect((await shop(token)).body.coins).toBe(850);
+    });
+
+    it("İşçi'nin mağazasında meslek aksesuarları da çıkar; teklif ertesi gün yenilenir", async () => {
+      const { token, characterId } = await player();
+      await db.character.update({ where: { id: characterId }, data: { profession: "WORKER" } });
+      const today = (await shop(token)).body.offers;
+      expect(today.map((o: { rarity: string }) => o.rarity)).toEqual([
+        "common",
+        "rare",
+        "legendary",
+      ]);
+      expect(today[2].accessoryId).toBe("worker-iron-man-mask");
+      expect((await shop(token)).body.offers).toEqual(today); // aynı gün aynı teklif
+      clock.set("2026-10-19T10:00:00Z");
+      // Erişim belirtecinin süresi doldu: yeniden giriş.
+      const login = await http()
+        .post("/auth/login")
+        .send({ email: `oyuncu${accounts}@example.com`, password: "gizli-sifre-123" })
+        .expect(200);
+      const tomorrow = (await shop(login.body.accessToken as string).expect(200)).body;
+      expect(tomorrow.date).toBe("2026-10-19");
+    });
+
+    it("giriş yapmadan mağaza açılmaz", async () => {
+      await http().get("/shop").expect(401);
+    });
+  });
+
   it("giriş yapmadan envanter görülmez", async () => {
     await http().get("/accessories/me").expect(401);
   });

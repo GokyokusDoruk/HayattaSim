@@ -23,6 +23,8 @@ import { TasksModule } from "./tasks.module.js";
 
 // Task adaylarını ve başlatmayı gerçek veritabanı ve gerçek katalogla dener. DATABASE_URL_TEST yoksa atlanır.
 const url = process.env.DATABASE_URL_TEST;
+/** Aksesuar düşme zarı: şans tutmaz (diğer testlerde rastgele düşme sonucu bozmasın). */
+const NO_DROP = () => 9_999;
 
 const MIN = 60_000;
 
@@ -101,6 +103,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
   });
 
   beforeEach(async () => {
+    resolver.random = NO_DROP;
     clock.set("2026-10-18T10:00:00Z"); // karakter bugün doğar: 1. gün, çocukluk
     scheduled.length = 0;
     notified.length = 0;
@@ -506,6 +509,38 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
     const wallet = async (characterId: string, kind: "physical" | "happiness") =>
       (await db.pointWallet.findUnique({ where: { characterId_kind: { characterId, kind } } }))
         ?.balance ?? 0;
+
+    it("başarılı task aksesuar bulabilir: envantere girer, bildirimde kimliği gelir", async () => {
+      const { email, run } = await running(100);
+      resolver.random = () => 0; // şans zarı tutar, ilk aday düşer
+      try {
+        await finish(email, run);
+      } finally {
+        resolver.random = NO_DROP;
+      }
+      const found = await db.characterAccessory.findMany({
+        where: { characterId: run.characterId },
+      });
+      expect(found).toHaveLength(1);
+      expect(found[0]).toMatchObject({ source: "task" });
+      expect(notified.at(-1)?.event.accessory).toBe(found[0]?.accessoryId);
+    });
+
+    it("şans zarı tutmazsa ya da task başarısızsa aksesuar bulunmaz", async () => {
+      const miss = await running(100);
+      resolver.random = () => 9_999;
+      const lost = await running(0);
+      resolver.random = () => 0;
+      try {
+        await finish(lost.email, lost.run);
+        resolver.random = () => 9_999;
+        await finish(miss.email, miss.run);
+      } finally {
+        resolver.random = NO_DROP;
+      }
+      expect(await db.characterAccessory.count()).toBe(0);
+      expect(notified.at(-1)?.event.accessory).toBeUndefined();
+    });
 
     it("başlatınca bitiş işi bitiş anına kuyruğa eklenir", async () => {
       const { run } = await running(75);

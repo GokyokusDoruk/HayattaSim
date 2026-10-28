@@ -160,3 +160,20 @@ export function canWear(
   if (need.identityGroupId && !player.identityGroupIds.includes(need.identityGroupId)) return false;
   return true;
 }
+
+/** Mağaza fiyatları (coin): sıradan, nadir, efsanevi (varsayılan, T62). */
+export const ACCESSORY_PRICE: Record<AccessoryRarity, number> = {
+  common: 150,
+  rare: 400,
+  legendary: 1000,
+};
+
+/** Bir task bitince aksesuar bulma şansı (on binde): şimdilik tüm tasklar için %50 (Doruk). */
+export const ACCESSORY_DROP_PER_10000 = 5000;
+
+/** Düşen aksesuarın nadirliği: sıradan çok, efsanevi çok az (varsayılan, T62). */
+export const ACCESSORY_DROP_WEIGHTS: Record<AccessoryRarity, number> = {
+  common: 75,
+  rare: 20,
+  legendary: 5,
+};

@@ -1,5 +1,4 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { affiliation } from "@hayattasim/game-engine";
 import {
   type AccessoryDef,
   type AccessorySlot,
@@ -12,6 +11,7 @@ import { CharactersService } from "../characters/characters.service.js";
 import { Clock } from "../clock/clock.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
+import { wearerFacts } from "./wearer.js";
 
 export type AccessoryErrorCode = "UNKNOWN_ACCESSORY" | "NOT_OWNED" | "CANNOT_WEAR" | "NOT_WORN";
 
@@ -109,7 +109,7 @@ export class AccessoriesService {
       this.db.character.findUnique({ where: { id: characterId } }),
     ]);
     if (!character) throw new NotFoundException({ statusCode: 404, code: "NO_CHARACTER" });
-    const player = await this.playerFacts(characterId, character.profession);
+    const player = await wearerFacts(this.db, characterId, character.profession);
     return {
       owned: rows.flatMap((r) => {
         const def = accessoryById(r.accessoryId);
@@ -132,21 +132,6 @@ export class AccessoriesService {
     profession: Profession | null,
     def: AccessoryDef,
   ): Promise<boolean> {
-    return canWear(def, await this.playerFacts(characterId, profession));
-  }
-
-  /** Meslek ve mensup olunan grupların kimlikleri (giyme koşulları için). */
-  private async playerFacts(characterId: string, profession: Profession | null) {
-    const investments = await this.db.identityInvestment.findMany({
-      where: { characterId },
-      include: { group: true },
-    });
-    const identityGroupIds: string[] = [];
-    for (const category of ["religion", "team", "ideology"] as const) {
-      const own = investments.filter((i) => i.group.category === category);
-      const id = affiliation(own);
-      if (id) identityGroupIds.push(id);
-    }
-    return { profession, identityGroupIds };
+    return canWear(def, await wearerFacts(this.db, characterId, profession));
   }
 }

@@ -8,6 +8,8 @@ export interface TaskFinishedEvent {
   status: "SUCCEEDED" | "FAILED";
   /** Grup adları doldurulmuş başlık. */
   title: { tr: string; en: string };
+  /** Task sırasında bulunan aksesuarın kimliği (Doruk, 2026-10-29); bulunmadıysa yok. */
+  accessory?: string;
 }
 
 /** Yeni mesaj: sohbet ekranı mesajı ekler, sohbet listesi yenilenir, başka ekrandaysa kart çıkar. */

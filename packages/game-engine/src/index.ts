@@ -1,3 +1,4 @@
+export * from "./accessories.js";
 export * from "./candidates.js";
 export * from "./daily-event.js";
 export * from "./group.js";
