@@ -238,13 +238,16 @@ export function useActiveConversation(conversationId: string | null): void {
 
 function ChatNotice({ event, onClose }: { event: ChatMessageEvent; onClose(): void }) {
   const { t } = useTranslation();
+  const router = useRouter();
   return (
     <Pressable
       testID="chat-notice"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      accessibilityHint={t("notices.dismissHint")}
-      onPress={onClose}
+      onPress={() => {
+        onClose();
+        router.push(`/chat/${event.conversationId}`);
+      }}
       style={[styles.notice, styles.chat]}
     >
       <Text style={styles.noticeTitle}>
@@ -304,13 +307,16 @@ function QuestNotice({ event, onClose }: { event: QuestNoticeEvent; onClose(): v
 
 function TradeNotice({ event, onClose }: { event: TradeOfferEvent; onClose(): void }) {
   const { t } = useTranslation();
+  const router = useRouter();
   return (
     <Pressable
       testID="trade-notice"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      accessibilityHint={t("notices.dismissHint")}
-      onPress={onClose}
+      onPress={() => {
+        onClose();
+        router.push("/trades");
+      }}
       style={[styles.notice, styles.trade]}
     >
       <Text style={styles.noticeTitle}>{t("notices.tradeOffer", { name: event.fromName })}</Text>
@@ -321,14 +327,17 @@ function TradeNotice({ event, onClose }: { event: TradeOfferEvent; onClose(): vo
 
 function GroupInviteNotice({ event, onClose }: { event: GroupTaskInviteEvent; onClose(): void }) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const title = i18n.language === "en" ? event.title.en : event.title.tr;
   return (
     <Pressable
       testID="group-invite-notice"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      accessibilityHint={t("notices.dismissHint")}
-      onPress={onClose}
+      onPress={() => {
+        onClose();
+        router.push("/group-task");
+      }}
       style={[styles.notice, styles.group]}
     >
       <Text style={styles.noticeTitle}>
@@ -343,6 +352,7 @@ function GroupInviteNotice({ event, onClose }: { event: GroupTaskInviteEvent; on
 
 function GroupUpdateNotice({ event, onClose }: { event: GroupTaskUpdateEvent; onClose(): void }) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const title = i18n.language === "en" ? event.title.en : event.title.tr;
   const started = event.status === "STARTED";
   return (
@@ -350,8 +360,10 @@ function GroupUpdateNotice({ event, onClose }: { event: GroupTaskUpdateEvent; on
       testID="group-update-notice"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      accessibilityHint={t("notices.dismissHint")}
-      onPress={onClose}
+      onPress={() => {
+        onClose();
+        router.navigate("/tasks");
+      }}
       style={[styles.notice, started ? styles.group : styles.failure]}
     >
       <Text style={styles.noticeTitle}>
@@ -365,6 +377,7 @@ function GroupUpdateNotice({ event, onClose }: { event: GroupTaskUpdateEvent; on
 
 function Notice({ event, onClose }: { event: TaskFinishedEvent; onClose(): void }) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const succeeded = event.status === "SUCCEEDED";
   const title = i18n.language === "en" ? event.title.en : event.title.tr;
   return (
@@ -372,8 +385,10 @@ function Notice({ event, onClose }: { event: TaskFinishedEvent; onClose(): void 
       testID="notice"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      accessibilityHint={t("notices.dismissHint")}
-      onPress={onClose}
+      onPress={() => {
+        onClose();
+        router.navigate("/tasks");
+      }}
       style={[styles.notice, succeeded ? styles.success : styles.failure]}
     >
       <Text style={styles.noticeTitle}>

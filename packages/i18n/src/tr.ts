@@ -619,7 +619,7 @@ export const tr = {
       },
       together: {
         title: "Birlikte oyna",
-        body: "Arkadaşlarını ekle, mesajlaş, puan takas et, birlikte grup işi yap. Günlük görevlerden coin kazan, kişisel olaylarda seçimini yap ve sıralamada diğer oyuncularla yarış. Şimdi karakterini oluştur: adını ve avatarını seçeceksin, sonra 2000 başlangıç puanını dağıtacaksın.",
+        body: "Arkadaşlarını ekle, mesajlaş, puan takas et, birlikte grup işi yap. Günlük görevlerden coin kazan, kişisel olaylarda seçimini yap ve sıralamada diğer oyuncularla yarış. Şimdi karakterini oluştur: adını ve avatarını seçeceksin, sonra 1500 başlangıç puanını dağıtacaksın.",
       },
     },
   },
@@ -709,9 +709,10 @@ export const tr = {
     start: {
       title: "Başlangıç puanların",
       intro:
-        "{{total}} puanın var. Bunları Fiziksel, Zihinsel ve Finansal puanlarına dilediğin gibi böl. Toplam tam {{total}} olmalı. Önce aşağıdaki yetenek ağaçlarına göz at: hangi yetenek kaç puana açılıyor, ona göre dağıt.",
+        "{{total}} puanın var. İlk iki çubuğu topu sürükleyerek ya da sayı yazarak ayarla; üçüncü (Finansal) kalan puanı otomatik alır. Önce aşağıdaki yetenek ağaçlarına göz at: hangi yetenek kaç puana açılıyor, ona göre dağıt.",
       invalid: "Tam sayı yaz (0 da olur).",
       remaining: "Kalan puan: {{amount}}",
+      auto: "Kalan puan otomatik yazılır",
       submit: "Puanları dağıt",
       reviewTitle: "Yeteneklerine göz at",
       review:
@@ -725,7 +726,7 @@ export const tr = {
       SKILL_ALREADY_UNLOCKED: "Bu yetenek zaten açık.",
       SKILL_ALREADY_UPGRADED: "Bu yetenek zaten geliştirildi.",
       START_ALREADY_DONE: "Başlangıç puanların zaten dağıtıldı.",
-      START_INVALID_SPLIT: "Üç alana dağıttığın puanların toplamı tam 2000 olmalı.",
+      START_INVALID_SPLIT: "Üç alana dağıttığın puanların toplamı tam 1500 olmalı.",
       UNKNOWN_GROUP: "Bu grup bulunamadı.",
       NETWORK: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       UNKNOWN: "Bir şeyler ters gitti, tekrar dene.",

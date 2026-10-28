@@ -614,7 +614,7 @@ export const en: Messages = {
       },
       together: {
         title: "Play together",
-        body: "Add friends, chat, trade points and do group tasks together. Earn coins from daily quests, make your choices in personal events and race other players on the leaderboard. Now create your character: you'll pick a name and an avatar, then split your 2000 starting points.",
+        body: "Add friends, chat, trade points and do group tasks together. Earn coins from daily quests, make your choices in personal events and race other players on the leaderboard. Now create your character: you'll pick a name and an avatar, then split your 1500 starting points.",
       },
     },
   },
@@ -704,9 +704,10 @@ export const en: Messages = {
     start: {
       title: "Your starting points",
       intro:
-        "You have {{total}} points. Split them however you like between Physical, Mental and Financial. The total must be exactly {{total}}. Look at the skill trees below first: see what each skill costs, then split accordingly.",
+        "You have {{total}} points. Set the first two bars by dragging the ball or typing a number; the third (Financial) takes whatever is left automatically. Look at the skill trees below first: see what each skill costs, then split accordingly.",
       invalid: "Enter a whole number (0 is fine).",
       remaining: "Points left: {{amount}}",
+      auto: "The rest is filled in automatically",
       submit: "Split points",
       reviewTitle: "Look over your skills",
       review:
@@ -721,7 +722,7 @@ export const en: Messages = {
       SKILL_ALREADY_UPGRADED: "This skill is already upgraded.",
       START_ALREADY_DONE: "Your starting points were already handed out.",
       START_INVALID_SPLIT:
-        "The points you split across the three areas must add up to exactly 2000.",
+        "The points you split across the three areas must add up to exactly 1500.",
       UNKNOWN_GROUP: "This group couldn't be found.",
       NETWORK: "Couldn't reach the server. Check your connection and try again.",
       UNKNOWN: "Something went wrong, try again.",

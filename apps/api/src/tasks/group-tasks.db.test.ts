@@ -145,7 +145,7 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
     await http()
       .post("/skills/start")
       .set(auth(token))
-      .send({ physical: 2000, mental: 0, financial: 0 })
+      .send({ physical: 1500, mental: 0, financial: 0 })
       .expect(200);
     const account = await db.account.findUniqueOrThrow({ where: { email } });
     return { token, id: account.id, email, name };

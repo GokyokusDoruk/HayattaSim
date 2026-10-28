@@ -31,7 +31,7 @@ type Tx = Prisma.TransactionClient;
 
 /** Oyuncunun puanları, becerileri ve kimlik yatırımları (ekranın ihtiyaç duyduğu her şey). */
 export interface PointsOverview {
-  /** Henüz dağıtılmamış başlangıç puanı (2000); dağıtıldıysa null. */
+  /** Henüz dağıtılmamış başlangıç puanı (1500); dağıtıldıysa null. */
   startingPoints: number | null;
   /** Harcanmamış puanlar. */
   wallets: Record<TaskCategory, number>;
@@ -65,7 +65,7 @@ function isUniqueViolation(err: unknown): boolean {
 }
 
 /**
- * Puan cüzdanları, beceri açma/geliştirme, başlangıç 2000 puanı ve gruplara kimlik yatırımı
+ * Puan cüzdanları, beceri açma/geliştirme, başlangıç 1500 puanı ve gruplara kimlik yatırımı
  * (game-rules §3, §4, §6). Her harcama tek transaction'dadır: cüzdandan düşülür, defterde satır
  * açılır, beceri ya da yatırım yazılır. Bakiye yetmezse hiçbir şey değişmez.
  */
@@ -122,7 +122,7 @@ export class SkillsService {
   }
 
   /**
-   * Başlangıç 2000 puanını bir kez dağıtır: oyuncu Fiziksel / Zihinsel / Finansal arasında dilediği
+   * Başlangıç 1500 puanını bir kez dağıtır: oyuncu Fiziksel / Zihinsel / Finansal arasında dilediği
    * gibi böler (Doruk). Beceriler sonra bu puanlarla açılır.
    */
   async claimStart(accountId: string, split: StartingSplit): Promise<PointsOverview> {

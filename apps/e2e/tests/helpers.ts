@@ -35,7 +35,7 @@ export async function createPlayer(
   prefix: string,
   {
     chooseEvent = true,
-    points = { physical: 2000, mental: 0, financial: 0 },
+    points = { physical: 1500, mental: 0, financial: 0 },
   }: {
     chooseEvent?: boolean;
     points?: { physical: number; mental: number; financial: number };

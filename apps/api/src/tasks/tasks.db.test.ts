@@ -139,7 +139,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       await http()
         .post("/skills/start")
         .set("Authorization", `Bearer ${token}`)
-        .send({ physical: 2000, mental: 0, financial: 0 })
+        .send({ physical: 1500, mental: 0, financial: 0 })
         .expect(200);
     }
     return { email, token };
@@ -535,7 +535,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         collectedAt: null,
       });
       expect(done.roll).toBeGreaterThanOrEqual(0);
-      expect(await wallet(run.characterId, "physical")).toBe(2000);
+      expect(await wallet(run.characterId, "physical")).toBe(1500);
       const list = (await active(token).expect(200)).body;
       expect(list.slots).toEqual({ used: 1, total: 3 });
       expect(list.runs[0]).toMatchObject({ status: "SUCCEEDED", result: rewards, collected: null });
@@ -563,7 +563,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       expect(ok.body.slots).toEqual({ used: 0, total: 3 });
       expect(results.find((r) => r.status === 409)!.body.code).toBe("ALREADY_COLLECTED");
 
-      expect(await wallet(run.characterId, "physical")).toBe(2000 + rewards.physical!);
+      expect(await wallet(run.characterId, "physical")).toBe(1500 + rewards.physical!);
       expect(await wallet(run.characterId, "happiness")).toBe(rewards.happiness ?? 0);
       const ledger = await db.pointLedger.findMany({ where: { reason: "task_reward" } });
       expect(ledger.map((l) => [l.kind, l.delta]).sort()).toEqual(Object.entries(rewards).sort());

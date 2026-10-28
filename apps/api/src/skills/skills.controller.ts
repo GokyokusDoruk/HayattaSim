@@ -32,7 +32,7 @@ export class SkillsController {
     return this.skills.overview(accountId);
   }
 
-  /** Başlangıç 2000 puanının dağıtılması (bir kez). */
+  /** Başlangıç 1500 puanının dağıtılması (bir kez). */
   @Post("start")
   @HttpCode(200)
   start(@CurrentAccountId() accountId: string, @Body() body: unknown): Promise<PointsOverview> {
