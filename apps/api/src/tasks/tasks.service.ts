@@ -181,6 +181,7 @@ interface PlayerState {
   stage: LifeStage;
   skills: OwnedSkill[];
   groups: Partial<Record<IdentityCategory, Localized>>;
+  accessorySuccess: Partial<Record<TaskCategory, number>>;
   /** Bugünün ortak eventi: o gün başlatılan tasklara uygulanır. */
   dailyEvent: { id: string; effects: DailyEffect[]; specials: DailySpecial[] };
 }
@@ -422,7 +423,7 @@ export class TasksService {
   private async player(accountId: string): Promise<PlayerState> {
     const { character, season } = await this.characters.characterForTaskStart(accountId);
     if (!character.startingPointsAt) throw conflict("START_PENDING");
-    const [{ stage, skills, groups }, today] = await Promise.all([
+    const [{ stage, skills, groups, accessorySuccess }, today] = await Promise.all([
       playerState(this.db, character, this.clock.now()),
       this.dailyEvents.today(),
     ]);
@@ -432,6 +433,7 @@ export class TasksService {
       stage,
       skills,
       groups,
+      accessorySuccess,
       dailyEvent: {
         id: today.event.id,
         effects: eventEffects(today.event),
@@ -559,6 +561,7 @@ export class TasksService {
       stage: player.stage,
       profession: player.character.profession,
       skills: player.skills,
+      accessorySuccess: player.accessorySuccess,
       dailyEffects: player.dailyEvent.effects,
       rarity,
     };

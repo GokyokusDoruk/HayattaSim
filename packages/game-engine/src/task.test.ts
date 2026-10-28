@@ -273,3 +273,30 @@ describe("explainTask — bonusların kaynağa göre dökümü (T47)", () => {
     expect(parts.map((p) => p.source)).toContain("skills");
   });
 });
+
+describe("aksesuar bonusu (Doruk, 2026-10-29)", () => {
+  it("yalnız ana kategorinin başarı oranını artırır; %100'ü geçmez", () => {
+    const base = previewTask(task({})).successPct;
+    expect(previewTask(task({ accessorySuccess: { physical: 3 } })).successPct).toBe(base + 3);
+    expect(previewTask(task({ accessorySuccess: { mental: 3 } })).successPct).toBe(base);
+    expect(previewTask(task({ accessorySuccess: { physical: 99 } })).successPct).toBe(100);
+  });
+
+  it("süreyi, kazancı ve kaybı değiştirmez", () => {
+    const plain = previewTask(task({}));
+    const worn = previewTask(task({ accessorySuccess: { physical: 3 } }));
+    expect(worn.durationMs).toBe(plain.durationMs);
+    expect(worn.rewards).toEqual(plain.rewards);
+    expect(worn.losses).toEqual(plain.losses);
+  });
+
+  it("dökümde ayrı 'accessories' kaynağı olarak görünür ve toplam tutar", () => {
+    const input = task({ accessorySuccess: { physical: 2 } });
+    const { base, parts } = explainTask(input);
+    const accessories = parts.find((p) => p.source === "accessories");
+    expect(accessories?.successPct).toBe(2);
+    expect(base.successPct + parts.reduce((s, p) => s + p.successPct, 0)).toBe(
+      previewTask(input).successPct,
+    );
+  });
+});

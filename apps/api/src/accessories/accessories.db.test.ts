@@ -1,0 +1,174 @@
+import "reflect-metadata";
+import type { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import { PrismaPg } from "@prisma/adapter-pg";
+import request from "supertest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { AuthModule } from "../auth/auth.module.js";
+import { playerState } from "../characters/player-state.js";
+import { CharactersModule } from "../characters/characters.module.js";
+import { Clock, FakeClock } from "../clock/clock.js";
+import { loadConfig } from "../config.js";
+import { Database } from "../infra/infra.module.js";
+import { APP_CONFIG } from "../tokens.js";
+import { AccessoriesModule } from "./accessories.module.js";
+import { AccessoriesService } from "./accessories.service.js";
+
+// Aksesuar envanteri ve giyme kuralları gerçek veritabanıyla. DATABASE_URL_TEST yoksa atlanır.
+const url = process.env.DATABASE_URL_TEST;
+
+describe.skipIf(!url)("aksesuar envanteri", () => {
+  const db = new Database({ adapter: new PrismaPg({ connectionString: url }) });
+  const clock = new FakeClock();
+  let app: INestApplication;
+  let service: AccessoriesService;
+  const http = () => request(app.getHttpServer());
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        {
+          module: class TestInfraModule {},
+          global: true,
+          providers: [
+            { provide: Database, useValue: db },
+            { provide: Clock, useValue: clock },
+            {
+              provide: APP_CONFIG,
+              useValue: loadConfig({
+                DATABASE_URL: url,
+                REDIS_URL: "redis://unused",
+                RATE_LIMIT: "off",
+                RARE_TASKS: "off",
+              }),
+            },
+          ],
+          exports: [Database, Clock, APP_CONFIG],
+        },
+        AuthModule,
+        CharactersModule,
+        AccessoriesModule,
+      ],
+    }).compile();
+    app = moduleRef.createNestApplication();
+    await app.init();
+    service = moduleRef.get(AccessoriesService);
+  });
+
+  beforeEach(async () => {
+    clock.set("2026-10-18T10:00:00Z");
+    await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await db.$disconnect();
+  });
+
+  let accounts = 0;
+  /** Hesap + karakter açar; erişim belirteci ve karakter kimliğini döner. */
+  async function player() {
+    accounts += 1;
+    const reg = await http()
+      .post("/auth/register")
+      .send({
+        firstName: "Ada",
+        lastName: "Yılmaz",
+        email: `oyuncu${accounts}@example.com`,
+        password: "gizli-sifre-123",
+        ageConfirmed: true,
+      })
+      .expect(201);
+    const token = reg.body.accessToken as string;
+    const created = await http()
+      .post("/characters")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ name: `Oyuncu ${accounts}`, avatarId: "fox" })
+      .expect(201);
+    return { token, characterId: created.body.id as string };
+  }
+
+  const view = (token: string) =>
+    http().get("/accessories/me").set("Authorization", `Bearer ${token}`);
+  const equip = (token: string, accessoryId: string) =>
+    http().post("/accessories/equip").set("Authorization", `Bearer ${token}`).send({ accessoryId });
+  const unequip = (token: string, slot: string) =>
+    http().post("/accessories/unequip").set("Authorization", `Bearer ${token}`).send({ slot });
+
+  it("yeni karakterin envanteri boştur ve hiçbir şey giymez", async () => {
+    const { token } = await player();
+    expect((await view(token).expect(200)).body).toEqual({ owned: [], equipped: {} });
+  });
+
+  it("verilen aksesuar envantere girer; ikinci kez verilmez", async () => {
+    const { token, characterId } = await player();
+    expect(await service.grant(characterId, "beanie", "grant")).toBe(true);
+    expect(await service.grant(characterId, "beanie", "grant")).toBe(false);
+    const body = (await view(token).expect(200)).body;
+    expect(body.owned).toEqual([
+      { id: "beanie", source: "grant", acquiredAt: expect.any(String), canWear: true },
+    ]);
+    await expect(service.grant(characterId, "yok-boyle-bir-sey", "grant")).rejects.toThrow();
+  });
+
+  it("giyilir, aynı slottakinin yerine geçer ve çıkarılır", async () => {
+    const { token, characterId } = await player();
+    await service.grant(characterId, "beanie", "grant");
+    await service.grant(characterId, "silver-earring", "grant");
+    expect((await equip(token, "beanie").expect(200)).body.equipped).toEqual({ hat: "beanie" });
+    expect((await equip(token, "silver-earring").expect(200)).body.equipped).toEqual({
+      hat: "beanie",
+      earring: "silver-earring",
+    });
+
+    expect((await unequip(token, "hat").expect(200)).body.equipped).toEqual({
+      earring: "silver-earring",
+    });
+    expect((await unequip(token, "hat")).status).toBe(409);
+    expect((await unequip(token, "hat")).body.code).toBe("NOT_WORN");
+    await unequip(token, "kemer").expect(400);
+  });
+
+  it("sahip olunmayan ya da bilinmeyen aksesuar giyilemez", async () => {
+    const { token } = await player();
+    expect((await equip(token, "beanie")).body.code).toBe("NOT_OWNED");
+    expect((await equip(token, "yok-boyle-bir-sey")).body.code).toBe("UNKNOWN_ACCESSORY");
+  });
+
+  it("meslek aksesuarını yalnız o meslekteki oyuncu giyer", async () => {
+    const { token, characterId } = await player();
+    await service.grant(characterId, "worker-hardhat", "grant");
+    expect((await view(token)).body.owned[0].canWear).toBe(false);
+    const refused = await equip(token, "worker-hardhat");
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe("CANNOT_WEAR");
+
+    await db.character.update({ where: { id: characterId }, data: { profession: "WORKER" } });
+    expect((await view(token)).body.owned[0].canWear).toBe(true);
+    expect((await equip(token, "worker-hardhat").expect(200)).body.equipped).toEqual({
+      hat: "worker-hardhat",
+    });
+  });
+
+  it("giyilenler görev başarı bonusuna girer; çıkarılınca kalkar", async () => {
+    const { token, characterId } = await player();
+    await db.character.update({ where: { id: characterId }, data: { profession: "WORKER" } });
+    await service.grant(characterId, "worker-iron-man-mask", "grant");
+    await service.grant(characterId, "sneakers", "grant");
+    await equip(token, "worker-iron-man-mask").expect(200);
+    await equip(token, "sneakers").expect(200);
+
+    const character = await db.character.findUniqueOrThrow({ where: { id: characterId } });
+    expect((await playerState(db, character, clock.now())).accessorySuccess).toEqual({
+      physical: 4,
+    });
+
+    await unequip(token, "hat").expect(200);
+    const after = await db.character.findUniqueOrThrow({ where: { id: characterId } });
+    expect((await playerState(db, after, clock.now())).accessorySuccess).toEqual({ physical: 1 });
+  });
+
+  it("giriş yapmadan envanter görülmez", async () => {
+    await http().get("/accessories/me").expect(401);
+  });
+});

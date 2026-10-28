@@ -71,6 +71,25 @@ export const tr = {
       character: { title: "Karakterin", body: "{{name}} · sezon {{season}}" },
     },
   },
+  accessories: {
+    title: "Envanter",
+    empty:
+      "Henüz aksesuarın yok. Aksesuarları işleri bitirerek ya da mağazadan alarak kazanabilirsin.",
+    loadError: "Envanter okunamadı.",
+    wear: "Giy",
+    takeOff: "Çıkar",
+    bonus: "+%{{pct}} {{category}} başarı oranı",
+    requiresProfession: "Yalnızca {{profession}}",
+    rarity: { common: "Sıradan", rare: "Nadir", legendary: "Efsanevi" },
+    slot: {
+      hat: "Şapka",
+      top: "Üst kıyafet",
+      earring: "Küpe",
+      ring: "Yüzük",
+      bottom: "Alt kıyafet",
+      shoes: "Ayakkabı",
+    },
+  },
   lifeStrip: {
     label: "Yaşam dönemi",
     age: "{{age}} yaş",
@@ -218,6 +237,7 @@ export const tr = {
       skills: "Yetenek Ağacı",
       event: "Günün olayı",
       profession: "Meslek",
+      accessories: "Aksesuarlar",
     },
     durationLabel: "Süre",
     gains: "Başarıda kazanç",

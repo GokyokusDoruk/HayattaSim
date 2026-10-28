@@ -1,6 +1,7 @@
 import { type DynamicModule, Module } from "@nestjs/common";
 import { AccountsModule } from "./accounts/accounts.module.js";
 import { AuthModule } from "./auth/auth.module.js";
+import { AccessoriesModule } from "./accessories/accessories.module.js";
 import { CharactersModule } from "./characters/characters.module.js";
 import { ChatModule } from "./chat/chat.module.js";
 import { ClockModule } from "./clock/clock.module.js";
@@ -40,6 +41,7 @@ export class AppModule {
         AccountsModule,
         SeasonsModule,
         CharactersModule,
+        AccessoriesModule,
         SkillsModule,
         TasksModule,
         SocialModule,

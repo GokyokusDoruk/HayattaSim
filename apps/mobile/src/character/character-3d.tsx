@@ -1,9 +1,10 @@
-import type { Gender, LifeStage, SkinTone } from "@hayattasim/shared";
+import type { AccessoryDef, Gender, LifeStage, SkinTone } from "@hayattasim/shared";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { PanResponder, StyleSheet, View } from "react-native";
 import type { Group } from "three";
 
+import { WornAccessories } from "./accessory-3d";
 import {
   type BodyDimensions,
   bodyDimensions,
@@ -31,11 +32,14 @@ export function Character3D({
   gender,
   skinTone,
   stage,
+  worn = [],
   height = 340,
 }: {
   gender: Gender;
   skinTone: SkinTone;
   stage: LifeStage;
+  /** Giyilen aksesuarlar (envanterden). */
+  worn?: readonly AccessoryDef[];
   height?: number;
 }) {
   const spin = useRef<Spin>({ offset: 0, dragging: false }).current;
@@ -74,6 +78,7 @@ export function Character3D({
         <directionalLight position={[-3, 2, -2]} intensity={0.6} />
         <Rig dims={dims} spin={spin}>
           <Body dims={dims} gender={gender} skin={SKIN_COLORS[skinTone]} stage={stage} />
+          <WornAccessories items={worn} dims={dims} />
         </Rig>
       </Canvas>
     </View>

@@ -5,6 +5,9 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
+import { type AccessoryDef, accessoryById } from "@hayattasim/shared";
+import { InventoryPanel } from "@/accessories/inventory-panel";
+import { useAccessories } from "@/accessories/use-accessories";
 import { AppearancePicker } from "@/character/appearance-picker";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { bodyKindOf } from "@/character/body-model";
@@ -28,6 +31,11 @@ export function HomeScreen() {
   const cardWidth = `${100 / columns}%` as const;
   const { state: characterState, setAppearance } = useCharacter();
   const [lookError, setLookError] = useState(false);
+  const accessories = useAccessories();
+  const worn = Object.values(accessories.view?.equipped ?? {}).flatMap((id) => {
+    const def = id ? accessoryById(id) : undefined;
+    return def ? [def] : [];
+  }) satisfies AccessoryDef[];
   const firstName = state.status === "signedIn" ? state.account.firstName : "";
   const character = characterState.status === "ready" ? characterState.character : null;
   const tradesLeft = useTradesLeft();
@@ -48,6 +56,7 @@ export function HomeScreen() {
             gender={character.gender}
             skinTone={character.skinTone}
             stage={lifeStatus(character.birthDate, new Date()).stage}
+            worn={worn}
           />
           <Text style={styles.cardTitle}>
             {t(
@@ -57,6 +66,11 @@ export function HomeScreen() {
           {lookError ? (
             <Text style={styles.cardBody}>{t("character.appearance.saveError")}</Text>
           ) : null}
+          <InventoryPanel
+            view={accessories.view}
+            failed={accessories.failed}
+            onToggle={(id, slot, isWorn) => void accessories.toggle(id, slot, isWorn)}
+          />
           <AppearancePicker
             gender={character.gender}
             skinTone={character.skinTone}

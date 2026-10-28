@@ -106,6 +106,8 @@ model Character {
   /// Hazır avatarlardan birinin kimliği.
   avatarId           String               @map("avatar_id")
   /// Görünüm: "male" / "female" ve "tone1".."tone6" (packages/shared/src/character.ts).
+  /// Giydiği aksesuarlar: { slot: aksesuar kimliği } (packages/shared/src/accessories.ts).
+  equipped           Json                 @default("{}")
   gender             String               @default("male")
   skinTone           String               @default("tone3") @map("skin_tone")
   /// Karakterin oluşturulduğu İstanbul günü = 1. kişisel gün. Yaş ve yaşam dönemi buradan hesaplanır.
@@ -125,6 +127,7 @@ model Character {
   wallets            PointWallet[]
   ledger             PointLedger[]
   skills             SkillUnlock[]
+  accessories        CharacterAccessory[]
   investments        IdentityInvestment[]
   taskOffers         TaskOffer[]
   pickRoll           PickRoll?
@@ -423,6 +426,19 @@ model SkillUnlock {
 
   @@id([characterId, branch, level])
   @@map("skill_unlocks")
+}
+
+/// Karakterin kazandığı aksesuarlar (katalog: packages/shared/src/accessories.ts); sezon sonunda silinir.
+model CharacterAccessory {
+  characterId String    @map("character_id") @db.Uuid
+  accessoryId String    @map("accessory_id")
+  /// Kazanılma yolu: "shop" ya da "task" (sonraki aşamalar), "grant" (elle verilen).
+  source      String
+  acquiredAt  DateTime  @map("acquired_at") @db.Timestamptz(3)
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, accessoryId])
+  @@map("character_accessories")
 }
 
 /// Bir gruba yatırılan toplam kimlik puanı; geri alınmaz.
