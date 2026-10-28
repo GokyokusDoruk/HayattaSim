@@ -1,5 +1,11 @@
-import { Body, Controller, Get, HttpCode, Inject, Post, UseGuards } from "@nestjs/common";
-import { AVATAR_IDS, PROFESSIONS, validateCharacterName } from "@hayattasim/shared";
+import { Body, Controller, Get, HttpCode, Inject, Patch, Post, UseGuards } from "@nestjs/common";
+import {
+  AVATAR_IDS,
+  GENDERS,
+  PROFESSIONS,
+  SKIN_TONES,
+  validateCharacterName,
+} from "@hayattasim/shared";
 import { z } from "zod";
 import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
@@ -12,7 +18,11 @@ const createSchema = z.object({
     if (error) ctx.addIssue({ code: "custom", message: error });
   }),
   avatarId: z.enum(AVATAR_IDS),
+  gender: z.enum(GENDERS).optional(),
+  skinTone: z.enum(SKIN_TONES).optional(),
 });
+
+const appearanceSchema = z.object({ gender: z.enum(GENDERS), skinTone: z.enum(SKIN_TONES) });
 
 const professionSchema = z.object({ profession: z.enum(PROFESSIONS) });
 
@@ -33,8 +43,20 @@ export class CharactersController {
     @CurrentAccountId() accountId: string,
     @Body() body: unknown,
   ): Promise<PublicCharacter> {
-    const { name, avatarId } = parseBody(createSchema, body);
-    return this.characters.create(accountId, name, avatarId);
+    const { name, avatarId, gender, skinTone } = parseBody(createSchema, body);
+    return this.characters.create(accountId, name, avatarId, {
+      ...(gender ? { gender } : {}),
+      ...(skinTone ? { skinTone } : {}),
+    });
+  }
+
+  /** Görünümü (cinsiyet, ten rengi) değiştirir. */
+  @Patch("me/appearance")
+  async appearance(
+    @CurrentAccountId() accountId: string,
+    @Body() body: unknown,
+  ): Promise<PublicCharacter> {
+    return this.characters.updateAppearance(accountId, parseBody(appearanceSchema, body));
   }
 
   /** Yetişkinliğe geçen oyuncunun mesleği (bir kez, sezon sonuna kadar). */

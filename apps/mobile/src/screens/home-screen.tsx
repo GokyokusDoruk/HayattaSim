@@ -1,9 +1,14 @@
+import { lifeStatus } from "@hayattasim/game-engine";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
+import { AppearancePicker } from "@/character/appearance-picker";
 import { AVATAR_EMOJI } from "@/character/avatars";
+import { bodyKindOf } from "@/character/body-model";
+import { Character3D } from "@/character/character-3d";
 import { useCharacter } from "@/character/character-context";
 import { useCoins } from "@/coins/use-coins";
 import { PersonalEventCard } from "@/events/personal-event-card";
@@ -21,7 +26,8 @@ export function HomeScreen() {
   const { state, logout } = useAuth();
   const { width, breakpoint, columns, gutter } = useLayout();
   const cardWidth = `${100 / columns}%` as const;
-  const { state: characterState } = useCharacter();
+  const { state: characterState, setAppearance } = useCharacter();
+  const [lookError, setLookError] = useState(false);
   const firstName = state.status === "signedIn" ? state.account.firstName : "";
   const character = characterState.status === "ready" ? characterState.character : null;
   const tradesLeft = useTradesLeft();
@@ -36,6 +42,31 @@ export function HomeScreen() {
         </Text>
       </View>
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
+      {character ? (
+        <View style={styles.card}>
+          <Character3D
+            gender={character.gender}
+            skinTone={character.skinTone}
+            stage={lifeStatus(character.birthDate, new Date()).stage}
+          />
+          <Text style={styles.cardTitle}>
+            {t(
+              `character.appearance.body.${bodyKindOf(lifeStatus(character.birthDate, new Date()).stage)}`,
+            )}
+          </Text>
+          {lookError ? (
+            <Text style={styles.cardBody}>{t("character.appearance.saveError")}</Text>
+          ) : null}
+          <AppearancePicker
+            gender={character.gender}
+            skinTone={character.skinTone}
+            onChange={(next) => {
+              setLookError(false);
+              setAppearance(next).catch(() => setLookError(true));
+            }}
+          />
+        </View>
+      ) : null}
       <PersonalEventCard resultOnly />
       <View style={styles.action}>
         <Button

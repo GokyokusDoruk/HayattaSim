@@ -1,9 +1,14 @@
-import { type AvatarId, seasonBounds } from "@hayattasim/shared";
+import { type AvatarId, type Gender, type SkinTone, seasonBounds } from "@hayattasim/shared";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 
 import { authClient, useAuth } from "@/auth/auth-context";
 
-import { type Character, createCharacter, fetchCharacter } from "./character-client";
+import {
+  type Character,
+  createCharacter,
+  fetchCharacter,
+  updateAppearance,
+} from "./character-client";
 
 type CharacterState =
   | { status: "loading" }
@@ -13,7 +18,14 @@ type CharacterState =
 
 interface CharacterContextValue {
   state: CharacterState;
-  create(input: { name: string; avatarId: AvatarId }): Promise<void>;
+  create(input: {
+    name: string;
+    avatarId: AvatarId;
+    gender: Gender;
+    skinTone: SkinTone;
+  }): Promise<void>;
+  /** Cinsiyet ve ten rengini değiştirir; sunucu kaydedince profil karakteri güncellenir. */
+  setAppearance(appearance: { gender: Gender; skinTone: SkinTone }): Promise<void>;
   /** Başlangıç puanı dağıtıldı; ana ekrana geçilir. */
   markStarted(): void;
   /** Sunucunun döndüğü güncel karakter (ör. meslek seçildikten sonra). */
@@ -69,6 +81,10 @@ export function CharacterProvider({ children }: { children: ReactNode }) {
       state,
       create: async (input) => {
         const character = await createCharacter(authClient, input);
+        setState({ status: "ready", character });
+      },
+      setAppearance: async (appearance) => {
+        const character = await updateAppearance(authClient, appearance);
         setState({ status: "ready", character });
       },
       markStarted: () =>

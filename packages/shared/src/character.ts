@@ -51,3 +51,14 @@ export function validateCharacterName(name: string): CharacterNameError | undefi
   if (length > CHARACTER_NAME_MAX_LENGTH) return "tooLong";
   return CHARACTER_NAME_PATTERN.test(normalized) ? undefined : "invalidCharacters";
 }
+
+/** Görünüm: oyuncu karakter oluştururken seçer, profilde değiştirebilir (Doruk). */
+export const GENDERS = ["male", "female"] as const;
+export type Gender = (typeof GENDERS)[number];
+
+/** Açıktan koyuya altı ten rengi; renk değerleri istemcidedir. */
+export const SKIN_TONES = ["tone1", "tone2", "tone3", "tone4", "tone5", "tone6"] as const;
+export type SkinTone = (typeof SKIN_TONES)[number];
+
+export const DEFAULT_GENDER: Gender = "male";
+export const DEFAULT_SKIN_TONE: SkinTone = "tone3";

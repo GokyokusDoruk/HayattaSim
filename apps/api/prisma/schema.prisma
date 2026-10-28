@@ -105,11 +105,14 @@ model Character {
   displayNameKey     String               @map("display_name_key")
   /// Hazır avatarlardan birinin kimliği.
   avatarId           String               @map("avatar_id")
+  /// Görünüm: "male" / "female" ve "tone1".."tone6" (packages/shared/src/character.ts).
+  gender             String               @default("male")
+  skinTone           String               @default("tone3") @map("skin_tone")
   /// Karakterin oluşturulduğu İstanbul günü = 1. kişisel gün. Yaş ve yaşam dönemi buradan hesaplanır.
   birthDate          DateTime             @map("birth_date") @db.Date
   profession         Profession?
   professionChosenAt DateTime?            @map("profession_chosen_at") @db.Timestamptz(3)
-  /// Başlangıç 2000 puanının dağıtıldığı an; boşsa oyuncu önce bu adımı tamamlar (game-rules §3).
+  /// Başlangıç 1500 puanının dağıtıldığı an; boşsa oyuncu önce bu adımı tamamlar (game-rules §3).
   startingPointsAt   DateTime?            @map("starting_points_at") @db.Timestamptz(3)
   /// Sezon kapanınca kalan özet (Doruk, T32): son sıralamadaki puanı ve sırası. Karakterin diğer
   /// verileri (puanlar, beceriler, tasklar, eventler, görevler) kapanışta silinir.

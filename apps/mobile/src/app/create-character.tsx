@@ -3,6 +3,10 @@ import {
   type AvatarId,
   CHARACTER_NAME_MAX_LENGTH,
   CHARACTER_NAME_MIN_LENGTH,
+  DEFAULT_GENDER,
+  DEFAULT_SKIN_TONE,
+  type Gender,
+  type SkinTone,
   validateCharacterName,
 } from "@hayattasim/shared";
 import { useState } from "react";
@@ -10,7 +14,9 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
+import { AppearancePicker } from "@/character/appearance-picker";
 import { AVATAR_EMOJI } from "@/character/avatars";
+import { Character3D } from "@/character/character-3d";
 import { type CreateErrorKey, createErrorKey } from "@/character/character-client";
 import { useCharacter } from "@/character/character-context";
 import { Screen } from "@/layout/screen";
@@ -26,6 +32,10 @@ export default function CreateCharacterScreen() {
   const { create } = useCharacter();
   const [name, setName] = useState("");
   const [avatarId, setAvatarId] = useState<AvatarId | null>(null);
+  const [look, setLook] = useState<{ gender: Gender; skinTone: SkinTone }>({
+    gender: DEFAULT_GENDER,
+    skinTone: DEFAULT_SKIN_TONE,
+  });
   const [nameError, setNameError] = useState<ErrorKey | null>(null);
   const [avatarError, setAvatarError] = useState(false);
   const [formError, setFormError] = useState<ErrorKey | null>(null);
@@ -45,7 +55,7 @@ export default function CreateCharacterScreen() {
     if (localError || !avatarId) return;
     setBusy(true);
     try {
-      await create({ name, avatarId });
+      await create({ name, avatarId, ...look });
     } catch (err) {
       const { field, key } = createErrorKey(err);
       if (field) setNameError(key);
@@ -106,6 +116,16 @@ export default function CreateCharacterScreen() {
               {message("avatarRequired")}
             </Text>
           ) : null}
+        </View>
+        <View style={styles.field}>
+          <Text style={styles.label}>{t("character.appearance.title")}</Text>
+          <Character3D
+            gender={look.gender}
+            skinTone={look.skinTone}
+            stage="childhood"
+            height={260}
+          />
+          <AppearancePicker gender={look.gender} skinTone={look.skinTone} onChange={setLook} />
         </View>
         <Button
           testID="character-submit"

@@ -91,6 +91,8 @@ describe.skipIf(!url)("karakter oluşturma", () => {
       id: expect.any(String),
       name: "Işık 34",
       avatarId: "fox",
+      gender: "male",
+      skinTone: "tone3",
       seasonKey: "2026-10",
       birthDate: "2026-10-18",
       profession: null,
@@ -101,6 +103,27 @@ describe.skipIf(!url)("karakter oluşturma", () => {
 
     const stored = await db.character.findFirstOrThrow();
     expect(stored.displayNameKey).toBe("ışık 34");
+  });
+
+  it("cinsiyet ve ten rengi oluştururken seçilir, sonra değiştirilebilir", async () => {
+    const token = await signUp();
+    const res = await create(token, {
+      name: "Defne",
+      avatarId: "owl",
+      gender: "female",
+      skinTone: "tone5",
+    }).expect(201);
+    expect(res.body).toMatchObject({ gender: "female", skinTone: "tone5" });
+
+    const patch = (body: object) =>
+      http().patch("/characters/me/appearance").set("Authorization", `Bearer ${token}`).send(body);
+    const changed = await patch({ gender: "male", skinTone: "tone1" }).expect(200);
+    expect(changed.body).toMatchObject({ gender: "male", skinTone: "tone1" });
+    expect((await me(token)).body.character).toMatchObject({ gender: "male", skinTone: "tone1" });
+
+    await patch({ gender: "robot", skinTone: "tone1" }).expect(400);
+    await patch({ gender: "male", skinTone: "tone9" }).expect(400);
+    await create(token, { name: "Başka", avatarId: "fox", gender: "x" }).expect(400);
   });
 
   it("doğum günü İstanbul takvimine göre yazılır", async () => {
