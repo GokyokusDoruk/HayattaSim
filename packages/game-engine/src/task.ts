@@ -4,7 +4,7 @@
 // - Kazanç: beceri kazançları toplanır, dönem+meslek kazancı (toplanmış) ile çarpılır.
 // - Süre: beceri hızları toplanır, dönem+meslek hızı ile çarpılır.
 // - Kayıp: ödülün yarısıdır; tüm azaltmalar (beceri, dönem, meslek) çarpılır, yukarı yuvarlanır, en az 1.
-// - Başarı: temel şans + ana kategorinin beceri bonusu, en fazla %100.
+// - Başarı: temel şans + ana kategorinin beceri bonusu + giyilen aksesuarların bonusu, en fazla %100.
 // Ana kategori (ilk kategori): şans, süre, kazanç artışı ve kayıp azaltması yalnız onun ve "tüm
 // tasklar" becerilerinden gelir; kazanç ve kayıp bonusları taskın tüm puanlarına uygulanır (T48).
 // - Günün eventi (görev 5.1): şans puanı eklenir (0–100 arası kalır); süre, kazanç ve kayıp
@@ -60,6 +60,8 @@ export interface TaskInput {
    * kullanılır. Grup taskında kategori ve "tüm tasklar" kazancı toplanmaz, çarpılır.
    */
   skillsOverride?: SkillBonuses;
+  /** Giyilen aksesuarların kategori başına başarı oranı artışı (yüzde puanı; Doruk, 2026-10-29). */
+  accessorySuccess?: Partial<Record<TaskCategory, number>>;
 }
 
 export interface TaskPreview {
@@ -114,13 +116,14 @@ export function lifeBonuses(
 }
 
 /** Bonus kaynakları: yetenek ağacı, dönem, meslek, günün eventi, grup taskı kazancı. */
-export const BONUS_SOURCES = ["stage", "skills", "profession", "event"] as const;
+export const BONUS_SOURCES = ["stage", "skills", "profession", "accessories", "event"] as const;
 export type BonusSource = (typeof BONUS_SOURCES)[number];
 type EnabledSources = Readonly<Record<BonusSource, boolean>>;
 const ALL_SOURCES: EnabledSources = {
   skills: true,
   stage: true,
   profession: true,
+  accessories: true,
   event: true,
 };
 
@@ -172,6 +175,7 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
       MAX_SUCCESS_CHANCE * 100,
       (input.baseSuccessPct ?? Math.round(difficulty.baseSuccess * 100)) +
         skills.success[main] +
+        (enabled.accessories ? (input.accessorySuccess?.[main] ?? 0) : 0) +
         event.chancePct,
     ),
   );
@@ -275,6 +279,7 @@ export function explainTask(input: TaskInput): TaskBreakdown {
     skills: false,
     stage: false,
     profession: false,
+    accessories: false,
     event: false,
   };
   const base = previewWith(input, { ...enabled });

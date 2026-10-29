@@ -6,11 +6,14 @@ import {
   type OwnedSkill,
 } from "@hayattasim/game-engine";
 import {
+  accessorySuccessBonus,
+  type Equipped,
   IDENTITY_CATEGORIES,
   type IdentityCategory,
   type LifeStage,
   type SkillBranch,
   type SkillLevel,
+  type TaskCategory,
 } from "@hayattasim/shared";
 import type { Character } from "../generated/prisma/client.js";
 import type { Database } from "../infra/infra.module.js";
@@ -23,6 +26,8 @@ export interface PlayerState {
   groups: Partial<Record<IdentityCategory, Localized>>;
   /** Mensup olunan grubun kimliği; uyum yüzdesi bundan hesaplanır. */
   affiliations: Affiliations;
+  /** Giyilen aksesuarların kategori başına başarı oranı artışı (yüzde puanı). */
+  accessorySuccess: Partial<Record<TaskCategory, number>>;
 }
 
 export async function playerState(
@@ -55,5 +60,6 @@ export async function playerState(
     })),
     groups,
     affiliations,
+    accessorySuccess: accessorySuccessBonus(character.equipped as Equipped),
   };
 }

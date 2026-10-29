@@ -93,6 +93,8 @@ export class SeasonCloseService {
         });
         await tx.identityInvestment.deleteMany({ where: { characterId } });
         await tx.skillUnlock.deleteMany({ where: { characterId } });
+        await tx.characterAccessory.deleteMany({ where: { characterId } });
+        await tx.character.updateMany({ where: { id: characterId }, data: { equipped: {} } });
         await tx.pointLedger.deleteMany({ where: { characterId } });
         await tx.pointWallet.deleteMany({ where: { characterId } });
         await tx.season.update({

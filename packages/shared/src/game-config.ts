@@ -42,7 +42,7 @@ export const LIFE_STAGE_DAYS: Record<LifeStage, { firstDay: number; lastDay: num
 export const SKILL_LEVEL_COST = [150, 500, 1000, 1200] as const;
 export const SKILL_UPGRADE_COST = [300, 700, 1200, 1500] as const;
 
-export const STARTING_ATTRIBUTE_POINTS = 2000;
+export const STARTING_ATTRIBUTE_POINTS = 1500;
 export const STARTING_IDENTITY_POINTS = 0;
 
 export const BASE_TASK_SLOTS = 3;

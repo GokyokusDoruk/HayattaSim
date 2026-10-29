@@ -1,9 +1,17 @@
+import { lifeStatus } from "@hayattasim/game-engine";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
+import { type AccessoryDef, accessoryById } from "@hayattasim/shared";
+import { InventoryPanel } from "@/accessories/inventory-panel";
+import { useAccessories } from "@/accessories/use-accessories";
+import { AppearancePicker } from "@/character/appearance-picker";
 import { AVATAR_EMOJI } from "@/character/avatars";
+import { bodyKindOf } from "@/character/body-model";
+import { Character3D } from "@/character/character-3d";
 import { useCharacter } from "@/character/character-context";
 import { useCoins } from "@/coins/use-coins";
 import { PersonalEventCard } from "@/events/personal-event-card";
@@ -21,7 +29,13 @@ export function HomeScreen() {
   const { state, logout } = useAuth();
   const { width, breakpoint, columns, gutter } = useLayout();
   const cardWidth = `${100 / columns}%` as const;
-  const { state: characterState } = useCharacter();
+  const { state: characterState, setAppearance } = useCharacter();
+  const [lookError, setLookError] = useState(false);
+  const accessories = useAccessories();
+  const worn = Object.values(accessories.view?.equipped ?? {}).flatMap((id) => {
+    const def = id ? accessoryById(id) : undefined;
+    return def ? [def] : [];
+  }) satisfies AccessoryDef[];
   const firstName = state.status === "signedIn" ? state.account.firstName : "";
   const character = characterState.status === "ready" ? characterState.character : null;
   const tradesLeft = useTradesLeft();
@@ -36,6 +50,37 @@ export function HomeScreen() {
         </Text>
       </View>
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
+      {character ? (
+        <View style={styles.card}>
+          <Character3D
+            gender={character.gender}
+            skinTone={character.skinTone}
+            stage={lifeStatus(character.birthDate, new Date()).stage}
+            worn={worn}
+          />
+          <Text style={styles.cardTitle}>
+            {t(
+              `character.appearance.body.${bodyKindOf(lifeStatus(character.birthDate, new Date()).stage)}`,
+            )}
+          </Text>
+          {lookError ? (
+            <Text style={styles.cardBody}>{t("character.appearance.saveError")}</Text>
+          ) : null}
+          <InventoryPanel
+            view={accessories.view}
+            failed={accessories.failed}
+            onToggle={(id, slot, isWorn) => void accessories.toggle(id, slot, isWorn)}
+          />
+          <AppearancePicker
+            gender={character.gender}
+            skinTone={character.skinTone}
+            onChange={(next) => {
+              setLookError(false);
+              setAppearance(next).catch(() => setLookError(true));
+            }}
+          />
+        </View>
+      ) : null}
       <PersonalEventCard resultOnly />
       <View style={styles.action}>
         <Button
@@ -55,6 +100,12 @@ export function HomeScreen() {
           title={coins === null ? t("coins.title") : t("coins.open", { count: coins })}
           variant="secondary"
           onPress={() => router.push("/coins")}
+        />
+        <Button
+          testID="open-shop"
+          title={t("shop.open")}
+          variant="secondary"
+          onPress={() => router.push("/shop")}
         />
         <Button
           testID="open-leaderboard"

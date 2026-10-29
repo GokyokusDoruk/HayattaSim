@@ -12,27 +12,22 @@ import { useCharacter } from "@/character/character-context";
 import { SkillsPanel } from "@/skills/skills-panel";
 import { claimStartingPoints, type PointsErrorKey, pointsErrorKey } from "@/skills/skills-client";
 import { authStyles } from "@/ui/auth-styles";
-import { Button, FormError, TextField } from "@/ui/form";
+import { Button, FormError } from "@/ui/form";
+import { PointSlider } from "@/ui/point-slider";
 
-type Split = Record<AttributeCategory, string>;
-
-const EMPTY: Split = { physical: "", mental: "", financial: "" };
-
-/** Boş alan 0 sayılır; tam sayı olmayan yazım NaN döner. */
-function amountOf(text: string): number {
-  const trimmed = text.trim();
-  if (trimmed === "") return 0;
-  return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
-}
+/** Üçüncü kategori (Finansal) kalan puanı otomatik alır; ilk ikisi serbest ayarlanır. */
+const FREE = ATTRIBUTE_CATEGORIES.slice(0, 2) as readonly AttributeCategory[];
+const AUTO = ATTRIBUTE_CATEGORIES[2];
 
 /**
- * Oyun başı (game-rules §3, Doruk): önce 2000 puan Fiziksel / Zihinsel / Finansal arasında dilediği
- * gibi bölünür, sonra oyuncu becerileri inceleyip isterse açar ve hazır olunca oyuna başlar.
+ * Oyun başı (game-rules §3, Doruk): önce 1500 puan Fiziksel / Zihinsel / Finansal arasında bölünür
+ * (ilk iki çubuk sürüklenir ya da sayı yazılır, Finansal kalanı alır), sonra oyuncu becerileri
+ * inceleyip isterse açar ve hazır olunca oyuna başlar.
  */
 export default function StartPointsScreen() {
   const { t } = useTranslation();
   const { markStarted } = useCharacter();
-  const [split, setSplit] = useState<Split>(EMPTY);
+  const [free, setFree] = useState<Record<string, number>>({ physical: 0, mental: 0 });
   const [step, setStep] = useState<"split" | "review">("split");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<PointsErrorKey | null>(null);
@@ -53,20 +48,16 @@ export default function StartPointsScreen() {
     );
   }
 
-  const amounts = ATTRIBUTE_CATEGORIES.map((kind) => amountOf(split[kind]));
-  const valid = amounts.every((a) => Number.isInteger(a));
-  const remaining = STARTING_ATTRIBUTE_POINTS - amounts.reduce((sum, a) => sum + (a || 0), 0);
+  const physical = free.physical ?? 0;
+  const mental = free.mental ?? 0;
+  const financial = STARTING_ATTRIBUTE_POINTS - physical - mental;
+  const amounts: Record<AttributeCategory, number> = { physical, mental, financial };
 
   const submit = async () => {
-    if (!valid || remaining !== 0) {
-      setError("START_INVALID_SPLIT");
-      return;
-    }
     setBusy(true);
     setError(null);
     try {
-      const [physical = 0, mental = 0, financial = 0] = amounts;
-      await claimStartingPoints(authClient, { physical, mental, financial });
+      await claimStartingPoints(authClient, amounts);
       setStep("review");
     } catch (err) {
       const key = pointsErrorKey(err);
@@ -91,24 +82,36 @@ export default function StartPointsScreen() {
             {t("skills.start.intro", { total: STARTING_ATTRIBUTE_POINTS })}
           </Text>
           {error ? <FormError>{t(`skills.errors.${error}`)}</FormError> : null}
-          {ATTRIBUTE_CATEGORIES.map((kind, i) => (
-            <TextField
-              key={kind}
-              testID={`start-${kind}`}
-              label={t(`categories.${kind}`)}
-              value={split[kind]}
-              placeholder="0"
-              keyboardType="number-pad"
-              error={Number.isNaN(amounts[i]) ? t("skills.start.invalid") : undefined}
-              onChangeText={(text) => {
-                setError(null);
-                setSplit((s) => ({ ...s, [kind]: text }));
-              }}
-            />
+          {FREE.map((kind) => (
+            <View key={kind} style={styles.bar}>
+              <Text style={styles.label}>{t(`categories.${kind}`)}</Text>
+              <PointSlider
+                testID={`start-${kind}`}
+                label={t(`categories.${kind}`)}
+                value={amounts[kind]}
+                total={STARTING_ATTRIBUTE_POINTS}
+                max={STARTING_ATTRIBUTE_POINTS - (kind === "physical" ? mental : physical)}
+                onChange={(value) => {
+                  setError(null);
+                  setFree((f) => ({ ...f, [kind]: value }));
+                }}
+              />
+            </View>
           ))}
-          <Text testID="start-remaining" style={styles.remaining}>
-            {t("skills.start.remaining", { amount: remaining })}
-          </Text>
+          <View style={styles.bar}>
+            <Text style={styles.label}>
+              {t(`categories.${AUTO}`)} · {t("skills.start.auto")}
+            </Text>
+            <PointSlider
+              readOnly
+              testID={`start-${AUTO}`}
+              label={t(`categories.${AUTO}`)}
+              value={financial}
+              total={STARTING_ATTRIBUTE_POINTS}
+              max={STARTING_ATTRIBUTE_POINTS}
+              onChange={() => {}}
+            />
+          </View>
           <Button
             testID="start-submit"
             title={t("skills.start.submit")}
@@ -122,6 +125,7 @@ export default function StartPointsScreen() {
 }
 
 const styles = StyleSheet.create({
-  remaining: { fontSize: 18, fontWeight: "700", color: "#11181c" },
+  bar: { gap: 4 },
+  label: { fontSize: 15, fontWeight: "600", color: "#11181c" },
   review: { gap: 12, marginBottom: 16 },
 });

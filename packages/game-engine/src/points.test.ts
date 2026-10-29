@@ -63,21 +63,21 @@ describe("beceri maliyeti ve sırası (game-rules §6)", () => {
   });
 });
 
-describe("başlangıç 2000 puanı (Doruk)", () => {
+describe("başlangıç 1500 puanı (Doruk)", () => {
   it("üç özellik puanına dilediği gibi bölünür", () => {
-    expect(planStartingPoints({ physical: 1200, mental: 800, financial: 0 })).toEqual({
-      physical: 1200,
-      mental: 800,
+    expect(planStartingPoints({ physical: 900, mental: 600, financial: 0 })).toEqual({
+      physical: 900,
+      mental: 600,
       financial: 0,
     });
-    expect(planStartingPoints({ physical: 0, mental: 0, financial: 2000 }).financial).toBe(2000);
+    expect(planStartingPoints({ physical: 0, mental: 0, financial: 1500 }).financial).toBe(1500);
   });
 
-  it("toplam tam 2000 olmalı; eksi ya da küsuratlı miktar olmaz", () => {
+  it("toplam tam 1500 olmalı; eksi ya da küsuratlı miktar olmaz", () => {
     for (const split of [
-      { physical: 1000, mental: 500, financial: 0 },
+      { physical: 1000, mental: 400, financial: 0 },
       { physical: 1500, mental: 600, financial: 0 },
-      { physical: 2100, mental: -100, financial: 0 },
+      { physical: 1600, mental: -100, financial: 0 },
       { physical: 1000.5, mental: 999.5, financial: 0 },
     ]) {
       expect(code(() => planStartingPoints(split))).toBe("START_INVALID_SPLIT");

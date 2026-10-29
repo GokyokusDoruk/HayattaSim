@@ -108,21 +108,21 @@ describe.skipIf(!url)("puanlar ve beceriler", () => {
     });
   }
 
-  const ALL_PHYSICAL = { physical: 2000, mental: 0, financial: 0 };
+  const ALL_PHYSICAL = { physical: 1500, mental: 0, financial: 0 };
 
-  /** Başlangıç puanının hepsini Fiziksel'e verir: 2000 Fiziksel. */
+  /** Başlangıç puanının hepsini Fiziksel'e verir: 1500 Fiziksel. */
   async function started(): Promise<string> {
     const token = await player();
     await post(token, "start", ALL_PHYSICAL).expect(200);
     return token;
   }
 
-  describe("başlangıç 2000 puanı", () => {
-    it("karakter açılınca 2000 puan dağıtılmayı bekler", async () => {
+  describe("başlangıç 1500 puanı", () => {
+    it("karakter açılınca 1500 puan dağıtılmayı bekler", async () => {
       const token = await player();
       const res = await get(token).expect(200);
       expect(res.body).toMatchObject({
-        startingPoints: 2000,
+        startingPoints: 1500,
         wallets: { physical: 0, mental: 0, financial: 0, religion: 0, team: 0, ideology: 0 },
         skills: [],
       });
@@ -137,14 +137,14 @@ describe.skipIf(!url)("puanlar ve beceriler", () => {
       });
     });
 
-    it("2000 puan üç alana dilediği gibi bölünür; ikinci kez dağıtılmaz", async () => {
+    it("1500 puan üç alana dilediği gibi bölünür; ikinci kez dağıtılmaz", async () => {
       const token = await player();
-      const res = await post(token, "start", { physical: 1200, mental: 800, financial: 0 }).expect(
+      const res = await post(token, "start", { physical: 900, mental: 600, financial: 0 }).expect(
         200,
       );
       expect(res.body).toMatchObject({
         startingPoints: null,
-        wallets: { physical: 1200, mental: 800, financial: 0 },
+        wallets: { physical: 900, mental: 600, financial: 0 },
         skills: [],
       });
       const me = await http().get("/characters/me").set("Authorization", `Bearer ${token}`);
@@ -155,26 +155,26 @@ describe.skipIf(!url)("puanlar ve beceriler", () => {
           select: { kind: true, delta: true },
         }),
       ).toEqual([
-        { kind: "physical", delta: 1200 },
-        { kind: "mental", delta: 800 },
+        { kind: "physical", delta: 900 },
+        { kind: "mental", delta: 600 },
       ]);
 
-      const again = await post(token, "start", { physical: 0, mental: 0, financial: 2000 });
+      const again = await post(token, "start", { physical: 0, mental: 0, financial: 1500 });
       expect(again.status).toBe(409);
       expect(again.body.code).toBe("START_ALREADY_DONE");
       expect((await get(token)).body.wallets.financial).toBe(0);
     });
 
-    it("toplamı 2000 olmayan ya da eksi miktarlı dağıtım reddedilir, hiçbir şey değişmez", async () => {
+    it("toplamı 1500 olmayan ya da eksi miktarlı dağıtım reddedilir, hiçbir şey değişmez", async () => {
       const token = await player();
-      const short = await post(token, "start", { physical: 1000, mental: 500, financial: 0 });
+      const short = await post(token, "start", { physical: 1000, mental: 400, financial: 0 });
       expect(short.status).toBe(409);
       expect(short.body.code).toBe("START_INVALID_SPLIT");
-      const over = await post(token, "start", { physical: 2000, mental: 400, financial: 0 });
+      const over = await post(token, "start", { physical: 1500, mental: 400, financial: 0 });
       expect(over.body.code).toBe("START_INVALID_SPLIT");
       await post(token, "start", { physical: 2100, mental: -100, financial: 0 }).expect(400);
-      await post(token, "start", { physical: 2000 }).expect(400);
-      expect((await get(token)).body).toMatchObject({ startingPoints: 2000, skills: [] });
+      await post(token, "start", { physical: 1500 }).expect(400);
+      expect((await get(token)).body).toMatchObject({ startingPoints: 1500, skills: [] });
     });
 
     it("başlangıç puanı dağıtılmadan beceri açılamaz", async () => {
@@ -188,7 +188,7 @@ describe.skipIf(!url)("puanlar ve beceriler", () => {
     it("maliyet düşer, dal sırayla açılır, yetersiz puanda hiçbir şey değişmez", async () => {
       const token = await started();
       let res = await post(token, "unlock", { branch: "strength" }).expect(200);
-      expect(res.body.wallets.physical).toBe(1850);
+      expect(res.body.wallets.physical).toBe(1350);
 
       await setBalance("physical", 400);
       res = await post(token, "unlock", { branch: "strength" }).expect(409);
@@ -219,7 +219,7 @@ describe.skipIf(!url)("puanlar ve beceriler", () => {
       expect(res.body.code).toBe("INSUFFICIENT_POINTS");
       await setBalance("team", 150);
       const team = await post(token, "unlock", { branch: "fanaticism" }).expect(200);
-      expect(team.body.wallets).toMatchObject({ physical: 2000, team: 0 });
+      expect(team.body.wallets).toMatchObject({ physical: 1500, team: 0 });
     });
 
     it("aynı anda gelen iki harcamadan yalnızca parası yeten geçer", async () => {

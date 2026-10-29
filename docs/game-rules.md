@@ -35,7 +35,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - **Gruba yatırmak:** her alanın 3 grubu vardır (3 din, 3 takım, 3 ideoloji). Oyuncu elindeki puanı gruplara istediği oranda dağıtır. Örnek: 1000 Din puanının 750'si 1. dine, 250'si 2. dine. Yatırılan puan cepten çıkar ve geri alınmaz. Yatırım başarı şansını etkilemez.
 
 **Başlangıç (bir kez):**
-- **2000 özellik puanı:** oyuncu karakteri oluşturunca 2000 puanı Fiziksel / Zihinsel / Finansal puanlarına dilediği gibi böler; toplam tam 2000 olmalı (ör. 1200 Fiziksel + 800 Zihinsel + 0 Finansal). Sonra oyun başlamadan becerileri inceleyebilir ve isterse bu puanlarla beceri açar (ör. Güç S1 = 150 → Fiziksel 1850 kalır), istemezse puanı saklar. Hazır olunca "Oyuna başla" der (Doruk).
+- **1500 özellik puanı:** oyuncu karakteri oluşturunca 1500 puanı Fiziksel / Zihinsel / Finansal puanlarına dilediği gibi böler; toplam tam 1500 olmalı (ör. 900 Fiziksel + 600 Zihinsel + 0 Finansal). Sonra oyun başlamadan becerileri inceleyebilir ve isterse bu puanlarla beceri açar (ör. Güç S1 = 150 → Fiziksel 750 kalır), istemezse puanı saklar. Hazır olunca "Oyuna başla" der (Doruk).
 - **Başlangıçta kimlik puanı verilmez** (Doruk). Kimlik puanları yalnızca yetişkinlikten itibaren tasklardan kazanılır.
 
 ## 4. Kimlik seçenekleri ve mensubiyet

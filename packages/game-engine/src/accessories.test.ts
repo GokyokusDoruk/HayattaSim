@@ -1,0 +1,90 @@
+import { ACCESSORIES, type AccessoryDef } from "@hayattasim/shared";
+import { describe, expect, it } from "vitest";
+
+import { dailyShopOffer, rollAccessoryDrop } from "./accessories.js";
+
+/** Sıralı değer döndüren sahte zar. */
+function dice(...values: number[]) {
+  const queue = [...values];
+  return (max: number) => {
+    const v = queue.shift();
+    if (v === undefined) throw new Error("zar bitti");
+    if (v >= max) throw new RangeError(`zar ${v} >= ${max}`);
+    return v;
+  };
+}
+
+const pool = [
+  { id: "c1", rarity: "common" as const },
+  { id: "c2", rarity: "common" as const },
+  { id: "r1", rarity: "rare" as const },
+  { id: "l1", rarity: "legendary" as const },
+];
+
+describe("rollAccessoryDrop", () => {
+  it("aday yoksa zar atılmaz ve bir şey düşmez", () => {
+    expect(rollAccessoryDrop([], dice())).toBeNull();
+  });
+
+  it("şans zarı %50: 5000 ve üstü düşürmez, altı düşürür", () => {
+    expect(rollAccessoryDrop(pool, dice(5000))).toBeNull();
+    expect(rollAccessoryDrop(pool, dice(4999, 0, 0))).toBe("c1");
+  });
+
+  it("nadirlik ağırlığı 75/20/5: aralıklar sıradan, nadir, efsanevi", () => {
+    expect(rollAccessoryDrop(pool, dice(0, 74, 1))).toBe("c2");
+    expect(rollAccessoryDrop(pool, dice(0, 75, 0))).toBe("r1");
+    expect(rollAccessoryDrop(pool, dice(0, 94, 0))).toBe("r1");
+    expect(rollAccessoryDrop(pool, dice(0, 95, 0))).toBe("l1");
+  });
+
+  it("adayı olmayan nadirlik hesaba girmez", () => {
+    const onlyRare = [{ id: "r1", rarity: "rare" as const }];
+    expect(rollAccessoryDrop(onlyRare, dice(0, 19, 0))).toBe("r1");
+  });
+
+  it("uzun vadede yaklaşık %50 düşer", () => {
+    let seed = 12345;
+    const random = (max: number) => {
+      seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+      return Math.floor((seed / 2 ** 32) * max);
+    };
+    let drops = 0;
+    for (let i = 0; i < 4000; i += 1) if (rollAccessoryDrop(pool, random)) drops += 1;
+    expect(drops / 4000).toBeGreaterThan(0.46);
+    expect(drops / 4000).toBeLessThan(0.54);
+  });
+});
+
+describe("dailyShopOffer", () => {
+  const candidates: AccessoryDef[] = [
+    ...ACCESSORIES,
+    ...["a", "b", "c", "d"].map((x) => ({
+      ...(ACCESSORIES.find((a) => a.id === "beanie") as AccessoryDef),
+      id: `extra-${x}`,
+    })),
+  ];
+
+  it("her nadirlikten en fazla bir ürün, sırayla sıradan-nadir-efsanevi", () => {
+    const offer = dailyShopOffer("2026-10-29", "oyuncu-1", candidates);
+    expect(offer.map((o) => o.rarity)).toEqual(["common", "rare", "legendary"]);
+  });
+
+  it("aynı gün ve oyuncuya hep aynı teklif; gün ya da oyuncu değişince değişebilir", () => {
+    const a = dailyShopOffer("2026-10-29", "oyuncu-1", candidates).map((o) => o.id);
+    expect(dailyShopOffer("2026-10-29", "oyuncu-1", candidates).map((o) => o.id)).toEqual(a);
+    const commons = new Set<string>();
+    for (let day = 1; day <= 30; day += 1) {
+      commons.add(
+        dailyShopOffer(`2026-11-${String(day).padStart(2, "0")}`, "x", candidates)[0]!.id,
+      );
+    }
+    expect(commons.size).toBeGreaterThan(1);
+  });
+
+  it("bir nadirlikte aday yoksa o ürün çıkmaz", () => {
+    const onlyCommon = ACCESSORIES.filter((a) => a.rarity === "common");
+    expect(dailyShopOffer("2026-10-29", "x", onlyCommon).map((o) => o.rarity)).toEqual(["common"]);
+    expect(dailyShopOffer("2026-10-29", "x", [])).toEqual([]);
+  });
+});

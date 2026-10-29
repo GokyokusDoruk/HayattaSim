@@ -35,9 +35,10 @@ test("kayıt, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
   // Puanlar bölünmeden önce yetenek ağaçları görünür (salt okunur, maliyetleriyle).
   await expect(page.getByText("Kaslı")).toBeVisible();
   await expect(page.getByTestId("unlock-strength")).toHaveCount(0);
-  await page.getByTestId("start-physical").fill("1000");
-  await page.getByTestId("start-mental").fill("500");
-  await page.getByTestId("start-financial").fill("500");
+  // İlk iki çubuğa sayı yazılır; Finansal kalanı (500) otomatik alır.
+  await page.getByTestId("start-physical").fill("600");
+  await page.getByTestId("start-mental").fill("400");
+  await expect(page.getByTestId("start-financial")).toHaveValue("500");
   await page.getByTestId("start-submit").click();
   await page.getByTestId("start-game").click();
 
@@ -76,8 +77,8 @@ test("yetenek ağacı sekmesi: puan, ağaç, alt sekmeler, yetenek açma", async
   await page.getByTestId("tab-tasks").click();
   await page.getByTestId("segment-tasks-skills").click();
 
-  // 2000 Fiziksel puan harcanmamış; ağaç ve Fiziksel/Zihinsel/Finansal sekmeleri görünür.
-  await expect(page.getByTestId("wallet-physical")).toHaveText("2000");
+  // 1500 Fiziksel puan harcanmamış; ağaç ve Fiziksel/Zihinsel/Finansal sekmeleri görünür.
+  await expect(page.getByTestId("wallet-physical")).toHaveText("1500");
   await expect(page.getByTestId("skills-tab-mental")).toBeVisible();
   // Çocuklukta Din, Takım ve İdeoloji ağaçları gösterilmez.
   await expect(page.getByTestId("skills-tab-religion")).toHaveCount(0);
@@ -85,7 +86,7 @@ test("yetenek ağacı sekmesi: puan, ağaç, alt sekmeler, yetenek açma", async
   await page.getByTestId("unlock-strength").click();
   // Açmadan önce onay istenir; vazgeçince puan harcanmaz.
   await page.getByTestId("skill-confirm-no").click();
-  await expect(page.getByTestId("wallet-physical")).toHaveText("2000");
+  await expect(page.getByTestId("wallet-physical")).toHaveText("1500");
   await page.getByTestId("unlock-strength").click();
   await page.getByTestId("skill-confirm-yes").click();
   await expect(page.getByTestId("wallet-physical")).toHaveText("1850");
@@ -232,7 +233,7 @@ test("arkadaşlık isteği ve mesaj", async ({ browser }) => {
 
 test("takas sekmesi: teklif penceresi, vergi, karşı teklif ve kabul", async ({ browser }) => {
   const ada = await createPlayer("Ada");
-  const can = await createPlayer("Can", { points: { physical: 0, mental: 2000, financial: 0 } });
+  const can = await createPlayer("Can", { points: { physical: 0, mental: 1500, financial: 0 } });
   await befriend(ada, can);
   const adaPage = await (await browser.newContext({ locale: "tr-TR" })).newPage();
   const canPage = await (await browser.newContext({ locale: "tr-TR" })).newPage();

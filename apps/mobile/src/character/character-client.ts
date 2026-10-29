@@ -1,4 +1,4 @@
-import type { AvatarId, Profession } from "@hayattasim/shared";
+import type { AvatarId, Gender, Profession, SkinTone } from "@hayattasim/shared";
 
 import { ApiError, type AuthClient } from "../auth/auth-client";
 
@@ -7,11 +7,13 @@ export interface Character {
   id: string;
   name: string;
   avatarId: AvatarId;
+  gender: Gender;
+  skinTone: SkinTone;
   seasonKey: string;
   /** 1. kişisel gün, `YYYY-MM-DD` (İstanbul takvimi). */
   birthDate: string;
   profession: Profession | null;
-  /** Başlangıç 2000 puanı henüz dağıtılmadıysa true; oyuncu önce bu adımı tamamlar. */
+  /** Başlangıç 1500 puanı henüz dağıtılmadıysa true; oyuncu önce bu adımı tamamlar. */
   startingPointsPending: boolean;
 }
 
@@ -23,9 +25,17 @@ export function fetchCharacter(client: AuthClient): Promise<Character | null> {
 
 export function createCharacter(
   client: AuthClient,
-  input: { name: string; avatarId: AvatarId },
+  input: { name: string; avatarId: AvatarId; gender: Gender; skinTone: SkinTone },
 ): Promise<Character> {
   return client.request("POST", "/characters", input);
+}
+
+/** Cinsiyet ve ten rengini değiştirir (3D profil karakteri buna göre çizilir). */
+export function updateAppearance(
+  client: AuthClient,
+  appearance: { gender: Gender; skinTone: SkinTone },
+): Promise<Character> {
+  return client.request("PATCH", "/characters/me/appearance", appearance);
 }
 
 /** Yetişkinliğe geçen oyuncunun mesleğini seçer (bir kez, sezon sonuna kadar). */

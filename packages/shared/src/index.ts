@@ -1,3 +1,4 @@
+export * from "./accessories.js";
 export * from "./auth.js";
 export * from "./character.js";
 export * from "./coins.js";

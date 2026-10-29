@@ -1,4 +1,4 @@
-// Puan kuralları: beceri açma ve geliştirme maliyeti, başlangıç 2000 puanı, mensubiyet
+// Puan kuralları: beceri açma ve geliştirme maliyeti, başlangıç 1500 puanı, mensubiyet
 // (game-rules §3, §4, §6). Cüzdan ve defter sunucuda; burada yalnızca saf hesaplar var.
 
 import {
@@ -62,7 +62,7 @@ export function skillUpgradeCost(
 export type StartingSplit = Record<AttributeCategory, number>;
 
 /**
- * Başlangıçtaki 2000 puanı oyuncu üç özellik puanına dilediği gibi böler (Doruk); ör. 1200
+ * Başlangıçtaki 1500 puanı oyuncu üç özellik puanına dilediği gibi böler (Doruk); ör. 700
  * Fiziksel, 800 Zihinsel, 0 Finansal. Beceriler sonra bu puanlarla normal maliyetle açılır.
  */
 export function planStartingPoints(split: StartingSplit): StartingSplit {

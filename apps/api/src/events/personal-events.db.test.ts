@@ -138,7 +138,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
       await http()
         .post("/skills/start")
         .set("Authorization", `Bearer ${token}`)
-        .send({ physical: 1000, mental: 1000, financial: 0 })
+        .send({ physical: 750, mental: 750, financial: 0 })
         .expect(200);
     }
     return { email, token };
@@ -191,11 +191,11 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
       change: { mental: 33 },
       collected: null,
     });
-    expect(await balance("mental")).toBe(1000); // seçmek puan vermez
+    expect(await balance("mental")).toBe(750); // seçmek puan vermez
     await choose(token, view.id, 0).expect(409, /ALREADY_CHOSEN/);
     const collected = await collect(token, view.id).expect(200);
     expect(collected.body.event.result.collected).toEqual({ mental: 33 });
-    expect(await balance("mental")).toBe(1033);
+    expect(await balance("mental")).toBe(783);
     await collect(token, view.id).expect(409, /ALREADY_COLLECTED/);
     expect(((await today(token).expect(200)).body.event as View).result?.collected).toEqual({
       mental: 33,
@@ -213,7 +213,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
       change: { physical: 120 },
     });
     await collect(token, view.id).expect(200);
-    expect(await balance("physical")).toBe(1120);
+    expect(await balance("physical")).toBe(870);
     const ledger = await db.pointLedger.findMany({ where: { reason: "personal_event" } });
     expect(ledger.map((l) => [l.kind, l.delta, l.idempotencyKey])).toEqual([
       ["physical", 120, `personal-event:${view.id}:physical`],
@@ -242,7 +242,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     expect(chosen.map((r) => r.status).sort()).toEqual([200, 409]);
     const collected = await Promise.all([collect(token, view.id), collect(token, view.id)]);
     expect(collected.map((r) => r.status).sort()).toEqual([200, 409]);
-    expect(await balance("mental")).toBe(1033);
+    expect(await balance("mental")).toBe(783);
   });
 
   it("seçilmiş sonuç gece yarısından sonra da toplanabilir", async () => {
@@ -252,7 +252,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     clock.set("2026-10-18T21:30:00Z"); // İstanbul 19 Ekim 00:30
     const fresh = await login(email);
     await collect(fresh, view.id).expect(200);
-    expect(await balance("mental")).toBe(1033);
+    expect(await balance("mental")).toBe(783);
   });
 
   it("toplanmamış dünkü sonuç, yeni günün eventi gelirken kendiliğinden toplanır", async () => {
@@ -263,7 +263,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     const fresh = await login(email);
     const next = (await today(fresh).expect(200)).body.event as View;
     expect(next.date).toBe("2026-10-19");
-    expect(await balance("mental")).toBe(1033);
+    expect(await balance("mental")).toBe(783);
     await collect(fresh, view.id).expect(409, /ALREADY_COLLECTED/);
   });
 
