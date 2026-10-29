@@ -17,8 +17,11 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { io, type Socket } from "socket.io-client";
 
+import { AccessoryDetails } from "@/accessories/accessory-info";
 import { API_URL, authClient, useAuth } from "@/auth/auth-context";
 import { celebrateTask } from "@/effects/screen-flash";
+import { Dialog } from "@/ui/dialog";
+import { Button } from "@/ui/form";
 
 type Listener = (event: TaskFinishedEvent) => void;
 type ChatListener = (event: ChatMessageEvent) => void;
@@ -37,6 +40,8 @@ interface Realtime {
   showQuest(event: QuestNoticeEvent): void;
   /** Yeni arkadaşlık isteği kartı (arkadaş sağlayıcısı çağırır). */
   showFriendRequest(name: string): void;
+  /** Kazanılan aksesuarın pop-up'ı (task düşmesi ya da birleştirme). */
+  showAccessory(id: string, kind: "found" | "merged"): void;
 }
 
 /** Biten görevin kartı: dönemi ve başlığı. */
@@ -75,8 +80,11 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     activeConversation: { current: null },
     showQuest: () => {},
     showFriendRequest: () => {},
+    showAccessory: () => {},
   }).current;
   const [notice, setNotice] = useState<NoticeState | null>(null);
+  const [reward, setReward] = useState<{ id: string; kind: "found" | "merged" } | null>(null);
+  realtime.showAccessory = (id, kind) => setReward({ id, kind });
   realtime.showQuest = (event) => setNotice({ kind: "quest", event });
   realtime.showFriendRequest = (name) => setNotice({ kind: "friendRequest", name });
   const accountId = state.status === "signedIn" ? state.account.id : null;
@@ -95,6 +103,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     socket.on(TASK_FINISHED, (event: TaskFinishedEvent) => {
       celebrateTask(event.status === "SUCCEEDED");
       setNotice({ kind: "task", event });
+      // Task aksesuar bulduysa ekrana pop-up çıkar (Doruk, 2026-10-30).
+      if (event.accessory) setReward({ id: event.accessory, kind: "found" });
       for (const listener of realtime.tasks) listener(event);
     });
     socket.on(CHAT_MESSAGE, (event: ChatMessageEvent) => {
@@ -146,9 +156,16 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         ) : notice?.kind === "quest" ? (
           <QuestNotice event={notice.event} onClose={() => setNotice(null)} />
         ) : null}
+        <AccessoryRewardDialog reward={reward} onClose={() => setReward(null)} />
       </View>
     </RealtimeContext.Provider>
   );
+}
+
+/** Aksesuar kazanma pop-up'ını açar (birleştirme sonucu gibi sunucu olayı olmayan durumlar için). */
+export function useShowAccessory(): (id: string, kind: "found" | "merged") => void {
+  const realtime = useContext(RealtimeContext);
+  return (id, kind) => realtime?.showAccessory(id, kind);
 }
 
 /** Task bitince çağrılır (ör. slotları yenilemek için). */
@@ -235,6 +252,46 @@ export function useActiveConversation(conversationId: string | null): void {
       }
     };
   }, [realtime, conversationId]);
+}
+
+/** Kazanılan aksesuar: adı, nadirliği, özellik rengi ve bonusu; "envantere eklendi" der. */
+function AccessoryRewardDialog({
+  reward,
+  onClose,
+}: {
+  reward: { id: string; kind: "found" | "merged" } | null;
+  onClose(): void;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const def = reward ? accessoryById(reward.id) : undefined;
+  return (
+    <Dialog
+      visible={reward !== null && def !== undefined}
+      testID="accessory-reward"
+      title={reward?.kind === "merged" ? t("accessories.mergedTitle") : t("accessories.foundTitle")}
+      onClose={onClose}
+    >
+      {def ? <AccessoryDetails def={def} /> : null}
+      <Text testID="accessory-reward-added" style={styles.noticeBody}>
+        {t("accessories.addedToInventory")}
+      </Text>
+      <Button
+        testID="accessory-reward-inventory"
+        title={t("accessories.goInventory")}
+        onPress={() => {
+          onClose();
+          router.navigate("/");
+        }}
+      />
+      <Button
+        testID="accessory-reward-ok"
+        title={t("accessories.ok")}
+        variant="secondary"
+        onPress={onClose}
+      />
+    </Dialog>
+  );
 }
 
 function ChatNotice({ event, onClose }: { event: ChatMessageEvent; onClose(): void }) {

@@ -1,34 +1,53 @@
 import {
+  ACCESSORY_MERGE_COUNT,
   ACCESSORY_SLOTS,
-  type AccessoryDef,
   accessoryById,
-  accessorySuccessPct,
+  accessorySellPrice,
+  nextAccessoryRarity,
 } from "@hayattasim/shared";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import type { AccessoriesView } from "./accessories-client";
+import { Button } from "@/ui/form";
 
-const RARITY_COLOR = { common: "#8b8d98", rare: "#3e63dd", legendary: "#e5a100" } as const;
+import { AccessoryDetails } from "./accessory-info";
+import { CATEGORY_COLOR, CATEGORY_TINT } from "./category-colors";
+import type { useAccessories } from "./use-accessories";
+
+type Accessories = ReturnType<typeof useAccessories>;
 
 /**
- * Envanter: kazanılan tüm aksesuarlar. Birine dokununca karakterin üstüne geçer ve bonusunu verir;
- * giyiliyken dokununca çıkar. Mesleği/grubu uymayan aksesuar soluk görünür, giyilemez.
+ * Envanter (Doruk, 2026-10-29/30): kazanılan tüm aksesuarlar, aynı aksesuardan birden fazla olabilir
+ * (xN). Karta dokununca Kuşan / Çıkar, Sat (yanında kazanılacak coin) ve 5 tane varsa Birleştir
+ * düğmeleri açılır. Kart rengi aksesuarın verdiği özelliğe göredir.
  */
 export function InventoryPanel({
-  view,
-  failed,
-  onToggle,
+  accessories,
+  onMerged,
 }: {
-  view: AccessoriesView | null;
-  failed: boolean;
-  onToggle(accessoryId: string, slot: AccessoryDef["slot"], worn: boolean): void;
+  accessories: Accessories;
+  /** Birleştirme sonucu yeni aksesuarın kimliğiyle bildirilir (pop-up için). */
+  onMerged?(accessoryId: string): void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === "en" ? "en" : "tr";
+  const { view, failed, error } = accessories;
+  const [selected, setSelected] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
   const items = (view?.owned ?? []).flatMap((o) => {
     const def = accessoryById(o.id);
-    return def ? [{ def, canWear: o.canWear, worn: view?.equipped[def.slot] === def.id }] : [];
+    return def
+      ? [
+          {
+            def,
+            quantity: o.quantity,
+            canWear: o.canWear,
+            worn: view?.equipped[def.slot] === def.id,
+          },
+        ]
+      : [];
   });
   items.sort(
     (a, b) =>
@@ -36,56 +55,119 @@ export function InventoryPanel({
       a.def.name[lang].localeCompare(b.def.name[lang], lang),
   );
 
+  const act = async (op: () => Promise<unknown>) => {
+    setBusy(true);
+    await op();
+    setBusy(false);
+  };
+
   return (
     <View testID="inventory" style={styles.wrap}>
       <Text style={styles.title} accessibilityRole="header">
         {t("accessories.title")}
       </Text>
+      <Text style={styles.hint}>{t("accessories.hint")}</Text>
       {failed ? <Text style={styles.error}>{t("accessories.loadError")}</Text> : null}
+      {error ? (
+        <Text testID="inventory-error" style={styles.error}>
+          {t(`accessories.errors.${error}`)}
+        </Text>
+      ) : null}
       {items.length === 0 && view ? (
-        <Text testID="inventory-empty" style={styles.note}>
+        <Text testID="inventory-empty" style={styles.hint}>
           {t("accessories.empty")}
         </Text>
       ) : null}
       <View style={styles.grid}>
-        {items.map(({ def, canWear, worn }) => (
-          <Pressable
-            key={def.id}
-            testID={`accessory-${def.id}`}
-            accessibilityRole="button"
-            accessibilityState={{ selected: worn, disabled: !canWear }}
-            disabled={!canWear}
-            onPress={() => onToggle(def.id, def.slot, worn)}
-            style={[
-              styles.item,
-              { borderColor: RARITY_COLOR[def.rarity] },
-              worn && styles.itemWorn,
-              !canWear && styles.itemLocked,
-            ]}
-          >
-            <View style={[styles.swatch, { backgroundColor: def.look.color }]} />
-            <Text style={styles.name}>{def.name[lang]}</Text>
-            <Text style={[styles.rarity, { color: RARITY_COLOR[def.rarity] }]}>
-              {t(`accessories.rarity.${def.rarity}`)} · {t(`accessories.slot.${def.slot}`)}
-            </Text>
-            <Text style={styles.bonus}>
-              {t("accessories.bonus", {
-                pct: accessorySuccessPct(def),
-                category: t(`categories.${def.category}`),
-              })}
-            </Text>
-            {def.requires?.profession ? (
-              <Text style={styles.requires}>
-                {t("accessories.requiresProfession", {
-                  profession: t(`profession.names.${def.requires.profession}`),
-                })}
-              </Text>
-            ) : null}
-            <Text style={styles.action}>
-              {worn ? t("accessories.takeOff") : canWear ? t("accessories.wear") : ""}
-            </Text>
-          </Pressable>
-        ))}
+        {items.map(({ def, quantity, canWear, worn }) => {
+          const open = selected === def.id;
+          const sell = accessorySellPrice(def.rarity);
+          const next = nextAccessoryRarity(def.rarity);
+          const canMerge = next !== null && quantity >= ACCESSORY_MERGE_COUNT;
+          return (
+            <View
+              key={def.id}
+              testID={`accessory-card-${def.id}`}
+              style={[
+                styles.card,
+                {
+                  borderColor: CATEGORY_COLOR[def.category],
+                  backgroundColor: CATEGORY_TINT[def.category],
+                },
+                def.category === "ideology" && styles.cardWhite,
+                worn && styles.cardWorn,
+                !canWear && styles.cardLocked,
+              ]}
+            >
+              <Pressable
+                testID={`accessory-${def.id}`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: open }}
+                onPress={() => setSelected(open ? null : def.id)}
+                style={styles.cardTop}
+              >
+                <View style={[styles.swatch, { backgroundColor: def.look.color }]} />
+                {quantity > 1 ? (
+                  <Text testID={`accessory-qty-${def.id}`} style={styles.qty}>
+                    x{quantity}
+                  </Text>
+                ) : null}
+                {worn ? <Text style={styles.worn}>{t("accessories.worn")}</Text> : null}
+                <AccessoryDetails def={def} />
+              </Pressable>
+              {open ? (
+                <View style={styles.actions}>
+                  {canWear ? (
+                    <Button
+                      testID={`accessory-wear-${def.id}`}
+                      title={worn ? t("accessories.takeOff") : t("accessories.wear")}
+                      variant={worn ? "secondary" : "primary"}
+                      busy={busy}
+                      onPress={() => void act(() => accessories.toggle(def.id, def.slot, worn))}
+                    />
+                  ) : (
+                    <Text style={styles.hint}>{t("accessories.cannotWear")}</Text>
+                  )}
+                  <Button
+                    testID={`accessory-sell-${def.id}`}
+                    title={t("accessories.sell", { coins: sell })}
+                    variant="secondary"
+                    busy={busy}
+                    onPress={() =>
+                      void act(async () => {
+                        const res = await accessories.sell(def.id);
+                        if (res && !res.owned.some((o) => o.id === def.id)) setSelected(null);
+                      })
+                    }
+                  />
+                  {next ? (
+                    <Button
+                      testID={`accessory-merge-${def.id}`}
+                      title={t("accessories.merge", {
+                        count: ACCESSORY_MERGE_COUNT,
+                        rarity: t(`accessories.rarity.${next}`),
+                      })}
+                      variant="secondary"
+                      busy={busy}
+                      onPress={() =>
+                        void act(async () => {
+                          const res = await accessories.merge(def.id);
+                          if (res) onMerged?.(res.result);
+                        })
+                      }
+                      disabled={!canMerge}
+                    />
+                  ) : null}
+                  {next && !canMerge ? (
+                    <Text style={styles.hint}>
+                      {t("accessories.mergeNeed", { count: ACCESSORY_MERGE_COUNT, have: quantity })}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
+            </View>
+          );
+        })}
       </View>
     </View>
   );
@@ -94,23 +176,23 @@ export function InventoryPanel({
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
   title: { fontSize: 18, fontWeight: "700", color: "#11181c" },
-  note: { fontSize: 14, color: "#60646c" },
+  hint: { fontSize: 13, color: "#60646c" },
   error: { fontSize: 14, color: "#ce2c31" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  item: {
-    width: 150,
-    gap: 3,
-    padding: 10,
-    borderRadius: 12,
-    borderWidth: 2,
-    backgroundColor: "#ffffff",
+  card: { width: 190, gap: 8, padding: 10, borderRadius: 12, borderWidth: 3 },
+  cardWhite: { borderColor: "#c7cad1" },
+  cardWorn: { shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 6, elevation: 4 },
+  cardLocked: { opacity: 0.55 },
+  cardTop: { gap: 6 },
+  swatch: { width: 24, height: 24, borderRadius: 12, borderWidth: 1, borderColor: "#c7cad1" },
+  qty: {
+    position: "absolute",
+    right: 0,
+    top: 0,
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#11181c",
   },
-  itemWorn: { backgroundColor: "#eef4ff" },
-  itemLocked: { opacity: 0.5 },
-  swatch: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: "#c7cad1" },
-  name: { fontSize: 15, fontWeight: "700", color: "#11181c" },
-  rarity: { fontSize: 12, fontWeight: "600" },
-  bonus: { fontSize: 12, color: "#218358" },
-  requires: { fontSize: 12, color: "#60646c" },
-  action: { fontSize: 13, fontWeight: "700", color: "#3e63dd" },
+  worn: { fontSize: 11, fontWeight: "800", color: "#3e63dd" },
+  actions: { gap: 6 },
 });

@@ -434,6 +434,8 @@ model CharacterAccessory {
   accessoryId String    @map("accessory_id")
   /// Kazanılma yolu: "shop" ya da "task" (sonraki aşamalar), "grant" (elle verilen).
   source      String
+  /// Kaç tane var (aynı aksesuardan birden fazla olabilir; satılır ya da 5 tanesi birleştirilir).
+  quantity    Int       @default(1)
   acquiredAt  DateTime  @map("acquired_at") @db.Timestamptz(3)
   character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
 
@@ -757,6 +759,8 @@ enum CoinReason {
   trade_tax_free
   /// Günlük mağazadan aksesuar satın almak.
   accessory_purchase
+  /// Envanterden aksesuar satmak.
+  accessory_sale
 }
 
 /// Coin defteri (game-rules §11): hesap düzeyinde, gerçek parayla coin alınamaz.

@@ -7,6 +7,7 @@ import { type AccessoriesView, AccessoriesService } from "./accessories.service.
 
 const equipSchema = z.object({ accessoryId: z.string().min(1).max(80) });
 const unequipSchema = z.object({ slot: z.enum(ACCESSORY_SLOTS) });
+const itemSchema = z.object({ accessoryId: z.string().min(1).max(80) });
 
 /** Giriş yapmış oyuncunun aksesuar envanteri. */
 @Controller("accessories")
@@ -23,6 +24,20 @@ export class AccessoriesController {
   @HttpCode(200)
   equip(@CurrentAccountId() accountId: string, @Body() body: unknown): Promise<AccessoriesView> {
     return this.accessories.equip(accountId, parseBody(equipSchema, body).accessoryId);
+  }
+
+  /** Bir tane satar (alış fiyatının yarısı coin). */
+  @Post("sell")
+  @HttpCode(200)
+  sell(@CurrentAccountId() accountId: string, @Body() body: unknown) {
+    return this.accessories.sell(accountId, parseBody(itemSchema, body).accessoryId);
+  }
+
+  /** 5 tane aynı aksesuarı bir üst nadirlikte bir aksesuara birleştirir. */
+  @Post("merge")
+  @HttpCode(200)
+  merge(@CurrentAccountId() accountId: string, @Body() body: unknown) {
+    return this.accessories.merge(accountId, parseBody(itemSchema, body).accessoryId);
   }
 
   @Post("unequip")

@@ -119,6 +119,7 @@ export default function CreateCharacterScreen() {
         </View>
         <View style={styles.field}>
           <Text style={styles.label}>{t("character.appearance.title")}</Text>
+          <Text style={styles.note}>{t("character.appearance.fixedNote")}</Text>
           <Character3D
             gender={look.gender}
             skinTone={look.skinTone}
@@ -147,6 +148,7 @@ export default function CreateCharacterScreen() {
 const styles = StyleSheet.create({
   field: { gap: 6 },
   label: { fontSize: 15, fontWeight: "600", color: "#11181c" },
+  note: { fontSize: 13, color: "#60646c" },
   avatars: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   avatar: {
     width: 64,

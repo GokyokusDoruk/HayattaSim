@@ -87,7 +87,7 @@ describe.skipIf(!url)("puanlar ve beceriler", () => {
     await http()
       .post("/characters")
       .set("Authorization", `Bearer ${token}`)
-      .send({ name: `Oyuncu ${accounts}`, avatarId: "fox" })
+      .send({ name: `Oyuncu ${accounts}`, avatarId: "fox", gender: "male", skinTone: "tone3" })
       .expect(201);
     return token;
   }

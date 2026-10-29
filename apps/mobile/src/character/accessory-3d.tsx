@@ -1,300 +1,303 @@
 import type { AccessoryDef } from "@hayattasim/shared";
+import { useMemo } from "react";
 
-import type { BodyDimensions } from "./body-model";
+import { torsoPoints } from "./body-geometry";
+import { type BodyDimensions, type Rig, shade } from "./body-model";
 
-/** Karakterin üstüne giyilen aksesuarlar; her slotun stili `look.style` ile seçilir. */
-export function WornAccessories({
-  items,
-  dims,
-}: {
-  items: readonly AccessoryDef[];
-  dims: BodyDimensions;
-}) {
+/** Giyilen aksesuarlar slotlara göre; karakter iskeleti her eklemde ilgili parçayı çizer. */
+export interface WearSet {
+  hat?: AccessoryDef;
+  top?: AccessoryDef;
+  earring?: AccessoryDef;
+  ring?: AccessoryDef;
+  bottom?: AccessoryDef;
+  shoes?: AccessoryDef;
+}
+
+export function wearSet(items: readonly AccessoryDef[]): WearSet {
+  const set: WearSet = {};
+  for (const def of items) set[def.slot] = def;
+  return set;
+}
+
+const METAL = new Set(["armor", "welder", "ironman", "visor", "crown", "helmet", "boot"]);
+
+function Mat({ color, style, emissive }: { color: string; style?: string; emissive?: number }) {
+  const metal = style ? METAL.has(style) : false;
   return (
-    <group>
-      {items.map((def) => (
-        <Piece key={def.id} def={def} dims={dims} />
-      ))}
-    </group>
+    <meshStandardMaterial
+      color={color}
+      metalness={metal ? 0.55 : 0.02}
+      roughness={metal ? 0.35 : 0.8}
+      {...(emissive ? { emissive: color, emissiveIntensity: emissive } : {})}
+    />
   );
 }
 
-function Piece({ def, dims }: { def: AccessoryDef; dims: BodyDimensions }) {
-  switch (def.slot) {
-    case "hat":
-      return <Hat def={def} dims={dims} />;
-    case "top":
-      return <Top def={def} dims={dims} />;
-    case "bottom":
-      return <Bottom def={def} dims={dims} />;
-    case "shoes":
-      return <Shoes def={def} dims={dims} />;
-    case "earring":
-      return <Earrings def={def} dims={dims} />;
-    case "ring":
-      return <Ring def={def} dims={dims} />;
-    default:
-      return null;
-  }
-}
+/* ----------------------------------------------------------------------------------------- */
+/* Şapka / maske (baş merkezi orijin, yüz +z)                                                */
+/* ----------------------------------------------------------------------------------------- */
 
-const headCenter = (d: BodyDimensions) => d.legH + d.torsoH + d.headR * 0.85;
-/** Metal gibi parlayan stiller. */
-const METALLIC = new Set(["armor", "welder", "ironman", "visor", "crown", "helmet"]);
-
-function Mat({ color, style }: { color: string; style?: string }) {
-  const metal = style ? METALLIC.has(style) : false;
-  return (
-    <meshStandardMaterial color={color} metalness={metal ? 0.5 : 0} roughness={metal ? 0.4 : 0.8} />
-  );
-}
-
-function Hat({ def, dims }: { def: AccessoryDef; dims: BodyDimensions }) {
+export function HatWear({ def, dims }: { def: AccessoryDef | undefined; dims: BodyDimensions }) {
+  if (!def) return null;
   const r = dims.headR;
-  const y = headCenter(dims);
-  const { color, accent = color, style } = def.look;
-  const dome = (
-    <mesh position={[0, r * 0.1, 0]}>
-      <sphereGeometry args={[r * 1.12, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+  const { color, style } = def.look;
+  const accent = def.look.accent ?? shade(color, -0.3);
+  const dome = (radius = 1.12, theta = 0.56) => (
+    <mesh position={[0, r * 0.1, -r * 0.04]} rotation={[-0.12, 0, 0]} scale={[0.97, 1.05, 1.02]}>
+      <sphereGeometry args={[r * radius, 28, 18, 0, Math.PI * 2, 0, Math.PI * theta]} />
       <Mat color={color} style={style} />
     </mesh>
   );
 
-  if (style === "welder" || style === "ironman") {
-    // Tam yüz maskesi: kafayı saran kabuk + yüz plakası.
-    return (
-      <group position={[0, y, 0]}>
-        <mesh>
-          <sphereGeometry args={[r * 1.1, 24, 18]} />
-          <Mat color={color} style={style} />
-        </mesh>
-        <mesh position={[0, r * 0.05, r * 0.98]}>
-          <boxGeometry args={[r * 1.25, r * (style === "ironman" ? 0.8 : 0.5), r * 0.25]} />
-          <Mat color={accent} style={style} />
-        </mesh>
-        {style === "ironman" ? (
-          <mesh position={[0, -r * 0.45, r * 1.0]}>
-            <boxGeometry args={[r * 0.55, r * 0.35, r * 0.2]} />
+  switch (style) {
+    case "welder":
+      return (
+        <group>
+          {dome(1.14, 0.62)}
+          {/* Yüz siperi: koyu cam + parlayan yatay yarık */}
+          <mesh position={[0, r * 0.02, r * 0.9]} scale={[1, 1, 0.5]}>
+            <boxGeometry args={[r * 1.55, r * 0.95, r * 0.4]} />
+            <Mat color={color} style={style} />
+          </mesh>
+          <mesh position={[0, r * 0.1, r * 1.12]}>
+            <boxGeometry args={[r * 1.2, r * 0.3, r * 0.05]} />
+            <meshStandardMaterial color="#0b1a12" emissive="#1f6b3a" emissiveIntensity={0.7} />
+          </mesh>
+          {[-1, 1].map((s) => (
+            <mesh key={s} position={[s * r * 0.72, r * 0.02, r * 1.08]}>
+              <sphereGeometry args={[r * 0.07, 8, 8]} />
+              <Mat color={accent} style={style} />
+            </mesh>
+          ))}
+          <mesh position={[0, -r * 0.62, r * 0.82]}>
+            <boxGeometry args={[r * 1.1, r * 0.3, r * 0.3]} />
+            <Mat color={color} style={style} />
+          </mesh>
+        </group>
+      );
+    case "ironman":
+      return (
+        <group>
+          <mesh scale={[0.98, 1.08, 1.02]}>
+            <sphereGeometry args={[r * 1.12, 28, 20]} />
+            <Mat color={color} style={style} />
+          </mesh>
+          {/* Altın yüz plakası */}
+          <mesh position={[0, -r * 0.05, r * 0.86]} scale={[0.85, 1, 0.45]}>
+            <sphereGeometry args={[r * 0.95, 24, 16]} />
             <Mat color={accent} style={style} />
           </mesh>
-        ) : null}
-      </group>
-    );
-  }
-  if (style === "beanie") {
-    return (
-      <group position={[0, y, 0]}>
-        <mesh position={[0, r * 0.08, 0]}>
-          <sphereGeometry args={[r * 1.12, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
-          <Mat color={color} />
-        </mesh>
-        <mesh position={[0, r * 1.18, 0]}>
-          <sphereGeometry args={[r * 0.22, 12, 10]} />
-          <Mat color={color} />
-        </mesh>
-      </group>
-    );
-  }
-  if (style === "tophat") {
-    return (
-      <group position={[0, y + r * 0.95, 0]}>
-        <mesh>
-          <cylinderGeometry args={[r * 1.35, r * 1.35, r * 0.1, 24]} />
-          <Mat color={color} />
-        </mesh>
-        <mesh position={[0, r * 0.55, 0]}>
-          <cylinderGeometry args={[r * 0.8, r * 0.85, r * 1.1, 24]} />
-          <Mat color={color} />
-        </mesh>
-        <mesh position={[0, r * 0.15, 0]}>
-          <cylinderGeometry args={[r * 0.86, r * 0.86, r * 0.18, 24]} />
-          <Mat color={accent} />
-        </mesh>
-      </group>
-    );
-  }
-  if (style === "crown") {
-    return (
-      <group position={[0, y + r * 0.95, 0]}>
-        <mesh>
-          <cylinderGeometry args={[r * 0.95, r * 0.95, r * 0.35, 20]} />
-          <Mat color={color} style={style} />
-        </mesh>
-        {[0, 1, 2, 3, 4].map((i) => {
-          const a = (i / 5) * Math.PI * 2;
-          return (
-            <mesh key={i} position={[Math.sin(a) * r * 0.85, r * 0.35, Math.cos(a) * r * 0.85]}>
-              <coneGeometry args={[r * 0.18, r * 0.45, 8]} />
-              <Mat color={color} style={style} />
+          {[-1, 1].map((s) => (
+            <mesh
+              key={s}
+              position={[s * r * 0.34, r * 0.12, r * 1.06]}
+              rotation={[0, 0, s * -0.18]}
+            >
+              <boxGeometry args={[r * 0.38, r * 0.1, r * 0.06]} />
+              <meshStandardMaterial color="#aef6ff" emissive="#7de9ff" emissiveIntensity={1.4} />
             </mesh>
-          );
-        })}
-      </group>
-    );
-  }
-  if (style === "halo") {
-    return (
-      <mesh position={[0, y + r * 1.45, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[r * 0.8, r * 0.09, 10, 28]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.6} />
-      </mesh>
-    );
-  }
-  if (style === "beret") {
-    return (
-      <group position={[0, y + r * 0.78, 0]} rotation={[0, 0, 0.18]}>
-        <mesh scale={[1, 0.38, 1]}>
-          <sphereGeometry args={[r * 1.2, 24, 14]} />
-          <Mat color={color} />
-        </mesh>
-        <mesh position={[0, r * 0.28, 0]}>
-          <cylinderGeometry args={[r * 0.07, r * 0.07, r * 0.18, 8]} />
-          <Mat color={color} />
-        </mesh>
-      </group>
-    );
-  }
-  if (style === "visor") {
-    return (
-      <mesh position={[0, y + r * 0.08, r * 0.82]}>
-        <boxGeometry args={[r * 1.6, r * 0.42, r * 0.3]} />
-        <meshStandardMaterial
-          color={color}
-          emissive={color}
-          emissiveIntensity={0.7}
-          metalness={0.4}
-          roughness={0.3}
-        />
-      </mesh>
-    );
-  }
-  if (style === "hood") {
-    return (
-      <group position={[0, y, 0]}>
-        <mesh scale={[1, 1.05, 1.05]}>
-          <sphereGeometry args={[r * 1.2, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.8]} />
-          <Mat color={color} />
-        </mesh>
-      </group>
-    );
-  }
-  // Baret / miğfer / kasket: yarım küre + siper.
-  return (
-    <group position={[0, y, 0]}>
-      {dome}
-      <mesh position={[0, r * 0.12, r * 0.55]}>
-        <cylinderGeometry
-          args={[r * 1.15, r * 1.15, r * 0.06, 20, 1, false, -Math.PI / 2, Math.PI]}
-        />
-        <Mat color={style === "cap" ? accent : color} style={style} />
-      </mesh>
-    </group>
-  );
-}
-
-function Top({ def, dims }: { def: AccessoryDef; dims: BodyDimensions }) {
-  const { torsoW, torsoD, torsoH, armH, armR, legH, hipW } = dims;
-  const { style, color, accent = color } = def.look;
-  const top = legH + torsoH;
-  const zScale = torsoD / torsoW;
-  const sleeveFactor = style === "jersey" ? 0.35 : style === "armor" ? 0.55 : 0.7;
-  return (
-    <group>
-      <mesh position={[0, top - torsoH * 0.5, 0]} scale={[1, 1, zScale]}>
-        <cylinderGeometry args={[torsoW * 1.1, torsoW * 1.14, torsoH * 0.98, 22]} />
-        <Mat color={color} style={style} />
-      </mesh>
-      {style === "jacket" || style === "jersey" ? (
-        <mesh position={[0, top - torsoH * 0.5, torsoD * 1.08]} scale={[1, 1, 0.2]}>
-          <boxGeometry args={[torsoW * 0.28, torsoH * 0.9, torsoD * 0.3]} />
-          <Mat color={accent} />
-        </mesh>
-      ) : null}
-      {style === "armor" ? (
-        <mesh position={[0, top - torsoH * 0.28, 0]} scale={[1, 1, zScale]}>
-          <cylinderGeometry args={[torsoW * 1.3, torsoW * 1.1, torsoH * 0.18, 22]} />
-          <Mat color={accent} style={style} />
-        </mesh>
-      ) : null}
-      {[-1, 1].map((side) => (
-        <mesh
-          key={side}
-          position={[side * (torsoW + armR * 0.7), top - armH * (sleeveFactor / 2 + 0.05), 0]}
-          rotation={[0, 0, side * 0.08]}
-        >
-          <capsuleGeometry
-            args={[armR * 1.2, Math.max(armH * sleeveFactor - armR * 2, 0.01), 6, 12]}
-          />
-          <Mat color={style === "jersey" ? accent : color} style={style} />
-        </mesh>
-      ))}
-      {style === "hoodie" ? (
-        <mesh position={[0, top + dims.headR * 0.05, -torsoD * 0.5]} rotation={[0.3, 0, 0]}>
-          <torusGeometry args={[dims.headR * 0.55, dims.headR * 0.2, 8, 16]} />
-          <Mat color={color} />
-        </mesh>
-      ) : null}
-      {style === "robe" ? (
-        <mesh position={[0, legH * 0.72, 0]} scale={[1, 1, zScale]}>
-          <cylinderGeometry args={[hipW * 1.15, hipW * 1.5, legH * 0.62, 24, 1, true]} />
-          <meshStandardMaterial color={color} side={2} />
-        </mesh>
-      ) : null}
-      {style === "cape" ? (
-        <mesh position={[0, top - torsoH * 0.55 - armH * 0.05, -torsoD * 1.25]}>
-          <boxGeometry args={[torsoW * 2.5, torsoH + legH * 0.6, torsoD * 0.2]} />
-          <meshStandardMaterial color={color} />
-        </mesh>
-      ) : null}
-    </group>
-  );
-}
-
-function Bottom({ def, dims }: { def: AccessoryDef; dims: BodyDimensions }) {
-  const { legH, legR, hipW, torsoD, torsoW, torsoH } = dims;
-  const { style, color } = def.look;
-  const legGap = hipW * 0.52;
-  const zScale = torsoD / torsoW;
-  const shorts = style === "shorts";
-  const length = shorts ? legH * 0.42 : legH * 0.86;
-  const centerY = shorts ? legH - length / 2 : legH * 0.52;
-  return (
-    <group>
-      <mesh position={[0, legH, 0]} scale={[1, 1, zScale]}>
-        <cylinderGeometry args={[hipW * 1.1, hipW * 1.14, torsoH * 0.3, 22]} />
-        <Mat color={color} style={style} />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * legGap, centerY, 0]}>
-          <capsuleGeometry args={[legR * 1.14, Math.max(length - legR * 2, 0.01), 6, 14]} />
-          <Mat color={color} style={style} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Shoes({ def, dims }: { def: AccessoryDef; dims: BodyDimensions }) {
-  const { legR, hipW } = dims;
-  const { style, color, accent = color } = def.look;
-  const legGap = hipW * 0.52;
-  const boot = style === "boot";
-  const sandal = style === "sandal";
-  const dress = style === "dress";
-  const height = legR * (boot ? 3.2 : sandal ? 0.5 : 1.4);
-  const width = legR * (dress ? 2.0 : 2.4);
-  return (
-    <group>
-      {[-1, 1].map((side) => (
-        <group key={side} position={[side * legGap, height / 2, legR * 0.7]}>
-          <mesh position={[0, 0, boot ? -legR * 0.5 : 0]}>
-            <boxGeometry args={[width, height, legR * (boot ? 2.8 : dress ? 4.0 : 3.6)]} />
+          ))}
+          <mesh position={[0, -r * 0.45, r * 1.02]}>
+            <boxGeometry args={[r * 0.36, r * 0.18, r * 0.06]} />
+            <Mat color={color} style={style} />
+          </mesh>
+          {/* Alın çizgisi */}
+          <mesh position={[0, r * 0.62, r * 0.78]} rotation={[0.5, 0, 0]}>
+            <boxGeometry args={[r * 0.2, r * 0.5, r * 0.06]} />
+            <Mat color={accent} style={style} />
+          </mesh>
+        </group>
+      );
+    case "beanie":
+      return (
+        <group>
+          {dome(1.12, 0.6)}
+          <mesh position={[0, r * 0.12, -r * 0.02]} rotation={[Math.PI / 2 - 0.12, 0, 0]}>
+            <torusGeometry args={[r * 1.07, r * 0.16, 10, 28]} />
+            <Mat color={shade(color, -0.18)} />
+          </mesh>
+          <mesh position={[0, r * 1.12, -r * 0.05]}>
+            <sphereGeometry args={[r * 0.22, 14, 12]} />
+            <Mat color={accent} />
+          </mesh>
+        </group>
+      );
+    case "cap":
+      return (
+        <group>
+          {dome(1.1, 0.5)}
+          <mesh position={[0, r * 0.28, r * 0.88]} rotation={[0.22, 0, 0]} scale={[1.1, 0.14, 0.9]}>
+            <sphereGeometry args={[r * 0.8, 20, 10]} />
+            <Mat color={accent === color ? shade(color, -0.25) : accent} />
+          </mesh>
+          <mesh position={[0, r * 1.08, -r * 0.04]}>
+            <sphereGeometry args={[r * 0.07, 8, 8]} />
+            <Mat color={accent} />
+          </mesh>
+        </group>
+      );
+    case "beret":
+      return (
+        <group position={[r * 0.12, r * 0.88, 0]} rotation={[0, 0, 0.2]}>
+          <mesh scale={[1, 0.36, 1]}>
+            <sphereGeometry args={[r * 1.2, 24, 14]} />
             <Mat color={color} />
           </mesh>
-          {!sandal ? (
-            <mesh position={[0, -height / 2 + legR * 0.15, 0]}>
-              <boxGeometry args={[width * 1.04, legR * 0.3, legR * 3.8]} />
-              <Mat color={accent} />
+          <mesh position={[0, r * 0.22, 0]}>
+            <cylinderGeometry args={[r * 0.05, r * 0.07, r * 0.2, 8]} />
+            <Mat color={shade(color, -0.3)} />
+          </mesh>
+        </group>
+      );
+    case "tophat":
+      return (
+        <group position={[0, r * 0.95, 0]}>
+          <mesh>
+            <cylinderGeometry args={[r * 1.38, r * 1.38, r * 0.08, 28]} />
+            <Mat color={color} />
+          </mesh>
+          <mesh position={[0, r * 0.58, 0]}>
+            <cylinderGeometry args={[r * 0.82, r * 0.88, r * 1.15, 26]} />
+            <Mat color={color} />
+          </mesh>
+          <mesh position={[0, r * 0.16, 0]}>
+            <cylinderGeometry args={[r * 0.9, r * 0.9, r * 0.2, 26]} />
+            <Mat color={accent} />
+          </mesh>
+          <mesh position={[0, r * 0.18, r * 0.9]}>
+            <boxGeometry args={[r * 0.26, r * 0.22, r * 0.06]} />
+            <Mat color="#e5a100" style="crown" />
+          </mesh>
+        </group>
+      );
+    case "crown":
+      return (
+        <group position={[0, r * 0.98, 0]}>
+          <mesh>
+            <cylinderGeometry args={[r * 0.98, r * 1.0, r * 0.34, 24]} />
+            <Mat color={color} style={style} />
+          </mesh>
+          {[0, 1, 2, 3, 4].map((i) => {
+            const a = (i / 5) * Math.PI * 2;
+            return (
+              <group key={i} position={[Math.sin(a) * r * 0.86, r * 0.34, Math.cos(a) * r * 0.86]}>
+                <mesh>
+                  <coneGeometry args={[r * 0.2, r * 0.5, 8]} />
+                  <Mat color={color} style={style} />
+                </mesh>
+                <mesh position={[0, r * 0.3, 0]}>
+                  <sphereGeometry args={[r * 0.07, 8, 8]} />
+                  <Mat color={i % 2 ? "#e5484d" : "#2f6fe4"} emissive={0.5} />
+                </mesh>
+              </group>
+            );
+          })}
+          <mesh position={[0, 0, r * 0.99]}>
+            <sphereGeometry args={[r * 0.1, 10, 10]} />
+            <Mat color="#ffffff" emissive={0.4} />
+          </mesh>
+        </group>
+      );
+    case "halo":
+      return (
+        <mesh position={[0, r * 1.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[r * 0.8, r * 0.09, 12, 32]} />
+          <Mat color={color} emissive={0.9} />
+        </mesh>
+      );
+    case "visor":
+      return (
+        <group>
+          <mesh position={[0, r * 0.32, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[r * 1.0, r * 0.07, 8, 28]} />
+            <Mat color="#222a35" style={style} />
+          </mesh>
+          <mesh position={[0, r * 0.1, r * 0.92]} rotation={[-0.12, 0, 0]}>
+            <boxGeometry args={[r * 1.55, r * 0.42, r * 0.12]} />
+            <Mat color={color} emissive={0.85} />
+          </mesh>
+        </group>
+      );
+    case "hood":
+      return (
+        <group>
+          <mesh scale={[1.02, 1.06, 1.04]}>
+            <sphereGeometry args={[r * 1.2, 26, 18, Math.PI, Math.PI, 0, Math.PI * 0.88]} />
+            <Mat color={color} />
+          </mesh>
+          <mesh position={[0, r * 0.1, -r * 0.05]} scale={[1.02, 1.06, 1.04]}>
+            <sphereGeometry args={[r * 1.2, 26, 14, 0, Math.PI * 2, 0, Math.PI * 0.4]} />
+            <Mat color={color} />
+          </mesh>
+          <mesh position={[0, r * 0.05, r * 0.5]}>
+            <torusGeometry args={[r * 0.95, r * 0.12, 10, 28, Math.PI * 1.3]} />
+            <Mat color={shade(color, -0.2)} />
+          </mesh>
+        </group>
+      );
+    default:
+      // Baret / kask: kubbe, sırt çizgisi, siper, alın lambası.
+      return (
+        <group>
+          {dome(1.13, 0.56)}
+          <mesh position={[0, r * 0.12, -r * 0.04]} rotation={[0, Math.PI / 2, 0]}>
+            <torusGeometry args={[r * 1.15, r * 0.055, 8, 24, Math.PI]} />
+            <Mat color={shade(color, -0.15)} style={style} />
+          </mesh>
+          <mesh position={[0, r * 0.2, r * 0.94]} rotation={[-0.12, 0, 0]}>
+            <boxGeometry args={[r * 1.55, r * 0.05, r * 0.5]} />
+            <Mat color={color} style={style} />
+          </mesh>
+          <mesh position={[0, r * 0.18, r * 1.02]}>
+            <cylinderGeometry args={[r * 0.09, r * 0.09, r * 0.08, 12]} />
+            <Mat color="#fff7c2" emissive={0.5} />
+          </mesh>
+        </group>
+      );
+  }
+}
+
+/* ----------------------------------------------------------------------------------------- */
+/* Küpe ve yüzük                                                                              */
+/* ----------------------------------------------------------------------------------------- */
+
+export function EarringWear({
+  def,
+  dims,
+}: {
+  def: AccessoryDef | undefined;
+  dims: BodyDimensions;
+}) {
+  if (!def) return null;
+  const r = dims.headR;
+  const hoop = def.look.style === "hoop";
+  const color = def.look.color;
+  return (
+    <group>
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * r * 0.97, -r * 0.2, 0]}>
+          {hoop ? (
+            <mesh position={[0, -r * 0.14, 0]} rotation={[0, Math.PI / 2, 0]}>
+              <torusGeometry args={[r * 0.15, r * 0.035, 8, 20]} />
+              <meshStandardMaterial color={color} metalness={0.85} roughness={0.2} />
+            </mesh>
+          ) : (
+            <group>
+              <mesh rotation={[0, 0, Math.PI / 2]}>
+                <torusGeometry args={[r * 0.09, r * 0.025, 6, 14]} />
+                <meshStandardMaterial color="#c9c9d1" metalness={0.9} roughness={0.2} />
+              </mesh>
+              <mesh>
+                <octahedronGeometry args={[r * 0.08, 0]} />
+                <meshStandardMaterial color={color} metalness={0.5} roughness={0.15} />
+              </mesh>
+            </group>
+          )}
+          {def.rarity !== "common" ? (
+            <mesh position={[0, -r * 0.34, 0]} rotation={[Math.PI, 0, 0]}>
+              <coneGeometry args={[r * 0.07, r * 0.2, 8]} />
+              <meshStandardMaterial color={color} metalness={0.7} roughness={0.2} />
             </mesh>
           ) : null}
         </group>
@@ -303,38 +306,490 @@ function Shoes({ def, dims }: { def: AccessoryDef; dims: BodyDimensions }) {
   );
 }
 
-function Earrings({ def, dims }: { def: AccessoryDef; dims: BodyDimensions }) {
-  const r = dims.headR;
-  const hoop = def.look.style === "hoop";
+/** Sol el (bilek orijin): yüzük parmağında halka, nadir ve üstünde taş. */
+export function RingWear({ def, dims }: { def: AccessoryDef | undefined; dims: BodyDimensions }) {
+  if (!def) return null;
+  const r = dims.armR;
+  const color = def.look.color;
+  const gem = def.rarity === "common" ? null : def.rarity === "rare" ? "#7de9ff" : "#ff5d8f";
   return (
-    <group position={[0, headCenter(dims) - r * 0.1, 0]}>
-      {[-1, 1].map((side) =>
-        hoop ? (
-          <mesh key={side} position={[side * r * 1.0, -r * 0.1, 0]} rotation={[0, Math.PI / 2, 0]}>
-            <torusGeometry args={[r * 0.16, r * 0.04, 8, 16]} />
-            <meshStandardMaterial color={def.look.color} metalness={0.8} roughness={0.25} />
-          </mesh>
-        ) : (
-          <mesh key={side} position={[side * r * 1.0, 0, 0]}>
-            <sphereGeometry args={[r * 0.12, 12, 10]} />
-            <meshStandardMaterial color={def.look.color} metalness={0.8} roughness={0.25} />
-          </mesh>
-        ),
-      )}
+    <group position={[0, -r * 2.1, r * 0.1]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[r * 0.78, r * 0.2, 8, 18]} />
+        <meshStandardMaterial color={color} metalness={0.9} roughness={0.2} />
+      </mesh>
+      {gem ? (
+        <mesh position={[0, 0, r * 0.95]}>
+          <octahedronGeometry args={[r * 0.3, 0]} />
+          <meshStandardMaterial color={gem} emissive={gem} emissiveIntensity={0.5} />
+        </mesh>
+      ) : null}
     </group>
   );
 }
 
-function Ring({ def, dims }: { def: AccessoryDef; dims: BodyDimensions }) {
-  const { torsoW, armR, armH, torsoH, legH } = dims;
-  const top = legH + torsoH;
+/* ----------------------------------------------------------------------------------------- */
+/* Üst kıyafet                                                                                */
+/* ----------------------------------------------------------------------------------------- */
+
+export function TopTorso({
+  def,
+  dims,
+  female,
+}: {
+  def: AccessoryDef | undefined;
+  dims: BodyDimensions;
+  female: boolean;
+}) {
+  const style = def?.look.style ?? "shirt";
+  const grow = style === "armor" ? 1.1 : style === "hoodie" || style === "jacket" ? 1.09 : 1.065;
+  const from = style === "robe" ? 0.02 : 0.1;
+  const body = useMemo(
+    () => torsoPoints(dims, female, grow, from, style === "armor" ? 0.9 : 0.97),
+    [dims, female, grow, from, style],
+  );
+  if (!def) return null;
+  const { torsoW, torsoD, torsoH, hipW } = dims;
+  const { color } = def.look;
+  const accent = def.look.accent ?? shade(color, -0.35);
+  const zScale = torsoD / torsoW;
+  const frontZ = torsoD * grow * 1.01;
+
   return (
-    <mesh
-      position={[-(torsoW + armR * 0.7), top - armH + armR * 1.2, 0]}
-      rotation={[Math.PI / 2, 0, 0]}
-    >
-      <torusGeometry args={[armR * 1.15, armR * 0.32, 8, 16]} />
-      <meshStandardMaterial color={def.look.color} metalness={0.8} roughness={0.25} />
-    </mesh>
+    <group>
+      <mesh scale={[1, 1, zScale]}>
+        <latheGeometry args={[body, 28]} />
+        <Mat color={color} style={style} />
+      </mesh>
+      {/* Yaka */}
+      {style !== "armor" && style !== "cape" && style !== "jersey" ? (
+        <mesh
+          position={[0, torsoH * 0.97, 0]}
+          rotation={[Math.PI / 2 - 0.15, 0, 0]}
+          scale={[1, zScale, 1]}
+        >
+          <torusGeometry args={[torsoW * 0.5, torsoW * 0.09, 8, 22]} />
+          <Mat color={shade(color, style === "shirt" ? 0.12 : -0.12)} />
+        </mesh>
+      ) : null}
+      {(style === "shirt" || style === "jacket") &&
+        [0.3, 0.46, 0.62, 0.78].map((f) => (
+          <mesh key={f} position={[0, torsoH * f, frontZ]}>
+            <sphereGeometry args={[torsoW * 0.04, 8, 6]} />
+            <Mat color={style === "shirt" ? "#f5f5f0" : "#c9a227"} />
+          </mesh>
+        ))}
+      {style === "jacket" ? (
+        <group>
+          {[-1, 1].map((s) => (
+            <mesh
+              key={s}
+              position={[s * torsoW * 0.22, torsoH * 0.78, frontZ * 0.98]}
+              rotation={[0, 0, s * 0.45]}
+            >
+              <boxGeometry args={[torsoW * 0.28, torsoH * 0.42, torsoD * 0.12]} />
+              <Mat color={shade(color, -0.2)} />
+            </mesh>
+          ))}
+          {/* Kravat / fular */}
+          <mesh position={[0, torsoH * 0.66, frontZ * 1.03]}>
+            <boxGeometry args={[torsoW * 0.14, torsoH * 0.5, torsoD * 0.08]} />
+            <Mat color={accent} />
+          </mesh>
+          <mesh position={[0, torsoH * 0.9, frontZ * 1.03]}>
+            <sphereGeometry args={[torsoW * 0.09, 8, 8]} />
+            <Mat color={accent} />
+          </mesh>
+        </group>
+      ) : null}
+      {style === "hoodie" ? (
+        <group>
+          {/* Kanguru cep */}
+          <mesh position={[0, torsoH * 0.28, frontZ * 1.02]} scale={[1, 1, 0.3]}>
+            <boxGeometry args={[torsoW * 1.1, torsoH * 0.26, torsoD * 0.3]} />
+            <Mat color={shade(color, -0.12)} />
+          </mesh>
+          {/* Sırtta kapüşon */}
+          <mesh
+            position={[0, torsoH * 1.0, -torsoD * 0.7]}
+            rotation={[0.5, 0, 0]}
+            scale={[1.1, 0.7, 0.8]}
+          >
+            <sphereGeometry args={[torsoW * 0.55, 14, 10]} />
+            <Mat color={color} />
+          </mesh>
+          {/* Bağcıklar */}
+          {[-1, 1].map((s) => (
+            <mesh key={s} position={[s * torsoW * 0.14, torsoH * 0.78, frontZ * 1.02]}>
+              <capsuleGeometry args={[torsoW * 0.018, torsoH * 0.26, 3, 6]} />
+              <Mat color="#f5f5f0" />
+            </mesh>
+          ))}
+        </group>
+      ) : null}
+      {style === "jersey" ? (
+        <group>
+          <mesh position={[0, torsoH * 0.88, frontZ * 0.97]} rotation={[0, 0, Math.PI]}>
+            <coneGeometry args={[torsoW * 0.3, torsoH * 0.2, 3]} />
+            <Mat color={accent} />
+          </mesh>
+          <mesh position={[0, torsoH * 0.58, 0]} scale={[1, 1, zScale]}>
+            <cylinderGeometry
+              args={[torsoW * 1.055 * grow, torsoW * 1.06 * grow, torsoH * 0.09, 28]}
+            />
+            <Mat color={accent} />
+          </mesh>
+          <mesh position={[0, torsoH * 0.42, frontZ * 1.02]}>
+            <sphereGeometry args={[torsoW * 0.1, 10, 8]} />
+            <Mat color={accent} />
+          </mesh>
+        </group>
+      ) : null}
+      {style === "armor" ? (
+        <group>
+          {/* Omuzluklar */}
+          {[-1, 1].map((s) => (
+            <mesh
+              key={s}
+              position={[s * (torsoW * 1.08 + dims.armR * 0.5), torsoH * 0.9, 0]}
+              scale={[1.2, 0.8, 1.1]}
+            >
+              <sphereGeometry args={[dims.armR * 1.9, 16, 12]} />
+              <Mat color={color} style={style} />
+            </mesh>
+          ))}
+          {/* Kemer ve göğüs taşı */}
+          <mesh position={[0, torsoH * 0.18, 0]} scale={[1, 1, zScale]}>
+            <cylinderGeometry args={[hipW * 1.05, hipW * 1.1, torsoH * 0.12, 26]} />
+            <Mat color={accent} style={style} />
+          </mesh>
+          <mesh position={[0, torsoH * 0.62, frontZ * 1.05]}>
+            <octahedronGeometry args={[torsoW * 0.14, 0]} />
+            <Mat color={accent} emissive={0.8} />
+          </mesh>
+        </group>
+      ) : null}
+      {style === "robe" ? (
+        <group>
+          <mesh position={[0, -dims.legH * 0.28, 0]} scale={[1, 1, zScale * 1.2]}>
+            <cylinderGeometry args={[hipW * 1.12, hipW * 1.65, dims.legH * 0.62, 28, 1, true]} />
+            <meshStandardMaterial color={color} side={2} roughness={0.85} />
+          </mesh>
+          <mesh
+            position={[0, torsoH * 0.22, 0]}
+            rotation={[Math.PI / 2, 0, 0]}
+            scale={[1, zScale, 1]}
+          >
+            <torusGeometry args={[hipW * 1.1, torsoW * 0.08, 8, 24]} />
+            <Mat color={accent} />
+          </mesh>
+          <mesh position={[0, torsoH * 0.9, frontZ]} rotation={[0, 0, Math.PI]}>
+            <coneGeometry args={[torsoW * 0.35, torsoH * 0.3, 3]} />
+            <Mat color={accent} />
+          </mesh>
+        </group>
+      ) : null}
+      {style === "cape" ? (
+        <group>
+          <mesh
+            position={[0, torsoH * 0.3 - dims.legH * 0.12, -torsoD * 1.35]}
+            rotation={[0.06, 0, 0]}
+          >
+            <boxGeometry args={[torsoW * 2.7, torsoH * 1.2 + dims.legH * 0.7, torsoD * 0.12]} />
+            <meshStandardMaterial color={color} roughness={0.8} />
+          </mesh>
+          <mesh position={[0, torsoH * 0.95, -torsoD * 0.6]} scale={[1.3, 0.6, 0.7]}>
+            <sphereGeometry args={[torsoW * 0.6, 14, 10]} />
+            <meshStandardMaterial color={color} roughness={0.8} />
+          </mesh>
+          <mesh position={[0, torsoH * 0.93, torsoD * 0.9]}>
+            <sphereGeometry args={[torsoW * 0.1, 10, 10]} />
+            <Mat color={accent} style="crown" emissive={0.4} />
+          </mesh>
+        </group>
+      ) : null}
+    </group>
+  );
+}
+
+/** Kol kısımları: kol boyunca uzayan yenler; forma kısa kollu, zırh/pelerin farklı. */
+export function TopUpperArm({
+  def,
+  dims,
+  rig,
+}: {
+  def: AccessoryDef | undefined;
+  dims: BodyDimensions;
+  rig: Rig;
+}) {
+  if (!def || def.look.style === "cape") return null;
+  const { style, color } = def.look;
+  const accent = def.look.accent ?? color;
+  const r = dims.armR;
+  const long = style !== "jersey";
+  const len = rig.upperArm * (long ? 0.97 : 0.62);
+  const flare = style === "robe" ? 1.9 : 1;
+  return (
+    <group>
+      <mesh position={[0, -len / 2 + r * 0.2, 0]}>
+        <cylinderGeometry args={[r * 1.38 * flare, r * 1.16 * flare, len, 16]} />
+        <Mat color={style === "jersey" ? accent : color} style={style} />
+      </mesh>
+      {style === "jersey" ? (
+        <mesh position={[0, -len + r * 0.2, 0]}>
+          <cylinderGeometry args={[r * 1.2, r * 1.2, r * 0.16, 16]} />
+          <Mat color={color} />
+        </mesh>
+      ) : null}
+    </group>
+  );
+}
+
+export function TopForearm({
+  def,
+  dims,
+  rig,
+}: {
+  def: AccessoryDef | undefined;
+  dims: BodyDimensions;
+  rig: Rig;
+}) {
+  if (!def) return null;
+  const { style, color } = def.look;
+  if (style === "jersey" || style === "cape") return null;
+  const r = dims.armR;
+  const len = rig.foreArm * (style === "armor" ? 0.55 : 0.96);
+  const flare = style === "robe" ? 1.9 : 1;
+  const accent = def.look.accent ?? shade(color, -0.3);
+  return (
+    <group>
+      <mesh position={[0, -len / 2, 0]}>
+        <cylinderGeometry
+          args={[r * 1.15 * flare, r * 0.98 * (style === "robe" ? 1.9 : 1), len, 16]}
+        />
+        <Mat color={color} style={style} />
+      </mesh>
+      {style === "shirt" || style === "jacket" || style === "hoodie" ? (
+        <mesh position={[0, -len + r * 0.08, 0]}>
+          <cylinderGeometry args={[r * 1.0, r * 1.0, r * 0.2, 16]} />
+          <Mat color={style === "hoodie" ? shade(color, -0.2) : accent} />
+        </mesh>
+      ) : null}
+    </group>
+  );
+}
+
+/* ----------------------------------------------------------------------------------------- */
+/* Alt kıyafet                                                                                */
+/* ----------------------------------------------------------------------------------------- */
+
+export function BottomPelvis({
+  def,
+  dims,
+  female,
+}: {
+  def: AccessoryDef | undefined;
+  dims: BodyDimensions;
+  female: boolean;
+}) {
+  if (!def) return null;
+  const { hipW, torsoD, torsoW, torsoH } = dims;
+  const { style, color } = def.look;
+  const accent = def.look.accent ?? "#3b2a20";
+  const zScale = torsoD / torsoW;
+  return (
+    <group>
+      <mesh position={[0, torsoH * 0.06, 0]} scale={[1, 1, zScale]}>
+        <cylinderGeometry args={[hipW * 1.12, hipW * (female ? 1.22 : 1.18), torsoH * 0.34, 26]} />
+        <Mat color={color} style={style} />
+      </mesh>
+      {/* Kemer ve toka */}
+      <mesh position={[0, torsoH * 0.22, 0]} scale={[1, 1, zScale]}>
+        <cylinderGeometry args={[hipW * 1.1, hipW * 1.1, torsoH * 0.05, 26]} />
+        <Mat color={style === "armor" ? accent : "#3b2a20"} />
+      </mesh>
+      <mesh position={[0, torsoH * 0.22, hipW * zScale * 1.1]}>
+        <boxGeometry args={[hipW * 0.28, torsoH * 0.055, hipW * 0.08]} />
+        <Mat color="#d5d9e0" style="crown" />
+      </mesh>
+      {/* Arka cepler */}
+      {style === "pants" || style === "shorts"
+        ? [-1, 1].map((s) => (
+            <mesh key={s} position={[s * hipW * 0.5, torsoH * 0.02, -hipW * zScale * 1.1]}>
+              <boxGeometry args={[hipW * 0.5, torsoH * 0.12, hipW * 0.05]} />
+              <Mat color={shade(color, -0.2)} />
+            </mesh>
+          ))
+        : null}
+    </group>
+  );
+}
+
+export function BottomThigh({
+  def,
+  dims,
+  rig,
+}: {
+  def: AccessoryDef | undefined;
+  dims: BodyDimensions;
+  rig: Rig;
+}) {
+  if (!def) return null;
+  const { style, color } = def.look;
+  const r = dims.legR;
+  const accent = def.look.accent ?? shade(color, -0.25);
+  const shorts = style === "shorts";
+  const len = rig.thigh * (shorts ? 0.62 : 1.02);
+  return (
+    <group>
+      <mesh position={[0, -len / 2 + rig.thigh * 0.04, 0]}>
+        <cylinderGeometry args={[r * 1.34, r * (shorts ? 1.32 : 1.08), len, 18]} />
+        <Mat color={color} style={style} />
+      </mesh>
+      {shorts ? (
+        <mesh position={[0, -len + rig.thigh * 0.04, 0]}>
+          <cylinderGeometry args={[r * 1.33, r * 1.33, r * 0.14, 18]} />
+          <Mat color={accent} />
+        </mesh>
+      ) : null}
+      {style === "pants" ? (
+        <mesh position={[r * 1.34, -rig.thigh * 0.3, 0]} scale={[0.25, 1, 0.5]}>
+          <boxGeometry args={[r * 0.4, rig.thigh * 0.5, r * 1.4]} />
+          <Mat color={shade(color, -0.18)} />
+        </mesh>
+      ) : null}
+      {style === "armor" ? (
+        <mesh position={[0, -rig.thigh, 0]}>
+          <sphereGeometry args={[r * 1.35, 14, 12]} />
+          <Mat color={color} style={style} />
+        </mesh>
+      ) : null}
+    </group>
+  );
+}
+
+export function BottomShin({
+  def,
+  dims,
+  rig,
+}: {
+  def: AccessoryDef | undefined;
+  dims: BodyDimensions;
+  rig: Rig;
+}) {
+  if (!def || def.look.style === "shorts") return null;
+  const { style, color } = def.look;
+  const r = dims.legR;
+  const len = rig.shin * 0.98;
+  return (
+    <group>
+      <mesh position={[0, -len / 2, 0]}>
+        <cylinderGeometry args={[r * 1.1, r * (style === "armor" ? 0.95 : 0.88), len, 18]} />
+        <Mat color={color} style={style} />
+      </mesh>
+      <mesh position={[0, -len + r * 0.05, 0]}>
+        <cylinderGeometry args={[r * 0.9, r * 0.92, r * 0.18, 18]} />
+        <Mat color={shade(color, -0.25)} />
+      </mesh>
+    </group>
+  );
+}
+
+/* ----------------------------------------------------------------------------------------- */
+/* Ayakkabı (ayak bileği orijin; ayak +z'ye uzanır)                                          */
+/* ----------------------------------------------------------------------------------------- */
+
+export function ShoeWear({
+  def,
+  dims,
+  rig,
+}: {
+  def: AccessoryDef | undefined;
+  dims: BodyDimensions;
+  rig: Rig;
+}) {
+  if (!def) return null;
+  const r = dims.legR;
+  const { style, color } = def.look;
+  const accent = def.look.accent ?? shade(color, -0.35);
+  const boot = style === "boot";
+  const sandal = style === "sandal";
+  const dress = style === "dress";
+  const soleY = -rig.footH * 0.98;
+  const length = r * (dress ? 3.9 : 3.7);
+
+  return (
+    <group>
+      {/* Taban */}
+      <mesh position={[0, soleY, r * 0.95]} scale={[1, 1, 1]}>
+        <boxGeometry args={[r * (dress ? 1.9 : 2.3), r * 0.28, length]} />
+        <Mat color={accent} />
+      </mesh>
+      {dress ? (
+        <mesh position={[0, soleY - r * 0.12, -r * 0.55]}>
+          <boxGeometry args={[r * 1.3, r * 0.3, r * 0.7]} />
+          <Mat color={shade(accent, -0.2)} />
+        </mesh>
+      ) : null}
+      {!sandal ? (
+        <group>
+          {/* Üst */}
+          <mesh position={[0, -rig.footH * 0.55, r * 1.0]} scale={[1, 0.55, 1]}>
+            <capsuleGeometry args={[r * (dress ? 0.95 : 1.1), length * 0.56, 6, 14]} />
+            <Mat color={color} style={style} />
+          </mesh>
+          {/* Topuk kısmı */}
+          <mesh position={[0, -rig.footH * 0.1, -r * 0.1]}>
+            <sphereGeometry args={[r * 0.95, 12, 10]} />
+            <Mat color={color} style={style} />
+          </mesh>
+          {/* Burun kapağı */}
+          <mesh position={[0, -rig.footH * 0.55, r * 2.15]} scale={[1, 0.6, 1]}>
+            <sphereGeometry args={[r * (dress ? 0.82 : 1.05), 14, 10]} />
+            <Mat color={dress ? shade(color, 0.08) : accent} />
+          </mesh>
+          {/* Bağcıklar */}
+          {!dress
+            ? [0.4, 0.95, 1.5].map((z) => (
+                <mesh key={z} position={[0, -rig.footH * 0.22, r * z]}>
+                  <boxGeometry args={[r * 1.15, r * 0.07, r * 0.14]} />
+                  <Mat color="#f5f5f0" />
+                </mesh>
+              ))
+            : null}
+          {/* Bilek yakası */}
+          <mesh position={[0, rig.footH * 0.18, 0]}>
+            <cylinderGeometry args={[r * 0.98, r * 1.05, r * 0.3, 16]} />
+            <Mat color={shade(color, -0.12)} />
+          </mesh>
+        </group>
+      ) : (
+        <group>
+          {[0.2, 1.1, 1.9].map((z) => (
+            <mesh key={z} position={[0, soleY + r * 0.25, r * z]}>
+              <boxGeometry args={[r * 2.0, r * 0.12, r * 0.22]} />
+              <Mat color={color} />
+            </mesh>
+          ))}
+        </group>
+      )}
+      {/* Bot koncu: bileğin üstüne uzanan gövde */}
+      {boot ? (
+        <group>
+          <mesh position={[0, rig.shin * 0.2, 0]}>
+            <cylinderGeometry args={[r * 1.12, r * 1.18, rig.shin * 0.5, 18]} />
+            <Mat color={color} style={style} />
+          </mesh>
+          <mesh position={[0, rig.shin * 0.46, 0]}>
+            <cylinderGeometry args={[r * 1.18, r * 1.18, r * 0.22, 18]} />
+            <Mat color={accent} />
+          </mesh>
+          <mesh position={[0, rig.shin * 0.1, r * 1.1]}>
+            <boxGeometry args={[r * 0.8, rig.shin * 0.36, r * 0.1]} />
+            <Mat color={shade(color, 0.1)} />
+          </mesh>
+        </group>
+      ) : null}
+    </group>
   );
 }

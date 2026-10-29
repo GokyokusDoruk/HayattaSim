@@ -104,3 +104,18 @@ describe("içerik: meslek ve kimlik grubu aksesuarları", () => {
     expect(ACCESSORIES.length).toBe(6 + 54 + 54);
   });
 });
+
+describe("fiyatlar ve birleştirme (T64)", () => {
+  it("bere 10'a alınır, 5'e satılır; satış alışın yarısıdır", async () => {
+    const { ACCESSORY_PRICE, accessorySellPrice, nextAccessoryRarity } =
+      await import("./accessories.js");
+    expect(ACCESSORY_PRICE.common).toBe(10);
+    expect(accessorySellPrice("common")).toBe(5);
+    for (const r of ["common", "rare", "legendary"] as const) {
+      expect(accessorySellPrice(r)).toBe(Math.floor(ACCESSORY_PRICE[r] / 2));
+    }
+    expect(nextAccessoryRarity("common")).toBe("rare");
+    expect(nextAccessoryRarity("rare")).toBe("legendary");
+    expect(nextAccessoryRarity("legendary")).toBeNull();
+  });
+});

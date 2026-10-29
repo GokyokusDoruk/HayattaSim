@@ -99,7 +99,7 @@ describe.skipIf(!url)("arkadaşlık ve engelleme (görev 6.1)", () => {
     http()
       .post("/characters")
       .set("Authorization", `Bearer ${token}`)
-      .send({ name, avatarId: "owl" })
+      .send({ name, avatarId: "owl", gender: "male", skinTone: "tone3" })
       .expect(201);
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
   const overview = async (token: string) =>

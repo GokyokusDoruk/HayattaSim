@@ -33,12 +33,25 @@ export async function wearableCatalog(db: Db, characterId: string): Promise<Acce
   return ACCESSORIES.filter((a) => canWear(a, facts));
 }
 
-/** Task düşmesi adayları: giyebileceği ve henüz sahip olmadığı aksesuarlar. */
+/**
+ * Task düşmesi adayları: giyebileceği tüm aksesuarlar. Sahip olduğu da düşebilir: aynı aksesuardan
+ * birden fazla olabilir, fazlası satılır ya da 5 tanesi birleştirilir (T64).
+ */
 export async function dropCandidates(db: Db, characterId: string): Promise<AccessoryDef[]> {
-  const [wearable, owned] = await Promise.all([
-    wearableCatalog(db, characterId),
-    db.characterAccessory.findMany({ where: { characterId }, select: { accessoryId: true } }),
-  ]);
-  const have = new Set(owned.map((o) => o.accessoryId));
-  return wearable.filter((a) => !have.has(a.id));
+  return wearableCatalog(db, characterId);
+}
+
+/** Envantere bir tane ekler; varsa adedi artırır. */
+export async function addAccessory(
+  db: Pick<Prisma.TransactionClient, "characterAccessory">,
+  characterId: string,
+  accessoryId: string,
+  source: string,
+  at: Date,
+): Promise<void> {
+  await db.characterAccessory.upsert({
+    where: { characterId_accessoryId: { characterId, accessoryId } },
+    create: { characterId, accessoryId, source, quantity: 1, acquiredAt: at },
+    update: { quantity: { increment: 1 } },
+  });
 }

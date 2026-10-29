@@ -7,6 +7,7 @@ import {
   ACCESSORY_RARITIES,
   type AccessoryDef,
   type AccessoryRarity,
+  nextAccessoryRarity,
 } from "@hayattasim/shared";
 import type { RandomInt } from "./candidates.js";
 
@@ -66,4 +67,23 @@ export function dailyShopOffer(
     offer.push(pool[hash(`${gameDate}:${seed}:${rarity}`) % pool.length] as AccessoryDef);
   }
   return offer;
+}
+
+/**
+ * Birleştirme sonucu (T64): 5 aksesuar bir üst nadirlikte bir aksesuara dönüşür. Sonuç, oyuncunun
+ * giyebileceği bir üst nadirlik aksesuarlarından rastgele seçilir; aynı slottan olan varsa yalnız
+ * onlar aday olur. Efsanevi birleştirilemez; aday yoksa null.
+ */
+export function pickMergeResult(
+  source: Pick<AccessoryDef, "rarity" | "slot">,
+  wearable: readonly AccessoryDef[],
+  random: RandomInt,
+): AccessoryDef | null {
+  const next = nextAccessoryRarity(source.rarity);
+  if (!next) return null;
+  const higher = wearable.filter((a) => a.rarity === next);
+  const sameSlot = higher.filter((a) => a.slot === source.slot);
+  const pool = sameSlot.length > 0 ? sameSlot : higher;
+  if (pool.length === 0) return null;
+  return pool[random(pool.length)] as AccessoryDef;
 }
