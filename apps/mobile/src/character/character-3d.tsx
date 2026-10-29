@@ -97,8 +97,8 @@ function Rig({
 }) {
   const group = useRef<Group>(null);
   const camera = useThree((s) => s.camera);
-  camera.position.set(0, dims.height * 0.55, dims.height * 1.8);
-  camera.lookAt(0, dims.height * 0.5, 0);
+  camera.position.set(0, dims.height * 0.55, dims.height * 2.1);
+  camera.lookAt(0, dims.height * 0.52, 0);
 
   useFrame((_state, delta) => {
     if (!group.current) return;

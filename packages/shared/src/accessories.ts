@@ -2,6 +2,7 @@
 // oranını artırır. Slot, nadirlik, ad ve görünüm burada; bonus yüzdesi nadirliğe bağlıdır.
 // Meslek ya da kimlik grubuna özel aksesuarı yalnızca o meslek / o gruba mensup oyuncu giyebilir.
 
+import { ACCESSORY_CATALOG } from "./accessory-catalog.js";
 import type { Profession, TaskCategory } from "./game-config.js";
 import type { TaskRarity } from "./rarity.js";
 
@@ -47,87 +48,8 @@ export function accessorySuccessPct(def: Pick<AccessoryDef, "rarity">): number {
   return ACCESSORY_SUCCESS_PCT[def.rarity];
 }
 
-/**
- * Katalog. İlk sürüm: İşçi şapkaları (Doruk'un örneği) ve her slot için birer sıradan aksesuar.
- * Meslek ve kimlik grupları için geri kalan aksesuarlar içerik aşamasında eklenecek.
- */
-export const ACCESSORIES: readonly AccessoryDef[] = [
-  {
-    id: "worker-hardhat",
-    slot: "hat",
-    rarity: "common",
-    name: { tr: "Baret", en: "Hard Hat" },
-    category: "physical",
-    requires: { profession: "WORKER" },
-    look: { style: "helmet", color: "#f2c200" },
-  },
-  {
-    id: "worker-welder-mask",
-    slot: "hat",
-    rarity: "rare",
-    name: { tr: "Kaynakçı Maskesi", en: "Welder's Mask" },
-    category: "physical",
-    requires: { profession: "WORKER" },
-    look: { style: "welder", color: "#4b5563", accent: "#101418" },
-  },
-  {
-    id: "worker-iron-man-mask",
-    slot: "hat",
-    rarity: "legendary",
-    name: { tr: "Demir Adam Maskesi", en: "Iron Man Mask" },
-    category: "physical",
-    requires: { profession: "WORKER" },
-    look: { style: "ironman", color: "#b3141b", accent: "#f2c200" },
-  },
-  {
-    id: "beanie",
-    slot: "hat",
-    rarity: "common",
-    name: { tr: "Bere", en: "Beanie" },
-    category: "mental",
-    look: { style: "beanie", color: "#3b6fb6" },
-  },
-  {
-    id: "hoodie",
-    slot: "top",
-    rarity: "common",
-    name: { tr: "Kapüşonlu Sweatshirt", en: "Hoodie" },
-    category: "physical",
-    look: { style: "hoodie", color: "#6b7280" },
-  },
-  {
-    id: "silver-earring",
-    slot: "earring",
-    rarity: "common",
-    name: { tr: "Gümüş Küpe", en: "Silver Earring" },
-    category: "mental",
-    look: { style: "stud", color: "#d5d9e0" },
-  },
-  {
-    id: "copper-ring",
-    slot: "ring",
-    rarity: "common",
-    name: { tr: "Bakır Yüzük", en: "Copper Ring" },
-    category: "financial",
-    look: { style: "band", color: "#b87333" },
-  },
-  {
-    id: "jeans",
-    slot: "bottom",
-    rarity: "common",
-    name: { tr: "Kot Pantolon", en: "Jeans" },
-    category: "financial",
-    look: { style: "pants", color: "#2f4f8a" },
-  },
-  {
-    id: "sneakers",
-    slot: "shoes",
-    rarity: "common",
-    name: { tr: "Spor Ayakkabı", en: "Sneakers" },
-    category: "physical",
-    look: { style: "sneaker", color: "#e5484d", accent: "#ffffff" },
-  },
-];
+/** Katalog verisi `accessory-catalog.ts` içindedir. */
+export const ACCESSORIES: readonly AccessoryDef[] = ACCESSORY_CATALOG;
 
 const BY_ID = new Map(ACCESSORIES.map((a) => [a.id, a]));
 

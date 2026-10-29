@@ -150,6 +150,36 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
     });
   });
 
+  it("kimlik grubu aksesuarını yalnız o gruba en çok puan yatıran (mensup) oyuncu giyer", async () => {
+    const { token, characterId } = await player();
+    await db.identityGroup.createMany({
+      data: [
+        { id: "identity-solar-mysticism", category: "religion", name: { tr: "Güneş", en: "Sun" } },
+        {
+          id: "identity-mesopotamian-root",
+          category: "religion",
+          name: { tr: "Mezopotamya", en: "Mesopotamia" },
+        },
+      ],
+    });
+    await service.grant(characterId, "solar-hat", "grant");
+    expect((await view(token)).body.owned[0].canWear).toBe(false);
+    expect((await equip(token, "solar-hat")).body.code).toBe("CANNOT_WEAR");
+
+    // Başka gruba yatırım: hâlâ giyemez. Güneş grubuna daha çok yatırınca mensup olur.
+    const at = new Date("2026-10-18T10:00:00Z");
+    await db.identityInvestment.create({
+      data: { characterId, groupId: "identity-mesopotamian-root", amount: 100, reachedAt: at },
+    });
+    expect((await equip(token, "solar-hat")).status).toBe(409);
+    await db.identityInvestment.create({
+      data: { characterId, groupId: "identity-solar-mysticism", amount: 200, reachedAt: at },
+    });
+    expect((await equip(token, "solar-hat").expect(200)).body.equipped).toEqual({
+      hat: "solar-hat",
+    });
+  });
+
   it("giyilenler görev başarı bonusuna girer; çıkarılınca kalkar", async () => {
     const { token, characterId } = await player();
     await db.character.update({ where: { id: characterId }, data: { profession: "WORKER" } });
@@ -227,7 +257,7 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
         "rare",
         "legendary",
       ]);
-      expect(today[2].accessoryId).toBe("worker-iron-man-mask");
+      expect(today[2].accessoryId).toMatch(/^worker-/); // efsanevi işçi aksesuarı
       expect((await shop(token)).body.offers).toEqual(today); // aynı gün aynı teklif
       clock.set("2026-10-19T10:00:00Z");
       // Erişim belirtecinin süresi doldu: yeniden giriş.

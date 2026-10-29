@@ -67,3 +67,40 @@ describe("başarı bonusu ve giyme", () => {
     expect(canWear(def, { profession: null, identityGroupIds: ["team-b"] })).toBe(false);
   });
 });
+
+describe("içerik: meslek ve kimlik grubu aksesuarları", () => {
+  const SLOTS_BY_RARITY = ACCESSORY_SLOTS.flatMap((slot) =>
+    ACCESSORY_RARITIES.map((rarity) => `${slot}:${rarity}`),
+  );
+
+  it("her meslekte her slot × nadirlik için tam bir aksesuar vardır (18) ve kategorisi mesleğin alanıdır", () => {
+    const field = { WORKER: "physical", WHITE_COLLAR: "financial", ARTIST: "mental" } as const;
+    for (const profession of ["WORKER", "WHITE_COLLAR", "ARTIST"] as const) {
+      const own = ACCESSORIES.filter((a) => a.requires?.profession === profession);
+      expect(own.map((a) => `${a.slot}:${a.rarity}`).sort()).toEqual([...SLOTS_BY_RARITY].sort());
+      for (const a of own) expect(a.category).toBe(field[profession]);
+    }
+  });
+
+  it("dokuz kimlik grubunun her birinde 6 aksesuar (her slottan bir; 3 sıradan, 2 nadir, 1 efsanevi)", () => {
+    const groups = new Set(
+      ACCESSORIES.flatMap((a) => (a.requires?.identityGroupId ? [a.requires.identityGroupId] : [])),
+    );
+    expect(groups.size).toBe(9);
+    for (const id of groups) {
+      const own = ACCESSORIES.filter((a) => a.requires?.identityGroupId === id);
+      expect(own.map((a) => a.slot).sort()).toEqual([...ACCESSORY_SLOTS].sort());
+      const count = (r: string) => own.filter((a) => a.rarity === r).length;
+      expect([count("common"), count("rare"), count("legendary")]).toEqual([3, 2, 1]);
+      expect(new Set(own.map((a) => a.category)).size).toBe(1);
+    }
+  });
+
+  it("adlar iki dilde ve katalogda tekrarsız; herkese açık aksesuarlar korunur", () => {
+    const names = ACCESSORIES.map((a) => a.name.tr);
+    expect(new Set(names).size).toBe(names.length);
+    const open = ACCESSORIES.filter((a) => !a.requires);
+    expect(open).toHaveLength(6);
+    expect(ACCESSORIES.length).toBe(6 + 54 + 54);
+  });
+});
