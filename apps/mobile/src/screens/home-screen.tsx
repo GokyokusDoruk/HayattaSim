@@ -1,6 +1,5 @@
 import { lifeStatus } from "@hayattasim/game-engine";
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -8,7 +7,6 @@ import { useAuth } from "@/auth/auth-context";
 import { type AccessoryDef, accessoryById } from "@hayattasim/shared";
 import { InventoryPanel } from "@/accessories/inventory-panel";
 import { useAccessories } from "@/accessories/use-accessories";
-import { AppearancePicker } from "@/character/appearance-picker";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { bodyKindOf } from "@/character/body-model";
 import { Character3D } from "@/character/character-3d";
@@ -17,6 +15,7 @@ import { useCoins } from "@/coins/use-coins";
 import { PersonalEventCard } from "@/events/personal-event-card";
 import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
+import { useShowAccessory } from "@/realtime/realtime-context";
 import { useTradesLeft } from "@/trades/use-trades-left";
 import { Button } from "@/ui/form";
 
@@ -29,8 +28,8 @@ export function HomeScreen() {
   const { state, logout } = useAuth();
   const { width, breakpoint, columns, gutter } = useLayout();
   const cardWidth = `${100 / columns}%` as const;
-  const { state: characterState, setAppearance } = useCharacter();
-  const [lookError, setLookError] = useState(false);
+  const { state: characterState } = useCharacter();
+  const showAccessory = useShowAccessory();
   const accessories = useAccessories();
   const worn = Object.values(accessories.view?.equipped ?? {}).flatMap((id) => {
     const def = id ? accessoryById(id) : undefined;
@@ -63,21 +62,9 @@ export function HomeScreen() {
               `character.appearance.body.${bodyKindOf(lifeStatus(character.birthDate, new Date()).stage)}`,
             )}
           </Text>
-          {lookError ? (
-            <Text style={styles.cardBody}>{t("character.appearance.saveError")}</Text>
-          ) : null}
           <InventoryPanel
-            view={accessories.view}
-            failed={accessories.failed}
-            onToggle={(id, slot, isWorn) => void accessories.toggle(id, slot, isWorn)}
-          />
-          <AppearancePicker
-            gender={character.gender}
-            skinTone={character.skinTone}
-            onChange={(next) => {
-              setLookError(false);
-              setAppearance(next).catch(() => setLookError(true));
-            }}
+            accessories={accessories}
+            onMerged={(id) => showAccessory(id, "merged")}
           />
         </View>
       ) : null}

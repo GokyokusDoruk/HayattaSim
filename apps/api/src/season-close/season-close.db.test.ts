@@ -92,7 +92,11 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
       })
       .expect(201);
     const token = res.body.accessToken as string;
-    await http().post("/characters").set(auth(token)).send({ name, avatarId: "owl" }).expect(201);
+    await http()
+      .post("/characters")
+      .set(auth(token))
+      .send({ name, avatarId: "owl", gender: "male", skinTone: "tone3" })
+      .expect(201);
     if (start) {
       await http()
         .post("/skills/start")
@@ -259,7 +263,7 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
     const created = await http()
       .post("/characters")
       .set(auth(next.token))
-      .send({ name: "Ada", avatarId: "owl" })
+      .send({ name: "Ada", avatarId: "owl", gender: "male", skinTone: "tone3" })
       .expect(201);
     expect(created.body.seasonKey).toBe("2026-11");
     // Yeni sezonda adı başkası aldıysa alınamaz.
@@ -267,7 +271,7 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
     await http()
       .post("/characters")
       .set(auth(canNow.token))
-      .send({ name: "Ada", avatarId: "fox" })
+      .send({ name: "Ada", avatarId: "fox", gender: "male", skinTone: "tone3" })
       .expect(409);
     expect(created.body.startingPointsPending).toBe(true);
     const fresh = await db.character.findFirstOrThrow({

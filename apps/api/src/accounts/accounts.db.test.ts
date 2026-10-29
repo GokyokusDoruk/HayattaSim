@@ -85,7 +85,7 @@ describe.skipIf(!url)("hesap silme (görev 8.1)", () => {
     const character = await http()
       .post("/characters")
       .set(auth(token))
-      .send({ name, avatarId: "owl" })
+      .send({ name, avatarId: "owl", gender: "male", skinTone: "tone3" })
       .expect(201);
     return { token, id: res.body.account.id, characterId: character.body.id, email };
   }

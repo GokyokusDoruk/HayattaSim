@@ -136,7 +136,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
     await http()
       .post("/characters")
       .set("Authorization", `Bearer ${token}`)
-      .send({ name: `Oyuncu ${accounts}`, avatarId: "fox" })
+      .send({ name: `Oyuncu ${accounts}`, avatarId: "fox", gender: "male", skinTone: "tone3" })
       .expect(201);
     if (distribute) {
       await http()

@@ -132,7 +132,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     await http()
       .post("/characters")
       .set("Authorization", `Bearer ${token}`)
-      .send({ name: `Seçen ${accounts}`, avatarId: "fox" })
+      .send({ name: `Seçen ${accounts}`, avatarId: "fox", gender: "male", skinTone: "tone3" })
       .expect(201);
     if (distribute) {
       await http()

@@ -114,7 +114,11 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
       })
       .expect(201);
     const token = res.body.accessToken as string;
-    await http().post("/characters").set(auth(token)).send({ name, avatarId: "owl" }).expect(201);
+    await http()
+      .post("/characters")
+      .set(auth(token))
+      .send({ name, avatarId: "owl", gender: "male", skinTone: "tone3" })
+      .expect(201);
     const account = await db.account.findUniqueOrThrow({ where: { email } });
     const character = await db.character.update({
       where: {

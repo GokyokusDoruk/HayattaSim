@@ -83,7 +83,7 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
     const created = await http()
       .post("/characters")
       .set("Authorization", `Bearer ${token}`)
-      .send({ name: `Oyuncu ${accounts}`, avatarId: "fox" })
+      .send({ name: `Oyuncu ${accounts}`, avatarId: "fox", gender: "male", skinTone: "tone3" })
       .expect(201);
     return { token, characterId: created.body.id as string };
   }
@@ -100,13 +100,19 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
     expect((await view(token).expect(200)).body).toEqual({ owned: [], equipped: {} });
   });
 
-  it("verilen aksesuar envantere girer; ikinci kez verilmez", async () => {
+  it("verilen aksesuar envantere girer; aynısı tekrar verilirse adedi artar", async () => {
     const { token, characterId } = await player();
     expect(await service.grant(characterId, "beanie", "grant")).toBe(true);
     expect(await service.grant(characterId, "beanie", "grant")).toBe(false);
     const body = (await view(token).expect(200)).body;
     expect(body.owned).toEqual([
-      { id: "beanie", source: "grant", acquiredAt: expect.any(String), canWear: true },
+      {
+        id: "beanie",
+        quantity: 2,
+        source: "grant",
+        acquiredAt: expect.any(String),
+        canWear: true,
+      },
     ]);
     await expect(service.grant(characterId, "yok-boyle-bir-sey", "grant")).rejects.toThrow();
   });
@@ -153,6 +159,7 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
   it("kimlik grubu aksesuarını yalnız o gruba en çok puan yatıran (mensup) oyuncu giyer", async () => {
     const { token, characterId } = await player();
     await db.identityGroup.createMany({
+      skipDuplicates: true,
       data: [
         { id: "identity-solar-mysticism", category: "religion", name: { tr: "Güneş", en: "Sun" } },
         {
@@ -198,6 +205,119 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
     expect((await playerState(db, after, clock.now())).accessorySuccess).toEqual({ physical: 1 });
   });
 
+  describe("satma", () => {
+    const sell = (token: string, accessoryId: string) =>
+      http()
+        .post("/accessories/sell")
+        .set("Authorization", `Bearer ${token}`)
+        .send({ accessoryId });
+    const coinsOf = async () => (await db.account.findFirstOrThrow()).coins;
+
+    it("alış fiyatının yarısına satılır: bere 10'a alınır, 5'e satılır; adet düşer", async () => {
+      const { token, characterId } = await player();
+      await service.grant(characterId, "beanie", "grant");
+      await service.grant(characterId, "beanie", "grant");
+      const sold = await sell(token, "beanie").expect(200);
+      expect(sold.body.coins).toBe(5);
+      expect(sold.body.owned[0]).toMatchObject({ id: "beanie", quantity: 1 });
+      expect(await coinsOf()).toBe(5);
+      expect(await db.coinLedger.findMany({ where: { reason: "accessory_sale" } })).toMatchObject([
+        { delta: 5, balanceAfter: 5 },
+      ]);
+      // Son kopya da satılır; satır silinir.
+      const last = await sell(token, "beanie").expect(200);
+      expect(last.body.owned).toEqual([]);
+      expect(last.body.coins).toBe(10);
+    });
+
+    it("nadir ve efsanevi fiyatın yarısına satılır (15 / 50)", async () => {
+      const { token, characterId } = await player();
+      await db.character.update({ where: { id: characterId }, data: { profession: "WORKER" } });
+      await service.grant(characterId, "worker-hat-rare", "grant").catch(() => {});
+      await service.grant(characterId, "worker-welder-mask", "grant");
+      await service.grant(characterId, "worker-iron-man-mask", "grant");
+      expect((await sell(token, "worker-welder-mask").expect(200)).body.coins).toBe(15);
+      expect((await sell(token, "worker-iron-man-mask").expect(200)).body.coins).toBe(65);
+    });
+
+    it("giyilen aksesuarın son kopyası satılamaz; fazlası satılır", async () => {
+      const { token, characterId } = await player();
+      await service.grant(characterId, "beanie", "grant");
+      await equip(token, "beanie").expect(200);
+      const refused = await sell(token, "beanie");
+      expect(refused.status).toBe(409);
+      expect(refused.body.code).toBe("WORN_LAST_COPY");
+      expect(await coinsOf()).toBe(0);
+
+      await service.grant(characterId, "beanie", "grant");
+      await sell(token, "beanie").expect(200);
+      expect((await view(token)).body.equipped).toEqual({ hat: "beanie" });
+    });
+
+    it("sahip olunmayan ya da bilinmeyen aksesuar satılamaz", async () => {
+      const { token } = await player();
+      expect((await sell(token, "beanie")).body.code).toBe("NOT_OWNED");
+      expect((await sell(token, "yok-boyle-bir-sey")).body.code).toBe("UNKNOWN_ACCESSORY");
+    });
+  });
+
+  describe("birleştirme", () => {
+    const merge = (token: string, accessoryId: string) =>
+      http()
+        .post("/accessories/merge")
+        .set("Authorization", `Bearer ${token}`)
+        .send({ accessoryId });
+
+    async function workerWith(accessoryId: string, copies: number) {
+      const { token, characterId } = await player();
+      await db.character.update({ where: { id: characterId }, data: { profession: "WORKER" } });
+      for (let i = 0; i < copies; i += 1) await service.grant(characterId, accessoryId, "grant");
+      return { token, characterId };
+    }
+
+    it("5 aynı aksesuar bir üst nadirlikte (aynı slottan) bir aksesuara dönüşür", async () => {
+      const { token } = await workerWith("worker-hardhat", 6);
+      const res = await merge(token, "worker-hardhat").expect(200);
+      // Aynı slotta (şapka) bir üst nadirlik: yalnız Kaynakçı Maskesi.
+      expect(res.body.result).toBe("worker-welder-mask");
+      const owned = Object.fromEntries(
+        res.body.owned.map((o: { id: string; quantity: number }) => [o.id, o.quantity]),
+      );
+      expect(owned).toEqual({ "worker-hardhat": 1, "worker-welder-mask": 1 });
+    });
+
+    it("4 tane yetmez; efsanevi birleştirilemez; giyilen son kopya harcanamaz", async () => {
+      const { token } = await workerWith("worker-hardhat", 4);
+      const few = await merge(token, "worker-hardhat");
+      expect(few.status).toBe(409);
+      expect(few.body.code).toBe("NOT_ENOUGH_COPIES");
+
+      const top = await workerWith("worker-iron-man-mask", 5);
+      expect((await merge(top.token, "worker-iron-man-mask")).body.code).toBe("CANNOT_MERGE");
+
+      const worn = await workerWith("worker-hardhat", 5);
+      await http()
+        .post("/accessories/equip")
+        .set("Authorization", `Bearer ${worn.token}`)
+        .send({ accessoryId: "worker-hardhat" })
+        .expect(200);
+      expect((await merge(worn.token, "worker-hardhat")).body.code).toBe("WORN_LAST_COPY");
+    });
+
+    it("üst nadirlikte giyebileceği aksesuar yoksa birleştirilemez; varsa aynı slottan seçilir", async () => {
+      // Mesleksiz oyuncunun herkese açık aksesuarları yalnız sıradandır: üst nadirlik yok.
+      const { token, characterId } = await player();
+      for (let i = 0; i < 5; i += 1) await service.grant(characterId, "sneakers", "grant");
+      expect((await merge(token, "sneakers")).body.code).toBe("CANNOT_MERGE");
+
+      // İşçinin ayakkabı slotunda nadir bot var: aynı slottan seçilir.
+      const worker = await workerWith("sneakers", 5);
+      expect((await merge(worker.token, "sneakers").expect(200)).body.result).toBe(
+        "worker-shoes-rare",
+      );
+    });
+  });
+
   describe("günlük mağaza", () => {
     const shop = (token: string) => http().get("/shop").set("Authorization", `Bearer ${token}`);
     const buy = (token: string, accessoryId: string) =>
@@ -212,7 +332,7 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
       expect(body.coins).toBe(0);
       // Meslek yok: yalnız herkesin giyebildiği aksesuarlar; katalogda tek nadirlik sıradan.
       expect(body.offers).toHaveLength(1);
-      expect(body.offers[0]).toMatchObject({ rarity: "common", price: 150, owned: false });
+      expect(body.offers[0]).toMatchObject({ rarity: "common", price: 10, owned: 0 });
     });
 
     it("yeterli coin varsa satın alınır: coin düşer, envantere girer, defterde kayıt olur", async () => {
@@ -220,17 +340,27 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
       await setCoins(500);
       const offer = (await shop(token)).body.offers[0];
       const bought = await buy(token, offer.accessoryId).expect(200);
-      expect(bought.body.coins).toBe(350);
-      expect(bought.body.offers[0]).toMatchObject({ accessoryId: offer.accessoryId, owned: true });
+      expect(bought.body.coins).toBe(490);
+      expect(bought.body.offers[0]).toMatchObject({ accessoryId: offer.accessoryId, owned: 1 });
       expect(await db.characterAccessory.findMany({ where: { characterId } })).toMatchObject([
-        { accessoryId: offer.accessoryId, source: "shop" },
+        { accessoryId: offer.accessoryId, source: "shop", quantity: 1 },
       ]);
       expect(
         await db.coinLedger.findMany({ where: { reason: "accessory_purchase" } }),
-      ).toMatchObject([{ delta: -150, balanceAfter: 350 }]);
+      ).toMatchObject([{ delta: -10, balanceAfter: 490 }]);
     });
 
-    it("coin yetmezse, zaten sahipse ya da teklifte yoksa 409 ve hiçbir şey değişmez", async () => {
+    it("aynı ürün tekrar alınabilir; adet artar", async () => {
+      const { token } = await player();
+      await setCoins(100);
+      const offer = (await shop(token)).body.offers[0];
+      await buy(token, offer.accessoryId).expect(200);
+      const second = await buy(token, offer.accessoryId).expect(200);
+      expect(second.body.coins).toBe(80);
+      expect(second.body.offers[0]).toMatchObject({ owned: 2 });
+    });
+
+    it("coin yetmezse ya da teklifte yoksa 409 ve hiçbir şey değişmez", async () => {
       const { token, characterId } = await player();
       const offer = (await shop(token)).body.offers[0];
       const poor = await buy(token, offer.accessoryId);
@@ -241,11 +371,7 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
       expect((await buy(token, "worker-iron-man-mask")).body.code).toBe("NOT_IN_SHOP");
       expect((await buy(token, "yok-boyle-bir-sey")).body.code).toBe("NOT_IN_SHOP");
 
-      await setCoins(1000);
-      await buy(token, offer.accessoryId).expect(200);
-      const again = await buy(token, offer.accessoryId);
-      expect(again.body.code).toBe("ALREADY_OWNED");
-      expect((await shop(token)).body.coins).toBe(850);
+      expect((await shop(token)).body.coins).toBe(0);
     });
 
     it("İşçi'nin mağazasında meslek aksesuarları da çıkar; teklif ertesi gün yenilenir", async () => {

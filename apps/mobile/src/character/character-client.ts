@@ -30,14 +30,6 @@ export function createCharacter(
   return client.request("POST", "/characters", input);
 }
 
-/** Cinsiyet ve ten rengini değiştirir (3D profil karakteri buna göre çizilir). */
-export function updateAppearance(
-  client: AuthClient,
-  appearance: { gender: Gender; skinTone: SkinTone },
-): Promise<Character> {
-  return client.request("PATCH", "/characters/me/appearance", appearance);
-}
-
 /** Yetişkinliğe geçen oyuncunun mesleğini seçer (bir kez, sezon sonuna kadar). */
 export function chooseProfession(client: AuthClient, profession: Profession): Promise<Character> {
   return client.request("POST", "/characters/me/profession", { profession });

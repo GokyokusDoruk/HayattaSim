@@ -1,10 +1,24 @@
-import { nextTaskSlotPrice, speedUpCost, type TaskCategory } from "@hayattasim/shared";
+import { lifeStatus } from "@hayattasim/game-engine";
+import {
+  type AccessoryDef,
+  accessoryById,
+  type Gender,
+  type LifeStage,
+  nextTaskSlotPrice,
+  type SkinTone,
+  speedUpCost,
+  type TaskCategory,
+} from "@hayattasim/shared";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { useAccessories } from "@/accessories/use-accessories";
 import { authClient } from "@/auth/auth-context";
+import { Character3D } from "@/character/character-3d";
+import { useCharacter } from "@/character/character-context";
+import { ACTION_BY_CATEGORY } from "@/character/pose";
 import { CardBackground } from "@/backgrounds/card-background";
 import { useQuests } from "@/quests/quests-context";
 import { useGroupTaskEvents, useTaskFinished } from "@/realtime/realtime-context";
@@ -58,6 +72,22 @@ export function TaskSlots({
   onActivity?: () => void;
 }) {
   const { t } = useTranslation();
+  const { state: characterState } = useCharacter();
+  const accessories = useAccessories();
+  const actor = useMemo<Actor | null>(() => {
+    if (characterState.status !== "ready") return null;
+    const character = characterState.character;
+    const worn = Object.values(accessories.view?.equipped ?? {}).flatMap((id) => {
+      const def = id ? accessoryById(id) : undefined;
+      return def ? [def] : [];
+    });
+    return {
+      gender: character.gender,
+      skinTone: character.skinTone,
+      stage: lifeStatus(character.birthDate, new Date()).stage,
+      worn,
+    };
+  }, [characterState, accessories.view]);
   const router = useRouter();
   const { refresh: refreshQuests } = useQuests();
   const title = useTitle();
@@ -186,6 +216,7 @@ export function TaskSlots({
         <Slot
           key={run.id}
           run={run}
+          actor={actor}
           now={now}
           busy={busy === run.id}
           onCollect={() => void collect(run)}
@@ -295,14 +326,24 @@ export function TaskSlots({
   );
 }
 
+/** İşi yapan karakter: görünüm ve giydikleri (iş kartında animasyonla çalışır). */
+interface Actor {
+  gender: Gender;
+  skinTone: SkinTone;
+  stage: LifeStage;
+  worn: AccessoryDef[];
+}
+
 function Slot({
   run,
+  actor,
   now,
   busy,
   onCollect,
   onTap,
 }: {
   run: TaskRun;
+  actor: Actor | null;
   now: Date;
   busy: boolean;
   onCollect(): void;
@@ -341,6 +382,18 @@ function Slot({
           },
         ]}
       />
+      {state === "running" && actor ? (
+        <View testID="task-stage" pointerEvents="none" style={styles.stage}>
+          <Character3D
+            gender={actor.gender}
+            skinTone={actor.skinTone}
+            stage={actor.stage}
+            worn={actor.worn}
+            action={ACTION_BY_CATEGORY[run.categories[0] as TaskCategory]}
+            height={136}
+          />
+        </View>
+      ) : null}
       <Text
         testID={`task-rarity-${run.rarity}`}
         style={[
@@ -401,6 +454,7 @@ function Slot({
     styles.slot,
     { backgroundColor: colors.background, borderColor: colors.border },
     rarityGlow(run.rarity),
+    state === "running" && actor ? styles.withStage : null,
   ];
   // Süren taska dokununca "hemen bitir" penceresi açılır; biten slotta Topla düğmesi vardır.
   return state === "running" ? (
@@ -438,6 +492,9 @@ function Pending({ run }: { run: TaskRun }) {
 const PROGRESS_GREY = "rgba(96, 100, 108, 0.28)";
 
 const styles = StyleSheet.create({
+  /** Süren işte karakter animasyonu kartın sağ üstünde durur; yazılar solda kalır. */
+  stage: { position: "absolute", right: 8, top: 8, width: 120, zIndex: 2 },
+  withStage: { paddingRight: 136, minHeight: 156 },
   error: { fontSize: 14, fontWeight: "600", color: "#b42318" },
   section: { gap: 10 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },

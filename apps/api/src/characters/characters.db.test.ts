@@ -86,7 +86,12 @@ describe.skipIf(!url)("karakter oluşturma", () => {
     const token = await signUp();
     expect((await me(token).expect(200)).body).toEqual({ character: null });
 
-    const res = await create(token, { name: "  Işık   34 ", avatarId: "fox" }).expect(201);
+    const res = await create(token, {
+      name: "  Işık   34 ",
+      avatarId: "fox",
+      gender: "male",
+      skinTone: "tone3",
+    }).expect(201);
     const expected = {
       id: expect.any(String),
       name: "Işık 34",
@@ -105,8 +110,21 @@ describe.skipIf(!url)("karakter oluşturma", () => {
     expect(stored.displayNameKey).toBe("ışık 34");
   });
 
-  it("cinsiyet ve ten rengi oluştururken seçilir, sonra değiştirilebilir", async () => {
+  it("cinsiyet ve ten rengi oluştururken seçilir, zorunludur ve sonra değişmez", async () => {
     const token = await signUp();
+    // Seçim yapılmadan ya da geçersiz değerle karakter açılmaz.
+    await create(token, { name: "Defne", avatarId: "owl" }).expect(400);
+    await create(token, { name: "Defne", avatarId: "owl", gender: "x", skinTone: "tone5" }).expect(
+      400,
+    );
+    await create(token, {
+      name: "Defne",
+      avatarId: "owl",
+      gender: "female",
+      skinTone: "tone9",
+    }).expect(400);
+    expect(await db.character.count()).toBe(0);
+
     const res = await create(token, {
       name: "Defne",
       avatarId: "owl",
@@ -114,44 +132,73 @@ describe.skipIf(!url)("karakter oluşturma", () => {
       skinTone: "tone5",
     }).expect(201);
     expect(res.body).toMatchObject({ gender: "female", skinTone: "tone5" });
-
-    const patch = (body: object) =>
-      http().patch("/characters/me/appearance").set("Authorization", `Bearer ${token}`).send(body);
-    const changed = await patch({ gender: "male", skinTone: "tone1" }).expect(200);
-    expect(changed.body).toMatchObject({ gender: "male", skinTone: "tone1" });
-    expect((await me(token)).body.character).toMatchObject({ gender: "male", skinTone: "tone1" });
-
-    await patch({ gender: "robot", skinTone: "tone1" }).expect(400);
-    await patch({ gender: "male", skinTone: "tone9" }).expect(400);
-    await create(token, { name: "Başka", avatarId: "fox", gender: "x" }).expect(400);
+    // Görünümü değiştirecek bir uç nokta yoktur.
+    await http()
+      .patch("/characters/me/appearance")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ gender: "male", skinTone: "tone1" })
+      .expect(404);
+    expect((await me(token)).body.character).toMatchObject({ gender: "female", skinTone: "tone5" });
   });
 
   it("doğum günü İstanbul takvimine göre yazılır", async () => {
     clock.set("2026-10-18T21:30:00Z"); // İstanbul 19 Ekim 00:30
-    const res = await create(await signUp(), { name: "Gece Kuşu", avatarId: "owl" }).expect(201);
+    const res = await create(await signUp(), {
+      name: "Gece Kuşu",
+      avatarId: "owl",
+      gender: "male",
+      skinTone: "tone3",
+    }).expect(201);
     expect(res.body.birthDate).toBe("2026-10-19");
   });
 
   it('"Işık" alınmışsa "ışık" ve "IŞIK" alınamaz', async () => {
-    await create(await signUp(), { name: "Işık", avatarId: "fox" }).expect(201);
+    await create(await signUp(), {
+      name: "Işık",
+      avatarId: "fox",
+      gender: "male",
+      skinTone: "tone3",
+    }).expect(201);
     for (const name of ["ışık", "IŞIK"]) {
-      const res = await create(await signUp(), { name, avatarId: "owl" }).expect(409);
+      const res = await create(await signUp(), {
+        name,
+        avatarId: "owl",
+        gender: "male",
+        skinTone: "tone3",
+      }).expect(409);
       expect(res.body.code).toBe("NAME_TAKEN");
     }
     // Türkçe kurala göre "Isik" ("ısik") farklı bir addır.
-    await create(await signUp(), { name: "Isik", avatarId: "owl" }).expect(201);
+    await create(await signUp(), {
+      name: "Isik",
+      avatarId: "owl",
+      gender: "male",
+      skinTone: "tone3",
+    }).expect(201);
   });
 
   it("bir hesap aynı sezonda ikinci karakteri açamaz", async () => {
     const token = await signUp();
-    await create(token, { name: "Ada", avatarId: "fox" }).expect(201);
-    const res = await create(token, { name: "Başka Ad", avatarId: "fox" }).expect(409);
+    await create(token, { name: "Ada", avatarId: "fox", gender: "male", skinTone: "tone3" }).expect(
+      201,
+    );
+    const res = await create(token, {
+      name: "Başka Ad",
+      avatarId: "fox",
+      gender: "male",
+      skinTone: "tone3",
+    }).expect(409);
     expect(res.body.code).toBe("CHARACTER_EXISTS");
   });
 
   it("yeni sezonda karakter yoktur ve geçen sezonun adı yeniden alınabilir", async () => {
     const first = await signUp();
-    await create(first, { name: "Işık", avatarId: "fox" }).expect(201);
+    await create(first, {
+      name: "Işık",
+      avatarId: "fox",
+      gender: "male",
+      skinTone: "tone3",
+    }).expect(201);
 
     clock.set("2026-10-31T21:00:00Z"); // İstanbul 1 Kasım 00:00
     // Erişim belirteci 15 dakikalık; aynı hesapla yeniden giriş yapılır.
@@ -160,15 +207,20 @@ describe.skipIf(!url)("karakter oluşturma", () => {
       .send({ email: `oyuncu${accounts}@example.com`, password: "gizli-sifre-123" })
       .expect(200);
     expect((await me(login.body.accessToken).expect(200)).body).toEqual({ character: null });
-    const res = await create(await signUp(), { name: "ışık", avatarId: "owl" }).expect(201);
+    const res = await create(await signUp(), {
+      name: "ışık",
+      avatarId: "owl",
+      gender: "male",
+      skinTone: "tone3",
+    }).expect(201);
     expect(res.body).toMatchObject({ seasonKey: "2026-11", birthDate: "2026-11-01" });
   });
 
   it("aynı anda aynı adı isteyen iki oyuncudan yalnızca biri alır", async () => {
     const [a, b] = await Promise.all([signUp(), signUp()]);
     const results = await Promise.all([
-      create(a, { name: "Işık", avatarId: "fox" }),
-      create(b, { name: "IŞIK", avatarId: "owl" }),
+      create(a, { name: "Işık", avatarId: "fox", gender: "male", skinTone: "tone3" }),
+      create(b, { name: "IŞIK", avatarId: "owl", gender: "male", skinTone: "tone3" }),
     ]);
     expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
     expect(await db.character.count()).toBe(1);
@@ -177,13 +229,21 @@ describe.skipIf(!url)("karakter oluşturma", () => {
   it("geçersiz ad ve avatar alan hatasıyla reddedilir", async () => {
     const token = await signUp();
     const cases: [object, Record<string, string>][] = [
-      [{ name: "Al", avatarId: "fox" }, { name: "tooShort" }],
+      [{ name: "Al", avatarId: "fox", gender: "male", skinTone: "tone3" }, { name: "tooShort" }],
       [
-        { name: "Ada!", avatarId: "dragon" },
+        { name: "Ada!", avatarId: "dragon", gender: "male", skinTone: "tone3" },
         { name: "invalidCharacters", avatarId: "invalid_value" },
       ],
-      [{ name: "   ", avatarId: "fox" }, { name: "required" }],
-      [{}, { name: "invalid_type", avatarId: "invalid_value" }],
+      [{ name: "   ", avatarId: "fox", gender: "male", skinTone: "tone3" }, { name: "required" }],
+      [
+        {},
+        {
+          name: "invalid_type",
+          avatarId: "invalid_value",
+          gender: "invalid_value",
+          skinTone: "invalid_value",
+        },
+      ],
     ];
     for (const [body, fields] of cases) {
       const res = await create(token, body).expect(400);
@@ -193,7 +253,10 @@ describe.skipIf(!url)("karakter oluşturma", () => {
   });
 
   it("giriş yapmadan karakter açılamaz", async () => {
-    await http().post("/characters").send({ name: "Ada", avatarId: "fox" }).expect(401);
+    await http()
+      .post("/characters")
+      .send({ name: "Ada", avatarId: "fox", gender: "male", skinTone: "tone3" })
+      .expect(401);
     await http().get("/characters/me").expect(401);
   });
 
@@ -207,7 +270,12 @@ describe.skipIf(!url)("karakter oluşturma", () => {
     /** Karakter açar; erişim belirteci 15 dakikalık olduğundan saat ilerletilince yeniden girilir. */
     async function characterOn(day: string): Promise<{ token: string; accountId: string }> {
       const token = await signUp();
-      await create(token, { name: `Oyuncu ${accounts}`, avatarId: "fox" }).expect(201);
+      await create(token, {
+        name: `Oyuncu ${accounts}`,
+        avatarId: "fox",
+        gender: "male",
+        skinTone: "tone3",
+      }).expect(201);
       clock.set(day);
       const login = await http()
         .post("/auth/login")

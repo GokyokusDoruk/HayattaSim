@@ -3,8 +3,6 @@ import { professionChoiceBlocker, taskStartBlocker } from "@hayattasim/game-engi
 import {
   type AvatarId,
   characterNameKey,
-  DEFAULT_GENDER,
-  DEFAULT_SKIN_TONE,
   type Gender,
   type SkinTone,
   normalizeCharacterName,
@@ -88,7 +86,7 @@ export class CharactersService {
     accountId: string,
     name: string,
     avatarId: AvatarId,
-    appearance: { gender?: Gender; skinTone?: SkinTone } = {},
+    appearance: { gender: Gender; skinTone: SkinTone },
   ): Promise<PublicCharacter> {
     const season = await this.seasons.current();
     const displayName = normalizeCharacterName(name);
@@ -101,8 +99,8 @@ export class CharactersService {
           displayName,
           displayNameKey,
           avatarId,
-          gender: appearance.gender ?? DEFAULT_GENDER,
-          skinTone: appearance.skinTone ?? DEFAULT_SKIN_TONE,
+          gender: appearance.gender,
+          skinTone: appearance.skinTone,
           birthDate: new Date(`${toGameDate(this.clock.now())}T00:00:00Z`),
         },
       });
@@ -114,19 +112,6 @@ export class CharactersService {
       if (own > 0) throw conflict("CHARACTER_EXISTS", "Bu sezon için zaten bir karakterin var.");
       throw conflict("NAME_TAKEN", "Bu ad bu sezon başka bir oyuncuda.");
     }
-  }
-
-  /** Cinsiyet ve ten rengini değiştirir (istenen kadar; oyuna etkisi yoktur). */
-  async updateAppearance(
-    accountId: string,
-    appearance: { gender: Gender; skinTone: SkinTone },
-  ): Promise<PublicCharacter> {
-    const { character, season } = await this.own(accountId);
-    const updated = await this.db.character.update({
-      where: { id: character.id },
-      data: appearance,
-    });
-    return toPublicCharacter(updated, season);
   }
 
   /**

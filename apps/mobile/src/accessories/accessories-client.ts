@@ -1,10 +1,11 @@
 import type { AccessorySlot, Equipped } from "@hayattasim/shared";
 
-import type { AuthClient } from "../auth/auth-client";
+import { ApiError, type AuthClient } from "../auth/auth-client";
 
-/** Envanterdeki bir aksesuar; `canWear` meslek ya da grup uyumunu söyler. */
+/** Envanterdeki bir aksesuar; `quantity` kaç tane olduğu, `canWear` meslek ya da grup uyumu. */
 export interface OwnedAccessory {
   id: string;
+  quantity: number;
   source: string;
   acquiredAt: string;
   canWear: boolean;
@@ -28,4 +29,43 @@ export function unequipAccessory(
   slot: AccessorySlot,
 ): Promise<AccessoriesView> {
   return client.request("POST", "/accessories/unequip", { slot });
+}
+
+/** Bir tane satar; alış fiyatının yarısı coin olarak gelir. `coins` yeni bakiyedir. */
+export function sellAccessory(
+  client: AuthClient,
+  accessoryId: string,
+): Promise<AccessoriesView & { coins: number }> {
+  return client.request("POST", "/accessories/sell", { accessoryId });
+}
+
+/** 5 tane aynı aksesuarı bir üst nadirlikte bir aksesuara birleştirir; `result` yeni aksesuar. */
+export function mergeAccessory(
+  client: AuthClient,
+  accessoryId: string,
+): Promise<AccessoriesView & { result: string }> {
+  return client.request("POST", "/accessories/merge", { accessoryId });
+}
+
+/** Envanter işlemi hatasının metin anahtarı: `accessories.errors.<anahtar>`. */
+export type AccessoryErrorKey =
+  | "WORN_LAST_COPY"
+  | "NOT_ENOUGH_COPIES"
+  | "CANNOT_MERGE"
+  | "CANNOT_WEAR"
+  | "NOT_OWNED"
+  | "NETWORK"
+  | "UNKNOWN";
+
+export function accessoryErrorKey(err: unknown): AccessoryErrorKey {
+  if (!(err instanceof ApiError)) return "UNKNOWN";
+  const known: string[] = [
+    "WORN_LAST_COPY",
+    "NOT_ENOUGH_COPIES",
+    "CANNOT_MERGE",
+    "CANNOT_WEAR",
+    "NOT_OWNED",
+    "NETWORK",
+  ];
+  return known.includes(err.code) ? (err.code as AccessoryErrorKey) : "UNKNOWN";
 }

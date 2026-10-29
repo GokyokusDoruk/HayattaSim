@@ -1,7 +1,7 @@
 import { ACCESSORIES, type AccessoryDef } from "@hayattasim/shared";
 import { describe, expect, it } from "vitest";
 
-import { dailyShopOffer, rollAccessoryDrop } from "./accessories.js";
+import { dailyShopOffer, pickMergeResult, rollAccessoryDrop } from "./accessories.js";
 
 /** Sıralı değer döndüren sahte zar. */
 function dice(...values: number[]) {
@@ -26,9 +26,9 @@ describe("rollAccessoryDrop", () => {
     expect(rollAccessoryDrop([], dice())).toBeNull();
   });
 
-  it("şans zarı %50: 5000 ve üstü düşürmez, altı düşürür", () => {
-    expect(rollAccessoryDrop(pool, dice(5000))).toBeNull();
-    expect(rollAccessoryDrop(pool, dice(4999, 0, 0))).toBe("c1");
+  it("şans zarı %25: 2500 ve üstü düşürmez, altı düşürür", () => {
+    expect(rollAccessoryDrop(pool, dice(2500))).toBeNull();
+    expect(rollAccessoryDrop(pool, dice(2499, 0, 0))).toBe("c1");
   });
 
   it("nadirlik ağırlığı 75/20/5: aralıklar sıradan, nadir, efsanevi", () => {
@@ -43,7 +43,7 @@ describe("rollAccessoryDrop", () => {
     expect(rollAccessoryDrop(onlyRare, dice(0, 19, 0))).toBe("r1");
   });
 
-  it("uzun vadede yaklaşık %50 düşer", () => {
+  it("uzun vadede yaklaşık %25 düşer", () => {
     let seed = 12345;
     const random = (max: number) => {
       seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
@@ -51,8 +51,8 @@ describe("rollAccessoryDrop", () => {
     };
     let drops = 0;
     for (let i = 0; i < 4000; i += 1) if (rollAccessoryDrop(pool, random)) drops += 1;
-    expect(drops / 4000).toBeGreaterThan(0.46);
-    expect(drops / 4000).toBeLessThan(0.54);
+    expect(drops / 4000).toBeGreaterThan(0.22);
+    expect(drops / 4000).toBeLessThan(0.28);
   });
 });
 
@@ -86,5 +86,30 @@ describe("dailyShopOffer", () => {
     const onlyCommon = ACCESSORIES.filter((a) => a.rarity === "common");
     expect(dailyShopOffer("2026-10-29", "x", onlyCommon).map((o) => o.rarity)).toEqual(["common"]);
     expect(dailyShopOffer("2026-10-29", "x", [])).toEqual([]);
+  });
+});
+
+describe("pickMergeResult (T64)", () => {
+  const wearable = [
+    { id: "c-hat", slot: "hat", rarity: "common" },
+    { id: "r-hat", slot: "hat", rarity: "rare" },
+    { id: "r-top", slot: "top", rarity: "rare" },
+    { id: "l-top", slot: "top", rarity: "legendary" },
+  ] as unknown as AccessoryDef[];
+
+  it("bir üst nadirlikten, aynı slot varsa yalnız ondan seçer", () => {
+    expect(pickMergeResult({ rarity: "common", slot: "hat" }, wearable, () => 0)?.id).toBe("r-hat");
+    expect(pickMergeResult({ rarity: "rare", slot: "top" }, wearable, () => 0)?.id).toBe("l-top");
+  });
+
+  it("aynı slotta yoksa başka slottan seçer", () => {
+    expect(pickMergeResult({ rarity: "common", slot: "shoes" }, wearable, () => 1)?.id).toBe(
+      "r-top",
+    );
+  });
+
+  it("efsanevi birleştirilemez; aday yoksa null", () => {
+    expect(pickMergeResult({ rarity: "legendary", slot: "top" }, wearable, () => 0)).toBeNull();
+    expect(pickMergeResult({ rarity: "common", slot: "hat" }, [], () => 0)).toBeNull();
   });
 });

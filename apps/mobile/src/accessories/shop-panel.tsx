@@ -1,4 +1,4 @@
-import { accessoryById, accessorySuccessPct } from "@hayattasim/shared";
+import { accessoryById } from "@hayattasim/shared";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { authClient } from "@/auth/auth-context";
 import { Dialog } from "@/ui/dialog";
 import { Button, FormError } from "@/ui/form";
+
+import { AccessoryDetails } from "./accessory-info";
+import { CATEGORY_COLOR, CATEGORY_TINT } from "./category-colors";
 
 import {
   buyAccessory,
@@ -17,8 +20,6 @@ import {
   type ShopView,
   timeUntil,
 } from "./shop-client";
-
-const RARITY_COLOR = { common: "#8b8d98", rare: "#3e63dd", legendary: "#e5a100" } as const;
 
 /**
  * Günlük aksesuar mağazası (Doruk, 2026-10-29): her gün yenilenen üç ürün (sıradan, nadir, efsanevi).
@@ -94,42 +95,32 @@ export function ShopPanel() {
           <View
             key={offer.accessoryId}
             testID={`shop-offer-${offer.accessoryId}`}
-            style={[styles.card, { borderColor: RARITY_COLOR[offer.rarity] }]}
+            style={[
+              styles.card,
+              {
+                borderColor: CATEGORY_COLOR[def.category],
+                backgroundColor: CATEGORY_TINT[def.category],
+              },
+              def.category === "ideology" && styles.cardWhite,
+            ]}
           >
             <View style={[styles.swatch, { backgroundColor: def.look.color }]} />
             <View style={styles.info}>
-              <Text style={styles.name}>{def.name[lang]}</Text>
-              <Text style={[styles.rarity, { color: RARITY_COLOR[offer.rarity] }]}>
-                {t(`accessories.rarity.${offer.rarity}`)} · {t(`accessories.slot.${def.slot}`)}
-              </Text>
-              <Text style={styles.bonus}>
-                {t("accessories.bonus", {
-                  pct: accessorySuccessPct(def),
-                  category: t(`categories.${def.category}`),
-                })}
-              </Text>
-              {def.requires?.profession ? (
-                <Text style={styles.meta}>
-                  {t("accessories.requiresProfession", {
-                    profession: t(`profession.names.${def.requires.profession}`),
-                  })}
+              <AccessoryDetails def={def} />
+              {offer.owned > 0 ? (
+                <Text testID={`shop-owned-${offer.accessoryId}`} style={styles.owned}>
+                  {t("shop.owned", { count: offer.owned })}
                 </Text>
               ) : null}
             </View>
-            {offer.owned ? (
-              <Text testID={`shop-owned-${offer.accessoryId}`} style={styles.owned}>
-                {t("shop.owned")}
-              </Text>
-            ) : (
-              <Button
-                testID={`shop-buy-${offer.accessoryId}`}
-                title={t("shop.buy", { price: offer.price })}
-                onPress={() => {
-                  setError(null);
-                  setPending(offer);
-                }}
-              />
-            )}
+            <Button
+              testID={`shop-buy-${offer.accessoryId}`}
+              title={t("shop.buy", { price: offer.price })}
+              onPress={() => {
+                setError(null);
+                setPending(offer);
+              }}
+            />
           </View>
         );
       })}
@@ -174,10 +165,10 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: 14,
-    borderWidth: 2,
-    backgroundColor: "#ffffff",
+    borderWidth: 3,
     flexWrap: "wrap",
   },
+  cardWhite: { borderColor: "#c7cad1" },
   swatch: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: "#c7cad1" },
   info: { flex: 1, minWidth: 160, gap: 2 },
   name: { fontSize: 17, fontWeight: "700", color: "#11181c" },

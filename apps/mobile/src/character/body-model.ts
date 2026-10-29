@@ -79,3 +79,49 @@ export function bodyDimensions(kind: BodyKind, gender: Gender): BodyDimensions {
     height: legH + torsoH + headR * 2,
   };
 }
+
+/**
+ * Eklem iskeleti ölçüleri (kalça noktasından başlayarak): bacaklar kalçadan aşağı, gövde ve kollar
+ * yukarı kurulur. Ayak tabanı y = -legH'dır (kalça y = legH'de durur).
+ */
+export interface Rig {
+  legGap: number;
+  footH: number;
+  thigh: number;
+  shin: number;
+  shoulderX: number;
+  shoulderY: number;
+  upperArm: number;
+  foreArm: number;
+  /** Baş merkezinin kalçaya göre yüksekliği. */
+  headY: number;
+  neckH: number;
+}
+
+export function rigOf(d: BodyDimensions): Rig {
+  const footH = d.legR * 1.05;
+  const leg = d.legH - footH;
+  return {
+    legGap: d.hipW * 0.52,
+    footH,
+    thigh: leg * 0.5,
+    shin: leg * 0.5,
+    shoulderX: d.torsoW * 1.0 + d.armR * 0.7,
+    shoulderY: d.torsoH * 0.9,
+    upperArm: d.armH * 0.46,
+    foreArm: d.armH * 0.44,
+    headY: d.torsoH + d.headR * 0.85,
+    neckH: d.headR * 0.55,
+  };
+}
+
+/** Rengi koyulaştırır/açar (`amount` -1..1); dudak, burun deliği gibi ten tonlarını türetmek için. */
+export function shade(hex: string, amount: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (shift: number) => {
+    const v = (n >> shift) & 255;
+    const out = amount < 0 ? v * (1 + amount) : v + (255 - v) * amount;
+    return Math.max(0, Math.min(255, Math.round(out)));
+  };
+  return `#${[16, 8, 0].map((s) => ch(s).toString(16).padStart(2, "0")).join("")}`;
+}

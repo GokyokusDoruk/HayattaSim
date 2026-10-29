@@ -141,7 +141,11 @@ describe.skipIf(!url)("grup taskları (görev 6.5)", () => {
       })
       .expect(201);
     const token = res.body.accessToken as string;
-    await http().post("/characters").set(auth(token)).send({ name, avatarId: "owl" }).expect(201);
+    await http()
+      .post("/characters")
+      .set(auth(token))
+      .send({ name, avatarId: "owl", gender: "male", skinTone: "tone3" })
+      .expect(201);
     await http()
       .post("/skills/start")
       .set(auth(token))

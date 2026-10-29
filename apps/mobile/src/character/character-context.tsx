@@ -3,12 +3,7 @@ import { createContext, type ReactNode, useContext, useEffect, useMemo, useState
 
 import { authClient, useAuth } from "@/auth/auth-context";
 
-import {
-  type Character,
-  createCharacter,
-  fetchCharacter,
-  updateAppearance,
-} from "./character-client";
+import { type Character, createCharacter, fetchCharacter } from "./character-client";
 
 type CharacterState =
   | { status: "loading" }
@@ -24,8 +19,6 @@ interface CharacterContextValue {
     gender: Gender;
     skinTone: SkinTone;
   }): Promise<void>;
-  /** Cinsiyet ve ten rengini değiştirir; sunucu kaydedince profil karakteri güncellenir. */
-  setAppearance(appearance: { gender: Gender; skinTone: SkinTone }): Promise<void>;
   /** Başlangıç puanı dağıtıldı; ana ekrana geçilir. */
   markStarted(): void;
   /** Sunucunun döndüğü güncel karakter (ör. meslek seçildikten sonra). */
@@ -81,10 +74,6 @@ export function CharacterProvider({ children }: { children: ReactNode }) {
       state,
       create: async (input) => {
         const character = await createCharacter(authClient, input);
-        setState({ status: "ready", character });
-      },
-      setAppearance: async (appearance) => {
-        const character = await updateAppearance(authClient, appearance);
         setState({ status: "ready", character });
       },
       markStarted: () =>

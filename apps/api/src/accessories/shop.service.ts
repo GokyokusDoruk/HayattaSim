@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { dailyShopOffer } from "@hayattasim/game-engine";
 import {
@@ -9,16 +10,15 @@ import {
 import { CharactersService } from "../characters/characters.service.js";
 import { Clock } from "../clock/clock.js";
 import { changeCoins } from "../coins/coin-wallet.js";
-import { Prisma } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
-import { wearableCatalog } from "./wearer.js";
+import { addAccessory, wearableCatalog } from "./wearer.js";
 
 export interface ShopOffer {
   accessoryId: string;
   rarity: AccessoryRarity;
   price: number;
-  /** Zaten envanterde; tekrar alınmaz. */
-  owned: boolean;
+  /** Envanterde kaç tane var (aynı aksesuardan birden fazla alınabilir). */
+  owned: number;
 }
 
 export interface ShopView {
@@ -30,7 +30,7 @@ export interface ShopView {
   offers: ShopOffer[];
 }
 
-export type ShopErrorCode = "NOT_IN_SHOP" | "ALREADY_OWNED";
+export type ShopErrorCode = "NOT_IN_SHOP";
 
 /** Türkiye UTC+3'te sabittir (yaz saati yok); ertesi gün 00:00 yerel = önceki gün 21:00 UTC. */
 function nextMidnight(gameDate: string): Date {
@@ -62,26 +62,15 @@ export class ShopService {
     const shop = await this.build(accountId, character.id);
     const offer = shop.offers.find((o) => o.accessoryId === accessoryId);
     if (!offer) throw this.conflict("NOT_IN_SHOP");
-    if (offer.owned) throw this.conflict("ALREADY_OWNED");
     const now = this.clock.now();
-    try {
-      await this.db.$transaction(async (tx) => {
-        await tx.characterAccessory.create({
-          data: { characterId: character.id, accessoryId, source: "shop", acquiredAt: now },
-        });
-        await changeCoins(tx, accountId, -offer.price, {
-          reason: "accessory_purchase",
-          idempotencyKey: `accessory:${character.id}:${accessoryId}`,
-          at: now,
-        });
+    await this.db.$transaction(async (tx) => {
+      await changeCoins(tx, accountId, -offer.price, {
+        reason: "accessory_purchase",
+        idempotencyKey: `accessory:${character.id}:${accessoryId}:${randomUUID()}`,
+        at: now,
       });
-    } catch (err) {
-      // Aynı anda iki satın alma: ikincisi benzersiz anahtara çarpar.
-      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-        throw this.conflict("ALREADY_OWNED");
-      }
-      throw err;
-    }
+      await addAccessory(tx, character.id, accessoryId, "shop", now);
+    });
     return this.build(accountId, character.id);
   }
 
@@ -96,11 +85,11 @@ export class ShopService {
       wearableCatalog(this.db, characterId),
       this.db.characterAccessory.findMany({
         where: { characterId },
-        select: { accessoryId: true },
+        select: { accessoryId: true, quantity: true },
       }),
       this.db.account.findUniqueOrThrow({ where: { id: accountId }, select: { coins: true } }),
     ]);
-    const have = new Set(owned.map((o) => o.accessoryId));
+    const have = new Map(owned.map((o) => [o.accessoryId, o.quantity]));
     const offers = dailyShopOffer(date, characterId, wearable).flatMap((def) => {
       const known = accessoryById(def.id);
       if (!known) return [];
@@ -109,7 +98,7 @@ export class ShopService {
           accessoryId: def.id,
           rarity: def.rarity,
           price: ACCESSORY_PRICE[def.rarity],
-          owned: have.has(def.id),
+          owned: have.get(def.id) ?? 0,
         },
       ];
     });

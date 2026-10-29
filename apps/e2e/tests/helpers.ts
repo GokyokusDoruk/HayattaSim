@@ -51,7 +51,7 @@ export async function createPlayer(
     ageConfirmed: true,
   });
   const token = auth?.accessToken as string;
-  await post("/characters", { name, avatarId: "fox" }, token);
+  await post("/characters", { name, avatarId: "fox", gender: "male", skinTone: "tone3" }, token);
   await post("/skills/start", points, token);
   // Bugünün seçimli eventi seçilmeden diğer sekmeler kilitlidir; çoğu test için baştan seçilir.
   if (chooseEvent) {

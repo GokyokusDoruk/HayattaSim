@@ -83,15 +83,29 @@ export function canWear(
   return true;
 }
 
-/** Mağaza fiyatları (coin): sıradan, nadir, efsanevi (varsayılan, T62). */
+/** Mağaza fiyatları (coin): sıradan, nadir, efsanevi (Doruk, T64: bere 10 coin). */
 export const ACCESSORY_PRICE: Record<AccessoryRarity, number> = {
-  common: 150,
-  rare: 400,
-  legendary: 1000,
+  common: 10,
+  rare: 30,
+  legendary: 100,
 };
 
-/** Bir task bitince aksesuar bulma şansı (on binde): şimdilik tüm tasklar için %50 (Doruk). */
-export const ACCESSORY_DROP_PER_10000 = 5000;
+/** Satış fiyatı alış fiyatının yarısıdır (Doruk, T64): bere 10 coine alınır, 5 coine satılır. */
+export function accessorySellPrice(rarity: AccessoryRarity): number {
+  return Math.floor(ACCESSORY_PRICE[rarity] / 2);
+}
+
+/** Aynı aksesuardan bu kadar tane birleştirilip bir üst nadirlikte bir aksesuar elde edilir (T64). */
+export const ACCESSORY_MERGE_COUNT = 5;
+
+/** Bir üst nadirlik; efsanevi için yok. */
+export function nextAccessoryRarity(rarity: AccessoryRarity): AccessoryRarity | null {
+  const i = ACCESSORY_RARITIES.indexOf(rarity);
+  return ACCESSORY_RARITIES[i + 1] ?? null;
+}
+
+/** Bir task bitince aksesuar bulma şansı (on binde): %25 (Doruk, T64; önce %50 idi). */
+export const ACCESSORY_DROP_PER_10000 = 2500;
 
 /** Düşen aksesuarın nadirliği: sıradan çok, efsanevi çok az (varsayılan, T62). */
 export const ACCESSORY_DROP_WEIGHTS: Record<AccessoryRarity, number> = {

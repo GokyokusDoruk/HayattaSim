@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { rollAccessoryDrop, rollSucceeded } from "@hayattasim/game-engine";
-import { dropCandidates } from "../accessories/wearer.js";
+import { addAccessory, dropCandidates } from "../accessories/wearer.js";
 import { Clock } from "../clock/clock.js";
 import { Database } from "../infra/infra.module.js";
 import type { JobHandler, ScheduledJob } from "../jobs/jobs.js";
@@ -96,9 +96,7 @@ export class TaskResolveHandler implements JobHandler<TaskResolveData> {
         for (const r of runs) {
           const id = rollAccessoryDrop(await dropCandidates(tx, r.characterId), this.random);
           if (!id) continue;
-          await tx.characterAccessory.create({
-            data: { characterId: r.characterId, accessoryId: id, source: "task", acquiredAt: now },
-          });
+          await addAccessory(tx, r.characterId, id, "task", now);
           found.set(r.id, id);
         }
       }

@@ -6,7 +6,8 @@ export interface ShopOffer {
   accessoryId: string;
   rarity: AccessoryRarity;
   price: number;
-  owned: boolean;
+  /** Envanterde kaç tane var (aynısı tekrar alınabilir). */
+  owned: number;
 }
 
 export interface ShopView {
@@ -26,17 +27,11 @@ export function buyAccessory(client: AuthClient, accessoryId: string): Promise<S
 }
 
 /** Satın alma hatasının metin anahtarı: `shop.errors.<anahtar>`. */
-export type ShopErrorKey =
-  "NOT_ENOUGH_COINS" | "ALREADY_OWNED" | "NOT_IN_SHOP" | "NETWORK" | "UNKNOWN";
+export type ShopErrorKey = "NOT_ENOUGH_COINS" | "NOT_IN_SHOP" | "NETWORK" | "UNKNOWN";
 
 export function shopErrorKey(err: unknown): ShopErrorKey {
   if (!(err instanceof ApiError)) return "UNKNOWN";
-  if (
-    err.code === "NOT_ENOUGH_COINS" ||
-    err.code === "ALREADY_OWNED" ||
-    err.code === "NOT_IN_SHOP" ||
-    err.code === "NETWORK"
-  ) {
+  if (err.code === "NOT_ENOUGH_COINS" || err.code === "NOT_IN_SHOP" || err.code === "NETWORK") {
     return err.code;
   }
   return "UNKNOWN";

@@ -135,7 +135,7 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     await http()
       .post("/characters")
       .set(auth(token))
-      .send({ name: `Ada ${accounts}`, avatarId: "owl" })
+      .send({ name: `Ada ${accounts}`, avatarId: "owl", gender: "male", skinTone: "tone3" })
       .expect(201);
     await http()
       .post("/skills/start")
