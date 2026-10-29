@@ -1,0 +1,5 @@
+male.glb ve female.glb: "Universal Base Characters" (Standard) — Quaternius
+Kaynak: https://quaternius.com/packs/universalbasecharacters.html
+Lisans: CC0 1.0 Universal (kamu malı): ticari kullanım dahil serbest, atıf zorunlu değil.
+Değişiklikler: tek .glb'de paketlendi (scripts/pack-glb.mjs), normal/pürüzlülük dokuları çıkarıldı,
+taban renk dokusu olarak açık ten dokusu kullanıldı (ten rengi çalışma anında boyanır).

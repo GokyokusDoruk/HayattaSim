@@ -531,6 +531,16 @@ export function TopUpperArm({
   const flare = style === "robe" ? 1.9 : 1;
   return (
     <group>
+      <mesh>
+        <sphereGeometry args={[r * 1.42 * flare, 14, 12]} />
+        <Mat color={style === "jersey" ? accent : color} style={style} />
+      </mesh>
+      {long ? (
+        <mesh position={[0, -len + r * 0.2, 0]}>
+          <sphereGeometry args={[r * 1.2 * flare, 12, 10]} />
+          <Mat color={color} style={style} />
+        </mesh>
+      ) : null}
       <mesh position={[0, -len / 2 + r * 0.2, 0]}>
         <cylinderGeometry args={[r * 1.38 * flare, r * 1.16 * flare, len, 16]} />
         <Mat color={style === "jersey" ? accent : color} style={style} />
@@ -658,9 +668,9 @@ export function BottomThigh({
           <Mat color={shade(color, -0.18)} />
         </mesh>
       ) : null}
-      {style === "armor" ? (
+      {!shorts ? (
         <mesh position={[0, -rig.thigh, 0]}>
-          <sphereGeometry args={[r * 1.35, 14, 12]} />
+          <sphereGeometry args={[r * (style === "armor" ? 1.35 : 1.06), 14, 12]} />
           <Mat color={color} style={style} />
         </mesh>
       ) : null}

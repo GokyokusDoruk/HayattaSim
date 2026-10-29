@@ -1,12 +1,13 @@
 import type { AccessoryDef, Gender, LifeStage, SkinTone } from "@hayattasim/shared";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { Component, type ReactNode, Suspense, useMemo, useRef } from "react";
 import { PanResponder, StyleSheet, View } from "react-native";
 import type { Group } from "three";
 
 import { Flag, ActionProps } from "./action-props";
 import { wearSet } from "./accessory-3d";
 import { bodyDimensions, bodyKindOf, SKIN_COLORS } from "./body-model";
+import { ModelAvatar } from "./character-model";
 import { CharacterRig } from "./character-rig";
 import { type Action, poseFor } from "./pose";
 
@@ -91,6 +92,20 @@ export function Character3D({
   );
 }
 
+/** Gerçek model yüklenemezse (ya da yüklenirken) kodla üretilen basit karaktere düşer. */
+class ModelBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { failed: boolean }
+> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 function Scene({
   dims,
   gender,
@@ -129,23 +144,37 @@ function Scene({
     group.current.rotation.y = spin.offset;
   });
 
+  const heldRight =
+    action === "speech" ? (
+      <group rotation={[Math.PI, 0, 0]}>
+        <Flag h={h} />
+      </group>
+    ) : null;
+  const fallbackRig = (
+    <CharacterRig
+      dims={dims}
+      gender={gender}
+      skin={skin}
+      stage={stage}
+      wear={wear}
+      getPose={getPose}
+      heldRight={heldRight}
+    />
+  );
   return (
     <group ref={group}>
-      <CharacterRig
-        dims={dims}
-        gender={gender}
-        skin={skin}
-        stage={stage}
-        wear={wear}
-        getPose={getPose}
-        heldRight={
-          action === "speech" ? (
-            <group rotation={[Math.PI, 0, 0]}>
-              <Flag h={h} />
-            </group>
-          ) : null
-        }
-      />
+      <ModelBoundary fallback={fallbackRig}>
+        <Suspense fallback={fallbackRig}>
+          <ModelAvatar
+            gender={gender}
+            skin={skin}
+            stage={stage}
+            wear={wear}
+            getPose={getPose}
+            heldRight={heldRight}
+          />
+        </Suspense>
+      </ModelBoundary>
       {acting ? <ActionProps action={action} dims={dims} /> : null}
     </group>
   );
