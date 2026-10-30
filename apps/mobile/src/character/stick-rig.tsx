@@ -64,6 +64,18 @@ export function stickDimensions(dims: BodyDimensions): BodyDimensions {
   };
 }
 
+/** Kıyafet parçalarının ölçüsü: uzuv ve gövdeden bir miktar bol (taşma olmasın, sweatshirt gibi bol dursun). */
+export function clothDimensions(dims: BodyDimensions): BodyDimensions {
+  return {
+    ...dims,
+    legR: dims.legR * 1.18,
+    armR: dims.armR * 1.15,
+    torsoW: dims.torsoW * 1.12,
+    torsoD: dims.torsoD * 1.18,
+    hipW: dims.hipW * 1.12,
+  };
+}
+
 /**
  * Çöp adam karakter: yuvarlak baş (iki nokta göz, gülümseme), ince çubuk gövde ve uzuvlar, yuvarlak
  * eklemler. Beş yaş dönemi için ayrı görünür: çocukta iri baş ve kısa boy, gençte uzun saç/kısa saç,
@@ -90,6 +102,8 @@ export function StickRig({
 }) {
   const dims = useMemo(() => stickDimensions(bodyDims), [bodyDims]);
   const rig = useMemo(() => rigOf(dims), [dims]);
+  // Kıyafet ölçüleri bol tutulur: ince çubuk uzuvlar hiçbir yerden dışarı taşmaz.
+  const cd = useMemo(() => clothDimensions(dims), [dims]);
   const female = gender === "female";
   const stoop = STOOP[stage];
   const j = useRef<Joints>({
@@ -142,7 +156,7 @@ export function StickRig({
           <capsuleGeometry args={[limb, rig.thigh, 6, 12]} />
           {mat}
         </mesh>
-        <BottomThigh def={wear.bottom} dims={dims} rig={rig} />
+        <BottomThigh def={wear.bottom} dims={cd} rig={rig} />
         <group ref={set(kneeRef)} position={[0, -rig.thigh, 0]}>
           <mesh>
             <sphereGeometry args={[limb * 1.15, 12, 10]} />
@@ -152,10 +166,10 @@ export function StickRig({
             <capsuleGeometry args={[limb, rig.shin, 6, 12]} />
             {mat}
           </mesh>
-          <BottomShin def={wear.bottom} dims={dims} rig={rig} />
+          <BottomShin def={wear.bottom} dims={cd} rig={rig} />
           <group ref={set(footRef)} position={[0, -rig.shin, 0]}>
             <StickFoot rig={rig} r={limb} skin={skin} />
-            <ShoeWear def={wear.shoes} dims={dims} rig={rig} />
+            <ShoeWear def={wear.shoes} dims={cd} rig={rig} />
           </group>
         </group>
       </group>
@@ -179,7 +193,7 @@ export function StickRig({
           <capsuleGeometry args={[armLimb, rig.upperArm, 6, 12]} />
           {mat}
         </mesh>
-        <TopUpperArm def={wear.top} dims={dims} rig={rig} />
+        <TopUpperArm def={wear.top} dims={cd} rig={rig} />
         <group ref={set(elRef)} position={[0, -rig.upperArm, 0]}>
           <mesh>
             <sphereGeometry args={[armLimb * 1.15, 12, 10]} />
@@ -189,14 +203,14 @@ export function StickRig({
             <capsuleGeometry args={[armLimb, rig.foreArm, 6, 12]} />
             {mat}
           </mesh>
-          <TopForearm def={wear.top} dims={dims} rig={rig} />
+          <TopForearm def={wear.top} dims={cd} rig={rig} />
           <group position={[0, -rig.foreArm, 0]}>
             <mesh>
               <sphereGeometry args={[armLimb * 1.55, 14, 12]} />
               {mat}
             </mesh>
             {side === 1 ? (
-              <RingWear def={wear.ring} dims={{ ...dims, armR: dims.armR * 0.5 }} />
+              <RingWear def={wear.ring} dims={{ ...dims, armR: armLimb * 1.55 }} />
             ) : null}
             {side === -1 ? heldRight : null}
           </group>
@@ -212,7 +226,7 @@ export function StickRig({
         <capsuleGeometry args={[limb, rig.legGap * 2, 6, 12]} />
         {mat}
       </mesh>
-      <BottomPelvis def={wear.bottom} dims={dims} female={female} />
+      <BottomPelvis def={wear.bottom} dims={cd} female={female} />
       {leg(1)}
       {leg(-1)}
 
@@ -227,7 +241,7 @@ export function StickRig({
           <capsuleGeometry args={[armLimb, rig.shoulderX * 2, 6, 12]} />
           {mat}
         </mesh>
-        <TopTorso def={wear.top} dims={dims} female={female} />
+        <TopTorso def={wear.top} dims={cd} female={female} />
         {arm(1)}
         {arm(-1)}
 
