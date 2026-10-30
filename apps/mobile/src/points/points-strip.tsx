@@ -1,13 +1,14 @@
 import { lifeStatus } from "@hayattasim/game-engine";
 import { ATTRIBUTE_CATEGORIES, TASK_CATEGORIES, type TaskCategory } from "@hayattasim/shared";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { authClient } from "@/auth/auth-context";
 import { useCharacter } from "@/character/character-context";
 import { CATEGORY_COLOR } from "@/skills/skills-panel";
+import { skillRows } from "@/skills/skill-model";
 import { fetchPoints, type PointsOverview } from "@/skills/skills-client";
 
 /**
@@ -37,6 +38,16 @@ export function PointsStrip({ refreshKey = 0 }: { refreshKey?: number }) {
     if (refreshKey > 0) void load();
   }, [refreshKey, load]);
 
+  // Puanı o alanda bir yeteneği açmaya ya da geliştirmeye yetiyorsa düğme parlar (T67).
+  const ready = useMemo(() => {
+    const kinds = new Set<TaskCategory>();
+    if (!points) return kinds;
+    for (const row of skillRows(points)) {
+      if (row.next?.affordable || row.levels.some((l) => l.canUpgrade)) kinds.add(row.wallet);
+    }
+    return kinds;
+  }, [points]);
+
   if (!points) return null;
   const childhood =
     state.status !== "ready" ||
@@ -56,6 +67,7 @@ export function PointsStrip({ refreshKey = 0 }: { refreshKey?: number }) {
           label={t(`categories.${kind}`)}
           value={points.wallets[kind]}
           color={CATEGORY_COLOR[kind]}
+          glow={ready.has(kind)}
           onPress={() =>
             router.setParams({ segment: "skills", category: kind, n: String(Date.now()) })
           }
@@ -76,17 +88,53 @@ function Item({
   value,
   color,
   testID,
+  glow = false,
   onPress,
 }: {
   label: string;
   value: number;
   color: string;
   testID: string;
+  /** Puan bir yeteneği açmaya ya da geliştirmeye yetiyor: düğme nabız gibi parlar. */
+  glow?: boolean;
   /** Verilirse puana basınca o alanın yetenek ağacı açılır. */
   onPress?: () => void;
 }) {
+  const { t } = useTranslation();
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!glow) return;
+    const native = Platform.OS !== "web";
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 1100, useNativeDriver: native }),
+        Animated.timing(pulse, { toValue: 0, duration: 1100, useNativeDriver: native }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [glow, pulse]);
+  const glowStyle = glow
+    ? {
+        backgroundColor: `${color}1f`,
+        borderWidth: 3,
+        boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 14, spreadDistance: 2, color }],
+      }
+    : null;
   const content = (
     <>
+      {glow ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.glow,
+            {
+              backgroundColor: color,
+              opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.1, 0.4] }),
+            },
+          ]}
+        />
+      ) : null}
       <Text style={styles.label}>{label}</Text>
       <Text testID={testID} style={[styles.value, { color }]}>
         {value}
@@ -99,8 +147,9 @@ function Item({
       testID={`${testID}-open`}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={glow ? t("pointsStrip.canSpend") : undefined}
       onPress={onPress}
-      style={[styles.item, { borderColor: color }]}
+      style={[styles.item, { borderColor: color }, glowStyle]}
     >
       {content}
     </Pressable>
@@ -127,6 +176,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1.5,
   },
+  glow: { ...StyleSheet.absoluteFill, borderRadius: 8 },
   label: { fontSize: 12, color: "#60646c" },
   value: { fontSize: 17, fontWeight: "700" },
 });

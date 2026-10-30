@@ -44,8 +44,8 @@ export function HatWear({ def, dims }: { def: AccessoryDef | undefined; dims: Bo
   const { color, style } = def.look;
   const accent = def.look.accent ?? shade(color, -0.3);
   const dome = (radius = 1.12, theta = 0.56) => (
-    <mesh position={[0, r * 0.1, -r * 0.04]} rotation={[-0.12, 0, 0]} scale={[0.97, 1.05, 1.02]}>
-      <sphereGeometry args={[r * radius, 28, 18, 0, Math.PI * 2, 0, Math.PI * theta]} />
+    <mesh position={[0, r * 0.01, -r * 0.01]} rotation={[-0.06, 0, 0]}>
+      <sphereGeometry args={[r * radius * 0.95, 28, 18, 0, Math.PI * 2, 0, Math.PI * theta]} />
       <Mat color={color} style={style} />
     </mesh>
   );
@@ -111,14 +111,22 @@ export function HatWear({ def, dims }: { def: AccessoryDef | undefined; dims: Bo
       );
     case "beanie":
       return (
-        <group>
-          {dome(1.12, 0.6)}
-          <mesh position={[0, r * 0.12, -r * 0.02]} rotation={[Math.PI / 2 - 0.12, 0, 0]}>
-            <torusGeometry args={[r * 1.07, r * 0.16, 10, 28]} />
+        <group position={[0, r * 0.01, -r * 0.01]} rotation={[-0.06, 0, 0]}>
+          {/* Yalnız tepeyi örten kubbe; kafaya yapışık, alın ve yüz açık kalır */}
+          <mesh>
+            <sphereGeometry args={[r * 1.045, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.34]} />
+            <Mat color={color} />
+          </mesh>
+          {/* Kıvrık kenar */}
+          <mesh
+            position={[0, r * 1.045 * Math.cos(Math.PI * 0.34), 0]}
+            rotation={[Math.PI / 2, 0, 0]}
+          >
+            <torusGeometry args={[r * 1.045 * Math.sin(Math.PI * 0.34), r * 0.06, 8, 28]} />
             <Mat color={shade(color, -0.18)} />
           </mesh>
-          <mesh position={[0, r * 1.12, -r * 0.05]}>
-            <sphereGeometry args={[r * 0.22, 14, 12]} />
+          <mesh position={[0, r * 1.07, 0]}>
+            <sphereGeometry args={[r * 0.15, 14, 12]} />
             <Mat color={accent} />
           </mesh>
         </group>
@@ -152,7 +160,7 @@ export function HatWear({ def, dims }: { def: AccessoryDef | undefined; dims: Bo
       );
     case "tophat":
       return (
-        <group position={[0, r * 0.95, 0]}>
+        <group position={[0, r * 0.86, 0]}>
           <mesh>
             <cylinderGeometry args={[r * 1.38, r * 1.38, r * 0.08, 28]} />
             <Mat color={color} />
@@ -173,28 +181,29 @@ export function HatWear({ def, dims }: { def: AccessoryDef | undefined; dims: Bo
       );
     case "crown":
       return (
-        <group position={[0, r * 0.98, 0]}>
+        <group position={[0, r * 0.62, 0]}>
+          {/* Kafayı saran bant: alt kenarı kafaya gömülür, üst kenarı daralır */}
           <mesh>
-            <cylinderGeometry args={[r * 0.98, r * 1.0, r * 0.34, 24]} />
+            <cylinderGeometry args={[r * 0.72, r * 0.9, r * 0.36, 24]} />
             <Mat color={color} style={style} />
           </mesh>
           {[0, 1, 2, 3, 4].map((i) => {
             const a = (i / 5) * Math.PI * 2;
             return (
-              <group key={i} position={[Math.sin(a) * r * 0.86, r * 0.34, Math.cos(a) * r * 0.86]}>
+              <group key={i} position={[Math.sin(a) * r * 0.66, r * 0.34, Math.cos(a) * r * 0.66]}>
                 <mesh>
-                  <coneGeometry args={[r * 0.2, r * 0.5, 8]} />
+                  <coneGeometry args={[r * 0.18, r * 0.46, 8]} />
                   <Mat color={color} style={style} />
                 </mesh>
-                <mesh position={[0, r * 0.3, 0]}>
+                <mesh position={[0, r * 0.28, 0]}>
                   <sphereGeometry args={[r * 0.07, 8, 8]} />
                   <Mat color={i % 2 ? "#e5484d" : "#2f6fe4"} emissive={0.5} />
                 </mesh>
               </group>
             );
           })}
-          <mesh position={[0, 0, r * 0.99]}>
-            <sphereGeometry args={[r * 0.1, 10, 10]} />
+          <mesh position={[0, 0, r * 0.84]}>
+            <sphereGeometry args={[r * 0.09, 10, 10]} />
             <Mat color="#ffffff" emissive={0.4} />
           </mesh>
         </group>
@@ -306,24 +315,38 @@ export function EarringWear({
   );
 }
 
-/** Sol el (bilek orijin): yüzük parmağında halka, nadir ve üstünde taş. */
-export function RingWear({ def, dims }: { def: AccessoryDef | undefined; dims: BodyDimensions }) {
+/**
+ * Kolye: giysi boyun çevresini kapattığı için koluna geçirilmiş gibi çizilir (orijin ön kolun üst ucu,
+ * `len` kolun alt kısmında halka konumu). Nadir ve efsanevi kolyede önde taşlı bir sallantı vardır.
+ */
+export function NecklaceWear({
+  def,
+  dims,
+  y,
+}: {
+  def: AccessoryDef | undefined;
+  dims: BodyDimensions;
+  y: number;
+}) {
   if (!def) return null;
-  const r = dims.armR;
+  const r = dims.armR * 1.35;
   const color = def.look.color;
   const gem = def.rarity === "common" ? null : def.rarity === "rare" ? "#7de9ff" : "#ff5d8f";
   return (
-    <group position={[0, -r * 2.1, r * 0.1]}>
+    <group position={[0, y, 0]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[r * 0.78, r * 0.2, 8, 18]} />
+        <torusGeometry args={[r, r * 0.22, 8, 24]} />
         <meshStandardMaterial color={color} metalness={0.9} roughness={0.2} />
       </mesh>
-      {gem ? (
-        <mesh position={[0, 0, r * 0.95]}>
-          <octahedronGeometry args={[r * 0.3, 0]} />
-          <meshStandardMaterial color={gem} emissive={gem} emissiveIntensity={0.5} />
-        </mesh>
-      ) : null}
+      <mesh position={[0, -r * 0.45, r * 1.02]}>
+        <octahedronGeometry args={[r * (gem ? 0.42 : 0.3), 0]} />
+        <meshStandardMaterial
+          color={gem ?? color}
+          metalness={gem ? 0.2 : 0.9}
+          roughness={0.2}
+          {...(gem ? { emissive: gem, emissiveIntensity: 0.5 } : {})}
+        />
+      </mesh>
     </group>
   );
 }
@@ -342,7 +365,8 @@ export function TopTorso({
   female: boolean;
 }) {
   const style = def?.look.style ?? "shirt";
-  const grow = style === "armor" ? 1.1 : style === "hoodie" || style === "jacket" ? 1.09 : 1.065;
+  const grow =
+    style === "hoodie" ? 1.32 : style === "armor" ? 1.16 : style === "jacket" ? 1.18 : 1.12;
   const from = style === "robe" ? 0.02 : 0.1;
   const body = useMemo(
     () => torsoPoints(dims, female, grow, from, style === "armor" ? 0.9 : 0.97),
@@ -404,18 +428,21 @@ export function TopTorso({
       ) : null}
       {style === "hoodie" ? (
         <group>
-          {/* Kanguru cep */}
-          <mesh position={[0, torsoH * 0.28, frontZ * 1.02]} scale={[1, 1, 0.3]}>
-            <boxGeometry args={[torsoW * 1.1, torsoH * 0.26, torsoD * 0.3]} />
-            <Mat color={shade(color, -0.12)} />
-          </mesh>
-          {/* Sırtta kapüşon */}
+          {/* Kapüşon: boynun etrafında kalın yaka + sırtta sarkan torba */}
           <mesh
-            position={[0, torsoH * 1.0, -torsoD * 0.7]}
-            rotation={[0.5, 0, 0]}
-            scale={[1.1, 0.7, 0.8]}
+            position={[0, torsoH * 1.03, -torsoD * 0.05]}
+            rotation={[Math.PI / 2 - 0.35, 0, 0]}
+            scale={[1, zScale * 1.3, 1]}
           >
-            <sphereGeometry args={[torsoW * 0.55, 14, 10]} />
+            <torusGeometry args={[torsoW * 0.78, torsoW * 0.34, 14, 28]} />
+            <Mat color={shade(color, -0.08)} />
+          </mesh>
+          <mesh
+            position={[0, torsoH * 0.9, -torsoD * 1.25]}
+            rotation={[0.3, 0, 0]}
+            scale={[1.2, 0.95, 0.7]}
+          >
+            <sphereGeometry args={[torsoW * 0.78, 16, 12]} />
             <Mat color={color} />
           </mesh>
           {/* Bağcıklar */}
@@ -528,7 +555,7 @@ export function TopUpperArm({
   const r = dims.armR;
   const long = style !== "jersey";
   const len = rig.upperArm * (long ? 0.97 : 0.62);
-  const flare = style === "robe" ? 1.9 : 1;
+  const flare = style === "robe" ? 1.9 : style === "hoodie" ? 1.4 : 1.12;
   return (
     <group>
       <mesh>
@@ -568,14 +595,14 @@ export function TopForearm({
   const { style, color } = def.look;
   if (style === "jersey" || style === "cape") return null;
   const r = dims.armR;
-  const len = rig.foreArm * (style === "armor" ? 0.55 : 0.96);
-  const flare = style === "robe" ? 1.9 : 1;
+  const len = rig.foreArm * (style === "armor" ? 0.45 : 0.68);
+  const flare = style === "robe" ? 1.9 : style === "hoodie" ? 1.35 : 1.12;
   const accent = def.look.accent ?? shade(color, -0.3);
   return (
     <group>
       <mesh position={[0, -len / 2, 0]}>
         <cylinderGeometry
-          args={[r * 1.15 * flare, r * 0.98 * (style === "robe" ? 1.9 : 1), len, 16]}
+          args={[r * 1.15 * flare, r * 0.98 * (style === "robe" ? 1.9 : flare), len, 16]}
         />
         <Mat color={color} style={style} />
       </mesh>
@@ -730,17 +757,6 @@ export function ShoeWear({
 
   return (
     <group>
-      {/* Taban */}
-      <mesh position={[0, soleY, r * 0.95]} scale={[1, 1, 1]}>
-        <boxGeometry args={[r * (dress ? 1.9 : 2.3), r * 0.28, length]} />
-        <Mat color={accent} />
-      </mesh>
-      {dress ? (
-        <mesh position={[0, soleY - r * 0.12, -r * 0.55]}>
-          <boxGeometry args={[r * 1.3, r * 0.3, r * 0.7]} />
-          <Mat color={shade(accent, -0.2)} />
-        </mesh>
-      ) : null}
       {!sandal ? (
         <group>
           {/* Üst */}
@@ -756,7 +772,7 @@ export function ShoeWear({
           {/* Burun kapağı */}
           <mesh position={[0, -rig.footH * 0.55, r * 2.15]} scale={[1, 0.6, 1]}>
             <sphereGeometry args={[r * (dress ? 0.82 : 1.05), 14, 10]} />
-            <Mat color={dress ? shade(color, 0.08) : accent} />
+            <Mat color={dress ? shade(color, 0.08) : shade(color, -0.1)} />
           </mesh>
           {/* Bağcıklar */}
           {!dress

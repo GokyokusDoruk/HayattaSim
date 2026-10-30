@@ -45,7 +45,7 @@ const GENERAL: AccessoryDef[] = [
       color: "#d5d9e0",
     },
   ),
-  item("copper-ring", "ring", "common", { tr: "Bakır Yüzük", en: "Copper Ring" }, "financial", {
+  item("copper-ring", "ring", "common", { tr: "Bakır Kolye", en: "Copper Necklace" }, "financial", {
     style: "band",
     color: "#b87333",
   }),
@@ -154,15 +154,15 @@ const WORKER: ProfessionSet = {
   ],
   ring: [
     [
-      { tr: "Somun Yüzük", en: "Nut Ring" },
+      { tr: "Somun Kolye", en: "Nut Necklace" },
       { style: "band", color: "#8b8d98" },
     ],
     [
-      { tr: "Pirinç Yumruk Yüzüğü", en: "Brass Knuckle Ring" },
+      { tr: "Pirinç Yumruk Kolyesi", en: "Brass Knuckle Necklace" },
       { style: "band", color: "#c9a227" },
     ],
     [
-      { tr: "Çekiç Ustası Mührü", en: "Hammer Master's Signet" },
+      { tr: "Çekiç Ustası Madalyonu", en: "Hammer Master's Medallion" },
       { style: "band", color: "#e5a100" },
     ],
   ],
@@ -241,15 +241,15 @@ const OFFICE: ProfessionSet = {
   ],
   ring: [
     [
-      { tr: "Gümüş Mühür Yüzük", en: "Silver Signet Ring" },
+      { tr: "Gümüş Mühür Kolye", en: "Silver Signet Necklace" },
       { style: "band", color: "#d5d9e0" },
     ],
     [
-      { tr: "Altın Mühür Yüzük", en: "Gold Signet Ring" },
+      { tr: "Altın Mühür Kolye", en: "Gold Signet Necklace" },
       { style: "band", color: "#e5a100" },
     ],
     [
-      { tr: "CEO Yüzüğü", en: "CEO's Ring" },
+      { tr: "CEO Kolyesi", en: "CEO's Necklace" },
       { style: "band", color: "#bfeaff" },
     ],
   ],
@@ -328,15 +328,15 @@ const ARTIST: ProfessionSet = {
   ],
   ring: [
     [
-      { tr: "Fırça Yüzük", en: "Brush Ring" },
+      { tr: "Fırça Kolye", en: "Brush Necklace" },
       { style: "band", color: "#8b5a2b" },
     ],
     [
-      { tr: "Sanat Mührü", en: "Artist's Seal Ring" },
+      { tr: "Sanat Madalyonu", en: "Artist's Medallion" },
       { style: "band", color: "#7a1fa2" },
     ],
     [
-      { tr: "Usta Yüzüğü", en: "Maestro's Ring" },
+      { tr: "Usta Kolyesi", en: "Maestro's Necklace" },
       { style: "band", color: "#ffd84d" },
     ],
   ],
@@ -425,7 +425,7 @@ const IDENTITY: IdentitySet[] = [
       { style: "stud", color: "#b5835a" },
     ],
     ring: [
-      { tr: "Dicle Mührü", en: "Tigris Seal" },
+      { tr: "Dicle Madalyonu", en: "Tigris Medallion" },
       { style: "band", color: "#2f7d8c" },
     ],
     bottom: [
@@ -454,7 +454,7 @@ const IDENTITY: IdentitySet[] = [
       { style: "stud", color: "#bfeaff" },
     ],
     ring: [
-      { tr: "Atalar Halkası", en: "Ring of the Elders" },
+      { tr: "Atalar Kolyesi", en: "Necklace of the Elders" },
       { style: "band", color: "#5a4bb5" },
     ],
     bottom: [
@@ -483,7 +483,7 @@ const IDENTITY: IdentitySet[] = [
       { style: "stud", color: "#ffd84d" },
     ],
     ring: [
-      { tr: "Gün Dönümü Yüzüğü", en: "Solstice Ring" },
+      { tr: "Gün Dönümü Kolyesi", en: "Solstice Necklace" },
       { style: "band", color: "#ffb300" },
     ],
     bottom: [
@@ -512,7 +512,7 @@ const IDENTITY: IdentitySet[] = [
       { style: "stud", color: "#e5a100" },
     ],
     ring: [
-      { tr: "Şampiyonluk Yüzüğü", en: "Championship Ring" },
+      { tr: "Şampiyonluk Kolyesi", en: "Championship Necklace" },
       { style: "band", color: "#e5a100" },
     ],
     bottom: [
@@ -541,7 +541,7 @@ const IDENTITY: IdentitySet[] = [
       { style: "stud", color: "#aab4c0" },
     ],
     ring: [
-      { tr: "Demir Yumruk Yüzüğü", en: "Iron Fist Ring" },
+      { tr: "Demir Yumruk Kolyesi", en: "Iron Fist Necklace" },
       { style: "band", color: "#8b8d98" },
     ],
     bottom: [
@@ -570,7 +570,7 @@ const IDENTITY: IdentitySet[] = [
       { style: "stud", color: "#9fe0c2" },
     ],
     ring: [
-      { tr: "Kupa Yüzüğü", en: "Trophy Ring" },
+      { tr: "Kupa Kolyesi", en: "Trophy Necklace" },
       { style: "band", color: "#e5a100" },
     ],
     bottom: [
@@ -599,7 +599,7 @@ const IDENTITY: IdentitySet[] = [
       { style: "stud", color: "#e5484d" },
     ],
     ring: [
-      { tr: "Söz Yüzüğü", en: "Promise Ring" },
+      { tr: "Söz Kolyesi", en: "Promise Necklace" },
       { style: "band", color: "#ffd1dc" },
     ],
     bottom: [
@@ -628,7 +628,7 @@ const IDENTITY: IdentitySet[] = [
       { style: "stud", color: "#00e5ff" },
     ],
     ring: [
-      { tr: "Hologram Yüzük", en: "Hologram Ring" },
+      { tr: "Hologram Kolye", en: "Hologram Necklace" },
       { style: "band", color: "#7cffcb" },
     ],
     bottom: [
@@ -657,7 +657,7 @@ const IDENTITY: IdentitySet[] = [
       { style: "stud", color: "#e8e3d3" },
     ],
     ring: [
-      { tr: "Lanetli Yüzük", en: "Cursed Ring" },
+      { tr: "Lanetli Kolye", en: "Cursed Necklace" },
       { style: "band", color: "#8a0f1c" },
     ],
     bottom: [

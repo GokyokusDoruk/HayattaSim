@@ -106,7 +106,7 @@ export const tr = {
       hat: "Şapka",
       top: "Üst kıyafet",
       earring: "Küpe",
-      ring: "Yüzük",
+      ring: "Kolye",
       bottom: "Alt kıyafet",
       shoes: "Ayakkabı",
     },
@@ -243,6 +243,7 @@ export const tr = {
   },
   pointsStrip: {
     label: "Puanların",
+    canSpend: "Bu puanla bir yetenek açabilir ya da geliştirebilirsin",
   },
   categories: {
     physical: "Fiziksel",

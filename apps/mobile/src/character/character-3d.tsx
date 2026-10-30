@@ -1,15 +1,14 @@
 import type { AccessoryDef, Gender, LifeStage, SkinTone } from "@hayattasim/shared";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Component, type ReactNode, Suspense, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PanResponder, StyleSheet, View } from "react-native";
-import type { Group } from "three";
+import { type Group, Vector3 } from "three";
 
 import { Flag, ActionProps } from "./action-props";
 import { wearSet } from "./accessory-3d";
-import { bodyDimensions, bodyKindOf, SKIN_COLORS } from "./body-model";
-import { ModelAvatar } from "./character-model";
-import { CharacterRig } from "./character-rig";
+import { bodyDimensions, bodyKindOf, rigOf, SKIN_COLORS } from "./body-model";
 import { type Action, poseFor } from "./pose";
+import { StickRig, stickDimensions } from "./stick-rig";
 
 /** Kendi kendine dönüş hızı (radyan/sn): 360° yaklaşık 10 saniyede. */
 const SPIN_SPEED = 0.63;
@@ -19,12 +18,29 @@ interface Spin {
   dragging: boolean;
 }
 
+/** Yeni takılan aksesuarın bölgesine kamera yaklaşır; bu süre (sn) sonunda eski kadraja döner. */
+const FOCUS_IN = 0.5;
+const FOCUS_HOLD = 2.2;
+const FOCUS_OUT = 0.7;
+
+type Slot = keyof ReturnType<typeof wearSet>;
+interface Focus {
+  slot: Slot;
+  startedAt: number;
+}
+
+function wearIds(worn: readonly AccessoryDef[]): Partial<Record<Slot, string>> {
+  const ids: Partial<Record<Slot, string>> = {};
+  for (const def of worn) ids[def.slot as Slot] = def.id;
+  return ids;
+}
+
 /**
  * 3 boyutlu karakter. İki kipi var:
  * - Profil (varsayılan): sürekli 360° döner, parmakla/fareyle sürüklenince elle çevrilir.
  * - İş animasyonu (`action` verilince): karakter yan duruşla işi yapar (koşar, düşünür, para sayar,
  *   spor yapar, ibadet eder, konuşur) ve sahne objeleri çizilir; sürükleme yoktur.
- * Yaş dönemine göre bebek / çocuk / yetişkin gövde; cinsiyet, ten rengi ve aksesuarlar yansır.
+ * Çöp adam: her yaş dönemi ayrı görünür; cinsiyet, ten rengi ve aksesuarlar yansır.
  */
 export function Character3D({
   gender,
@@ -67,6 +83,18 @@ export function Character3D({
   const dims = useMemo(() => bodyDimensions(bodyKindOf(stage), gender), [stage, gender]);
   const wear = useMemo(() => wearSet(worn), [worn]);
 
+  // Yeni bir aksesuar takılınca (ilk yükleme hariç) kamera o bölgeye odaklanır.
+  const [focus, setFocus] = useState<Focus | null>(null);
+  const previous = useRef<Partial<Record<Slot, string>> | null>(null);
+  useEffect(() => {
+    const now = wearIds(worn);
+    const before = previous.current;
+    previous.current = now;
+    if (!before || action) return;
+    const changed = (Object.keys(now) as Slot[]).find((slot) => now[slot] !== before[slot]);
+    if (changed) setFocus({ slot: changed, startedAt: Date.now() });
+  }, [worn, action]);
+
   return (
     <View
       testID={action ? `character-3d-${action}` : "character-3d"}
@@ -86,24 +114,32 @@ export function Character3D({
           wear={wear}
           action={action}
           spin={spin}
+          focus={focus}
         />
       </Canvas>
     </View>
   );
 }
 
-/** Gerçek model yüklenemezse (ya da yüklenirken) kodla üretilen basit karaktere düşer. */
-class ModelBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { failed: boolean }
-> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
+/** Her bölge için kamera konumu ve bakış noktası (dünya, karakter önden görünür). */
+function focusTargets(dims: ReturnType<typeof bodyDimensions>) {
+  const rig = rigOf(stickDimensions(dims));
+  const h = dims.height;
+  const headY = dims.legH + dims.torsoH + dims.headR * 0.85;
+  const handY = dims.legH + rig.shoulderY - rig.upperArm - rig.foreArm;
+  const at = (x: number, y: number, dist: number) => ({
+    pos: new Vector3(x, y, dist),
+    look: new Vector3(x, y, 0),
+  });
+  const head = at(0, headY, Math.max(0.55, dims.headR * 5.4));
+  return {
+    hat: head,
+    earring: head,
+    ring: at(rig.shoulderX, handY + rig.foreArm * 0.2, h * 0.34),
+    top: at(0, dims.legH + dims.torsoH * 0.55, h * 1.05),
+    bottom: at(0, dims.legH * 0.5, h * 1.1),
+    shoes: at(0, rig.footH * 2, h * 0.7),
+  } satisfies Record<Slot, { pos: Vector3; look: Vector3 }>;
 }
 
 function Scene({
@@ -114,6 +150,7 @@ function Scene({
   wear,
   action,
   spin,
+  focus,
 }: {
   dims: ReturnType<typeof bodyDimensions>;
   gender: Gender;
@@ -122,6 +159,7 @@ function Scene({
   wear: ReturnType<typeof wearSet>;
   action: Action | undefined;
   spin: Spin;
+  focus: Focus | null;
 }) {
   const group = useRef<Group>(null);
   const camera = useThree((s) => s.camera);
@@ -133,6 +171,11 @@ function Scene({
   camera.position.set(0, h * (acting ? 0.55 : 0.55), h * (speech ? 3.2 : acting ? 2.7 : 2.1));
   camera.lookAt(0, h * (speech ? 0.62 : acting ? 0.46 : 0.52), 0);
 
+  const targets = useMemo(() => focusTargets(dims), [dims]);
+  const base = useMemo(
+    () => ({ pos: new Vector3(0, h * 0.55, h * 2.1), look: new Vector3(0, h * 0.52, 0) }),
+    [h],
+  );
   const getPose = () => poseFor(action ?? "idle", clock.elapsedTime);
   useFrame((_state, delta) => {
     if (!group.current) return;
@@ -141,7 +184,29 @@ function Scene({
       return;
     }
     if (!spin.dragging) spin.offset += delta * SPIN_SPEED;
-    group.current.rotation.y = spin.offset;
+    // Odak: kamera bölgeye yaklaşır, karakter öne döner; süre bitince yumuşakça geri gelir.
+    let w = 0;
+    if (focus) {
+      const t = (Date.now() - focus.startedAt) / 1000;
+      w = Math.min(
+        1,
+        t / FOCUS_IN,
+        Math.max(0, (FOCUS_IN + FOCUS_HOLD + FOCUS_OUT - t) / FOCUS_OUT),
+      );
+      w = Math.max(0, w);
+      w = w * w * (3 - 2 * w);
+    }
+    const wrapped =
+      ((((spin.offset + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    group.current.rotation.y = wrapped * (1 - w);
+    const target = focus ? targets[focus.slot] : undefined;
+    if (target && w > 0) {
+      camera.position.lerpVectors(base.pos, target.pos, w);
+      camera.lookAt(new Vector3().lerpVectors(base.look, target.look, w));
+    } else {
+      camera.position.copy(base.pos);
+      camera.lookAt(base.look);
+    }
   });
 
   const heldRight =
@@ -150,31 +215,17 @@ function Scene({
         <Flag h={h} />
       </group>
     ) : null;
-  const fallbackRig = (
-    <CharacterRig
-      dims={dims}
-      gender={gender}
-      skin={skin}
-      stage={stage}
-      wear={wear}
-      getPose={getPose}
-      heldRight={heldRight}
-    />
-  );
   return (
     <group ref={group}>
-      <ModelBoundary fallback={fallbackRig}>
-        <Suspense fallback={fallbackRig}>
-          <ModelAvatar
-            gender={gender}
-            skin={skin}
-            stage={stage}
-            wear={wear}
-            getPose={getPose}
-            heldRight={heldRight}
-          />
-        </Suspense>
-      </ModelBoundary>
+      <StickRig
+        dims={dims}
+        gender={gender}
+        skin={skin}
+        stage={stage}
+        wear={wear}
+        getPose={getPose}
+        heldRight={heldRight}
+      />
       {acting ? <ActionProps action={action} dims={dims} /> : null}
     </group>
   );

@@ -3,7 +3,6 @@
 
 import {
   ACCESSORY_DROP_PER_10000,
-  ACCESSORY_DROP_WEIGHTS,
   ACCESSORY_RARITIES,
   type AccessoryDef,
   type AccessoryRarity,
@@ -12,28 +11,20 @@ import {
 import type { RandomInt } from "./candidates.js";
 
 /**
- * Biten taskın aksesuar düşmesi: önce şans zarı (%50), sonra aday nadirlikler arasında ağırlıklı
- * nadirlik seçimi, sonra o nadirlikten eşit olasılıkla bir aksesuar. Aday yoksa (hepsine sahip ya da
- * giyemez) hiçbir şey düşmez. Adaylar önceden süzülmüş olmalı: giyebileceği ve sahip olmadığı.
+ * Başarıyla biten taskın aksesuar düşmesi: şans zarı her zaman %25'tir (yetenek, bonus ya da taskın
+ * nadirliği şansı değiştirmez); düşerse aksesuarın nadirliği taskınkiyle aynıdır (sıradan task →
+ * sıradan, nadir task → nadir, efsanevi task → efsanevi) ve o nadirlikten eşit olasılıkla biri seçilir.
+ * O nadirlikte aday yoksa hiçbir şey düşmez. Adaylar önceden süzülmüş olmalı: giyebileceği aksesuarlar.
+ * Task başarısızsa çağıran bu fonksiyonu hiç çağırmaz.
  */
 export function rollAccessoryDrop(
   candidates: readonly Pick<AccessoryDef, "id" | "rarity">[],
+  taskRarity: AccessoryRarity,
   random: RandomInt,
 ): string | null {
-  if (candidates.length === 0) return null;
+  const pool = candidates.filter((c) => c.rarity === taskRarity);
+  if (pool.length === 0) return null;
   if (random(10_000) >= ACCESSORY_DROP_PER_10000) return null;
-  const rarities = ACCESSORY_RARITIES.filter((r) => candidates.some((c) => c.rarity === r));
-  const total = rarities.reduce((sum, r) => sum + ACCESSORY_DROP_WEIGHTS[r], 0);
-  let pick = random(total);
-  let rarity: AccessoryRarity = rarities[0] as AccessoryRarity;
-  for (const r of rarities) {
-    if (pick < ACCESSORY_DROP_WEIGHTS[r]) {
-      rarity = r;
-      break;
-    }
-    pick -= ACCESSORY_DROP_WEIGHTS[r];
-  }
-  const pool = candidates.filter((c) => c.rarity === rarity);
   return (pool[random(pool.length)] as (typeof pool)[number]).id;
 }
 

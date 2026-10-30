@@ -23,36 +23,37 @@ const pool = [
 
 describe("rollAccessoryDrop", () => {
   it("aday yoksa zar atılmaz ve bir şey düşmez", () => {
-    expect(rollAccessoryDrop([], dice())).toBeNull();
+    expect(rollAccessoryDrop([], "common", dice())).toBeNull();
   });
 
   it("şans zarı %25: 2500 ve üstü düşürmez, altı düşürür", () => {
-    expect(rollAccessoryDrop(pool, dice(2500))).toBeNull();
-    expect(rollAccessoryDrop(pool, dice(2499, 0, 0))).toBe("c1");
+    expect(rollAccessoryDrop(pool, "common", dice(2500))).toBeNull();
+    expect(rollAccessoryDrop(pool, "common", dice(2499, 0))).toBe("c1");
   });
 
-  it("nadirlik ağırlığı 75/20/5: aralıklar sıradan, nadir, efsanevi", () => {
-    expect(rollAccessoryDrop(pool, dice(0, 74, 1))).toBe("c2");
-    expect(rollAccessoryDrop(pool, dice(0, 75, 0))).toBe("r1");
-    expect(rollAccessoryDrop(pool, dice(0, 94, 0))).toBe("r1");
-    expect(rollAccessoryDrop(pool, dice(0, 95, 0))).toBe("l1");
+  it("düşen aksesuarın nadirliği taskın nadirliğiyle aynıdır", () => {
+    expect(rollAccessoryDrop(pool, "common", dice(0, 1))).toBe("c2");
+    expect(rollAccessoryDrop(pool, "rare", dice(0, 0))).toBe("r1");
+    expect(rollAccessoryDrop(pool, "legendary", dice(0, 0))).toBe("l1");
   });
 
-  it("adayı olmayan nadirlik hesaba girmez", () => {
-    const onlyRare = [{ id: "r1", rarity: "rare" as const }];
-    expect(rollAccessoryDrop(onlyRare, dice(0, 19, 0))).toBe("r1");
+  it("o nadirlikte aday yoksa hiçbir şey düşmez ve zar atılmaz", () => {
+    const onlyCommon = [{ id: "c1", rarity: "common" as const }];
+    expect(rollAccessoryDrop(onlyCommon, "legendary", dice())).toBeNull();
   });
 
-  it("uzun vadede yaklaşık %25 düşer", () => {
-    let seed = 12345;
-    const random = (max: number) => {
-      seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
-      return Math.floor((seed / 2 ** 32) * max);
-    };
-    let drops = 0;
-    for (let i = 0; i < 4000; i += 1) if (rollAccessoryDrop(pool, random)) drops += 1;
-    expect(drops / 4000).toBeGreaterThan(0.22);
-    expect(drops / 4000).toBeLessThan(0.28);
+  it("her nadirlikte uzun vadede yaklaşık %25 düşer", () => {
+    for (const rarity of ["common", "rare", "legendary"] as const) {
+      let seed = 12345;
+      const random = (max: number) => {
+        seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+        return Math.floor((seed / 2 ** 32) * max);
+      };
+      let drops = 0;
+      for (let i = 0; i < 4000; i += 1) if (rollAccessoryDrop(pool, rarity, random)) drops += 1;
+      expect(drops / 4000).toBeGreaterThan(0.22);
+      expect(drops / 4000).toBeLessThan(0.28);
+    }
   });
 });
 
