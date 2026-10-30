@@ -13,8 +13,13 @@ import { Button, FormError, TextField } from "@/ui/form";
 export default function LoginScreen() {
   const { t } = useTranslation();
   const { login } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  // Yerel geliştirmede kolay giriş: bilgiler apps/mobile/.env'den (git'e girmez) gelir, yalnız geliştirme derlemesinde.
+  const [email, setEmail] = useState(
+    __DEV__ ? (process.env.EXPO_PUBLIC_DEV_LOGIN_EMAIL ?? "") : "",
+  );
+  const [password, setPassword] = useState(
+    __DEV__ ? (process.env.EXPO_PUBLIC_DEV_LOGIN_PASSWORD ?? "") : "",
+  );
   const [errors, setErrors] = useState<LoginErrors>({});
   const [formError, setFormError] = useState<ReturnType<typeof errorKey> | null>(null);
   const [busy, setBusy] = useState(false);
