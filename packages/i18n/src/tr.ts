@@ -243,6 +243,7 @@ export const tr = {
   },
   pointsStrip: {
     label: "Puanların",
+    canSpend: "Bu puanla bir yetenek açabilir ya da geliştirebilirsin",
   },
   categories: {
     physical: "Fiziksel",

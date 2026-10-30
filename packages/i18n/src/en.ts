@@ -242,6 +242,7 @@ export const en: Messages = {
   },
   pointsStrip: {
     label: "Your points",
+    canSpend: "You can unlock or upgrade a skill with these points",
   },
   categories: {
     physical: "Physical",

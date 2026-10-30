@@ -94,7 +94,11 @@ export class TaskResolveHandler implements JobHandler<TaskResolveData> {
       const found = new Map<string, string>();
       if (succeeded) {
         for (const r of runs) {
-          const id = rollAccessoryDrop(await dropCandidates(tx, r.characterId), this.random);
+          const id = rollAccessoryDrop(
+            await dropCandidates(tx, r.characterId),
+            r.rarity,
+            this.random,
+          );
           if (!id) continue;
           await addAccessory(tx, r.characterId, id, "task", now);
           found.set(r.id, id);

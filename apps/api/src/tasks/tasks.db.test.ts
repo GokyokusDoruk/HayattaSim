@@ -2,6 +2,7 @@ import "reflect-metadata";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { loadCatalog } from "@hayattasim/content";
+import { accessoryById } from "@hayattasim/shared";
 import { PrismaPg } from "@prisma/adapter-pg";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -524,6 +525,25 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       expect(found).toHaveLength(1);
       expect(found[0]).toMatchObject({ source: "task" });
       expect(notified.at(-1)?.event.accessory).toBe(found[0]?.accessoryId);
+    });
+
+    it("düşen aksesuarın nadirliği taskın nadirliğiyle aynıdır", async () => {
+      for (const rarity of ["common", "rare", "legendary"] as const) {
+        await db.characterAccessory.deleteMany();
+        const { email, run } = await running(100);
+        await db.taskRun.update({ where: { id: run.id }, data: { rarity } });
+        resolver.random = () => 0;
+        try {
+          await finish(email, run);
+        } finally {
+          resolver.random = NO_DROP;
+        }
+        const found = await db.characterAccessory.findMany({
+          where: { characterId: run.characterId },
+        });
+        expect(found).toHaveLength(1);
+        expect(accessoryById(found[0]?.accessoryId ?? "")?.rarity).toBe(rarity);
+      }
     });
 
     it("şans zarı tutmazsa ya da task başarısızsa aksesuar bulunmaz", async () => {

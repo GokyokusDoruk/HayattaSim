@@ -104,12 +104,8 @@ export function nextAccessoryRarity(rarity: AccessoryRarity): AccessoryRarity | 
   return ACCESSORY_RARITIES[i + 1] ?? null;
 }
 
-/** Bir task bitince aksesuar bulma şansı (on binde): %25 (Doruk, T64; önce %50 idi). */
+/**
+ * Başarıyla biten her task için aksesuar bulma şansı (on binde): her zaman %25 (Doruk, T64, T67).
+ * Hiçbir yetenek ya da bonus bunu değiştirmez; düşen aksesuarın nadirliği taskın nadirliğidir.
+ */
 export const ACCESSORY_DROP_PER_10000 = 2500;
-
-/** Düşen aksesuarın nadirliği: sıradan çok, efsanevi çok az (varsayılan, T62). */
-export const ACCESSORY_DROP_WEIGHTS: Record<AccessoryRarity, number> = {
-  common: 75,
-  rare: 20,
-  legendary: 5,
-};
