@@ -135,7 +135,7 @@ function focusTargets(dims: ReturnType<typeof bodyDimensions>) {
   return {
     hat: head,
     earring: head,
-    ring: at(rig.shoulderX, handY - h * 0.03, h * 0.34),
+    ring: at(rig.shoulderX, handY + rig.foreArm * 0.2, h * 0.34),
     top: at(0, dims.legH + dims.torsoH * 0.55, h * 1.05),
     bottom: at(0, dims.legH * 0.5, h * 1.1),
     shoes: at(0, rig.footH * 2, h * 0.7),

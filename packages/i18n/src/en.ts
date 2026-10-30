@@ -104,7 +104,7 @@ export const en: Messages = {
       hat: "Hat",
       top: "Top",
       earring: "Earring",
-      ring: "Ring",
+      ring: "Necklace",
       bottom: "Bottom",
       shoes: "Shoes",
     },

@@ -9,7 +9,7 @@ import {
   BottomThigh,
   EarringWear,
   HatWear,
-  RingWear,
+  NecklaceWear,
   ShoeWear,
   TopForearm,
   TopTorso,
@@ -198,9 +198,9 @@ export function StickRig({
           {joint}
           {line(rig.foreArm)}
           <TopForearm def={wear.top} dims={cd} rig={rig} />
+          {side === 1 ? <NecklaceWear def={wear.ring} dims={cd} y={-rig.foreArm * 0.78} /> : null}
           <group position={[0, -rig.foreArm, 0]}>
             {joint}
-            {side === 1 ? <RingWear def={wear.ring} dims={{ ...dims, armR: lr * 2.4 }} /> : null}
             {side === -1 ? heldRight : null}
           </group>
         </group>

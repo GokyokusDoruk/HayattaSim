@@ -9,7 +9,7 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Bere | Beanie | Şapka | Sıradan (+%1) | Zihinsel | Herkes |
 | Kapüşonlu Sweatshirt | Hoodie | Üst | Sıradan (+%1) | Fiziksel | Herkes |
 | Gümüş Küpe | Silver Earring | Küpe | Sıradan (+%1) | Zihinsel | Herkes |
-| Bakır Yüzük | Copper Ring | Yüzük | Sıradan (+%1) | Finansal | Herkes |
+| Bakır Kolye | Copper Necklace | Yüzük | Sıradan (+%1) | Finansal | Herkes |
 | Kot Pantolon | Jeans | Alt | Sıradan (+%1) | Finansal | Herkes |
 | Spor Ayakkabı | Sneakers | Ayakkabı | Sıradan (+%1) | Fiziksel | Herkes |
 
@@ -26,9 +26,9 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Vida Küpe | Screw Stud | Küpe | Sıradan (+%1) | Fiziksel | Meslek: İşçi |
 | Cıvata Halka | Bolt Hoop | Küpe | Nadir (+%2) | Fiziksel | Meslek: İşçi |
 | Altın Dişli Küpe | Golden Gear Earring | Küpe | Efsanevi (+%3) | Fiziksel | Meslek: İşçi |
-| Somun Yüzük | Nut Ring | Yüzük | Sıradan (+%1) | Fiziksel | Meslek: İşçi |
-| Pirinç Yumruk Yüzüğü | Brass Knuckle Ring | Yüzük | Nadir (+%2) | Fiziksel | Meslek: İşçi |
-| Çekiç Ustası Mührü | Hammer Master's Signet | Yüzük | Efsanevi (+%3) | Fiziksel | Meslek: İşçi |
+| Somun Kolye | Nut Necklace | Yüzük | Sıradan (+%1) | Fiziksel | Meslek: İşçi |
+| Pirinç Yumruk Kolyesi | Brass Knuckle Necklace | Yüzük | Nadir (+%2) | Fiziksel | Meslek: İşçi |
+| Çekiç Ustası Madalyonu | Hammer Master's Medallion | Yüzük | Efsanevi (+%3) | Fiziksel | Meslek: İşçi |
 | Kargo Pantolon | Cargo Pants | Alt | Sıradan (+%1) | Fiziksel | Meslek: İşçi |
 | Deri Kaynak Pantolonu | Leather Welding Chaps | Alt | Nadir (+%2) | Fiziksel | Meslek: İşçi |
 | Titanyum Bacak Zırhı | Titanium Leg Armor | Alt | Efsanevi (+%3) | Fiziksel | Meslek: İşçi |
@@ -49,9 +49,9 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | İnci Küpe | Pearl Stud | Küpe | Sıradan (+%1) | Finansal | Meslek: Beyaz Yaka |
 | Safir Küpe | Sapphire Earring | Küpe | Nadir (+%2) | Finansal | Meslek: Beyaz Yaka |
 | Elmas Hisse Küpesi | Diamond Stock Earring | Küpe | Efsanevi (+%3) | Finansal | Meslek: Beyaz Yaka |
-| Gümüş Mühür Yüzük | Silver Signet Ring | Yüzük | Sıradan (+%1) | Finansal | Meslek: Beyaz Yaka |
-| Altın Mühür Yüzük | Gold Signet Ring | Yüzük | Nadir (+%2) | Finansal | Meslek: Beyaz Yaka |
-| CEO Yüzüğü | CEO's Ring | Yüzük | Efsanevi (+%3) | Finansal | Meslek: Beyaz Yaka |
+| Gümüş Mühür Kolye | Silver Signet Necklace | Yüzük | Sıradan (+%1) | Finansal | Meslek: Beyaz Yaka |
+| Altın Mühür Kolye | Gold Signet Necklace | Yüzük | Nadir (+%2) | Finansal | Meslek: Beyaz Yaka |
+| CEO Kolyesi | CEO's Necklace | Yüzük | Efsanevi (+%3) | Finansal | Meslek: Beyaz Yaka |
 | Kumaş Pantolon | Slacks | Alt | Sıradan (+%1) | Finansal | Meslek: Beyaz Yaka |
 | Takım Pantolon | Suit Trousers | Alt | Nadir (+%2) | Finansal | Meslek: Beyaz Yaka |
 | İpek Çizgili Pantolon | Silk Pinstripe Trousers | Alt | Efsanevi (+%3) | Finansal | Meslek: Beyaz Yaka |
@@ -72,9 +72,9 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Nota Küpe | Note Stud | Küpe | Sıradan (+%1) | Zihinsel | Meslek: Sanatçı |
 | Kristal Küpe | Crystal Drop | Küpe | Nadir (+%2) | Zihinsel | Meslek: Sanatçı |
 | İlham Perisi Küpesi | Muse's Earring | Küpe | Efsanevi (+%3) | Zihinsel | Meslek: Sanatçı |
-| Fırça Yüzük | Brush Ring | Yüzük | Sıradan (+%1) | Zihinsel | Meslek: Sanatçı |
-| Sanat Mührü | Artist's Seal Ring | Yüzük | Nadir (+%2) | Zihinsel | Meslek: Sanatçı |
-| Usta Yüzüğü | Maestro's Ring | Yüzük | Efsanevi (+%3) | Zihinsel | Meslek: Sanatçı |
+| Fırça Kolye | Brush Necklace | Yüzük | Sıradan (+%1) | Zihinsel | Meslek: Sanatçı |
+| Sanat Madalyonu | Artist's Medallion | Yüzük | Nadir (+%2) | Zihinsel | Meslek: Sanatçı |
+| Usta Kolyesi | Maestro's Necklace | Yüzük | Efsanevi (+%3) | Zihinsel | Meslek: Sanatçı |
 | Bol Paça Pantolon | Harem Pants | Alt | Sıradan (+%1) | Zihinsel | Meslek: Sanatçı |
 | Sahne Pantolonu | Stage Trousers | Alt | Nadir (+%2) | Zihinsel | Meslek: Sanatçı |
 | Gökkuşağı Pantolon | Rainbow Trousers | Alt | Efsanevi (+%3) | Zihinsel | Meslek: Sanatçı |
@@ -89,7 +89,7 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Ziggurat Tacı | Ziggurat Crown | Şapka | Nadir (+%2) | Din | Grup: Mezopotamya Kökü |
 | Kil Tablet Cübbesi | Clay-Tablet Robe | Üst | Efsanevi (+%3) | Din | Grup: Mezopotamya Kökü |
 | Çivi Yazılı Küpe | Cuneiform Stud | Küpe | Sıradan (+%1) | Din | Grup: Mezopotamya Kökü |
-| Dicle Mührü | Tigris Seal | Yüzük | Nadir (+%2) | Din | Grup: Mezopotamya Kökü |
+| Dicle Madalyonu | Tigris Medallion | Yüzük | Nadir (+%2) | Din | Grup: Mezopotamya Kökü |
 | Sümer Eteği | Sumerian Kilt | Alt | Sıradan (+%1) | Din | Grup: Mezopotamya Kökü |
 | Fırat Sandaleti | Euphrates Sandals | Ayakkabı | Sıradan (+%1) | Din | Grup: Mezopotamya Kökü |
 
@@ -100,7 +100,7 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Gökgezen Miğferi | Skywalker Helm | Şapka | Nadir (+%2) | Din | Grup: Anunnaki Yolu |
 | Nibiru Zırhı | Nibiru Armor | Üst | Efsanevi (+%3) | Din | Grup: Anunnaki Yolu |
 | Yıldız Tozu Küpe | Stardust Stud | Küpe | Sıradan (+%1) | Din | Grup: Anunnaki Yolu |
-| Atalar Halkası | Ring of the Elders | Yüzük | Nadir (+%2) | Din | Grup: Anunnaki Yolu |
+| Atalar Kolyesi | Necklace of the Elders | Yüzük | Nadir (+%2) | Din | Grup: Anunnaki Yolu |
 | Gök Tanrı Dizliği | Sky-God Greaves | Alt | Sıradan (+%1) | Din | Grup: Anunnaki Yolu |
 | Kozmik Çizme | Cosmic Boots | Ayakkabı | Sıradan (+%1) | Din | Grup: Anunnaki Yolu |
 
@@ -111,7 +111,7 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Güneş Tacı | Sun Crown | Şapka | Nadir (+%2) | Din | Grup: Güneş Gizenciliği |
 | Gün Doğumu Cüppesi | Sunrise Robe | Üst | Efsanevi (+%3) | Din | Grup: Güneş Gizenciliği |
 | Işın Küpe | Ray Stud | Küpe | Sıradan (+%1) | Din | Grup: Güneş Gizenciliği |
-| Gün Dönümü Yüzüğü | Solstice Ring | Yüzük | Nadir (+%2) | Din | Grup: Güneş Gizenciliği |
+| Gün Dönümü Kolyesi | Solstice Necklace | Yüzük | Nadir (+%2) | Din | Grup: Güneş Gizenciliği |
 | Safran Şalvar | Saffron Trousers | Alt | Sıradan (+%1) | Din | Grup: Güneş Gizenciliği |
 | Altın Sandalet | Golden Sandals | Ayakkabı | Sıradan (+%1) | Din | Grup: Güneş Gizenciliği |
 
@@ -122,7 +122,7 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Galaktik Şapka | Galaktik Club Cap | Şapka | Nadir (+%2) | Takım | Grup: Galaktik İdman Yurdu |
 | Galaktik Forma | Galaktik Jersey | Üst | Efsanevi (+%3) | Takım | Grup: Galaktik İdman Yurdu |
 | Yıldız Rozet Küpe | Star Badge Stud | Küpe | Sıradan (+%1) | Takım | Grup: Galaktik İdman Yurdu |
-| Şampiyonluk Yüzüğü | Championship Ring | Yüzük | Nadir (+%2) | Takım | Grup: Galaktik İdman Yurdu |
+| Şampiyonluk Kolyesi | Championship Necklace | Yüzük | Nadir (+%2) | Takım | Grup: Galaktik İdman Yurdu |
 | Maç Şortu | Match Shorts | Alt | Sıradan (+%1) | Takım | Grup: Galaktik İdman Yurdu |
 | Krampon | Cleats | Ayakkabı | Sıradan (+%1) | Takım | Grup: Galaktik İdman Yurdu |
 
@@ -133,7 +133,7 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Demir Bere | Iron Beanie | Şapka | Nadir (+%2) | Takım | Grup: Anadolu Demirspor |
 | Demirspor Forması | Demirspor Jersey | Üst | Efsanevi (+%3) | Takım | Grup: Anadolu Demirspor |
 | Çelik Küpe | Steel Stud | Küpe | Sıradan (+%1) | Takım | Grup: Anadolu Demirspor |
-| Demir Yumruk Yüzüğü | Iron Fist Ring | Yüzük | Nadir (+%2) | Takım | Grup: Anadolu Demirspor |
+| Demir Yumruk Kolyesi | Iron Fist Necklace | Yüzük | Nadir (+%2) | Takım | Grup: Anadolu Demirspor |
 | Tribün Şortu | Terrace Shorts | Alt | Sıradan (+%1) | Takım | Grup: Anadolu Demirspor |
 | Çelik Tabanlı Krampon | Steel-Stud Cleats | Ayakkabı | Sıradan (+%1) | Takım | Grup: Anadolu Demirspor |
 
@@ -144,7 +144,7 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Metropol Şapkası | Metropol Cap | Şapka | Nadir (+%2) | Takım | Grup: Metropol United |
 | Metropol Forması | Metropol Jersey | Üst | Efsanevi (+%3) | Takım | Grup: Metropol United |
 | Gökdelen Küpe | Skyscraper Stud | Küpe | Sıradan (+%1) | Takım | Grup: Metropol United |
-| Kupa Yüzüğü | Trophy Ring | Yüzük | Nadir (+%2) | Takım | Grup: Metropol United |
+| Kupa Kolyesi | Trophy Necklace | Yüzük | Nadir (+%2) | Takım | Grup: Metropol United |
 | Antrenman Şortu | Training Shorts | Alt | Sıradan (+%1) | Takım | Grup: Metropol United |
 | Şehir Kramponu | City Cleats | Ayakkabı | Sıradan (+%1) | Takım | Grup: Metropol United |
 
@@ -155,7 +155,7 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Gül Taçlı Şapka | Rose-Crowned Hat | Şapka | Nadir (+%2) | İdeoloji | Grup: Romantik Dram Tutkunları |
 | Kadife Dram Ceketi | Velvet Drama Coat | Üst | Efsanevi (+%3) | İdeoloji | Grup: Romantik Dram Tutkunları |
 | Kırık Kalp Küpe | Broken Heart Stud | Küpe | Sıradan (+%1) | İdeoloji | Grup: Romantik Dram Tutkunları |
-| Söz Yüzüğü | Promise Ring | Yüzük | Nadir (+%2) | İdeoloji | Grup: Romantik Dram Tutkunları |
+| Söz Kolyesi | Promise Necklace | Yüzük | Nadir (+%2) | İdeoloji | Grup: Romantik Dram Tutkunları |
 | Vals Pantolonu | Waltz Trousers | Alt | Sıradan (+%1) | İdeoloji | Grup: Romantik Dram Tutkunları |
 | Balo Ayakkabısı | Ballroom Shoes | Ayakkabı | Sıradan (+%1) | İdeoloji | Grup: Romantik Dram Tutkunları |
 
@@ -166,7 +166,7 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Neon Vizör | Neon Visor | Şapka | Nadir (+%2) | İdeoloji | Grup: Bilimkurgu & Distopya Yandaşları |
 | Siber Zırh Ceketi | Cyber Armor Jacket | Üst | Efsanevi (+%3) | İdeoloji | Grup: Bilimkurgu & Distopya Yandaşları |
 | Veri Çipi Küpe | Data-Chip Stud | Küpe | Sıradan (+%1) | İdeoloji | Grup: Bilimkurgu & Distopya Yandaşları |
-| Hologram Yüzük | Hologram Ring | Yüzük | Nadir (+%2) | İdeoloji | Grup: Bilimkurgu & Distopya Yandaşları |
+| Hologram Kolye | Hologram Necklace | Yüzük | Nadir (+%2) | İdeoloji | Grup: Bilimkurgu & Distopya Yandaşları |
 | Karbon Pantolon | Carbon Pants | Alt | Sıradan (+%1) | İdeoloji | Grup: Bilimkurgu & Distopya Yandaşları |
 | Antigrav Botlar | Antigrav Boots | Ayakkabı | Sıradan (+%1) | İdeoloji | Grup: Bilimkurgu & Distopya Yandaşları |
 
@@ -177,6 +177,6 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Hayalet Kukuleta | Phantom Hood | Şapka | Nadir (+%2) | İdeoloji | Grup: Korku & Gerilim Sendikası |
 | Dehşet Pelerini | Cloak of Dread | Üst | Efsanevi (+%3) | İdeoloji | Grup: Korku & Gerilim Sendikası |
 | Kuru Kafa Küpe | Skull Stud | Küpe | Sıradan (+%1) | İdeoloji | Grup: Korku & Gerilim Sendikası |
-| Lanetli Yüzük | Cursed Ring | Yüzük | Nadir (+%2) | İdeoloji | Grup: Korku & Gerilim Sendikası |
+| Lanetli Kolye | Cursed Necklace | Yüzük | Nadir (+%2) | İdeoloji | Grup: Korku & Gerilim Sendikası |
 | Paçavra Pantolon | Tattered Trousers | Alt | Sıradan (+%1) | İdeoloji | Grup: Korku & Gerilim Sendikası |
 | Gıcırtılı Botlar | Creaking Boots | Ayakkabı | Sıradan (+%1) | İdeoloji | Grup: Korku & Gerilim Sendikası |

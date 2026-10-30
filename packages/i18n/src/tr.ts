@@ -106,7 +106,7 @@ export const tr = {
       hat: "Şapka",
       top: "Üst kıyafet",
       earring: "Küpe",
-      ring: "Yüzük",
+      ring: "Kolye",
       bottom: "Alt kıyafet",
       shoes: "Ayakkabı",
     },
