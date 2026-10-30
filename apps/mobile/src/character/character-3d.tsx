@@ -1,15 +1,14 @@
 import type { AccessoryDef, Gender, LifeStage, SkinTone } from "@hayattasim/shared";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Component, type ReactNode, Suspense, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { PanResponder, StyleSheet, View } from "react-native";
 import type { Group } from "three";
 
 import { Flag, ActionProps } from "./action-props";
 import { wearSet } from "./accessory-3d";
 import { bodyDimensions, bodyKindOf, SKIN_COLORS } from "./body-model";
-import { ModelAvatar } from "./character-model";
-import { CharacterRig } from "./character-rig";
 import { type Action, poseFor } from "./pose";
+import { StickRig } from "./stick-rig";
 
 /** Kendi kendine dönüş hızı (radyan/sn): 360° yaklaşık 10 saniyede. */
 const SPIN_SPEED = 0.63;
@@ -24,7 +23,7 @@ interface Spin {
  * - Profil (varsayılan): sürekli 360° döner, parmakla/fareyle sürüklenince elle çevrilir.
  * - İş animasyonu (`action` verilince): karakter yan duruşla işi yapar (koşar, düşünür, para sayar,
  *   spor yapar, ibadet eder, konuşur) ve sahne objeleri çizilir; sürükleme yoktur.
- * Yaş dönemine göre bebek / çocuk / yetişkin gövde; cinsiyet, ten rengi ve aksesuarlar yansır.
+ * Çöp adam: her yaş dönemi ayrı görünür; cinsiyet, ten rengi ve aksesuarlar yansır.
  */
 export function Character3D({
   gender,
@@ -92,20 +91,6 @@ export function Character3D({
   );
 }
 
-/** Gerçek model yüklenemezse (ya da yüklenirken) kodla üretilen basit karaktere düşer. */
-class ModelBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { failed: boolean }
-> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
 function Scene({
   dims,
   gender,
@@ -150,31 +135,17 @@ function Scene({
         <Flag h={h} />
       </group>
     ) : null;
-  const fallbackRig = (
-    <CharacterRig
-      dims={dims}
-      gender={gender}
-      skin={skin}
-      stage={stage}
-      wear={wear}
-      getPose={getPose}
-      heldRight={heldRight}
-    />
-  );
   return (
     <group ref={group}>
-      <ModelBoundary fallback={fallbackRig}>
-        <Suspense fallback={fallbackRig}>
-          <ModelAvatar
-            gender={gender}
-            skin={skin}
-            stage={stage}
-            wear={wear}
-            getPose={getPose}
-            heldRight={heldRight}
-          />
-        </Suspense>
-      </ModelBoundary>
+      <StickRig
+        dims={dims}
+        gender={gender}
+        skin={skin}
+        stage={stage}
+        wear={wear}
+        getPose={getPose}
+        heldRight={heldRight}
+      />
       {acting ? <ActionProps action={action} dims={dims} /> : null}
     </group>
   );
