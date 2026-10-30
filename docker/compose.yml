@@ -1,0 +1,92 @@
+# HayattaSim — tam yığın Docker (port bloğu 82xx)
+# Başlat: docker\up.cmd   ·   Durdur: docker compose -f docker/compose.yml down
+#
+#   8201  Expo: tarayıcı (http://IP:8201) ve Expo Go (exp://IP:8201)
+#   8202  API (Nest)       → telefondan http://IP:8202
+#   8205  PostgreSQL       → yalnız bu bilgisayardan (127.0.0.1)
+#
+# Not: kökteki docker-compose.yml (yerel geliştirme için db+redis, 5432/6379) ayrı kalır.
+# HOST_IP'yi up.ps1 verir (bilgisayarın Wi-Fi IP'si).
+name: 82-hayattasim
+
+# api imajı derler; worker ve mobile aynı imajı kullanır.
+x-app: &app
+  image: 82-hayattasim-app
+  pull_policy: never
+  restart: unless-stopped
+  env_file:
+    - path: ../.env
+      required: false
+  environment: &app-env
+    NODE_ENV: development
+    DATABASE_URL: postgresql://hayattasim:hayattasim@db:5432/hayattasim?schema=public
+    REDIS_URL: redis://redis:6379
+    API_PORT: "3000"
+    CORS_ORIGINS: http://localhost:8201,http://${HOST_IP:?HOST_IP yok - docker\up.cmd ile başlat}:8201
+    APP_URL: http://${HOST_IP}:8201
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hayattasim
+      POSTGRES_PASSWORD: hayattasim
+      POSTGRES_DB: hayattasim
+      TZ: UTC
+    ports: ["127.0.0.1:8205:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hayattasim -d hayattasim"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # BullMQ, kuyruk anahtarlarının silinmemesi için "noeviction" ister.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: docker/app.Dockerfile
+    pull_policy: build
+    working_dir: /repo/apps/api
+    command: sh -c "pnpm exec prisma migrate deploy && node dist/seed.js; node dist/main.js"
+    ports: ["8202:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *app
+    working_dir: /repo/apps/api
+    # API göçleri bitirsin diye kısa bekleme
+    command: sh -c "sleep 15; node dist/worker.js"
+    depends_on: [api]
+
+  mobile:
+    <<: *app
+    working_dir: /repo/apps/mobile
+    command: ["pnpm", "exec", "expo", "start", "--lan", "--port", "8201"]
+    environment:
+      <<: *app-env
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_IP}
+      EXPO_PUBLIC_API_URL: http://${HOST_IP}:8202
+    ports: ["8201:8201"]
+    depends_on: [api]
+
+volumes:
+  db-data:
+  redis-data:
