@@ -1,0 +1,3 @@
+"Human Basemeshes" (erkek ve kadın düşük poligonlu iskeletli gövde) — OpenGameArt.org, CC0 1.0 (kamu malı).
+Kaynak: https://opengameart.org/content/human-basemeshes
+Blender'da GLB'ye aktarılmıştır (alt bölme düzeyi 1, tek renkli malzeme).
