@@ -79,7 +79,15 @@ services:
   mobile:
     <<: *app
     working_dir: /repo/apps/mobile
-    command: ["pnpm", "exec", "expo", "start", "--lan", "--port", "8201"]
+    # Geliştirme kolaylığı: kökteki .env'deki demo hesap giriş ekranına otomatik dolar
+    # (env_file DEV_ACCOUNT_* değişkenlerini kapsayıcıya verir; imaja yazılmaz).
+    command:
+      - sh
+      - -c
+      - >-
+        export EXPO_PUBLIC_DEV_LOGIN_EMAIL="$$DEV_ACCOUNT_EMAIL"
+        EXPO_PUBLIC_DEV_LOGIN_PASSWORD="$$DEV_ACCOUNT_PASSWORD";
+        exec pnpm exec expo start --lan --port 8201
     environment:
       <<: *app-env
       REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_IP}
