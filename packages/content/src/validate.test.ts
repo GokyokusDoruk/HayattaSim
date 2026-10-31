@@ -48,11 +48,11 @@ describe("paketle gelen katalog", () => {
     expect(() => loadCatalog()).not.toThrow();
   });
 
-  it("563 task, hepsi zorunlu kontrollerden uyarısız geçer", () => {
+  it("595 task, hepsi zorunlu kontrollerden uyarısız geçer", () => {
     restoreTargets();
     expect(ENFORCED.tasks).toBe(true);
     const result = validateCatalogDir();
-    expect(result.catalog.tasks).toHaveLength(563);
+    expect(result.catalog.tasks).toHaveLength(595);
     expect(result.issues.filter((i) => i.file === "tasks.json")).toEqual([]);
   });
 
@@ -62,14 +62,14 @@ describe("paketle gelen katalog", () => {
     expect(missing.map((t) => t.id)).toEqual([]);
   });
 
-  it("task dağılımı: çocukluk 102 (54 saf + 48 karma), sonrası 235 saf + 226 karma; her hücrede seçenek var", () => {
+  it("task dağılımı: çocukluk 111 (61 saf + 50 karma), sonrası 252 saf + 232 karma (T68); her hücrede seçenek var", () => {
     const { tasks } = validateCatalogDir().catalog;
     const kids = tasks.filter((t) => t.stages.includes("childhood"));
     const later = tasks.filter((t) => !t.stages.includes("childhood"));
-    expect(kids).toHaveLength(102);
-    expect(kids.filter((t) => t.categories.length === 1)).toHaveLength(54);
-    expect(later.filter((t) => t.categories.length === 1)).toHaveLength(235);
-    expect(later.filter((t) => t.pattern === "C")).toHaveLength(226);
+    expect(kids).toHaveLength(111);
+    expect(kids.filter((t) => t.categories.length === 1)).toHaveLength(61);
+    expect(later.filter((t) => t.categories.length === 1)).toHaveLength(252);
+    expect(later.filter((t) => t.pattern === "C")).toHaveLength(232);
     // Her kalıp ve zorlukta ★ olan ve olmayan şablon bulunur (çocukluk da dahil).
     const groups = [
       kids,
@@ -280,10 +280,10 @@ describe("katalog geneli", () => {
       const warn = validateCatalog({ tasks: [task()] });
       expect(warn.errors).toBe(0);
       expect(warn.issues).toContainEqual(
-        expect.objectContaining({ level: "warning", message: "task sayısı: 1 / hedef 563" }),
+        expect.objectContaining({ level: "warning", message: "task sayısı: 1 / hedef 595" }),
       );
       CATALOG_TARGETS.tasks.enforced = true;
-      expect(errorsOf({ tasks: [task()] })).toContain(": task sayısı: 1 / hedef 563");
+      expect(errorsOf({ tasks: [task()] })).toContain(": task sayısı: 1 / hedef 595");
     });
 
     it("aday çıkmayan task hücresi: uyarı, zorunlu olunca hata", () => {
@@ -487,9 +487,9 @@ describe("şablon ödülü", () => {
 });
 
 describe("nadir ve efsanevi tasklar (T45)", () => {
-  it("248 task: her dönem, ana kategori, tür ve zorlukta en az biri vardır (T51)", () => {
+  it("292 task: her dönem, ana kategori, tür ve zorlukta en az biri vardır (T51)", () => {
     const { rareTasks } = validateCatalogDir().catalog;
-    expect(rareTasks).toHaveLength(248);
+    expect(rareTasks).toHaveLength(292);
     expect(
       rareTasks.filter(
         (t) =>
@@ -499,45 +499,49 @@ describe("nadir ve efsanevi tasklar (T45)", () => {
     ).toEqual([]);
   });
 
-  it("ödül ve kayıp: nadir sıradan ×2, efsanevi ×8; kayıp sıradan taskla aynı (T58)", () => {
+  it("ödül ve kayıp (T68): toplam tablolardan, paylar 1/6 birimle", () => {
     const base = { categories: ["physical", "mental"] } as const;
-    // 2 saatlik sıradan bütçe 60 (40 + 10 + 10 Mutluluk): nadir 80/20/20, kayıp 20/5/5.
+    // 2 saatlik nadir toplam 240 (4 + 1 + 1 birim): 160/40/40 Mutluluk; kayıp toplam 60 (¼): 40/10/10.
     expect(rareRewards({ ...base, rarity: "rare", hours: 2 })).toEqual({
+      physical: 160,
+      mental: 40,
+      happiness: 40,
+    });
+    expect(rareLosses({ ...base, rarity: "rare", hours: 2 })).toEqual({
+      physical: 40,
+      mental: 10,
+      happiness: 10,
+    });
+    // 4 saatlik efsanevi toplam 1920: 1280/320/320; kayıp toplam 120: 80/20/20.
+    expect(rareRewards({ ...base, rarity: "legendary", hours: 4 })).toEqual({
+      physical: 1280,
+      mental: 320,
+      happiness: 320,
+    });
+    expect(rareLosses({ ...base, rarity: "legendary", hours: 4 })).toEqual({
       physical: 80,
       mental: 20,
       happiness: 20,
     });
-    expect(rareLosses({ ...base, rarity: "rare", hours: 2 })).toEqual({
+    // 1 saatlik nadir toplam 120: 80/20/20; kayıp toplam 30 (yukarı yuvarlanır): 20/5/5.
+    expect(rareRewards({ ...base, rarity: "rare", hours: 1 })).toEqual({
+      physical: 80,
+      mental: 20,
+      happiness: 20,
+    });
+    expect(rareLosses({ ...base, rarity: "rare", hours: 1 })).toEqual({
       physical: 20,
       mental: 5,
       happiness: 5,
     });
-    // 4 saatlik sıradan bütçe 120: efsanevi ×8 = 960 → 640/160/160, kayıp 40/10/10.
-    expect(rareRewards({ ...base, rarity: "legendary", hours: 4 })).toEqual({
-      physical: 640,
-      mental: 160,
-      happiness: 160,
-    });
-    expect(rareLosses({ ...base, rarity: "legendary", hours: 4 })).toEqual({
-      physical: 40,
-      mental: 10,
-      happiness: 10,
-    });
-    // 1 saatlik sıradan bütçe 30: kayıp yukarı yuvarlanır.
-    expect(rareRewards({ ...base, rarity: "rare", hours: 1 })).toEqual({
-      physical: 40,
-      mental: 10,
-      happiness: 10,
-    });
-    expect(rareLosses({ ...base, rarity: "rare", hours: 1 })).toEqual({
-      physical: 10,
-      mental: 3,
-      happiness: 3,
-    });
-    // 12 saatlik efsanevi: bütçe 270 × 8 = 2160 → tek kategori 5 birim + Mutluluk.
+    // 12 saatlik efsanevi toplam 4320: tek kategori 5 birim + Mutluluk; kayıp toplam 270.
     expect(rareRewards({ categories: ["financial"], rarity: "legendary", hours: 12 })).toEqual({
-      financial: 1800,
-      happiness: 360,
+      financial: 3600,
+      happiness: 720,
+    });
+    expect(rareLosses({ categories: ["financial"], rarity: "legendary", hours: 12 })).toEqual({
+      financial: 225,
+      happiness: 45,
     });
   });
 });

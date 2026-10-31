@@ -50,7 +50,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - Grup adları için havuz: [name-pool-draft.md](name-pool-draft.md).
 - **Grup sıralaması:** sezonda tüm oyuncuların bir gruba yatırdığı **toplam puana** göre. En çok puan alan grup **baskın grup** (1.), en az alan sonuncudur.
 - **Mutluluğa etkisi** (Doruk): oyuncunun her gruba yatırdığı puan, o grubun sırasına göre mutluluğa eklenir: 1. grup ×1,2, 2. grup ×1, 3. grup ×0,8. Örnek: 750 puan baskın dinde → 900 mutluluk; 250 puan sonuncu dinde → 200 mutluluk.
-- **Karma tasklar (T48, Doruk 2026-10-20):** her taskın bir **ana kategorisi** (ilk kategori) vardır. Başarı şansı, süre, kazanç artışı ve kayıp azaltması yalnızca ana kategorinin becerileri + "tüm tasklar" becerileriyle (+ günün eventiyle) değişir; ikinci kategorinin becerileri etkilemez. Kazanç artışı ve kayıp azaltması taskın tüm puanlarına uygulanır (ör. Güç +%25 fiziksel kazanç, ana kategori Fiziksel ise Fiziksel +50 → +62,5 ve ikinci kategori Zihinsel +10 → +12,5; dönem ve meslek de eklenir). Kategoriye özel eventler şans ve sürede ana kategoriye göre, kazanç ve kayıpta kendi kategorisinin puanına uygulanır. Kartta döküm: "Fiziksel +50+10=60 (Yetenek ağacı)". Tüm tasklarda temel şans 10 puan düşürüldü: Kolay %65, Orta %40, Zor %15.
+- **Karma tasklar (T48, Doruk 2026-10-20):** her taskın bir **ana kategorisi** (ilk kategori) vardır. Başarı şansı, süre, kazanç artışı ve kayıp azaltması yalnızca ana kategorinin becerileri + "tüm tasklar" becerileriyle (+ günün eventiyle) değişir; ikinci kategorinin becerileri etkilemez. Kazanç artışı ve kayıp azaltması taskın tüm puanlarına uygulanır (ör. Güç +%31 fiziksel kazanç, ana kategori Fiziksel ise Fiziksel +50 → +65,5 ve ikinci kategori Zihinsel +10 → +13,1; dönem ve meslek de eklenir). Kategoriye özel eventler şans ve sürede ana kategoriye göre, kazanç ve kayıpta kendi kategorisinin puanına uygulanır. Kartta döküm: "Fiziksel +50+10=60 (Yetenek ağacı)". Temel şans: Kolay %75 (T68), Orta %40, Zor %15.
 - **Nadir ve efsanevi tasklar (T45, T51):** seçimde nadiren 4. aday olarak çıkar (efsanevi %2, nadir %10). 4. aday her zaman seçtiğin kategoriden gelir (taskın ana kategorisi o kategoridir). Ana kategorinin ve "tüm tasklar" yetenekleri, dönem, meslek ve günün eventi sıradan task gibi uygulanır. 95 task; ortak nadir/efsanevi task yoktur. Zar iş seçimi başına bir kez atılır ve iş başlayana kadar sabit kalır; kategori ya da zorluk değiştirerek tekrar şans aranamaz (T53).
 
 ## 5. Yaşam dönemleri
@@ -78,32 +78,32 @@ Sezonun herhangi bir gününde karakter açılabilir; geç katılan daha kısa y
 
 Maliyet: **S1 = 150, S2 = 500, S3 = 1000, S4 = 1200** puan; geliştirme (++) **300 / 700 / 1200 / 1500** (T58: oyuncu 1–2 günde bir yetenek ilerletebilsin diye düşürüldü). Her dal kendi yolunda sırayla açılır: Güç S1'i açan Güç S2'ye geçebilir; dilerse önce Sağlık S1 veya Karizma S1'i açabilir. Dallar birbirinden bağımsızdır; bir dalın S2'si ancak o dalın S1'i açıkken açılır (S3 için S2, S4 için S3). Beceriler unvan değildir, oyuncuya kalıcı (sezonluk) bir etki verir.
 
-Her seviye kendi kategorisinde **+%5 başarı şansı** verir; S2 ve sonrası buna ek bir etki ekler. "Tüm tasklar" etkileri her kategoride geçerlidir.
+Her seviye kendi kategorisinde **+%6 başarı şansı** verir (T68: eski değerlerin %25 fazlası, tam sayıya yuvarlanmış); S2 ve sonrası buna ek bir etki ekler. "Tüm tasklar" etkileri her kategoride geçerlidir.
 
 | Ağaç | Dal | S1 | S2 | S3 | S4 (250) |
 |---|---|---|---|---|---|
-| Fiziksel | GÜÇ | Kaslı: +%5 | Kondisyon Yüklenmesi: +%5, fiziksel kazanç +%25 | Taş Gibi: +%5, tüm tasklarda kazanç +%10 | — |
-| Fiziksel | SAĞLIK | Dengeli Beslenme: +%5 | Hızlı Rehabilitasyon: +%5, fiziksel süre −%10 | Hasta Olmaz: +%5, tüm tasklarda süre −%10 | — |
-| Fiziksel | KARİZMA | Yakışıklı & Güzel: +%5 | Etkileyici: +%5, fiziksel kayıp −%25 | Baştan Çıkartıcı: +%5, tüm tasklarda kayıp −%10 | — |
-| Zihinsel | EĞİTMEN | Kitap Kurdu: +%5 | Kütüphaneci: +%5, zihinsel kazanç +%25 | Öğretmen: +%5, tüm tasklarda kazanç +%10 | — |
-| Zihinsel | ZEKA | Yaratıcılık: +%5 | Odaklanma: +%5, zihinsel süre −%10 | Hızlı Öğrenme: +%5, tüm tasklarda süre −%10 | — |
-| Zihinsel | AKADEMİK | İnek Öğrenci: +%5 | Problem Çözme: +%5, zihinsel kayıp −%25 | Profesör: +%5, tüm tasklarda kayıp −%10 | — |
-| Finansal | EKONOMİ | Bütçe Oluşturma: +%5 | Finansal Okuryazarlık: +%5, finansal kazanç +%25 | Kriz Yönetimi: +%5, tüm tasklarda kazanç +%10 | — |
-| Finansal | YATIRIM | Piyasayı Okumak: +%5 | Girişim: +%5, finansal süre −%10 | StartUp: +%5, tüm tasklarda süre −%10 | — |
-| Finansal | TİCARET | Tasarruf: +%5 | Pazarlık: +%5, finansal kayıp −%25 | Risk Sever: +%5, tüm tasklarda kayıp −%10 | — |
-| Din | DİN | İnanç: +%5 | İbadet: +%5, dini süre −%10 | Mistik: +%5, dini kayıp −%25 | Avatar: +%5, tüm tasklarda kazanç +%10 |
-| Takım | FANATİZM | Acemi: +%5 | Amigo: +%5, takım kayıp −%25 | Takım Kaptanı: +%5, takım kazanç +%25 | Klüp İkonu: +%5, tüm tasklarda süre −%10 |
-| İdeoloji | FİKİR | Manifesto: +%5 | Radikal: +%5, ideoloji kazanç +%25 | Doktrin Ustası: +%5, ideoloji süre −%10 | Supreme Leader: +%5, tüm tasklarda kayıp −%10 |
+| Fiziksel | GÜÇ | Kaslı: +%6 | Kondisyon Yüklenmesi: +%6, fiziksel kazanç +%31 | Taş Gibi: +%6, tüm tasklarda kazanç +%13 | — |
+| Fiziksel | SAĞLIK | Dengeli Beslenme: +%6 | Hızlı Rehabilitasyon: +%6, fiziksel süre −%13 | Hasta Olmaz: +%6, tüm tasklarda süre −%13 | — |
+| Fiziksel | KARİZMA | Yakışıklı & Güzel: +%6 | Etkileyici: +%6, fiziksel kayıp −%31 | Baştan Çıkartıcı: +%6, tüm tasklarda kayıp −%13 | — |
+| Zihinsel | EĞİTMEN | Kitap Kurdu: +%6 | Kütüphaneci: +%6, zihinsel kazanç +%31 | Öğretmen: +%6, tüm tasklarda kazanç +%13 | — |
+| Zihinsel | ZEKA | Yaratıcılık: +%6 | Odaklanma: +%6, zihinsel süre −%13 | Hızlı Öğrenme: +%6, tüm tasklarda süre −%13 | — |
+| Zihinsel | AKADEMİK | İnek Öğrenci: +%6 | Problem Çözme: +%6, zihinsel kayıp −%31 | Profesör: +%6, tüm tasklarda kayıp −%13 | — |
+| Finansal | EKONOMİ | Bütçe Oluşturma: +%6 | Finansal Okuryazarlık: +%6, finansal kazanç +%31 | Kriz Yönetimi: +%6, tüm tasklarda kazanç +%13 | — |
+| Finansal | YATIRIM | Piyasayı Okumak: +%6 | Girişim: +%6, finansal süre −%13 | StartUp: +%6, tüm tasklarda süre −%13 | — |
+| Finansal | TİCARET | Tasarruf: +%6 | Pazarlık: +%6, finansal kayıp −%31 | Risk Sever: +%6, tüm tasklarda kayıp −%13 | — |
+| Din | DİN | İnanç: +%6 | İbadet: +%6, dini süre −%13 | Mistik: +%6, dini kayıp −%31 | Avatar: +%6, tüm tasklarda kazanç +%13 |
+| Takım | FANATİZM | Acemi: +%6 | Amigo: +%6, takım kayıp −%31 | Takım Kaptanı: +%6, takım kazanç +%31 | Klüp İkonu: +%6, tüm tasklarda süre −%13 |
+| İdeoloji | FİKİR | Manifesto: +%6 | Radikal: +%6, ideoloji kazanç +%31 | Doktrin Ustası: +%6, ideoloji süre −%13 | Supreme Leader: +%6, tüm tasklarda kayıp −%13 |
 
-(+%5 = o kategorideki tasklarda başarı şansı.)
+(+%6 = o kategorideki tasklarda başarı şansı.)
 
-**Geliştirme (Doruk, 2026-10-18):** her beceri ek puanla bir kez güçlendirilebilir (ör. Kaslı +%5 → **Daha Kaslı** +%10). Geliştirme, becerinin değerlerini aşağıdaki gibi yükseltir (eskisinin yerine geçer, üstüne eklenmez):
+**Geliştirme (Doruk, 2026-10-18):** her beceri ek puanla bir kez güçlendirilebilir (ör. Kaslı +%6 → **Daha Kaslı** +%13). Geliştirme, becerinin değerlerini aşağıdaki gibi yükseltir (eskisinin yerine geçer, üstüne eklenmez):
 
 | Etki | Normal | Geliştirilmiş |
 |---|---|---|
-| Kategori başarı şansı | +%5 | +%10 |
-| Kategoriye özel kazanç / kayıp | %25 | %40 |
-| Kategori süresi ve "tüm tasklar" etkileri | %10 | %15 |
+| Kategori başarı şansı | +%6 | +%13 |
+| Kategoriye özel kazanç / kayıp | %31 | %50 |
+| Kategori süresi ve "tüm tasklar" etkileri | %13 | %19 |
 
 Geliştirme maliyeti: S1+ 2000, S2+ 6000, S3+ 10000, S4+ 12000. Açılmış her seviye istenen zaman geliştirilebilir; sıra şartı yok (Doruk). Geliştirmelerin adları içerik görevinde yazılacak (Daha Kaslı gibi).
 
@@ -134,11 +134,18 @@ Meslek bonusları normal tasklarda, grup tasklarında ve seçimli eventlerde **g
 
 | Zorluk | Süre | Temel başarı olasılığı |
 |---|---|---|
-| Kolay | 2 saat | %65 |
+| Kolay | 2 saat | %75 |
 | Orta | 4 saat | %40 |
 | Zor | 8 saat | %15 |
 
-Sıradan task getirisi ve kaybı Kolay ×1, Orta ×2, Zor ×3'tür (Doruk, T58). Nadir task getirisi aynı süredeki sıradan taskın **×2**, efsanevi **×8** katıdır; kayıpları sıradan task kaybıyla aynıdır. Nadir ve efsanevi sürelerinde 1 saatlik hızlı tasklar da vardır; yalnız efsanevi 12 saatlik tasklar da vardır.
+Sıradan task getirisi ve kaybı Kolay ×1, Orta ×2, Zor ×3'tür (Doruk, T58). **Nadir ve efsanevi tasklar (T68, Doruk 2026-10-31):**
+
+| Tür | Süre | Başarı şansı | Toplam kazanç | Kayıp |
+|---|---|---|---|---|
+| Nadir | 1 / 2 / 4 / 8 saat | %50 / %30 / %15 / %5 | 120 / 240 / 480 / 960 | kazancın dörtte biri: 30 / 60 / 120 / 240 |
+| Efsanevi | 1 / 2 / 4 / 8 / 12 saat | %40 / %30 / %20 / %10 / %5 | 480 / 960 / 1920 / 2880 / 4320 | 30 / 60 / 120 / 180 / 270 |
+
+Paylar eskisi gibi dağılır (her kategori ve Mutluluk 1 birim, kalan ana kategoriye). **Grup tasklarında** süre ve başarı şansı eskisi gibidir (Kolay %65, Orta %40, Zor %15); kazançları sıradan taskın iki katıdır (120 / 240 / 360), kayıp kazancın yarısıdır.
 
 Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik yatırımı başarı şansını etkilemez (Doruk, 2026-10-18; OD-21).
 

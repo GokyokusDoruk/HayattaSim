@@ -18,10 +18,23 @@ export const TASK_DIFFICULTY: Record<
   Difficulty,
   { hours: number; baseSuccess: number; reward: number; loss: number }
 > = {
-  easy: { hours: 2, baseSuccess: 0.65, reward: 60, loss: 30 },
+  easy: { hours: 2, baseSuccess: 0.75, reward: 60, loss: 30 },
   medium: { hours: 4, baseSuccess: 0.4, reward: 120, loss: 60 },
   hard: { hours: 8, baseSuccess: 0.15, reward: 180, loss: 90 },
 };
+
+/**
+ * Grup taskı başarı şansı (temel): sıradan kolay %75'e çıktığında (T68) grup taskları eskisi gibi
+ * kaldı (kolay %65, orta %40, zor %15). Süreler sıradan taskla aynıdır.
+ */
+export const GROUP_BASE_SUCCESS: Record<Difficulty, number> = {
+  easy: 0.65,
+  medium: 0.4,
+  hard: 0.15,
+};
+
+/** Grup taskı kazancı sıradan taskın iki katıdır; kayıp kazancın yarısı kalır (Doruk, T68). */
+export const GROUP_REWARD_MULTIPLIER = 2;
 
 export const MAX_SUCCESS_CHANCE = 1;
 
@@ -182,13 +195,15 @@ export const SKILL_TREE: Record<SkillBranch, SkillBranchDefinition> = {
 };
 
 /**
- * Beceri etkilerinin yüzdeleri: normal / geliştirilmiş (game-rules §6).
- * Kategoriye özel kazanç ve kayıp %25 → %40; kategori süresi ve "tüm tasklar" etkileri %10 → %15.
+ * Beceri etkilerinin yüzdeleri: normal / geliştirilmiş (game-rules §6). T68'de eski değerlerin %25
+ * fazlasına çıkarıldı (geliştirmeler dahil), yüzdeler tam sayıya yuvarlandı: başarı 5 → 6 ve 10 → 13,
+ * kategoriye özel kazanç ve kayıp 25 → 31 ve 40 → 50, kategori süresi ve "tüm tasklar" etkileri
+ * 10 → 13 ve 15 → 19.
  */
 export const SKILL_EFFECT_PCT = {
-  success: { normal: 5, upgraded: 10 },
-  categoryGainOrLoss: { normal: 25, upgraded: 40 },
-  speedOrAll: { normal: 10, upgraded: 15 },
+  success: { normal: 6, upgraded: 13 },
+  categoryGainOrLoss: { normal: 31, upgraded: 50 },
+  speedOrAll: { normal: 13, upgraded: 19 },
 } as const;
 
 /** Mesaj uzunluğu (karakter) ve gönderme hızı sınırı (dakikada mesaj). */

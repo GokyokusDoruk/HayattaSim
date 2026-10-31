@@ -25,28 +25,37 @@ export const RARITY_APPEAR_PER_10000 = { legendary: 200, rare: 1000 } as const;
 export const RARITY_DEMO_LEGENDARY_PER_10000 = 3000;
 
 /**
- * Başarı şansı (temel, %). T45'te nadir sıradan tasklarla aynı (60/45/30/15), efsanevi yarısıydı;
- * T46'da hepsi +15 oldu, T48'de tüm tasklardan 10 puan düşüldü (Doruk, 2026-10-20). T58'de süreler
- * kısalınca değerler aynı zorluk basamağında kaldı (1 saat eski 2 saatin, 2 saat eski 4 saatin ...).
+ * Başarı şansı (temel, %), T68 (Doruk, 2026-10-31): nadir 1/2/4/8 saat %50/30/15/5; efsanevi
+ * 1/2/4/8/12 saat %40/30/20/10/5. (Nadirde 12 saat yoktur; tablo tam kalsın diye dolduruldu.)
  */
 export const RARITY_BASE_SUCCESS_PCT: Record<
   Exclude<TaskRarity, "common">,
   Record<RareTaskHours, number>
 > = {
-  rare: { 1: 65, 2: 50, 4: 35, 8: 20, 12: 15 },
-  legendary: { 1: 35, 2: 27, 4: 20, 8: 12, 12: 10 },
+  rare: { 1: 50, 2: 30, 4: 15, 8: 5, 12: 5 },
+  legendary: { 1: 40, 2: 30, 4: 20, 8: 10, 12: 5 },
 };
 
 /**
- * Ödül (Doruk, T58): nadir task, aynı süredeki sıradan taskın ×2'sini, efsanevi ×8'ini verir.
- * Kayıp sıradan task kaybıyla aynıdır. Sıradan bütçe süreye göre: 2 saat 60, 4 saat 120, 8 saat
- * 180 (kolay/orta/zor ×1/×2/×3); 1 saat yarısı (30), 12 saat 1,5 katı (270).
+ * Toplam ödül (T68): nadir 1/2/4/8 saat 120/240/480/960; efsanevi eski değerlerinin iki katı:
+ * 480/960/1920/2880/4320. (Nadirde 12 saat yoktur; tablo tam kalsın diye 1440 yazıldı.)
  */
-export const COMMON_REWARD_BY_HOURS: Record<RareTaskHours, number> = {
-  1: 30,
-  2: 60,
-  4: 120,
-  8: 180,
-  12: 270,
+export const RARITY_REWARD_BY_HOURS: Record<
+  Exclude<TaskRarity, "common">,
+  Record<RareTaskHours, number>
+> = {
+  rare: { 1: 120, 2: 240, 4: 480, 8: 960, 12: 1440 },
+  legendary: { 1: 480, 2: 960, 4: 1920, 8: 2880, 12: 4320 },
 };
-export const RARITY_REWARD_MULTIPLIER = { rare: 2, legendary: 8 } as const;
+
+/**
+ * Toplam kayıp (T68): nadirde kazancın dörtte biri (30/60/120/240); efsanevide eski kaybın iki katı
+ * (30/60/120/180/270).
+ */
+export const RARITY_LOSS_BY_HOURS: Record<
+  Exclude<TaskRarity, "common">,
+  Record<RareTaskHours, number>
+> = {
+  rare: { 1: 30, 2: 60, 4: 120, 8: 240, 12: 360 },
+  legendary: { 1: 30, 2: 60, 4: 120, 8: 180, 12: 270 },
+};

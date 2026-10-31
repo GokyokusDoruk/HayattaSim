@@ -64,9 +64,9 @@ describe("previewOption", () => {
     });
   });
 
-  it("seçeneğin kategorisindeki her beceri +5, geliştirilmiş +10; başka kategori eklemez", () => {
-    expect(previewOption(race, { ...child, skills: strength(2) }).chancePct).toBe(60);
-    expect(previewOption(race, { ...child, skills: strength(2, true) }).chancePct).toBe(70);
+  it("seçeneğin kategorisindeki her beceri +6, geliştirilmiş +13; başka kategori eklemez (T68)", () => {
+    expect(previewOption(race, { ...child, skills: strength(2) }).chancePct).toBe(62);
+    expect(previewOption(race, { ...child, skills: strength(2, true) }).chancePct).toBe(76);
     const think: EventOption = { ...race, success: [{ target: "mental", amount: 120 }] };
     expect(previewOption(think, { ...child, skills: strength(3) }).chancePct).toBe(50);
   });

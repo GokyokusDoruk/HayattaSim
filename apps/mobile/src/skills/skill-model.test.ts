@@ -28,18 +28,18 @@ describe("beceri ekranı modeli", () => {
     expect(strength?.levels[1]).toMatchObject({ owned: false, canUpgrade: false });
   });
 
-  it("geliştirme düğümü yalnızca farkı gösterir: S1 başarı +%5, S2 başarı +%5 ve kazanç +%15", () => {
+  it("geliştirme düğümü yalnızca farkı gösterir: S1 başarı +%7, S2 başarı +%7 ve kazanç +%19 (T68)", () => {
     const strength = skillRows({ skills: [], wallets }).find((r) => r.branch === "strength");
     expect(strength?.levels[0]?.upgradeExtras).toEqual([
-      { kind: "success", scope: "category", pct: 5 },
+      { kind: "success", scope: "category", pct: 7 },
     ]);
     expect(strength?.levels[1]?.upgradeExtras).toEqual([
-      { kind: "success", scope: "category", pct: 5 },
-      { kind: "gain", scope: "category", pct: 15 },
+      { kind: "success", scope: "category", pct: 7 },
+      { kind: "gain", scope: "category", pct: 19 },
     ]);
     expect(strength?.levels[2]?.upgradeExtras).toEqual([
-      { kind: "success", scope: "category", pct: 5 },
-      { kind: "gain", scope: "all", pct: 5 },
+      { kind: "success", scope: "category", pct: 7 },
+      { kind: "gain", scope: "all", pct: 6 },
     ]);
   });
 
@@ -52,8 +52,8 @@ describe("beceri ekranı modeli", () => {
     const strength = skillRows({ skills, wallets }).find((r) => r.branch === "strength");
     expect(strength?.next).toBeNull();
     expect(strength?.levels[1]?.effects).toEqual([
-      { kind: "success", scope: "category", pct: 10 },
-      { kind: "gain", scope: "category", pct: 40 },
+      { kind: "success", scope: "category", pct: 13 },
+      { kind: "gain", scope: "category", pct: 50 },
     ]);
   });
 });

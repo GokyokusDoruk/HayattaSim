@@ -36,10 +36,10 @@ import {
  * görevde (3.2 task, 3.3 event ve ad havuzu, 3.4 grup task) `true` yapılır ve hataya dönüşür.
  */
 export const CATALOG_TARGETS = {
-  tasks: { count: 563, enforced: true },
+  tasks: { count: 595, enforced: true },
   groupTasks: { count: 24, enforced: true },
   /** Nadir ve efsanevi tasklar; her dönem × kategori × tür × zorluk hücresinde en az biri (T51, T57). */
-  rareTasks: { count: 248, enforced: true },
+  rareTasks: { count: 292, enforced: true },
   dailyEvents: {
     count: 104,
     bySize: { small: 45, medium: 49, large: 10 } satisfies Record<EventSize, number>,

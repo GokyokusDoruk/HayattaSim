@@ -192,7 +192,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
           difficulty: "easy",
           // Kolay 2 saat; Zihni Açık yalnız zihinsel işi hızlandırır, fiziksel 2 saat kalır.
           durationMs: 120 * MIN,
-          successPct: 65,
+          successPct: 75,
           endsAt: "2026-10-18T12:00:00.000Z",
           fitsSeason: true,
         });
@@ -232,8 +232,8 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         const rare = cards[3]!;
         expect(["rare", "legendary"]).toContain(rare.rarity);
         // Çocukluk Kolay: 2 ya da 4 saatlik nadir/efsanevi; Mutluluk her zaman var, kayıp küçük.
-        // T46/T48: nadir 2/4 sa %65 / %50, efsanevi 2/4 sa %35 / %27 (+15, sonra -10); yetenek yok.
-        expect([65, 50, 35, 27]).toContain(rare.successPct);
+        // T68: nadir 1/2 sa %50 / %30, efsanevi 1/2 sa %40 / %30; yetenek yok.
+        expect([50, 30, 40]).toContain(rare.successPct);
         expect(rare.rewards.happiness).toBeGreaterThan(0);
         expect(rare.losses.happiness).toBeGreaterThan(0);
         const sum = (a: Record<string, number>) => Object.values(a).reduce((x, y) => x + y, 0);
@@ -370,7 +370,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       expect(res.body.run).toMatchObject({
         templateId: offered[1]!.templateId,
         status: "RUNNING",
-        successPct: 65,
+        successPct: 75,
         startedAt: "2026-10-18T10:00:00.000Z",
         endsAt: "2026-10-18T12:00:00.000Z",
       });
@@ -461,19 +461,19 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       clock.set("2026-10-18T20:59:00Z"); // İstanbul 23:59
       let fresh = await login(email);
       const before = (await candidates(fresh, "physical", "easy").expect(200)).body.candidates[0];
-      expect(before).toMatchObject({ successPct: 75, durationMs: 120 * MIN });
+      expect(before).toMatchObject({ successPct: 85, durationMs: 120 * MIN });
       const lucky = await start(fresh, {
         category: "physical",
         difficulty: "easy",
         templateId: before.templateId,
       }).expect(201);
-      expect(lucky.body.run.successPct).toBe(75);
+      expect(lucky.body.run.successPct).toBe(85);
 
       clock.set("2026-10-18T21:01:00Z"); // İstanbul 00:01, ertesi gün
       fresh = await login(email);
       const after = (await candidates(fresh, "physical", "easy").expect(200)).body.candidates[0];
       // Şans eski hâline döner, süre %10 uzar: 120 dk × 1,1 = 132 dk.
-      expect(after).toMatchObject({ successPct: 65, durationMs: 132 * MIN });
+      expect(after).toMatchObject({ successPct: 75, durationMs: 132 * MIN });
       await start(fresh, {
         category: "physical",
         difficulty: "easy",
@@ -482,12 +482,12 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
 
       const runs = await db.taskRun.findMany({ orderBy: { startedAt: "asc" } });
       expect(runs.map((r) => [r.dailyEventId, r.successPct])).toEqual([
-        ["daily-lucky-star", 75],
-        ["daily-downpour", 65],
+        ["daily-lucky-star", 85],
+        ["daily-downpour", 75],
       ]);
       // Gece yarısından önce başlayan task kendi gününün değerlerini korur.
       const shown = (await active(fresh).expect(200)).body.runs as { successPct: number }[];
-      expect(shown.map((r) => r.successPct).sort()).toEqual([65, 75]);
+      expect(shown.map((r) => r.successPct).sort()).toEqual([75, 85]);
     });
   });
 
