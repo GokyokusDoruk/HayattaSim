@@ -7,7 +7,7 @@ const s2 = { branch: "strength", level: 2, upgraded: false } as const;
 
 describe("previewGroupTask", () => {
   it("şans = temel + üyelerin ortalama şans bonusu (uyum bonusu yok)", () => {
-    // Ada Güç S1 (+6), Can beceri yok: ortalama 3. Grup kolay temel şansı %65 kalır (T68): 65 + 3 = 68.
+    // Ada Güç S1 (+5), Can beceri yok: ortalama 2,5 → 3. 65 + 3 = 68.
     const preview = previewGroupTask({
       difficulty: "easy",
       categories: ["physical"],
@@ -18,9 +18,9 @@ describe("previewGroupTask", () => {
     expect(preview.skills.successPct).toBe(3);
   });
 
-  it("ortalama tam sayıya yuvarlanır (T68: +12 ve +6 → +9)", () => {
+  it("ortalama tam sayıya yuvarlanır (Doruk örneği: +15 ve +35 → +25)", () => {
     const avg = averageSkills([[s1, s2], [s1]], "physical");
-    expect(avg.successPct).toBe(Math.round((12 + 6) / 2));
+    expect(avg.successPct).toBe(Math.round((10 + 5) / 2));
   });
 
   it("şans 0–100 arası, süreyi günün eventi değiştirir", () => {
@@ -34,7 +34,7 @@ describe("previewGroupTask", () => {
       dailyEffects: [{ scope: "group", stat: "duration", pct: -25 }],
     });
     expect(hard.durationMs).toBe(6 * 60 * 60_000);
-    expect(hard.successPct).toBe(15 + 12);
+    expect(hard.successPct).toBe(15 + 10);
 
     const capped = previewGroupTask({
       difficulty: "easy",
@@ -51,7 +51,7 @@ describe("previewGroupTask", () => {
       categories: ["physical", "team"],
       memberSkills: [[s1, { branch: "fanaticism", level: 1, upgraded: false }], [s1]],
     });
-    expect(mixed.successPct).toBe(40 + 6);
+    expect(mixed.successPct).toBe(40 + 5);
   });
 
   it("previewTask(kind: group, skillsOverride) ile aynı şansı verir", () => {

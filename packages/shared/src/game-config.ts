@@ -195,15 +195,14 @@ export const SKILL_TREE: Record<SkillBranch, SkillBranchDefinition> = {
 };
 
 /**
- * Beceri etkilerinin yüzdeleri: normal / geliştirilmiş (game-rules §6). T68'de eski değerlerin %25
- * fazlasına çıkarıldı (geliştirmeler dahil), yüzdeler tam sayıya yuvarlandı: başarı 5 → 6 ve 10 → 13,
- * kategoriye özel kazanç ve kayıp 25 → 31 ve 40 → 50, kategori süresi ve "tüm tasklar" etkileri
- * 10 → 13 ve 15 → 19.
+ * Beceri etkilerinin yüzdeleri: normal / geliştirilmiş (game-rules §6).
+ * Kategoriye özel kazanç ve kayıp %25 → %40; kategori süresi ve "tüm tasklar" etkileri %10 → %15.
+ * (T68'de %25 artırılmıştı; Doruk 2026-11-01'de eski değerlere döndürdü.)
  */
 export const SKILL_EFFECT_PCT = {
-  success: { normal: 6, upgraded: 13 },
-  categoryGainOrLoss: { normal: 31, upgraded: 50 },
-  speedOrAll: { normal: 13, upgraded: 19 },
+  success: { normal: 5, upgraded: 10 },
+  categoryGainOrLoss: { normal: 25, upgraded: 40 },
+  speedOrAll: { normal: 10, upgraded: 15 },
 } as const;
 
 /** Mesaj uzunluğu (karakter) ve gönderme hızı sınırı (dakikada mesaj). */

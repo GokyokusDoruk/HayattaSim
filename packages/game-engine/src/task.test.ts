@@ -42,10 +42,10 @@ describe("previewTask — game-rules örnekleri", () => {
     expect(p.losses).toEqual({ physical: 20 });
   });
 
-  it("§7: Kondisyon Yüklenmesi olan yetişkin Beyaz Yaka, 80'lik fiziksel task → 157", () => {
-    // Yetişkinlik bonusu fiziksel işe uygulanmaz (T58): 80 × 1,31 × 1,5 = 157,2 → 157 (T68: Güç S2 +%31).
+  it("§7: Kondisyon Yüklenmesi olan yetişkin Beyaz Yaka, 80'lik fiziksel task → 150", () => {
+    // Yetişkinlik bonusu fiziksel işe uygulanmaz (T58): 80 × 1,25 × 1,5 = 150.
     const p = previewTask(task({ profession: "WHITE_COLLAR", skills: skill("strength", 2) }));
-    expect(p.rewards.physical).toBe(157);
+    expect(p.rewards.physical).toBe(150);
   });
 
   it("§7: dönem ve meslek kazancı toplanır (T58)", () => {
@@ -64,7 +64,7 @@ describe("previewTask — game-rules örnekleri", () => {
     );
     expect(mental.durationMs).toBe(4 * HOUR_MS * 0.9);
     const p = previewTask(task({ stage: "childhood", skills: skill("health", 2) }));
-    expect(p.durationMs).toBe(209 * MINUTE_MS); // Sağlık S2 (%13): 240 × 0,87 = 208,8 → 209 dk (T68)
+    expect(p.durationMs).toBe(4 * HOUR_MS * 0.9); // yalnız Sağlık S2 (%10)
   });
 
   it("§6: %25 ve %50 kayıp azaltması çarpılır → kayıp %37,5 (Orta yaş İşçi)", () => {
@@ -79,7 +79,7 @@ describe("previewTask — game-rules örnekleri", () => {
       ...skill("academic", 3, true),
       ...skill("trade", 3, true),
     ];
-    // 20 × 0,5 × 0,81 × 0,81 × 0,81 × 0,75 × 0,5 = 1,99… → 2 (T68: Karizma S2 %50, S3 ve diğer dalların S3'ü %19)
+    // 20 × 0,75 × 0,5 × 0,6 × 0,85 × 0,85 × 0,85 = 2,76… → 3
     const p = previewTask(
       task({
         difficulty: "easy",
@@ -89,7 +89,7 @@ describe("previewTask — game-rules örnekleri", () => {
         skills,
       }),
     );
-    expect(p.losses.physical).toBe(2);
+    expect(p.losses.physical).toBe(3);
     const tiny = previewTask(
       task({ rewards: { physical: 2 }, stage: "middleAge", profession: "WORKER", skills }),
     );
@@ -100,25 +100,25 @@ describe("previewTask — game-rules örnekleri", () => {
     const skills = [...skill("strength", 3, true), ...skill("health", 3, true)];
     const p = previewTask(task({ difficulty: "easy", rewards: { physical: 40 }, skills }));
     expect(p.successPct).toBe(100);
-    expect(previewTask(task({ skills: skill("strength", 3) })).successPct).toBe(58);
+    expect(previewTask(task({ skills: skill("strength", 3) })).successPct).toBe(55);
   });
 
   it("T48: karma task — şans ve kazanç yalnız ana kategorinin becerilerinden gelir", () => {
     const skills = [...skill("faith", 1), ...skill("strength", 2)];
     const rewards = { physical: 40, religion: 40, happiness: 20 };
-    // Ana kategori Din: Güç (fiziksel) becerileri etkilemez. Şans 40 + 6 (T68); kazanç dönem bonusuz.
+    // Ana kategori Din: Güç (fiziksel) becerileri etkilemez. Şans 40 + 5; kazanç dönem bonusuz.
     const religionMain = previewTask(
       task({ categories: ["religion", "physical"], rewards, skills }),
     );
-    expect(religionMain.successPct).toBe(40 + 6);
+    expect(religionMain.successPct).toBe(40 + 5);
     expect(religionMain.rewards).toEqual({ physical: 40, religion: 40, happiness: 20 });
-    // Ana kategori Fiziksel: Güç S2 (+12 şans, +%31 kazanç) ikinci kategorinin puanını da artırır.
+    // Ana kategori Fiziksel: Güç S2 (+10 şans, +%25 kazanç) ikinci kategorinin puanını da artırır.
     const physicalMain = previewTask(
       task({ categories: ["physical", "religion"], rewards, skills }),
     );
-    expect(physicalMain.successPct).toBe(40 + 12);
-    // 40 × 1,31 = 52,4 → 52 (iki kategori de); Mutluluk 20 × 1,31 = 26,2 → 26.
-    expect(physicalMain.rewards).toEqual({ physical: 52, religion: 52, happiness: 26 });
+    expect(physicalMain.successPct).toBe(40 + 10);
+    // 40 × 1,25 = 50 (iki kategori de); Mutluluk 20 × 1,25 = 25.
+    expect(physicalMain.rewards).toEqual({ physical: 50, religion: 50, happiness: 25 });
     expect(physicalMain.losses).toEqual({ physical: 20, religion: 20, happiness: 10 });
   });
 
@@ -126,11 +126,11 @@ describe("previewTask — game-rules örnekleri", () => {
     const other = (n: 2 | 3) =>
       previewTask(task({ categories: ["religion", "physical"], skills: skill("health", n) }));
     expect(other(2).durationMs).toBe(4 * HOUR_MS);
-    expect(other(3).durationMs).toBe(209 * MINUTE_MS); // yalnız "tüm tasklar" hızı (%13)
+    expect(other(3).durationMs).toBe(4 * HOUR_MS * 0.9); // yalnız "tüm tasklar" hızı (%10)
     const main = (n: 2 | 3) =>
       previewTask(task({ categories: ["physical", "religion"], skills: skill("health", n) }));
-    expect(main(2).durationMs).toBe(209 * MINUTE_MS);
-    expect(main(3).durationMs).toBe(178 * MINUTE_MS); // kategori %13 + tüm tasklar %13 (hızlar toplanır): 240 × 0,74
+    expect(main(2).durationMs).toBe(4 * HOUR_MS * 0.9);
+    expect(main(3).durationMs).toBe(4 * HOUR_MS * 0.8); // kategori %10 + tüm tasklar %10 (hızlar toplanır)
   });
 
   it("T48: 'tüm tasklarda kazanç' her puana uygulanır, ikinci kategorinin kazanç becerisi uygulanmaz", () => {
@@ -141,15 +141,15 @@ describe("previewTask — game-rules örnekleri", () => {
         skills: [...skill("economy", 3)],
       }),
     );
-    // Ana kategori Zihinsel: ekonomi (finansal) kategori kazancı etkisiz, "tüm tasklar" +%13 geçerli.
-    // Her puan: 40 × 1,13 = 45,2 → 45 (yetişkinlik bonusu finansal ana kategoriye uygulanır, burada mental).
-    expect(p.rewards).toEqual({ mental: 45, financial: 45 });
+    // Ana kategori Zihinsel: ekonomi (finansal) kategori kazancı etkisiz, "tüm tasklar" +%10 geçerli.
+    // Her puan: 40 × 1,10 = 44 (yetişkinlik bonusu finansal ana kategoriye uygulanır, burada mental).
+    expect(p.rewards).toEqual({ mental: 44, financial: 44 });
   });
 
   it("kazanç küsüratlıysa en yakın tama yuvarlanır (48,3 → 48)", () => {
     const p = previewTask(task({ rewards: { physical: 20 }, skills: skill("strength", 3, true) }));
-    // 20 × 1,50 × 1,19 = 35,7 → 36 (kategori ve tüm tasklar kazancı çarpılır, T50; T68)
-    expect(p.rewards.physical).toBe(36);
+    // 20 × 1,40 × 1,15 = 32,2 → 32 (kategori ve tüm tasklar kazancı çarpılır, T50)
+    expect(p.rewards.physical).toBe(32);
   });
 
   it("grup tasklarında da dönem ve meslek bonusu var, %50 grup kazancı yok (T55)", () => {
@@ -179,9 +179,9 @@ describe("previewTask — game-rules örnekleri", () => {
     const happy = { rewards: { physical: 80, happiness: 20 } };
     // Yaşlılık +%25: 20 → 25.
     expect(previewTask(task({ ...happy, stage: "oldAge" })).rewards.happiness).toBe(25);
-    // Güç S2 (+%31 Fiziksel kazanç): 20 × 1,31 = 26,2 → 26 (T68).
+    // Güç S2 (+%25 Fiziksel kazanç): 20 × 1,25 = 25.
     expect(previewTask(task({ ...happy, skills: skill("strength", 2) })).rewards.happiness).toBe(
-      26,
+      25,
     );
     // Beyaz Yaka normal taskta +%50: 20 × 1,5 = 30; grup taskında da aynı, grup +%50 yok.
     expect(previewTask(task({ ...happy, profession: "WHITE_COLLAR" })).rewards.happiness).toBe(30);
