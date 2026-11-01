@@ -14,8 +14,7 @@ import {
   type OwnedSkill,
   pickCandidates,
   type AppearBoost,
-  pickRareTemplate,
-  rollRarity,
+  pickRareCandidate,
   type PointAmounts,
   previewTask,
   type TaskInput,
@@ -56,7 +55,7 @@ import { applyChange } from "../points/apply-change.js";
 import type { AppConfig } from "../config.js";
 import { APP_CONFIG } from "../tokens.js";
 import { taskDurationMs } from "./fast-tasks.js";
-import { type Slots, slots, slotsFull } from "./slots.js";
+import { categoryBusy, type Slots, slots, slotsFull } from "./slots.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
 /** Kartta görülen aday: tüm bonuslar ve günün eventi uygulanmış (game-rules §8 "Task kartı"). */
@@ -130,6 +129,7 @@ export type TaskErrorCode =
   | "NOT_OFFERED"
   | "SEASON_ENDING"
   | "SLOTS_FULL"
+  | "CATEGORY_BUSY"
   | "TASK_RUNNING"
   | "ALREADY_COLLECTED"
   | "TASK_FINISHED"
@@ -208,12 +208,14 @@ export class TasksService {
     accountId: string,
     category: TaskCategory,
     difficulty: Difficulty,
-  ): Promise<{ candidates: TaskCard[]; slots: Slots }> {
+  ): Promise<{ candidates: TaskCard[]; slots: Slots; categoryBusy: boolean }> {
     const player = await this.player(accountId);
     const templates = await this.offer(player, category, difficulty);
     return {
       candidates: templates.map((t) => this.card(player, t)),
       slots: await this.slots(player.character.id),
+      // Aynı kategoriden aynı anda tek task (T69): bu kategoride sürüyorsa yenisi seçilemez.
+      categoryBusy: await categoryBusy(this.db, player.character.id, category),
     };
   }
 
@@ -240,6 +242,7 @@ export class TasksService {
     const run = await this.db.$transaction(async (tx) => {
       // Aynı anda gelen iki başlatma isteği slotları birlikte aşamasın: karakter satırı kilitlenir.
       await tx.$executeRaw`SELECT 1 FROM characters WHERE id = ${characterId}::uuid FOR UPDATE`;
+      if (await categoryBusy(tx, characterId, category)) throw conflict("CATEGORY_BUSY");
       if (await slotsFull(tx, characterId)) throw conflict("SLOTS_FULL");
       const created = await tx.taskRun.create({
         data: {
@@ -258,9 +261,7 @@ export class TasksService {
           endsAt: new Date(now.getTime() + card.durationMs),
         },
       });
-      // İş başlayınca bu seçimin zarı ve bütün adayları biter; sıradaki seçim yeni zar atar (T53).
-      await tx.taskOffer.deleteMany({ where: { characterId } });
-      await tx.pickRoll.deleteMany({ where: { characterId } });
+      // Adaylar (T69) iş toplanana kadar aynı kalır; yenileri taskı toplayınca gelir (`collect`).
       const running = await tx.taskRun.count({ where: { characterId, collectedAt: null } });
       await recordQuestEvent(
         tx,
@@ -362,6 +363,13 @@ export class TasksService {
       for (const event of collectedEvents(found, outcome, this.clock.now())) {
         await recordQuestEvent(tx, characterId, event, this.clock.now());
       }
+      // Bu kategori ve zorluğun adayları bitti; sıradaki seçimde yeni rastgele adaylar gelir (T69).
+      const main = found.categories[0];
+      if (main) {
+        await tx.taskOffer.deleteMany({
+          where: { characterId, category: main, difficulty: found.difficulty },
+        });
+      }
       return tx.taskRun.update({
         where: { id: runId },
         data: { collectedAt: this.clock.now(), outcome },
@@ -443,33 +451,6 @@ export class TasksService {
   }
 
   /**
-   * Bir sonraki iş seçiminin nadir/efsanevi zarı: yoksa bir kez atılır, iş başlayana kadar aynı kalır
-   * (T53). Dönen `rarity` null ise bu seçimde 4. aday çıkmaz.
-   */
-  private async pickRoll(
-    player: PlayerState,
-  ): Promise<{ rarity: "rare" | "legendary"; rolledAt: number } | null> {
-    const characterId = player.character.id;
-    let row = await this.db.pickRoll.findUnique({ where: { characterId } });
-    if (!row) {
-      const rolled = rollRarity(
-        randomInt,
-        this.config.rareTasks === "demo",
-        appearBoost(player.dailyEvent.specials),
-      );
-      // Eşzamanlı iki istek aynı zarı görsün: ilk yazan kazanır.
-      await this.db.pickRoll.createMany({
-        data: [{ characterId, rarity: rolled, createdAt: this.clock.now() }],
-        skipDuplicates: true,
-      });
-      row = await this.db.pickRoll.findUniqueOrThrow({ where: { characterId } });
-    }
-    return row.rarity === "rare" || row.rarity === "legendary"
-      ? { rarity: row.rarity, rolledAt: row.createdAt.getTime() }
-      : null;
-  }
-
-  /**
    * Kayıtlı adaylar hâlâ geçerliyse (şablon kaldırılmamış, oyuncunun dönemine uygun) onlar döner;
    * değilse yeni adaylar seçilip kaydedilir.
    */
@@ -502,26 +483,27 @@ export class TasksService {
       if (err instanceof TaskRuleViolation) throw conflict(err.code);
       throw err;
     }
-    // Nadiren 4. aday: nadir ya da efsanevi task (ikisi aynı anda çıkmaz, T45). Zar iş başına bir
-    // kez atılır ve iş başlayana kadar sabit kalır (T53).
-    const roll = this.config.rareTasks === "off" ? null : await this.pickRoll(player);
+    // 4. aday (T69): seçilen zorluğa göre nadir (%50) ya da efsanevi (kolay %30, orta %20, zor %10 +
+    // daha zor %5 ve %2) task; yalnızca kayıtlı adayların içindedir, iş toplanana kadar sabit kalır.
     const rare =
-      roll === null
+      this.config.rareTasks === "off"
         ? null
-        : pickRareTemplate(
+        : pickRareCandidate(
             all
               .filter((t) => t.kind === "rare" || t.kind === "legendary")
               .map((t) => ({
                 template: t,
                 id: t.id,
                 difficulty: t.difficulty,
+                hours: (t.hours ?? 4) as RareTaskHours,
                 stages: t.stages,
                 categories: t.categories as TaskCategory[],
                 rarity: t.kind as "rare" | "legendary",
               })),
-            roll.rarity,
             { stage: player.stage, difficulty, category },
-            `${characterId}:${roll.rolledAt}`,
+            randomInt,
+            this.config.rareTasks === "demo",
+            appearBoost(player.dailyEvent.specials),
           );
     if (rare) picked.push(rare.template);
     const templateIds = picked.map((t) => t.id);

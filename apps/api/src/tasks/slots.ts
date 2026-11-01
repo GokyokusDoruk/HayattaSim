@@ -47,3 +47,19 @@ export async function slots(db: Prisma.TransactionClient, characterId: string): 
   const [used, total] = await Promise.all([usedSlots(db, characterId), slotLimit(db, characterId)]);
   return { used, total };
 }
+
+/**
+ * Aynı kategoriden aynı anda tek task (T69): ana kategorisi `category` olan, süren ya da toplanmamış
+ * bir task varsa o kategoriden yenisi seçilemez.
+ */
+export async function categoryBusy(
+  db: Pick<Prisma.TransactionClient, "taskRun">,
+  characterId: string,
+  category: string,
+): Promise<boolean> {
+  const open = await db.taskRun.findMany({
+    where: { characterId, collectedAt: null },
+    select: { categories: true },
+  });
+  return open.some((run) => run.categories[0] === category);
+}

@@ -15,6 +15,7 @@ import {
   type Difficulty,
   MAX_SUCCESS_CHANCE,
   TASK_CATEGORIES,
+  GROUP_BASE_SUCCESS,
   TASK_DIFFICULTY,
   type TaskCategory,
 } from "@hayattasim/shared";
@@ -115,7 +116,7 @@ export function previewGroupTask(input: GroupTaskInput): GroupTaskPreview {
     0,
     Math.min(
       MAX_SUCCESS_CHANCE * 100,
-      Math.round(difficulty.baseSuccess * 100) + skills.successPct + event.chancePct,
+      Math.round(GROUP_BASE_SUCCESS[input.difficulty] * 100) + skills.successPct + event.chancePct,
     ),
   );
   const minutes = ceilDiv(

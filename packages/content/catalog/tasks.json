@@ -9006,5 +9006,517 @@
       "tr": "Tasarım, Emek",
       "en": "Design, Labor"
     }
+  },
+  {
+    "id": "task-kite-flying",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Uçurtma uçurmak",
+      "en": "Flying a kite"
+    },
+    "skills": {
+      "tr": "Denge ve Dikkat",
+      "en": "Balance and Focus"
+    }
+  },
+  {
+    "id": "task-build-sandcastle",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Kumdan kale yapmak",
+      "en": "Building a sandcastle"
+    },
+    "skills": {
+      "tr": "Yaratıcı Eller",
+      "en": "Creative Hands"
+    }
+  },
+  {
+    "id": "task-hopscotch-game",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Seksek oynamak",
+      "en": "Playing hopscotch"
+    },
+    "skills": {
+      "tr": "Zıplama Becerisi",
+      "en": "Jumping Skill"
+    }
+  },
+  {
+    "id": "task-solve-jigsaw",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Yapboz çözmek",
+      "en": "Solving a jigsaw puzzle"
+    },
+    "skills": {
+      "tr": "Sabırlı Düşünme",
+      "en": "Patient Thinking"
+    }
+  },
+  {
+    "id": "task-memorise-alphabet-song",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Alfabe şarkısını ezberlemek",
+      "en": "Memorising the alphabet song"
+    },
+    "skills": {
+      "tr": "Hafıza Gelişimi",
+      "en": "Memory Growth"
+    }
+  },
+  {
+    "id": "task-sell-lemonade-doorstep",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Kapı önünde limonata satmak",
+      "en": "Selling lemonade at the doorstep"
+    },
+    "skills": {
+      "tr": "İlk Ticaret",
+      "en": "First Trade"
+    }
+  },
+  {
+    "id": "task-count-piggy-bank",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Kumbaradaki parayı saymak",
+      "en": "Counting the piggy bank savings"
+    },
+    "skills": {
+      "tr": "Para Bilinci",
+      "en": "Money Sense"
+    }
+  },
+  {
+    "id": "task-draw-family-picture",
+    "pattern": "C",
+    "categories": ["mental", "physical"],
+    "difficulty": "easy",
+    "stages": ["childhood"],
+    "happiness": true,
+    "title": {
+      "tr": "Ailenin resmini çizmek",
+      "en": "Drawing a picture of the family"
+    },
+    "skills": {
+      "tr": "Çizgi ve Hayal Gücü",
+      "en": "Line and Imagination"
+    }
+  },
+  {
+    "id": "task-water-the-plants",
+    "pattern": "C",
+    "categories": ["physical", "mental"],
+    "difficulty": "medium",
+    "stages": ["childhood"],
+    "happiness": false,
+    "title": {
+      "tr": "Saksı çiçeklerini sulamayı öğrenmek",
+      "en": "Learning to water the potted flowers"
+    },
+    "skills": {
+      "tr": "Bitki Bakımı",
+      "en": "Plant Care"
+    }
+  },
+  {
+    "id": "task-skateboard-trick",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "medium",
+    "stages": ["youth"],
+    "happiness": false,
+    "title": {
+      "tr": "Kaykayda yeni bir hareket denemek",
+      "en": "Trying a new skateboard trick"
+    },
+    "skills": {
+      "tr": "Cesaret ve Denge",
+      "en": "Courage and Balance"
+    }
+  },
+  {
+    "id": "task-start-study-group",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "easy",
+    "stages": ["youth", "adulthood"],
+    "happiness": true,
+    "title": {
+      "tr": "Ders çalışma grubu kurmak",
+      "en": "Starting a study group"
+    },
+    "skills": {
+      "tr": "Ortak Çalışma",
+      "en": "Collaborative Study"
+    }
+  },
+  {
+    "id": "task-weekend-part-time-job",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "hard",
+    "stages": ["youth"],
+    "happiness": false,
+    "title": {
+      "tr": "Hafta sonu yarı zamanlı çalışmak",
+      "en": "Working a weekend part-time job"
+    },
+    "skills": {
+      "tr": "Mesleki Disiplin",
+      "en": "Work Discipline"
+    }
+  },
+  {
+    "id": "task-run-for-team-captain",
+    "pattern": "C",
+    "categories": ["team", "mental"],
+    "difficulty": "medium",
+    "stages": ["youth"],
+    "happiness": false,
+    "title": {
+      "tr": "Takım kaptanlığı için aday olmak",
+      "en": "Running for team captain"
+    },
+    "skills": {
+      "tr": "Liderlik Sınavı",
+      "en": "Leadership Test"
+    }
+  },
+  {
+    "id": "task-debate-night",
+    "pattern": "C",
+    "categories": ["ideology", "mental"],
+    "difficulty": "hard",
+    "stages": ["youth", "adulthood"],
+    "happiness": false,
+    "title": {
+      "tr": "{ideology} topluluğuyla tartışma gecesine katılmak",
+      "en": "Joining a debate night with the {ideology} community"
+    },
+    "skills": {
+      "tr": "Savunma Becerisi",
+      "en": "Argument Skill"
+    }
+  },
+  {
+    "id": "task-evening-class",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "medium",
+    "stages": ["adulthood"],
+    "happiness": false,
+    "title": {
+      "tr": "Akşam kursuna yazılmak",
+      "en": "Enrolling in an evening class"
+    },
+    "skills": {
+      "tr": "Sürekli Öğrenme",
+      "en": "Lifelong Learning"
+    }
+  },
+  {
+    "id": "task-marathon-training",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "hard",
+    "stages": ["adulthood", "middleAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Maraton için antrenman yapmak",
+      "en": "Training for a marathon"
+    },
+    "skills": {
+      "tr": "Dayanıklılık",
+      "en": "Endurance"
+    }
+  },
+  {
+    "id": "task-monthly-budget-plan",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "middleAge", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Aylık bütçe planı yapmak",
+      "en": "Making a monthly budget plan"
+    },
+    "skills": {
+      "tr": "Finansal Disiplin",
+      "en": "Financial Discipline"
+    }
+  },
+  {
+    "id": "task-compare-investment-funds",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "medium",
+    "stages": ["adulthood", "middleAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Yatırım fonlarını karşılaştırmak",
+      "en": "Comparing investment funds"
+    },
+    "skills": {
+      "tr": "Yatırım Analizi",
+      "en": "Investment Analysis"
+    }
+  },
+  {
+    "id": "task-negotiate-a-raise",
+    "pattern": "C",
+    "categories": ["financial", "mental"],
+    "difficulty": "hard",
+    "stages": ["adulthood"],
+    "happiness": false,
+    "title": {
+      "tr": "Zam için görüşme yapmak",
+      "en": "Negotiating a raise"
+    },
+    "skills": {
+      "tr": "Pazarlık Becerisi",
+      "en": "Negotiation Skill"
+    }
+  },
+  {
+    "id": "task-team-barbecue",
+    "pattern": "C",
+    "categories": ["team", "physical"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "middleAge"],
+    "happiness": true,
+    "title": {
+      "tr": "{team} taraftarlarıyla mangal yapmak",
+      "en": "Having a barbecue with {team} fans"
+    },
+    "skills": {
+      "tr": "Taraftar Dostluğu",
+      "en": "Fan Friendship"
+    }
+  },
+  {
+    "id": "task-religion-aid-parcels",
+    "pattern": "B",
+    "categories": ["religion"],
+    "difficulty": "medium",
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "{religion} topluluğuyla yardım kolisi hazırlamak",
+      "en": "Packing aid parcels with the {religion} community"
+    },
+    "skills": {
+      "tr": "Hayırseverlik",
+      "en": "Charity"
+    }
+  },
+  {
+    "id": "task-ideology-manifesto-drafting",
+    "pattern": "B",
+    "categories": ["ideology"],
+    "difficulty": "easy",
+    "stages": ["adulthood", "middleAge", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "{ideology} bildirisi hazırlamak",
+      "en": "Drafting the {ideology} manifesto"
+    },
+    "skills": {
+      "tr": "İfade Gücü",
+      "en": "Expressive Power"
+    }
+  },
+  {
+    "id": "task-pre-season-camp",
+    "pattern": "B",
+    "categories": ["team"],
+    "difficulty": "medium",
+    "stages": ["youth", "adulthood", "middleAge"],
+    "happiness": false,
+    "title": {
+      "tr": "{team} için sezon hazırlık kampına katılmak",
+      "en": "Joining the pre-season camp for {team}"
+    },
+    "skills": {
+      "tr": "Takım Disiplini",
+      "en": "Team Discipline"
+    }
+  },
+  {
+    "id": "task-tend-vegetable-garden",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "easy",
+    "stages": ["middleAge", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Sebze bahçesiyle uğraşmak",
+      "en": "Tending the vegetable garden"
+    },
+    "skills": {
+      "tr": "Sabır ve Emek",
+      "en": "Patience and Effort"
+    }
+  },
+  {
+    "id": "task-mentor-young-colleague",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "medium",
+    "stages": ["middleAge", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Genç bir meslektaşa rehberlik etmek",
+      "en": "Mentoring a young colleague"
+    },
+    "skills": {
+      "tr": "Deneyim Aktarımı",
+      "en": "Passing On Experience"
+    }
+  },
+  {
+    "id": "task-review-retirement-savings",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "hard",
+    "stages": ["middleAge"],
+    "happiness": false,
+    "title": {
+      "tr": "Emeklilik birikimini gözden geçirmek",
+      "en": "Reviewing retirement savings"
+    },
+    "skills": {
+      "tr": "Uzun Vadeli Planlama",
+      "en": "Long-Term Planning"
+    }
+  },
+  {
+    "id": "task-play-chess-in-park",
+    "pattern": "A",
+    "categories": ["mental"],
+    "difficulty": "easy",
+    "stages": ["oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Parkta satranç oynamak",
+      "en": "Playing chess in the park"
+    },
+    "skills": {
+      "tr": "Strateji ve Sabır",
+      "en": "Strategy and Patience"
+    }
+  },
+  {
+    "id": "task-early-morning-walk",
+    "pattern": "A",
+    "categories": ["physical"],
+    "difficulty": "easy",
+    "stages": ["middleAge", "oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "Sabah yürüyüşü yapmak",
+      "en": "Taking a morning walk"
+    },
+    "skills": {
+      "tr": "Kalp Sağlığı",
+      "en": "Heart Health"
+    }
+  },
+  {
+    "id": "task-old-match-stories",
+    "pattern": "C",
+    "categories": ["team", "mental"],
+    "difficulty": "easy",
+    "stages": ["oldAge"],
+    "happiness": true,
+    "title": {
+      "tr": "{team} maçlarının eski anılarını anlatmak",
+      "en": "Telling old stories about {team} matches"
+    },
+    "skills": {
+      "tr": "Anı Anlatıcılığı",
+      "en": "Storytelling"
+    }
+  },
+  {
+    "id": "task-pass-on-faith-memories",
+    "pattern": "C",
+    "categories": ["religion", "mental"],
+    "difficulty": "medium",
+    "stages": ["middleAge", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "{religion} anılarını gençlere aktarmak",
+      "en": "Passing {religion} memories on to the young"
+    },
+    "skills": {
+      "tr": "Kültürel Miras",
+      "en": "Cultural Heritage"
+    }
+  },
+  {
+    "id": "task-write-ideology-memoir",
+    "pattern": "B",
+    "categories": ["ideology"],
+    "difficulty": "hard",
+    "stages": ["oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "{ideology} anılarını kaleme almak",
+      "en": "Writing down {ideology} memoirs"
+    },
+    "skills": {
+      "tr": "Yazı ve Hafıza",
+      "en": "Writing and Memory"
+    }
+  },
+  {
+    "id": "task-sell-handmade-crafts",
+    "pattern": "A",
+    "categories": ["financial"],
+    "difficulty": "medium",
+    "stages": ["middleAge", "oldAge"],
+    "happiness": false,
+    "title": {
+      "tr": "El işi ürünlerini satmak",
+      "en": "Selling handmade crafts"
+    },
+    "skills": {
+      "tr": "Zanaat Ticareti",
+      "en": "Craft Trade"
+    }
   }
 ]

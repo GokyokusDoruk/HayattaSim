@@ -12,6 +12,7 @@ import {
 import {
   type Difficulty,
   finishesWithinSeason,
+  GROUP_REWARD_MULTIPLIER,
   GROUP_TASK_MAX_MEMBERS,
   type GroupTaskUpdateEvent,
   type LifeStage,
@@ -156,6 +157,13 @@ const categoriesOf = (t: TaskTemplate) =>
  * ve süre kilitlenir; her üyeye kendi bonuslarıyla kazanç ve kayıp içeren bir task kaydı açılır. Zar
  * bir kez atılır (TaskResolveHandler), herkes kendi kaydını "Topla" ile toplar.
  */
+/** Grup taskı kazancı sıradan taskın iki katıdır (T68); kayıp kazancın yarısı kalır. */
+function groupRewards(base: Record<string, number | undefined>): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(base).map(([key, value]) => [key, (value ?? 0) * GROUP_REWARD_MULTIPLIER]),
+  );
+}
+
 @Injectable()
 export class GroupTasksService {
   private readonly logger = new Logger("GroupTasks");
@@ -486,11 +494,13 @@ export class GroupTasksService {
     return previewTask({
       difficulty: template.difficulty,
       categories,
-      rewards: templateRewards({
-        categories,
-        difficulty: template.difficulty,
-        happiness: template.happiness,
-      }),
+      rewards: groupRewards(
+        templateRewards({
+          categories,
+          difficulty: template.difficulty,
+          happiness: template.happiness,
+        }),
+      ),
       stage,
       profession,
       skills: [],

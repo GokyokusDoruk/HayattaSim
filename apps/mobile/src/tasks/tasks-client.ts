@@ -78,7 +78,7 @@ export const fetchCandidates = (
   category: TaskCategory,
   difficulty: Difficulty,
 ) =>
-  client.request<{ candidates: TaskCard[]; slots: Slots }>(
+  client.request<{ candidates: TaskCard[]; slots: Slots; categoryBusy: boolean }>(
     "GET",
     `/tasks/candidates?category=${category}&difficulty=${difficulty}`,
   );
@@ -110,6 +110,7 @@ const KNOWN_ERRORS = [
   "NOT_OFFERED",
   "SEASON_ENDING",
   "SLOTS_FULL",
+  "CATEGORY_BUSY",
   "TASK_RUNNING",
   "ALREADY_COLLECTED",
   "NOT_ENOUGH_COINS",

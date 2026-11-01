@@ -315,6 +315,8 @@ export const tr = {
       NOT_OFFERED: "Bu aday artık sunulmuyor. Adayları yeniledik.",
       SEASON_ENDING: "Bu iş sezon bitmeden bitmez.",
       SLOTS_FULL: "Slotların dolu. Bir işin bitmesini bekle ya da biteni topla.",
+      CATEGORY_BUSY:
+        "Bu kategoride zaten bir işin var. Önce onun bitmesini bekle ve topla; başka bir kategoriden iş seçebilirsin.",
       TASK_RUNNING: "İş henüz bitmedi.",
       ALREADY_COLLECTED: "Bu iş zaten toplandı.",
       NOT_ENOUGH_COINS: "Yeterli coinin yok.",

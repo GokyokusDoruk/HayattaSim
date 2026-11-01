@@ -33,11 +33,11 @@ const skill = (branch: OwnedSkill["branch"], upTo: number, upgraded = false): Ow
   }));
 
 describe("previewTask — game-rules örnekleri", () => {
-  it("bonussuz kolay task: 4 saat, %65, +40 / −20", () => {
+  it("bonussuz kolay task: %75, +40 / −20", () => {
     const p = previewTask(
       task({ difficulty: "easy", stage: "childhood", rewards: { physical: 40 } }),
     );
-    expect(p.successPct).toBe(65);
+    expect(p.successPct).toBe(75);
     expect(p.rewards).toEqual({ physical: 40 });
     expect(p.losses).toEqual({ physical: 20 });
   });
@@ -252,7 +252,7 @@ describe("explainTask — bonusların kaynağa göre dökümü (T47)", () => {
 
   it("şans yetenek ve eventten; kazanç dönem, meslek ve eventten gelir", () => {
     const { base, parts } = explainTask(full);
-    expect(base.successPct).toBe(65);
+    expect(base.successPct).toBe(75);
     const bySource = Object.fromEntries(parts.map((p) => [p.source, p]));
     expect(bySource.skills?.successPct).toBeGreaterThan(0);
     expect(bySource.event?.successPct).toBe(5);

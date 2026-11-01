@@ -314,6 +314,8 @@ export const en: Messages = {
       NOT_OFFERED: "This candidate is no longer offered. We refreshed the candidates.",
       SEASON_ENDING: "This task won't finish before the season ends.",
       SLOTS_FULL: "Your slots are full. Wait for a task to end or collect a finished one.",
+      CATEGORY_BUSY:
+        "You already have a task in this category. Wait for it to finish and collect it; you can pick a task from another category.",
       TASK_RUNNING: "The task hasn't finished yet.",
       ALREADY_COLLECTED: "This task was already collected.",
       NOT_ENOUGH_COINS: "You don't have enough coins.",

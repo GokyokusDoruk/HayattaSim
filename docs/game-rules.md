@@ -50,8 +50,8 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - Grup adları için havuz: [name-pool-draft.md](name-pool-draft.md).
 - **Grup sıralaması:** sezonda tüm oyuncuların bir gruba yatırdığı **toplam puana** göre. En çok puan alan grup **baskın grup** (1.), en az alan sonuncudur.
 - **Mutluluğa etkisi** (Doruk): oyuncunun her gruba yatırdığı puan, o grubun sırasına göre mutluluğa eklenir: 1. grup ×1,2, 2. grup ×1, 3. grup ×0,8. Örnek: 750 puan baskın dinde → 900 mutluluk; 250 puan sonuncu dinde → 200 mutluluk.
-- **Karma tasklar (T48, Doruk 2026-10-20):** her taskın bir **ana kategorisi** (ilk kategori) vardır. Başarı şansı, süre, kazanç artışı ve kayıp azaltması yalnızca ana kategorinin becerileri + "tüm tasklar" becerileriyle (+ günün eventiyle) değişir; ikinci kategorinin becerileri etkilemez. Kazanç artışı ve kayıp azaltması taskın tüm puanlarına uygulanır (ör. Güç +%25 fiziksel kazanç, ana kategori Fiziksel ise Fiziksel +50 → +62,5 ve ikinci kategori Zihinsel +10 → +12,5; dönem ve meslek de eklenir). Kategoriye özel eventler şans ve sürede ana kategoriye göre, kazanç ve kayıpta kendi kategorisinin puanına uygulanır. Kartta döküm: "Fiziksel +50+10=60 (Yetenek ağacı)". Tüm tasklarda temel şans 10 puan düşürüldü: Kolay %65, Orta %40, Zor %15.
-- **Nadir ve efsanevi tasklar (T45, T51):** seçimde nadiren 4. aday olarak çıkar (efsanevi %2, nadir %10). 4. aday her zaman seçtiğin kategoriden gelir (taskın ana kategorisi o kategoridir). Ana kategorinin ve "tüm tasklar" yetenekleri, dönem, meslek ve günün eventi sıradan task gibi uygulanır. 95 task; ortak nadir/efsanevi task yoktur. Zar iş seçimi başına bir kez atılır ve iş başlayana kadar sabit kalır; kategori ya da zorluk değiştirerek tekrar şans aranamaz (T53).
+- **Karma tasklar (T48, Doruk 2026-10-20):** her taskın bir **ana kategorisi** (ilk kategori) vardır. Başarı şansı, süre, kazanç artışı ve kayıp azaltması yalnızca ana kategorinin becerileri + "tüm tasklar" becerileriyle (+ günün eventiyle) değişir; ikinci kategorinin becerileri etkilemez. Kazanç artışı ve kayıp azaltması taskın tüm puanlarına uygulanır (ör. Güç +%25 fiziksel kazanç, ana kategori Fiziksel ise Fiziksel +50 → +62,5 ve ikinci kategori Zihinsel +10 → +12,5; dönem ve meslek de eklenir). Kategoriye özel eventler şans ve sürede ana kategoriye göre, kazanç ve kayıpta kendi kategorisinin puanına uygulanır. Kartta döküm: "Fiziksel +50+10=60 (Yetenek ağacı)". Temel şans: Kolay %75 (T68), Orta %40, Zor %15.
+- **Nadir ve efsanevi tasklar (T45, T51, T69):** seçimde 4. aday olarak çıkar; türü ve süresi seçilen zorluğa göredir. **Nadir** (T70): Kolay %30 → 1 saat (120 kazanç), Orta %20 → 2 saat (240), Zor %10 → 4 saat (480); en zor nadir 8 saat (960) Zor seçerken %5. **Efsanevi**: Kolay, Orta ve Zor %10'ar (1, 2, 4 saat); daha zor (8 saat) ve en zor (12 saat) %5'er, ikisi de Zor seçerken gelebilir. Aynı anda ya nadir ya da efsanevi aday çıkar (tek zar), ikisi birden çıkmaz. 4. aday her zaman seçtiğin kategoriden gelir (taskın ana kategorisi o kategoridir); nadir ve efsanevi tasklar da Fiziksel, Zihinsel, Finansal, Din, Takım ya da İdeoloji kategorilerinden olabilir (1–4 kategori). Ana kategorinin ve "tüm tasklar" yetenekleri, dönem, meslek ve günün eventi sıradan task gibi uygulanır. 95 task; ortak nadir/efsanevi task yoktur. **Adaylar kategori ve zorluk başına rastgele seçilir, kaydedilir ve değişmez** (T69): Fiziksel Orta seçince gelen 3 (+ nadir/efsanevi) aday, o kategori ve zorluktaki bir iş seçilip bitirilerek toplanana kadar aynı kalır; toplayınca yeni rastgele adaylar gelir. **Aynı kategoriden aynı anda tek task:** ana kategorisi aynı olan bir iş sürerken ya da toplanmamışken (zorluk fark etmez) o kategoriden yenisi başlatılamaz; böylece her kategoriden iş yapmaya zorlanılır. Grup taskları bu kurala dahil değildir.
 
 ## 5. Yaşam dönemleri
 
@@ -76,7 +76,7 @@ Sezonun herhangi bir gününde karakter açılabilir; geç katılan daha kısa y
 
 ## 6. Beceri ağaçları (Doruk, 2026-10-18)
 
-Maliyet: **S1 = 150, S2 = 500, S3 = 1000, S4 = 1200** puan; geliştirme (++) **300 / 700 / 1200 / 1500** (T58: oyuncu 1–2 günde bir yetenek ilerletebilsin diye düşürüldü). Her dal kendi yolunda sırayla açılır: Güç S1'i açan Güç S2'ye geçebilir; dilerse önce Sağlık S1 veya Karizma S1'i açabilir. Dallar birbirinden bağımsızdır; bir dalın S2'si ancak o dalın S1'i açıkken açılır (S3 için S2, S4 için S3). Beceriler unvan değildir, oyuncuya kalıcı (sezonluk) bir etki verir.
+Maliyet (T69): **S1 = 250, S2 = 1000, S3 = 2000, S4 = 3500** puan; geliştirme (++) **400 / 1250 / 3000 / 4500** (T70). Yetenek adlarıyla liste: `docs/yetenek-listesi.md`. Her dal kendi yolunda sırayla açılır: Güç S1'i açan Güç S2'ye geçebilir; dilerse önce Sağlık S1 veya Karizma S1'i açabilir. Dallar birbirinden bağımsızdır; bir dalın S2'si ancak o dalın S1'i açıkken açılır (S3 için S2, S4 için S3). Beceriler unvan değildir, oyuncuya kalıcı (sezonluk) bir etki verir.
 
 Her seviye kendi kategorisinde **+%5 başarı şansı** verir; S2 ve sonrası buna ek bir etki ekler. "Tüm tasklar" etkileri her kategoride geçerlidir.
 
@@ -134,11 +134,18 @@ Meslek bonusları normal tasklarda, grup tasklarında ve seçimli eventlerde **g
 
 | Zorluk | Süre | Temel başarı olasılığı |
 |---|---|---|
-| Kolay | 2 saat | %65 |
+| Kolay | 2 saat | %75 |
 | Orta | 4 saat | %40 |
 | Zor | 8 saat | %15 |
 
-Sıradan task getirisi ve kaybı Kolay ×1, Orta ×2, Zor ×3'tür (Doruk, T58). Nadir task getirisi aynı süredeki sıradan taskın **×2**, efsanevi **×8** katıdır; kayıpları sıradan task kaybıyla aynıdır. Nadir ve efsanevi sürelerinde 1 saatlik hızlı tasklar da vardır; yalnız efsanevi 12 saatlik tasklar da vardır.
+Sıradan task getirisi ve kaybı Kolay ×1, Orta ×2, Zor ×3'tür (Doruk, T58). **Nadir ve efsanevi tasklar (T68, Doruk 2026-10-31):**
+
+| Tür | Süre | Başarı şansı | Toplam kazanç | Kayıp |
+|---|---|---|---|---|
+| Nadir | 1 / 2 / 4 / 8 saat | %50 / %30 / %15 / %5 | 120 / 240 / 480 / 960 | kazancın dörtte biri: 30 / 60 / 120 / 240 |
+| Efsanevi | 1 / 2 / 4 / 8 / 12 saat | %40 / %30 / %20 / %10 / %5 | 480 / 960 / 1920 / 2880 / 4320 | 30 / 60 / 120 / 180 / 270 |
+
+Paylar eskisi gibi dağılır (her kategori ve Mutluluk 1 birim, kalan ana kategoriye). **Grup tasklarında** süre ve başarı şansı eskisi gibidir (Kolay %65, Orta %40, Zor %15); kazançları sıradan taskın iki katıdır (120 / 240 / 360), kayıp kazancın yarısıdır.
 
 Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik yatırımı başarı şansını etkilemez (Doruk, 2026-10-18; OD-21).
 

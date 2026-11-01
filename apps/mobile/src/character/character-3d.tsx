@@ -1,14 +1,46 @@
 import type { AccessoryDef, Gender, LifeStage, SkinTone } from "@hayattasim/shared";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Component, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { PanResponder, StyleSheet, View } from "react-native";
 import { type Group, Vector3 } from "three";
 
 import { Flag, ActionProps } from "./action-props";
 import { wearSet } from "./accessory-3d";
+import { BasemeshAvatar } from "./basemesh-model";
 import { bodyDimensions, bodyKindOf, rigOf, SKIN_COLORS } from "./body-model";
 import { type Action, poseFor } from "./pose";
 import { StickRig, stickDimensions } from "./stick-rig";
+
+/**
+ * Deneme: `?avatar=oga` ile OpenGameArt (CC0) gövdesi gösterilir, `?avatar=stick` ile çöp adama dönülür.
+ * Seçim tarayıcıda hatırlanır; varsayılan çöp adamdır.
+ */
+function useOgaAvatar(): boolean {
+  return useMemo(() => {
+    try {
+      if (typeof window === "undefined") return false;
+      const asked = new URLSearchParams(window.location.search).get("avatar");
+      if (asked) window.localStorage.setItem("avatar", asked);
+      return (asked ?? window.localStorage.getItem("avatar")) === "oga";
+    } catch {
+      return false;
+    }
+  }, []);
+}
+
+/** Model yüklenemezse (ya da yüklenirken) çöp adama düşer. */
+class ModelBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { failed: boolean }
+> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
 /** Kendi kendine dönüş hızı (radyan/sn): 360° yaklaşık 10 saniyede. */
 const SPIN_SPEED = 0.63;
@@ -215,17 +247,37 @@ function Scene({
         <Flag h={h} />
       </group>
     ) : null;
+  const oga = useOgaAvatar();
+  const stick = (
+    <StickRig
+      dims={dims}
+      gender={gender}
+      skin={skin}
+      stage={stage}
+      wear={wear}
+      getPose={getPose}
+      heldRight={heldRight}
+    />
+  );
   return (
     <group ref={group}>
-      <StickRig
-        dims={dims}
-        gender={gender}
-        skin={skin}
-        stage={stage}
-        wear={wear}
-        getPose={getPose}
-        heldRight={heldRight}
-      />
+      {oga ? (
+        <ModelBoundary fallback={stick}>
+          <Suspense fallback={stick}>
+            <BasemeshAvatar
+              gender={gender}
+              skin={skin}
+              stage={stage}
+              wear={wear}
+              getPose={getPose}
+              heldRight={heldRight}
+              targetHeight={dims.height}
+            />
+          </Suspense>
+        </ModelBoundary>
+      ) : (
+        stick
+      )}
       {acting ? <ActionProps action={action} dims={dims} /> : null}
     </group>
   );

@@ -18,10 +18,23 @@ export const TASK_DIFFICULTY: Record<
   Difficulty,
   { hours: number; baseSuccess: number; reward: number; loss: number }
 > = {
-  easy: { hours: 2, baseSuccess: 0.65, reward: 60, loss: 30 },
+  easy: { hours: 2, baseSuccess: 0.75, reward: 60, loss: 30 },
   medium: { hours: 4, baseSuccess: 0.4, reward: 120, loss: 60 },
   hard: { hours: 8, baseSuccess: 0.15, reward: 180, loss: 90 },
 };
+
+/**
+ * Grup taskı başarı şansı (temel): sıradan kolay %75'e çıktığında (T68) grup taskları eskisi gibi
+ * kaldı (kolay %65, orta %40, zor %15). Süreler sıradan taskla aynıdır.
+ */
+export const GROUP_BASE_SUCCESS: Record<Difficulty, number> = {
+  easy: 0.65,
+  medium: 0.4,
+  hard: 0.15,
+};
+
+/** Grup taskı kazancı sıradan taskın iki katıdır; kayıp kazancın yarısı kalır (Doruk, T68). */
+export const GROUP_REWARD_MULTIPLIER = 2;
 
 export const MAX_SUCCESS_CHANCE = 1;
 
@@ -39,8 +52,8 @@ export const LIFE_STAGE_DAYS: Record<LifeStage, { firstDay: number; lastDay: num
   oldAge: { firstDay: 25, lastDay: null },
 };
 
-export const SKILL_LEVEL_COST = [150, 500, 1000, 1200] as const;
-export const SKILL_UPGRADE_COST = [300, 700, 1200, 1500] as const;
+export const SKILL_LEVEL_COST = [250, 1000, 2000, 3500] as const;
+export const SKILL_UPGRADE_COST = [400, 1250, 3000, 4500] as const;
 
 export const STARTING_ATTRIBUTE_POINTS = 1500;
 export const STARTING_IDENTITY_POINTS = 0;
@@ -184,6 +197,7 @@ export const SKILL_TREE: Record<SkillBranch, SkillBranchDefinition> = {
 /**
  * Beceri etkilerinin yüzdeleri: normal / geliştirilmiş (game-rules §6).
  * Kategoriye özel kazanç ve kayıp %25 → %40; kategori süresi ve "tüm tasklar" etkileri %10 → %15.
+ * (T68'de %25 artırılmıştı; Doruk 2026-11-01'de eski değerlere döndürdü.)
  */
 export const SKILL_EFFECT_PCT = {
   success: { normal: 5, upgraded: 10 },
