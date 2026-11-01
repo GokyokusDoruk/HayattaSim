@@ -183,3 +183,9 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-20 — PR J (#65) ve K0 (#66, her taskta çarpımlı kazanç, T50 ✅) birleşti. PR K: nadir/efsanevi tasklar kategoriye bağlı, yetenekler etkiler, 50 yeni task (95); T51 🟡.
 - 2026-10-20 — PR K (#67) birleşti. PR L: Doruk'un 13:31 listesi (adlar, renkler, etiketler, süren işte kazanç/kayıp, kart ve sekme fotoğrafları); T52 🟡. Nadir/efsanevi zarının slot başına bir kez atılması (madde 11) PR M'de.
 - 2026-10-20 — PR M: nadir/efsanevi zarı iş seçimi başına bir kez (`pick_rolls`); T53 🟡.
+- 2026-10-20 — PR L (#68), M (#69), #70 (kart/sekme fotoğrafları, deneme süresine bonus; T54 ✅) ve #71 (grup işi kuralları sadeleşti; T55 ✅) birleşti; T52 ve T53 ✅.
+- 2026-10-24/25 — #72 (yetenek puanları görevler ekranıyla senkron), #73 (alt çubuk sadeleşti; T56), #74 (5 yaşam dönemi, 459 yeni task; T57), #75 (dönem bonusları, kaynak kaynak döküm, yeni süre ve çarpanlar, ucuz yetenekler; T58), #76 (arayüz ve ses; T59) birleşti.
+- 2026-10-28 — #77 (T2-T7 altyapı kararları) birleşti.
+- 2026-10-29/30 — #78-#82: başlangıç puanı 1500 ve kaydırmalı dağıtım (T60), aksesuar sistemi (envanter, günlük mağaza, görevden düşme, 114 aksesuar, kopya/sat/birleştir; T61-T64), 3B profil karakteri sonra çöp adam (T65 yerine T66 geçti), aksesuar nadirliği task nadirliğine bağlı (T67), geliştirmede giriş ekranı `.env` ile dolu. T61-T64 ve T66 🟡 onay bekliyor.
+- 2026-11-01 — #83 ve #84: görev dengesi (kolay %75, grup kazancı ×2, yetenek yüzdeleri, 76 yeni görev; T68), yetenek maliyetleri, rastgele sabit adaylar, kategori başına tek task (T69-T70), düşürülmüş nadir/efsanevi oranları ve 4 saatlik nadir/efsanevi Orta seçimde (T71-T72) birleşti.
+- 2026-11-01 — Birleşmemiş kalan `security-hardening` dalı (secret taraması, Dependabot, CI izinleri, `.gitignore`, API güvenlik başlıkları) güncel main üzerine alındı. `background-assets` ve `tasks-tab-photo` dallarının içeriği zaten main'de.

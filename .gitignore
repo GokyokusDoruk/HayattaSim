@@ -12,3 +12,13 @@ apps/api/src/generated
 # Playwright çıktıları
 apps/e2e/test-results/
 apps/e2e/playwright-report/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+service-account*.json
+google-services.json
+GoogleService-Info.plist
