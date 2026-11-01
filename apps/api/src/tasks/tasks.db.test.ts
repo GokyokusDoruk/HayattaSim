@@ -277,10 +277,15 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         await ids("physical", "hard");
         expect(await ids("physical", "easy")).toEqual(physicalEasy);
         const characterId = (await db.character.findFirstOrThrow()).id;
-        // Zor seçimde 4. aday zorluğa göre gelir: süre 4, 8 ya da 12 saat (T69).
-        const hardCards = (await candidates(token, "physical", "hard").expect(200)).body
-          .candidates as { durationMs: number }[];
-        expect([4 * 60, 8 * 60, 12 * 60]).toContain(hardCards[3]!.durationMs / MIN);
+        // 4. aday zorluğa göre gelir (T72): Orta'da 2 ya da 4 saat, Zor'da 8 ya da 12 saat.
+        const extra = async (category: string, difficulty: string) =>
+          (
+            (await candidates(token, category, difficulty).expect(200)).body.candidates as {
+              durationMs: number;
+            }[]
+          )[3]!.durationMs / MIN;
+        expect([2 * 60, 4 * 60]).toContain(await extra("financial", "medium"));
+        expect([8 * 60, 12 * 60]).toContain(await extra("physical", "hard"));
 
         const run = (
           await start(token, {

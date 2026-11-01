@@ -18,39 +18,41 @@ describe("nadir ve efsanevi 4. aday (T45, T69)", () => {
     expect(rollRarity(() => 9999, false, "easy")).toBeNull();
   });
 
-  it("Orta: efsanevi %5 (2 saat), nadir %15 (2 saat)", () => {
+  it("Orta: efsanevi %5 (2 sa) + %4 (4 sa); nadir %15 (2 sa) + %10 (4 sa)", () => {
+    expect(rollRarity(() => 0, false, "medium")).toMatchObject({ rarity: "legendary", hours: 2 });
     expect(rollRarity(() => 499, false, "medium")).toMatchObject({ rarity: "legendary", hours: 2 });
-    expect(rollRarity(() => 500, false, "medium")).toMatchObject({ rarity: "rare", hours: 2 });
-    expect(rollRarity(() => 1999, false, "medium")).toMatchObject({ rarity: "rare" });
-    expect(rollRarity(() => 2000, false, "medium")).toBeNull();
+    expect(rollRarity(() => 500, false, "medium")).toMatchObject({ rarity: "legendary", hours: 4 });
+    expect(rollRarity(() => 899, false, "medium")).toMatchObject({ rarity: "legendary", hours: 4 });
+    expect(rollRarity(() => 900, false, "medium")).toMatchObject({ rarity: "rare", hours: 2 });
+    expect(rollRarity(() => 2399, false, "medium")).toMatchObject({ rarity: "rare", hours: 2 });
+    expect(rollRarity(() => 2400, false, "medium")).toMatchObject({ rarity: "rare", hours: 4 });
+    expect(rollRarity(() => 3399, false, "medium")).toMatchObject({ rarity: "rare", hours: 4 });
+    expect(rollRarity(() => 3400, false, "medium")).toBeNull();
   });
 
-  it("Zor: efsanevi %4 (4 sa) + %3 (8 sa) + %2 (12 sa); nadir %10 (4 sa) + %3 (8 sa)", () => {
-    expect(rollRarity(() => 399, false, "hard")).toMatchObject({ rarity: "legendary", hours: 4 });
-    expect(rollRarity(() => 400, false, "hard")).toMatchObject({ rarity: "legendary", hours: 8 });
-    expect(rollRarity(() => 699, false, "hard")).toMatchObject({ rarity: "legendary", hours: 8 });
-    expect(rollRarity(() => 700, false, "hard")).toMatchObject({ rarity: "legendary", hours: 12 });
-    expect(rollRarity(() => 899, false, "hard")).toMatchObject({ rarity: "legendary", hours: 12 });
-    expect(rollRarity(() => 900, false, "hard")).toMatchObject({ rarity: "rare", hours: 4 });
-    expect(rollRarity(() => 1899, false, "hard")).toMatchObject({ rarity: "rare", hours: 4 });
-    expect(rollRarity(() => 1900, false, "hard")).toMatchObject({ rarity: "rare", hours: 8 });
-    expect(rollRarity(() => 2199, false, "hard")).toMatchObject({ rarity: "rare", hours: 8 });
-    expect(rollRarity(() => 2200, false, "hard")).toBeNull();
+  it("Zor: efsanevi %3 (8 sa) + %2 (12 sa); nadir %3 (8 sa)", () => {
+    expect(rollRarity(() => 0, false, "hard")).toMatchObject({ rarity: "legendary", hours: 8 });
+    expect(rollRarity(() => 299, false, "hard")).toMatchObject({ rarity: "legendary", hours: 8 });
+    expect(rollRarity(() => 300, false, "hard")).toMatchObject({ rarity: "legendary", hours: 12 });
+    expect(rollRarity(() => 499, false, "hard")).toMatchObject({ rarity: "legendary", hours: 12 });
+    expect(rollRarity(() => 500, false, "hard")).toMatchObject({ rarity: "rare", hours: 8 });
+    expect(rollRarity(() => 799, false, "hard")).toMatchObject({ rarity: "rare", hours: 8 });
+    expect(rollRarity(() => 800, false, "hard")).toBeNull();
   });
 
-  it("aynı anda ya nadir ya da efsanevi çıkar: dilimler çakışmaz, toplam %100'ü geçmez", () => {
+  it("aynı anda ya nadir ya da efsanevi çıkar: dilimler çakışmaz, toplamlar beklenen yüzde", () => {
     const count = (difficulty: "easy" | "medium" | "hard", rarity: string, hours: number) =>
       Array.from({ length: 10_000 }, (_, roll) => rollRarity(() => roll, false, difficulty)).filter(
         (t) => t?.rarity === rarity && t.hours === hours,
       ).length;
-    // Zor seçimin tüm dilimleri.
-    expect(count("hard", "legendary", 4)).toBe(400);
+    expect(count("medium", "legendary", 2)).toBe(500);
+    expect(count("medium", "legendary", 4)).toBe(400);
+    expect(count("medium", "rare", 2)).toBe(1500);
+    expect(count("medium", "rare", 4)).toBe(1000);
     expect(count("hard", "legendary", 8)).toBe(300);
     expect(count("hard", "legendary", 12)).toBe(200);
-    expect(count("hard", "rare", 4)).toBe(1000);
     expect(count("hard", "rare", 8)).toBe(300);
     expect(count("easy", "legendary", 1) + count("easy", "rare", 1)).toBe(2500);
-    expect(count("medium", "legendary", 2) + count("medium", "rare", 2)).toBe(2000);
   });
 
   it("uzun vadede Kolay'da nadir %20, efsanevi %5", () => {
@@ -73,7 +75,7 @@ describe("nadir ve efsanevi 4. aday (T45, T69)", () => {
   });
 
   it("deneme ayarı: 4. aday hep çıkar (dilimlerin toplamı içinde)", () => {
-    // Gerçek zar `randomInt(toplam)` ile atılır: kolayda 2500, zorda 2200 değer.
+    // Gerçek zar `randomInt(toplam)` ile atılır: kolayda 2500, zorda 800 değer.
     expect(rollRarity(fixed([0]), true, "easy")).toMatchObject({ rarity: "legendary" });
     expect(rollRarity(fixed([499]), true, "easy")).toMatchObject({ rarity: "legendary" });
     expect(rollRarity(fixed([500]), true, "easy")).toMatchObject({ rarity: "rare" });
@@ -91,7 +93,7 @@ describe("nadir ve efsanevi 4. aday (T45, T69)", () => {
     id,
     rarity,
     hours,
-    difficulty: hours === 1 ? "easy" : hours === 2 ? "medium" : "hard",
+    difficulty: hours === 1 ? "easy" : hours <= 4 ? "medium" : "hard",
     stages: [stage],
     categories: [category],
   });
@@ -103,7 +105,7 @@ describe("nadir ve efsanevi 4. aday (T45, T69)", () => {
     t("r-mental", "rare", 1, "mental"),
     t("r-kid", "rare", 1, "physical", "childhood"),
     t("l-easy", "legendary", 1, "physical"),
-    t("r-fin-8", "rare", 8, "financial"),
+    t("r-fin-4", "rare", 4, "financial"),
   ];
 
   it("türe, süreye ve döneme uyan şablondan seçer", () => {
@@ -124,10 +126,10 @@ describe("nadir ve efsanevi 4. aday (T45, T69)", () => {
     ).toBeNull();
   });
 
-  it("tam süre yoksa aynı türün en yakın süresine düşer", () => {
-    const request = { stage: "adulthood", difficulty: "hard", category: "financial" } as const;
-    // Zar 1000 → nadir 4 saat; finansalda yalnız 8 saatlik var.
-    expect(pickRareCandidate(pool, request, fixed([1000, 0]), false)?.id).toBe("r-fin-8");
+  it("tam süre yoksa aynı türün ve zorluğun en yakın süresine düşer", () => {
+    const request = { stage: "adulthood", difficulty: "medium", category: "financial" } as const;
+    // Zar 900 → nadir 2 saat; finansalda Orta'da yalnız 4 saatlik var.
+    expect(pickRareCandidate(pool, request, fixed([900, 0]), false)?.id).toBe("r-fin-4");
   });
 
   it("zar tutmazsa ya da tür/dönemde şablon yoksa null", () => {

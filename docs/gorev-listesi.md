@@ -14,12 +14,12 @@ Toplam 923 görev: 595 sıradan, 187 nadir, 117 efsanevi, 24 grup.
 | Nadir | 1 saat | %50 | 36 | İdeoloji 80 + Zihinsel 20 + Mutluluk 20 / İdeoloji 20 + Zihinsel 5 + Mutluluk 5 |
 | Nadir | 2 saat | %30 | 44 | İdeoloji 200 + Mutluluk 40 / İdeoloji 50 + Mutluluk 10 |
 | Nadir | 4 saat | %15 | 57 | İdeoloji 320 + Zihinsel 80 + Mutluluk 80 / İdeoloji 80 + Zihinsel 20 + Mutluluk 20 |
-| Nadir | 8 saat | %15 | 50 | İdeoloji 640 + Fiziksel 160 + Mutluluk 160 / İdeoloji 160 + Fiziksel 40 + Mutluluk 40 |
+| Nadir | 8 saat | %10 | 50 | İdeoloji 960 + Fiziksel 240 + Mutluluk 240 / İdeoloji 160 + Fiziksel 40 + Mutluluk 40 |
 | Efsanevi | 1 saat | %40 | 22 | İdeoloji 320 + Zihinsel 80 + Mutluluk 80 / İdeoloji 20 + Zihinsel 5 + Mutluluk 5 |
 | Efsanevi | 2 saat | %30 | 14 | İdeoloji 800 + Mutluluk 160 / İdeoloji 50 + Mutluluk 10 |
-| Efsanevi | 4 saat | %20 | 21 | İdeoloji 1280 + Zihinsel 320 + Mutluluk 320 / İdeoloji 80 + Zihinsel 20 + Mutluluk 20 |
-| Efsanevi | 8 saat | %10 | 25 | İdeoloji 1920 + Zihinsel 480 + Mutluluk 480 / İdeoloji 120 + Zihinsel 30 + Mutluluk 30 |
-| Efsanevi | 12 saat | %8 | 35 | İdeoloji 2880 + Finansal 720 + Mutluluk 720 / İdeoloji 180 + Finansal 45 + Mutluluk 45 |
+| Efsanevi | 4 saat | %15 | 21 | İdeoloji 1280 + Zihinsel 320 + Mutluluk 320 / İdeoloji 80 + Zihinsel 20 + Mutluluk 20 |
+| Efsanevi | 8 saat | %8 | 25 | İdeoloji 1920 + Zihinsel 480 + Mutluluk 480 / İdeoloji 120 + Zihinsel 30 + Mutluluk 30 |
+| Efsanevi | 12 saat | %5 | 35 | İdeoloji 2880 + Finansal 720 + Mutluluk 720 / İdeoloji 180 + Finansal 45 + Mutluluk 45 |
 | Grup | 2 saat | %65 | 8 | Fiziksel 100 + Mutluluk 20 / Fiziksel 50 + Mutluluk 10 |
 | Grup | 4 saat | %40 | 8 | İdeoloji 200 + Zihinsel 40 / İdeoloji 100 + Zihinsel 20 |
 | Grup | 8 saat | %15 | 8 | İdeoloji 300 + Mutluluk 60 / İdeoloji 150 + Mutluluk 30 |
@@ -765,56 +765,56 @@ Toplam 923 görev: 595 sıradan, 187 nadir, 117 efsanevi, 24 grup.
 | Yaz boyunca mevsimlik işte parlak performans göstermek | Finansal + Fiziksel | 4 saat (4 sa) | %15 | Finansal 320 + Fiziksel 80 + Mutluluk 80 | Finansal 80 + Fiziksel 20 + Mutluluk 20 | Gençlik |
 | Yılın en büyük fuarında sürpriz bir anlaşma imzalamak | Finansal + Zihinsel | 4 saat (4 sa) | %15 | Finansal 320 + Zihinsel 80 + Mutluluk 80 | Finansal 80 + Zihinsel 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
 | Zorlu bir mühendislik projesini zamanında teslim etmek | Zihinsel + Fiziksel | 4 saat (4 sa) | %15 | Zihinsel 320 + Fiziksel 80 + Mutluluk 80 | Zihinsel 80 + Fiziksel 20 + Mutluluk 20 | Yetişkinlik |
-| {ideology} adına uzun mesafeli hayır yürüyüşü yürütmek | İdeoloji + Fiziksel | 8 saat (8 sa) | %15 | İdeoloji 640 + Fiziksel 160 + Mutluluk 160 | İdeoloji 160 + Fiziksel 40 + Mutluluk 40 | Orta yaş |
-| {ideology} adına yıllık anma yürüyüşünü yönetmek | İdeoloji + Fiziksel | 8 saat (8 sa) | %15 | İdeoloji 640 + Fiziksel 160 + Mutluluk 160 | İdeoloji 160 + Fiziksel 40 + Mutluluk 40 | Yaşlılık |
-| {ideology} gençlik yürüyüşünü şehir çapında yönetmek | İdeoloji + Fiziksel | 8 saat (8 sa) | %15 | İdeoloji 640 + Fiziksel 160 + Mutluluk 160 | İdeoloji 160 + Fiziksel 40 + Mutluluk 40 | Gençlik |
-| {ideology} ile geçen bir ömrün anılarını yayımlamak | İdeoloji + Zihinsel | 8 saat (8 sa) | %15 | İdeoloji 640 + Zihinsel 160 + Mutluluk 160 | İdeoloji 160 + Zihinsel 40 + Mutluluk 40 | Yaşlılık |
-| {ideology} temalı bağımsız bir film festivali kurmak | Finansal + Zihinsel + İdeoloji | 8 saat (8 sa) | %15 | Finansal 480 + Zihinsel 160 + İdeoloji 160 + Mutluluk 160 | Finansal 120 + Zihinsel 40 + İdeoloji 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
-| {ideology} yürüyüşünü ülke çapında örgütlemek | İdeoloji + Fiziksel | 8 saat (8 sa) | %15 | İdeoloji 640 + Fiziksel 160 + Mutluluk 160 | İdeoloji 160 + Fiziksel 40 + Mutluluk 40 | Yetişkinlik |
-| {religion} eski ibadethanesini restore ettirmek | Din + Takım | 8 saat (8 sa) | %15 | Din 640 + Takım 160 + Mutluluk 160 | Din 160 + Takım 40 + Mutluluk 40 | Yaşlılık |
-| {religion} gençlik bağış kampanyasıyla rekor toplamak | Din + Finansal | 8 saat (8 sa) | %15 | Din 640 + Finansal 160 + Mutluluk 160 | Din 160 + Finansal 40 + Mutluluk 40 | Gençlik |
-| {religion} için bir cemaat salonu inşa ettirmek | Din + Finansal | 8 saat (8 sa) | %15 | Din 640 + Finansal 160 + Mutluluk 160 | Din 160 + Finansal 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
-| {religion} için bölge çapında yardım ağı kurmak | Din + Finansal | 8 saat (8 sa) | %15 | Din 640 + Finansal 160 + Mutluluk 160 | Din 160 + Finansal 40 + Mutluluk 40 | Yetişkinlik |
-| {religion} için yaşlılar yurdu kurdurmak | Din + Finansal | 8 saat (8 sa) | %15 | Din 640 + Finansal 160 + Mutluluk 160 | Din 160 + Finansal 40 + Mutluluk 40 | Yaşlılık |
-| {religion} vakfına yeni bir okul yaptırmak | Din + Finansal | 8 saat (8 sa) | %15 | Din 640 + Finansal 160 + Mutluluk 160 | Din 160 + Finansal 40 + Mutluluk 40 | Orta yaş |
-| {team} eski oyuncuları için yardım fonu kurmak | Takım + Finansal | 8 saat (8 sa) | %15 | Takım 640 + Finansal 160 + Mutluluk 160 | Takım 160 + Finansal 40 + Mutluluk 40 | Yaşlılık |
-| {team} genç takımını bir sezon boyunca taşımak | Takım + Fiziksel | 8 saat (8 sa) | %15 | Takım 640 + Fiziksel 160 + Mutluluk 160 | Takım 160 + Fiziksel 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
-| {team} için yeni stadyum bağış kampanyası başlatmak | Takım + Finansal | 8 saat (8 sa) | %15 | Takım 640 + Finansal 160 + Mutluluk 160 | Takım 160 + Finansal 40 + Mutluluk 40 | Orta yaş |
-| {team} ile şampiyonluk koçluğu yapmak | Takım + Zihinsel | 8 saat (8 sa) | %15 | Takım 640 + Zihinsel 160 + Mutluluk 160 | Takım 160 + Zihinsel 40 + Mutluluk 40 | Orta yaş |
-| {team} kulübüne yeni bir antrenman tesisi kazandırmak | Takım + Finansal | 8 saat (8 sa) | %15 | Takım 640 + Finansal 160 + Mutluluk 160 | Takım 160 + Finansal 40 + Mutluluk 40 | Yetişkinlik |
-| {team} taraftar gençlik kolunu kurmak | Takım + Finansal | 8 saat (8 sa) | %15 | Takım 640 + Finansal 160 + Mutluluk 160 | Takım 160 + Finansal 40 + Mutluluk 40 | Gençlik |
-| Anı kitabını çok satanlar listesine sokmak | Zihinsel + Finansal | 8 saat (8 sa) | %15 | Zihinsel 640 + Finansal 160 + Mutluluk 160 | Zihinsel 160 + Finansal 40 + Mutluluk 40 | Yaşlılık |
-| Bilim fuarında birinci olmak | Zihinsel | 8 saat (8 sa) | %15 | Zihinsel 800 + Mutluluk 160 | Zihinsel 200 + Mutluluk 40 | Gençlik |
-| Bir mesleki derneğin yıllık kongresini düzenlemek | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %15 | Zihinsel 480 + Fiziksel 160 + Finansal 160 + Mutluluk 160 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Orta yaş |
-| Bir ömürlük birikimi burs fonuna çevirmek | Finansal + Zihinsel | 8 saat (8 sa) | %15 | Finansal 640 + Zihinsel 160 + Mutluluk 160 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Yaşlılık |
-| Bir yılda doktora tezini bitirmek | Zihinsel + Fiziksel | 8 saat (8 sa) | %15 | Zihinsel 640 + Fiziksel 160 + Mutluluk 160 | Zihinsel 160 + Fiziksel 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
-| Bir yıllık {ideology} atölyelerini finanse etmek | İdeoloji + Finansal | 8 saat (8 sa) | %15 | İdeoloji 640 + Finansal 160 + Mutluluk 160 | İdeoloji 160 + Finansal 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
-| Dağ köyüne yürüyerek hatıra ormanı dikmek | Fiziksel + Zihinsel + İdeoloji | 8 saat (8 sa) | %15 | Fiziksel 480 + Zihinsel 160 + İdeoloji 160 + Mutluluk 160 | Fiziksel 120 + Zihinsel 40 + İdeoloji 40 + Mutluluk 40 | Yaşlılık |
-| Dört topluluğun ortak hayır galasını düzenlemek | Finansal + Takım + Din + Zihinsel | 8 saat (8 sa) | %15 | Finansal 320 + Takım 160 + Din 160 + Zihinsel 160 + Mutluluk 160 | Finansal 80 + Takım 40 + Din 40 + Zihinsel 40 + Mutluluk 40 | Yetişkinlik |
-| Gençlik girişim fuarında ödül kazanmak | Zihinsel + Finansal | 8 saat (8 sa) | %15 | Zihinsel 640 + Finansal 160 + Mutluluk 160 | Zihinsel 160 + Finansal 40 + Mutluluk 40 | Gençlik |
-| Girişimini yatırımcılara sunmak | Finansal + Zihinsel | 8 saat (8 sa) | %15 | Finansal 640 + Zihinsel 160 + Mutluluk 160 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Yetişkinlik |
-| İlk yatırımla küçük bir şirketi kurup ayağa kaldırmak | Finansal + Zihinsel | 8 saat (8 sa) | %15 | Finansal 640 + Zihinsel 160 + Mutluluk 160 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Yetişkinlik |
-| Kasabanın en büyük kitap fuarını düzenlemek | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %15 | Zihinsel 480 + Fiziksel 160 + Finansal 160 + Mutluluk 160 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Çocukluk |
-| Kendi sektöründe yenilikçi bir ürün tasarlamak | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %15 | Zihinsel 480 + Fiziksel 160 + Finansal 160 + Mutluluk 160 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Yetişkinlik |
-| Kendi sokağına kütüphane ve atölye kazandırmak | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %15 | Zihinsel 480 + Fiziksel 160 + Finansal 160 + Mutluluk 160 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Yaşlılık |
-| Kıtalar arası yelkenli seyahatini tamamlamak | Fiziksel + Zihinsel | 8 saat (8 sa) | %15 | Fiziksel 640 + Zihinsel 160 + Mutluluk 160 | Fiziksel 160 + Zihinsel 40 + Mutluluk 40 | Orta yaş |
-| Mahalleye dev bir çocuk kütüphanesi kurmak | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %15 | Zihinsel 480 + Fiziksel 160 + Finansal 160 + Mutluluk 160 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Çocukluk |
-| Mirasını vakfa devredip yönetimini kurmak | Finansal + Zihinsel | 8 saat (8 sa) | %15 | Finansal 640 + Zihinsel 160 + Mutluluk 160 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Yaşlılık |
-| Okul kooperatifi için ilk yıllık kâr raporunu çıkarmak | Finansal + Zihinsel | 8 saat (8 sa) | %15 | Finansal 640 + Zihinsel 160 + Mutluluk 160 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Çocukluk |
-| Okul spor şenliğini baştan sona yönetmek | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %15 | Fiziksel 480 + Zihinsel 160 + Finansal 160 + Mutluluk 160 | Fiziksel 120 + Zihinsel 40 + Finansal 40 + Mutluluk 40 | Gençlik |
-| Okulun dev bilmece koşusunu birincilikle bitirmek | Fiziksel + Zihinsel | 8 saat (8 sa) | %15 | Fiziksel 640 + Zihinsel 160 + Mutluluk 160 | Fiziksel 160 + Zihinsel 40 + Mutluluk 40 | Çocukluk |
-| Okulun limonata tezgâhı imparatorluğunu yönetmek | Finansal + Zihinsel | 8 saat (8 sa) | %15 | Finansal 640 + Zihinsel 160 + Mutluluk 160 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Çocukluk |
-| Orta yaşta bir spor kulübünü başkanlıkla yönetmek | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %15 | Fiziksel 480 + Zihinsel 160 + Finansal 160 + Mutluluk 160 | Fiziksel 120 + Zihinsel 40 + Finansal 40 + Mutluluk 40 | Orta yaş |
-| Sektörün standart kitabını yazıp yayımlamak | Zihinsel + Finansal | 8 saat (8 sa) | %15 | Zihinsel 640 + Finansal 160 + Mutluluk 160 | Zihinsel 160 + Finansal 40 + Mutluluk 40 | Orta yaş |
-| Şehir kupası turnuvasını baştan sona yönetmek | Fiziksel + Zihinsel + Finansal + Takım | 8 saat (8 sa) | %15 | Fiziksel 320 + Zihinsel 160 + Finansal 160 + Takım 160 + Mutluluk 160 | Fiziksel 80 + Zihinsel 40 + Finansal 40 + Takım 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
-| Şirketi borsada işlem görecek duruma getirmek | Finansal + Zihinsel | 8 saat (8 sa) | %15 | Finansal 640 + Zihinsel 160 + Mutluluk 160 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Orta yaş |
-| Tüm mahalleyle dev bir gösteri maçı oynamak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %15 | Fiziksel 480 + Zihinsel 160 + Finansal 160 + Mutluluk 160 | Fiziksel 120 + Zihinsel 40 + Finansal 40 + Mutluluk 40 | Çocukluk |
-| Ulusal bilim yarışmasına projeyle katılmak | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %15 | Zihinsel 480 + Fiziksel 160 + Finansal 160 + Mutluluk 160 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Gençlik |
-| Vakıf kurup mahalleye kütüphane yaptırmak | Zihinsel + Finansal + Fiziksel + Din | 8 saat (8 sa) | %15 | Zihinsel 320 + Finansal 160 + Fiziksel 160 + Din 160 + Mutluluk 160 | Zihinsel 80 + Finansal 40 + Fiziksel 40 + Din 40 + Mutluluk 40 | Yaşlılık |
-| Yarı maratonu hayır amaçlı bağışla birlikte tamamlamak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %15 | Fiziksel 480 + Zihinsel 160 + Finansal 160 + Mutluluk 160 | Fiziksel 120 + Zihinsel 40 + Finansal 40 + Mutluluk 40 | Yetişkinlik |
-| Yaşlılar ultra yürüyüşünü hayır için tamamlamak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %15 | Fiziksel 480 + Zihinsel 160 + Finansal 160 + Mutluluk 160 | Fiziksel 120 + Zihinsel 40 + Finansal 40 + Mutluluk 40 | Yaşlılık |
-| Yeni tribünün adını {team} emektarlarına vermek | Takım + Finansal | 8 saat (8 sa) | %15 | Takım 640 + Finansal 160 + Mutluluk 160 | Takım 160 + Finansal 40 + Mutluluk 40 | Yaşlılık |
-| Zorlu bir dağın zirvesine çıkmak | Fiziksel | 8 saat (8 sa) | %15 | Fiziksel 800 + Mutluluk 160 | Fiziksel 200 + Mutluluk 40 | Yetişkinlik, Orta yaş |
+| {ideology} adına uzun mesafeli hayır yürüyüşü yürütmek | İdeoloji + Fiziksel | 8 saat (8 sa) | %10 | İdeoloji 960 + Fiziksel 240 + Mutluluk 240 | İdeoloji 160 + Fiziksel 40 + Mutluluk 40 | Orta yaş |
+| {ideology} adına yıllık anma yürüyüşünü yönetmek | İdeoloji + Fiziksel | 8 saat (8 sa) | %10 | İdeoloji 960 + Fiziksel 240 + Mutluluk 240 | İdeoloji 160 + Fiziksel 40 + Mutluluk 40 | Yaşlılık |
+| {ideology} gençlik yürüyüşünü şehir çapında yönetmek | İdeoloji + Fiziksel | 8 saat (8 sa) | %10 | İdeoloji 960 + Fiziksel 240 + Mutluluk 240 | İdeoloji 160 + Fiziksel 40 + Mutluluk 40 | Gençlik |
+| {ideology} ile geçen bir ömrün anılarını yayımlamak | İdeoloji + Zihinsel | 8 saat (8 sa) | %10 | İdeoloji 960 + Zihinsel 240 + Mutluluk 240 | İdeoloji 160 + Zihinsel 40 + Mutluluk 40 | Yaşlılık |
+| {ideology} temalı bağımsız bir film festivali kurmak | Finansal + Zihinsel + İdeoloji | 8 saat (8 sa) | %10 | Finansal 720 + Zihinsel 240 + İdeoloji 240 + Mutluluk 240 | Finansal 120 + Zihinsel 40 + İdeoloji 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
+| {ideology} yürüyüşünü ülke çapında örgütlemek | İdeoloji + Fiziksel | 8 saat (8 sa) | %10 | İdeoloji 960 + Fiziksel 240 + Mutluluk 240 | İdeoloji 160 + Fiziksel 40 + Mutluluk 40 | Yetişkinlik |
+| {religion} eski ibadethanesini restore ettirmek | Din + Takım | 8 saat (8 sa) | %10 | Din 960 + Takım 240 + Mutluluk 240 | Din 160 + Takım 40 + Mutluluk 40 | Yaşlılık |
+| {religion} gençlik bağış kampanyasıyla rekor toplamak | Din + Finansal | 8 saat (8 sa) | %10 | Din 960 + Finansal 240 + Mutluluk 240 | Din 160 + Finansal 40 + Mutluluk 40 | Gençlik |
+| {religion} için bir cemaat salonu inşa ettirmek | Din + Finansal | 8 saat (8 sa) | %10 | Din 960 + Finansal 240 + Mutluluk 240 | Din 160 + Finansal 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
+| {religion} için bölge çapında yardım ağı kurmak | Din + Finansal | 8 saat (8 sa) | %10 | Din 960 + Finansal 240 + Mutluluk 240 | Din 160 + Finansal 40 + Mutluluk 40 | Yetişkinlik |
+| {religion} için yaşlılar yurdu kurdurmak | Din + Finansal | 8 saat (8 sa) | %10 | Din 960 + Finansal 240 + Mutluluk 240 | Din 160 + Finansal 40 + Mutluluk 40 | Yaşlılık |
+| {religion} vakfına yeni bir okul yaptırmak | Din + Finansal | 8 saat (8 sa) | %10 | Din 960 + Finansal 240 + Mutluluk 240 | Din 160 + Finansal 40 + Mutluluk 40 | Orta yaş |
+| {team} eski oyuncuları için yardım fonu kurmak | Takım + Finansal | 8 saat (8 sa) | %10 | Takım 960 + Finansal 240 + Mutluluk 240 | Takım 160 + Finansal 40 + Mutluluk 40 | Yaşlılık |
+| {team} genç takımını bir sezon boyunca taşımak | Takım + Fiziksel | 8 saat (8 sa) | %10 | Takım 960 + Fiziksel 240 + Mutluluk 240 | Takım 160 + Fiziksel 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
+| {team} için yeni stadyum bağış kampanyası başlatmak | Takım + Finansal | 8 saat (8 sa) | %10 | Takım 960 + Finansal 240 + Mutluluk 240 | Takım 160 + Finansal 40 + Mutluluk 40 | Orta yaş |
+| {team} ile şampiyonluk koçluğu yapmak | Takım + Zihinsel | 8 saat (8 sa) | %10 | Takım 960 + Zihinsel 240 + Mutluluk 240 | Takım 160 + Zihinsel 40 + Mutluluk 40 | Orta yaş |
+| {team} kulübüne yeni bir antrenman tesisi kazandırmak | Takım + Finansal | 8 saat (8 sa) | %10 | Takım 960 + Finansal 240 + Mutluluk 240 | Takım 160 + Finansal 40 + Mutluluk 40 | Yetişkinlik |
+| {team} taraftar gençlik kolunu kurmak | Takım + Finansal | 8 saat (8 sa) | %10 | Takım 960 + Finansal 240 + Mutluluk 240 | Takım 160 + Finansal 40 + Mutluluk 40 | Gençlik |
+| Anı kitabını çok satanlar listesine sokmak | Zihinsel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 960 + Finansal 240 + Mutluluk 240 | Zihinsel 160 + Finansal 40 + Mutluluk 40 | Yaşlılık |
+| Bilim fuarında birinci olmak | Zihinsel | 8 saat (8 sa) | %10 | Zihinsel 1200 + Mutluluk 240 | Zihinsel 200 + Mutluluk 40 | Gençlik |
+| Bir mesleki derneğin yıllık kongresini düzenlemek | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 720 + Fiziksel 240 + Finansal 240 + Mutluluk 240 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Orta yaş |
+| Bir ömürlük birikimi burs fonuna çevirmek | Finansal + Zihinsel | 8 saat (8 sa) | %10 | Finansal 960 + Zihinsel 240 + Mutluluk 240 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Yaşlılık |
+| Bir yılda doktora tezini bitirmek | Zihinsel + Fiziksel | 8 saat (8 sa) | %10 | Zihinsel 960 + Fiziksel 240 + Mutluluk 240 | Zihinsel 160 + Fiziksel 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
+| Bir yıllık {ideology} atölyelerini finanse etmek | İdeoloji + Finansal | 8 saat (8 sa) | %10 | İdeoloji 960 + Finansal 240 + Mutluluk 240 | İdeoloji 160 + Finansal 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
+| Dağ köyüne yürüyerek hatıra ormanı dikmek | Fiziksel + Zihinsel + İdeoloji | 8 saat (8 sa) | %10 | Fiziksel 720 + Zihinsel 240 + İdeoloji 240 + Mutluluk 240 | Fiziksel 120 + Zihinsel 40 + İdeoloji 40 + Mutluluk 40 | Yaşlılık |
+| Dört topluluğun ortak hayır galasını düzenlemek | Finansal + Takım + Din + Zihinsel | 8 saat (8 sa) | %10 | Finansal 480 + Takım 240 + Din 240 + Zihinsel 240 + Mutluluk 240 | Finansal 80 + Takım 40 + Din 40 + Zihinsel 40 + Mutluluk 40 | Yetişkinlik |
+| Gençlik girişim fuarında ödül kazanmak | Zihinsel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 960 + Finansal 240 + Mutluluk 240 | Zihinsel 160 + Finansal 40 + Mutluluk 40 | Gençlik |
+| Girişimini yatırımcılara sunmak | Finansal + Zihinsel | 8 saat (8 sa) | %10 | Finansal 960 + Zihinsel 240 + Mutluluk 240 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Yetişkinlik |
+| İlk yatırımla küçük bir şirketi kurup ayağa kaldırmak | Finansal + Zihinsel | 8 saat (8 sa) | %10 | Finansal 960 + Zihinsel 240 + Mutluluk 240 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Yetişkinlik |
+| Kasabanın en büyük kitap fuarını düzenlemek | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 720 + Fiziksel 240 + Finansal 240 + Mutluluk 240 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Çocukluk |
+| Kendi sektöründe yenilikçi bir ürün tasarlamak | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 720 + Fiziksel 240 + Finansal 240 + Mutluluk 240 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Yetişkinlik |
+| Kendi sokağına kütüphane ve atölye kazandırmak | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 720 + Fiziksel 240 + Finansal 240 + Mutluluk 240 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Yaşlılık |
+| Kıtalar arası yelkenli seyahatini tamamlamak | Fiziksel + Zihinsel | 8 saat (8 sa) | %10 | Fiziksel 960 + Zihinsel 240 + Mutluluk 240 | Fiziksel 160 + Zihinsel 40 + Mutluluk 40 | Orta yaş |
+| Mahalleye dev bir çocuk kütüphanesi kurmak | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 720 + Fiziksel 240 + Finansal 240 + Mutluluk 240 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Çocukluk |
+| Mirasını vakfa devredip yönetimini kurmak | Finansal + Zihinsel | 8 saat (8 sa) | %10 | Finansal 960 + Zihinsel 240 + Mutluluk 240 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Yaşlılık |
+| Okul kooperatifi için ilk yıllık kâr raporunu çıkarmak | Finansal + Zihinsel | 8 saat (8 sa) | %10 | Finansal 960 + Zihinsel 240 + Mutluluk 240 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Çocukluk |
+| Okul spor şenliğini baştan sona yönetmek | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %10 | Fiziksel 720 + Zihinsel 240 + Finansal 240 + Mutluluk 240 | Fiziksel 120 + Zihinsel 40 + Finansal 40 + Mutluluk 40 | Gençlik |
+| Okulun dev bilmece koşusunu birincilikle bitirmek | Fiziksel + Zihinsel | 8 saat (8 sa) | %10 | Fiziksel 960 + Zihinsel 240 + Mutluluk 240 | Fiziksel 160 + Zihinsel 40 + Mutluluk 40 | Çocukluk |
+| Okulun limonata tezgâhı imparatorluğunu yönetmek | Finansal + Zihinsel | 8 saat (8 sa) | %10 | Finansal 960 + Zihinsel 240 + Mutluluk 240 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Çocukluk |
+| Orta yaşta bir spor kulübünü başkanlıkla yönetmek | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %10 | Fiziksel 720 + Zihinsel 240 + Finansal 240 + Mutluluk 240 | Fiziksel 120 + Zihinsel 40 + Finansal 40 + Mutluluk 40 | Orta yaş |
+| Sektörün standart kitabını yazıp yayımlamak | Zihinsel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 960 + Finansal 240 + Mutluluk 240 | Zihinsel 160 + Finansal 40 + Mutluluk 40 | Orta yaş |
+| Şehir kupası turnuvasını baştan sona yönetmek | Fiziksel + Zihinsel + Finansal + Takım | 8 saat (8 sa) | %10 | Fiziksel 480 + Zihinsel 240 + Finansal 240 + Takım 240 + Mutluluk 240 | Fiziksel 80 + Zihinsel 40 + Finansal 40 + Takım 40 + Mutluluk 40 | Gençlik, Yetişkinlik, Orta yaş |
+| Şirketi borsada işlem görecek duruma getirmek | Finansal + Zihinsel | 8 saat (8 sa) | %10 | Finansal 960 + Zihinsel 240 + Mutluluk 240 | Finansal 160 + Zihinsel 40 + Mutluluk 40 | Orta yaş |
+| Tüm mahalleyle dev bir gösteri maçı oynamak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %10 | Fiziksel 720 + Zihinsel 240 + Finansal 240 + Mutluluk 240 | Fiziksel 120 + Zihinsel 40 + Finansal 40 + Mutluluk 40 | Çocukluk |
+| Ulusal bilim yarışmasına projeyle katılmak | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 720 + Fiziksel 240 + Finansal 240 + Mutluluk 240 | Zihinsel 120 + Fiziksel 40 + Finansal 40 + Mutluluk 40 | Gençlik |
+| Vakıf kurup mahalleye kütüphane yaptırmak | Zihinsel + Finansal + Fiziksel + Din | 8 saat (8 sa) | %10 | Zihinsel 480 + Finansal 240 + Fiziksel 240 + Din 240 + Mutluluk 240 | Zihinsel 80 + Finansal 40 + Fiziksel 40 + Din 40 + Mutluluk 40 | Yaşlılık |
+| Yarı maratonu hayır amaçlı bağışla birlikte tamamlamak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %10 | Fiziksel 720 + Zihinsel 240 + Finansal 240 + Mutluluk 240 | Fiziksel 120 + Zihinsel 40 + Finansal 40 + Mutluluk 40 | Yetişkinlik |
+| Yaşlılar ultra yürüyüşünü hayır için tamamlamak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %10 | Fiziksel 720 + Zihinsel 240 + Finansal 240 + Mutluluk 240 | Fiziksel 120 + Zihinsel 40 + Finansal 40 + Mutluluk 40 | Yaşlılık |
+| Yeni tribünün adını {team} emektarlarına vermek | Takım + Finansal | 8 saat (8 sa) | %10 | Takım 960 + Finansal 240 + Mutluluk 240 | Takım 160 + Finansal 40 + Mutluluk 40 | Yaşlılık |
+| Zorlu bir dağın zirvesine çıkmak | Fiziksel | 8 saat (8 sa) | %10 | Fiziksel 1200 + Mutluluk 240 | Fiziksel 200 + Mutluluk 40 | Yetişkinlik, Orta yaş |
 
 ## Efsanevi görevler (117)
 
@@ -856,87 +856,87 @@ Toplam 923 görev: 595 sıradan, 187 nadir, 117 efsanevi, 24 grup.
 | Şehir rekorunu tek koşuda kırmak | Fiziksel + Zihinsel | 2 saat (2 sa) | %30 | Fiziksel 640 + Zihinsel 160 + Mutluluk 160 | Fiziksel 40 + Zihinsel 10 + Mutluluk 10 | Gençlik, Yetişkinlik, Orta yaş |
 | Tavanarasında unutulmuş bir madeni para koleksiyonu bulmak | Finansal + Zihinsel | 2 saat (2 sa) | %30 | Finansal 640 + Zihinsel 160 + Mutluluk 160 | Finansal 40 + Zihinsel 10 + Mutluluk 10 | Çocukluk |
 | Yüzyılın barış konuşmasını yapmak | Din + İdeoloji + Zihinsel | 2 saat (2 sa) | %30 | Din 480 + İdeoloji 160 + Zihinsel 160 + Mutluluk 160 | Din 30 + İdeoloji 10 + Zihinsel 10 + Mutluluk 10 | Yaşlılık |
-| {ideology} dünya kongresine başkanlık etmek | İdeoloji + Zihinsel | 4 saat (4 sa) | %20 | İdeoloji 1280 + Zihinsel 320 + Mutluluk 320 | İdeoloji 80 + Zihinsel 20 + Mutluluk 20 | Orta yaş |
-| {ideology} için kalıcı bir akademi açmak | İdeoloji + Finansal | 4 saat (4 sa) | %20 | İdeoloji 1280 + Finansal 320 + Mutluluk 320 | İdeoloji 80 + Finansal 20 + Mutluluk 20 | Yaşlılık |
-| {ideology} için küresel bir hareket başlatmak | İdeoloji + Finansal | 4 saat (4 sa) | %20 | İdeoloji 1280 + Finansal 320 + Mutluluk 320 | İdeoloji 80 + Finansal 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
-| {religion} büyük buluşmasına rehberlik etmek | Din + Zihinsel | 4 saat (4 sa) | %20 | Din 1280 + Zihinsel 320 + Mutluluk 320 | Din 80 + Zihinsel 20 + Mutluluk 20 | Yaşlılık |
-| {team} için unutulmaz golü atmak | Takım + Fiziksel | 4 saat (4 sa) | %20 | Takım 1280 + Fiziksel 320 + Mutluluk 320 | Takım 80 + Fiziksel 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
-| {team} yüzüncü yıl yürüyüşüne şehir boyunca önderlik etmek | Takım + Finansal | 4 saat (4 sa) | %20 | Takım 1280 + Finansal 320 + Mutluluk 320 | Takım 80 + Finansal 20 + Mutluluk 20 | Yaşlılık |
-| Bir asırdır bilginleri uğraştıran bilmeceyi çözmek | Zihinsel + Finansal | 4 saat (4 sa) | %20 | Zihinsel 1280 + Finansal 320 + Mutluluk 320 | Zihinsel 80 + Finansal 20 + Mutluluk 20 | Yaşlılık |
-| Bütün kasabayı doyuran bir miras bırakmak | Finansal + Takım | 4 saat (4 sa) | %20 | Finansal 1280 + Takım 320 + Mutluluk 320 | Finansal 80 + Takım 20 + Mutluluk 20 | Yaşlılık |
-| Bütün sokak için harçlık bankası açmak | Finansal + Zihinsel | 4 saat (4 sa) | %20 | Finansal 1280 + Zihinsel 320 + Mutluluk 320 | Finansal 80 + Zihinsel 20 + Mutluluk 20 | Çocukluk |
-| Dağ başında kutsal bir yürüyüşe öncülük etmek | Din + İdeoloji + Zihinsel + Fiziksel | 4 saat (4 sa) | %20 | Din 640 + İdeoloji 320 + Zihinsel 320 + Fiziksel 320 + Mutluluk 320 | Din 40 + İdeoloji 20 + Zihinsel 20 + Fiziksel 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
-| Garajdaki bir fikri servet değerinde bir şirkete çevirmek | Finansal + Zihinsel | 4 saat (4 sa) | %20 | Finansal 1280 + Zihinsel 320 + Mutluluk 320 | Finansal 80 + Zihinsel 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
-| Gelecekten gelen zaman kapsülünü açmak | Zihinsel + Finansal | 4 saat (4 sa) | %20 | Zihinsel 1280 + Finansal 320 + Mutluluk 320 | Zihinsel 80 + Finansal 20 + Mutluluk 20 | Çocukluk |
-| Gizli mağara hazinesini bulmak | Zihinsel + Fiziksel + Finansal | 4 saat (4 sa) | %20 | Zihinsel 960 + Fiziksel 320 + Finansal 320 + Mutluluk 320 | Zihinsel 60 + Fiziksel 20 + Finansal 20 + Mutluluk 20 | Çocukluk |
-| Hayırseverlik ödülünü devlet töreninde almak | Finansal + Din | 4 saat (4 sa) | %20 | Finansal 1280 + Din 320 + Mutluluk 320 | Finansal 80 + Din 20 + Mutluluk 20 | Yaşlılık |
-| Küresel bir krizde piyasayı doğru okuyup serveti ikiye katlamak | Finansal + Zihinsel | 4 saat (4 sa) | %20 | Finansal 1280 + Zihinsel 320 + Mutluluk 320 | Finansal 80 + Zihinsel 20 + Mutluluk 20 | Orta yaş |
-| On yılın konferansını vermek | Zihinsel + Fiziksel | 4 saat (4 sa) | %20 | Zihinsel 1280 + Fiziksel 320 + Mutluluk 320 | Zihinsel 80 + Fiziksel 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
-| Ödünç bir bisikletle ulusal triatlonu kazanmak | Fiziksel + Takım | 4 saat (4 sa) | %20 | Fiziksel 1280 + Takım 320 + Mutluluk 320 | Fiziksel 80 + Takım 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
-| Seksen yaşında kupa finalinde ilk vuruşu yapmak | Fiziksel + Zihinsel + Finansal + Takım | 4 saat (4 sa) | %20 | Fiziksel 640 + Zihinsel 320 + Finansal 320 + Takım 320 + Mutluluk 320 | Fiziksel 40 + Zihinsel 20 + Finansal 20 + Takım 20 + Mutluluk 20 | Yaşlılık |
-| Ulusal gençlik şampiyonasında altın madalya kazanmak | Fiziksel + Zihinsel + Finansal | 4 saat (4 sa) | %20 | Fiziksel 960 + Zihinsel 320 + Finansal 320 + Mutluluk 320 | Fiziksel 60 + Zihinsel 20 + Finansal 20 + Mutluluk 20 | Gençlik |
-| Yazdığın şarkıyla dünya listelerine girmek | Zihinsel + Finansal | 4 saat (4 sa) | %20 | Zihinsel 1280 + Finansal 320 + Mutluluk 320 | Zihinsel 80 + Finansal 20 + Mutluluk 20 | Gençlik |
-| Yazın büyük ağaç ev keşif gezisini kazanmak | Fiziksel + Zihinsel | 4 saat (4 sa) | %20 | Fiziksel 1280 + Zihinsel 320 + Mutluluk 320 | Fiziksel 80 + Zihinsel 20 + Mutluluk 20 | Çocukluk |
-| {ideology} fikrini tanımlayan bildiriyi yazmak | İdeoloji + Zihinsel | 8 saat (8 sa) | %10 | İdeoloji 1920 + Zihinsel 480 + Mutluluk 480 | İdeoloji 120 + Zihinsel 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
-| {ideology} hayalinin bir ömür sonra gerçekleştiğini görmek | İdeoloji + Zihinsel | 8 saat (8 sa) | %10 | İdeoloji 1920 + Zihinsel 480 + Mutluluk 480 | İdeoloji 120 + Zihinsel 30 + Mutluluk 30 | Yaşlılık |
-| {religion} adına dünya çapında bir yardım ağı kurmak | Din + Finansal | 8 saat (8 sa) | %10 | Din 1920 + Finansal 480 + Mutluluk 480 | Din 120 + Finansal 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
-| {religion} cemaatindeki eski bir kırgınlığı gidermek | Din + Takım | 8 saat (8 sa) | %10 | Din 1920 + Takım 480 + Mutluluk 480 | Din 120 + Takım 30 + Mutluluk 30 | Yaşlılık |
-| {religion} için yeni bir ibadet yeri yaptırmak | Din + Finansal | 8 saat (8 sa) | %10 | Din 1920 + Finansal 480 + Mutluluk 480 | Din 120 + Finansal 30 + Mutluluk 30 | Yetişkinlik, Orta yaş |
-| {team} iflasın eşiğinden geri getirmek | Takım + Finansal | 8 saat (8 sa) | %10 | Takım 1920 + Finansal 480 + Mutluluk 480 | Takım 120 + Finansal 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
-| {team} mirasını yeni nesle devretmek | Takım + Zihinsel | 8 saat (8 sa) | %10 | Takım 1920 + Zihinsel 480 + Mutluluk 480 | Takım 120 + Zihinsel 30 + Mutluluk 30 | Yaşlılık |
-| Bütün ülkenin oynamaya başladığı bir oyun icat etmek | Zihinsel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 1920 + Finansal 480 + Mutluluk 480 | Zihinsel 120 + Finansal 30 + Mutluluk 30 | Çocukluk |
-| Çocuk girişimciler zirvesinde yılın ödülünü almak | Finansal + Zihinsel + Fiziksel | 8 saat (8 sa) | %10 | Finansal 1440 + Zihinsel 480 + Fiziksel 480 + Mutluluk 480 | Finansal 90 + Zihinsel 30 + Fiziksel 30 + Mutluluk 30 | Çocukluk |
-| Çocuk krallığının kralı olup tüm şenliği yönetmek | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %10 | Zihinsel 1440 + Fiziksel 480 + Finansal 480 + Mutluluk 480 | Zihinsel 90 + Fiziksel 30 + Finansal 30 + Mutluluk 30 | Çocukluk |
-| Çöküşün eşiğindeki bir firmayı tek başına kurtarmak | Finansal + Zihinsel | 8 saat (8 sa) | %10 | Finansal 1920 + Zihinsel 480 + Mutluluk 480 | Finansal 120 + Zihinsel 30 + Mutluluk 30 | Yetişkinlik |
-| Dünya kupası finalinde {team} teknik direktörlüğü yapmak | Zihinsel + Finansal + Takım + İdeoloji | 8 saat (8 sa) | %10 | Zihinsel 960 + Finansal 480 + Takım 480 + İdeoloji 480 + Mutluluk 480 | Zihinsel 60 + Finansal 30 + Takım 30 + İdeoloji 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
-| Ejderha masalının kahramanı olup köyü kurtarmak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %10 | Fiziksel 1440 + Zihinsel 480 + Finansal 480 + Mutluluk 480 | Fiziksel 90 + Zihinsel 30 + Finansal 30 + Mutluluk 30 | Çocukluk |
-| Eski bir dükkânı ünlü bir simgeye dönüştürmek | Finansal + Zihinsel | 8 saat (8 sa) | %10 | Finansal 1920 + Zihinsel 480 + Mutluluk 480 | Finansal 120 + Zihinsel 30 + Mutluluk 30 | Yaşlılık |
-| Kıtalar arası bir hayır turuna çıkmak | Fiziksel + Zihinsel + Finansal + Din | 8 saat (8 sa) | %10 | Fiziksel 960 + Zihinsel 480 + Finansal 480 + Din 480 + Mutluluk 480 | Fiziksel 60 + Zihinsel 30 + Finansal 30 + Din 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
-| Milli takım seçmelerinden çağrı almak | Fiziksel + Takım | 8 saat (8 sa) | %10 | Fiziksel 1920 + Takım 480 + Mutluluk 480 | Fiziksel 120 + Takım 30 + Mutluluk 30 | Gençlik |
-| Okyanusun en derin noktasına inmek | Fiziksel + Zihinsel | 8 saat (8 sa) | %10 | Fiziksel 1920 + Zihinsel 480 + Mutluluk 480 | Fiziksel 120 + Zihinsel 30 + Mutluluk 30 | Orta yaş |
-| Olimpiyat meşalesini taşımak | Fiziksel | 8 saat (8 sa) | %10 | Fiziksel 2400 + Mutluluk 480 | Fiziksel 150 + Mutluluk 30 | Yetişkinlik |
-| Orta yaşta tüm hayatı değiştiren bir girişim kurmak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %10 | Fiziksel 1440 + Zihinsel 480 + Finansal 480 + Mutluluk 480 | Fiziksel 90 + Zihinsel 30 + Finansal 30 + Mutluluk 30 | Orta yaş |
-| Ömürlük bilgeliğini dünya zirvesine anlatmak | Zihinsel + Finansal + Din + İdeoloji | 8 saat (8 sa) | %10 | Zihinsel 960 + Finansal 480 + Din 480 + İdeoloji 480 + Mutluluk 480 | Zihinsel 60 + Finansal 30 + Din 30 + İdeoloji 30 + Mutluluk 30 | Yaşlılık |
-| Şehir genelinde dev bir hayır hastanesi inşasına liderlik etmek | Finansal + Din + Takım | 8 saat (8 sa) | %10 | Finansal 1440 + Din 480 + Takım 480 + Mutluluk 480 | Finansal 90 + Din 30 + Takım 30 + Mutluluk 30 | Orta yaş |
-| Şehrin en büyük şirketini çöküşten kurtarmak | Finansal + Takım | 8 saat (8 sa) | %10 | Finansal 1920 + Takım 480 + Mutluluk 480 | Finansal 120 + Takım 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
-| Yaşlılar için ülke çapında bir yaşam festivali kurmak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %10 | Fiziksel 1440 + Zihinsel 480 + Finansal 480 + Mutluluk 480 | Fiziksel 90 + Zihinsel 30 + Finansal 30 + Mutluluk 30 | Yaşlılık |
-| Yıllardır süren bir anlaşmazlığı barışla bitirmek | İdeoloji + Zihinsel + Takım | 8 saat (8 sa) | %10 | İdeoloji 1440 + Zihinsel 480 + Takım 480 + Mutluluk 480 | İdeoloji 90 + Zihinsel 30 + Takım 30 + Mutluluk 30 | Yaşlılık |
-| Yüzüncü yaş koşusunu bitirip rekor kırmak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %10 | Fiziksel 1440 + Zihinsel 480 + Finansal 480 + Mutluluk 480 | Fiziksel 90 + Zihinsel 30 + Finansal 30 + Mutluluk 30 | Yaşlılık |
-| {ideology} adına uluslararası bir fon kurmak | İdeoloji + Finansal | 12 saat (12 sa) | %8 | İdeoloji 2880 + Finansal 720 + Mutluluk 720 | İdeoloji 180 + Finansal 45 + Mutluluk 45 | Orta yaş |
-| {ideology} gençlik zirvesinde bildiriyi sunmak | İdeoloji + Zihinsel | 12 saat (12 sa) | %8 | İdeoloji 2880 + Zihinsel 720 + Mutluluk 720 | İdeoloji 180 + Zihinsel 45 + Mutluluk 45 | Gençlik |
-| {ideology} hareketinin yaşayan efsanesi ilan edilmek | İdeoloji + Zihinsel | 12 saat (12 sa) | %8 | İdeoloji 2880 + Zihinsel 720 + Mutluluk 720 | İdeoloji 180 + Zihinsel 45 + Mutluluk 45 | Yaşlılık |
-| {religion} cemaatinin ulu önderi olarak anılmak | Din + Zihinsel | 12 saat (12 sa) | %8 | Din 2880 + Zihinsel 720 + Mutluluk 720 | Din 180 + Zihinsel 45 + Mutluluk 45 | Yaşlılık |
-| {religion} gençlik kongresinde ana konuşmayı yapmak | Din + Zihinsel | 12 saat (12 sa) | %8 | Din 2880 + Zihinsel 720 + Mutluluk 720 | Din 180 + Zihinsel 45 + Mutluluk 45 | Gençlik |
-| {religion} için dev bir yardım vakfı kurmak | Din + Finansal | 12 saat (12 sa) | %8 | Din 2880 + Finansal 720 + Mutluluk 720 | Din 180 + Finansal 45 + Mutluluk 45 | Yetişkinlik |
-| {religion} öğretisini anlatan konferans serisini tamamlamak | Din + Zihinsel | 12 saat (12 sa) | %8 | Din 2880 + Zihinsel 720 + Mutluluk 720 | Din 180 + Zihinsel 45 + Mutluluk 45 | Orta yaş |
-| {team} altyapısından A takıma yükselmek | Takım + Fiziksel | 12 saat (12 sa) | %8 | Takım 2880 + Fiziksel 720 + Mutluluk 720 | Takım 180 + Fiziksel 45 + Mutluluk 45 | Gençlik |
-| {team} için yeni stadyumun temelini atmak | Takım + Finansal | 12 saat (12 sa) | %8 | Takım 2880 + Finansal 720 + Mutluluk 720 | Takım 180 + Finansal 45 + Mutluluk 45 | Yetişkinlik |
-| {team} kulübünün başkanlığını kazanmak | Takım + Zihinsel | 12 saat (12 sa) | %8 | Takım 2880 + Zihinsel 720 + Mutluluk 720 | Takım 180 + Zihinsel 45 + Mutluluk 45 | Orta yaş |
-| {team} tarihinin fahri başkanı seçilmek | Takım + Zihinsel | 12 saat (12 sa) | %8 | Takım 2880 + Zihinsel 720 + Mutluluk 720 | Takım 180 + Zihinsel 45 + Mutluluk 45 | Yaşlılık |
-| Çocuk Olimpiyatları'nda şampiyon olmak | Fiziksel + Zihinsel | 12 saat (12 sa) | %8 | Fiziksel 2880 + Zihinsel 720 + Mutluluk 720 | Fiziksel 180 + Zihinsel 45 + Mutluluk 45 | Çocukluk |
-| Çocuk yaşta borsa yarışmasında birinci olmak | Finansal + Zihinsel | 12 saat (12 sa) | %8 | Finansal 2880 + Zihinsel 720 + Mutluluk 720 | Finansal 180 + Zihinsel 45 + Mutluluk 45 | Çocukluk |
-| Dünyaca ödüllü bir buluşa imza atmak | Zihinsel + Finansal | 12 saat (12 sa) | %8 | Zihinsel 2880 + Finansal 720 + Mutluluk 720 | Zihinsel 180 + Finansal 45 + Mutluluk 45 | Yetişkinlik |
-| Dünyanın en yüksek dağlarından birine tırmanmak | Fiziksel + Zihinsel | 12 saat (12 sa) | %8 | Fiziksel 2880 + Zihinsel 720 + Mutluluk 720 | Fiziksel 180 + Zihinsel 45 + Mutluluk 45 | Orta yaş |
-| İlk girişimini milyonluk değerlemeyle satmak | Finansal + Zihinsel | 12 saat (12 sa) | %8 | Finansal 2880 + Zihinsel 720 + Mutluluk 720 | Finansal 180 + Zihinsel 45 + Mutluluk 45 | Gençlik |
-| Kayıp antik kütüphaneyi bulmak | Zihinsel | 12 saat (12 sa) | %8 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Yaşlılık |
-| Kendi tasarımın gökdeleni açmak | Finansal + Zihinsel | 12 saat (12 sa) | %8 | Finansal 2880 + Zihinsel 720 + Mutluluk 720 | Finansal 180 + Zihinsel 45 + Mutluluk 45 | Yetişkinlik |
-| Milyonlara ilham veren bir {ideology} kitabı yazmak | İdeoloji + Zihinsel | 12 saat (12 sa) | %8 | İdeoloji 2880 + Zihinsel 720 + Mutluluk 720 | İdeoloji 180 + Zihinsel 45 + Mutluluk 45 | Yetişkinlik |
-| Nobel düzeyinde bir buluşa imza atmak | Zihinsel | 12 saat (12 sa) | %8 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Yetişkinlik, Orta yaş |
-| Ödüllü bir belgesel yönetmek | Zihinsel | 12 saat (12 sa) | %8 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Orta yaş |
-| Ömür boyu çalışmanı kapsayan külliyatı yayımlamak | Zihinsel | 12 saat (12 sa) | %8 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Yaşlılık |
-| Seksen yaşında dünya masterlar şampiyonasına katılmak | Fiziksel + Zihinsel | 12 saat (12 sa) | %8 | Fiziksel 2880 + Zihinsel 720 + Mutluluk 720 | Fiziksel 180 + Zihinsel 45 + Mutluluk 45 | Yaşlılık |
-| Sektörün en büyük birleşmesini yönetmek | Finansal | 12 saat (12 sa) | %8 | Finansal 3600 + Mutluluk 720 | Finansal 225 + Mutluluk 45 | Orta yaş |
-| Servetini nesillere yetecek bir vakfa devretmek | Finansal | 12 saat (12 sa) | %8 | Finansal 3600 + Mutluluk 720 | Finansal 225 + Mutluluk 45 | Yaşlılık |
-| Sıfırdan kurduğun şirketi halka arz etmek | Finansal + Zihinsel | 12 saat (12 sa) | %8 | Finansal 2880 + Zihinsel 720 + Mutluluk 720 | Finansal 180 + Zihinsel 45 + Mutluluk 45 | Yetişkinlik |
-| Sınıf arkadaşlarınla gerçek bir mini şirket kurmak | Finansal + Zihinsel | 12 saat (12 sa) | %8 | Finansal 2880 + Zihinsel 720 + Mutluluk 720 | Finansal 180 + Zihinsel 45 + Mutluluk 45 | Çocukluk |
-| Tek başına bisikletle tüm şehri dolaşmak | Fiziksel | 12 saat (12 sa) | %8 | Fiziksel 3600 + Mutluluk 720 | Fiziksel 225 + Mutluluk 45 | Çocukluk |
-| Ultra maraton rekorunu kırmak | Fiziksel | 12 saat (12 sa) | %8 | Fiziksel 3600 + Mutluluk 720 | Fiziksel 225 + Mutluluk 45 | Yetişkinlik |
-| Ulusal bilgi yarışmasını kazanmak | Zihinsel | 12 saat (12 sa) | %8 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Çocukluk |
-| Uluslararası bilim olimpiyatında madalya almak | Zihinsel | 12 saat (12 sa) | %8 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Gençlik |
-| Uzay turisti olarak yörüngeye çıkmak | Finansal + Fiziksel | 12 saat (12 sa) | %8 | Finansal 2880 + Fiziksel 720 + Mutluluk 720 | Finansal 180 + Fiziksel 45 + Mutluluk 45 | Yetişkinlik, Orta yaş |
-| Ülkenin en büyük bilim fuarını kazanmak | Zihinsel + Fiziksel + Finansal | 12 saat (12 sa) | %8 | Zihinsel 2160 + Fiziksel 720 + Finansal 720 + Mutluluk 720 | Zihinsel 135 + Fiziksel 45 + Finansal 45 + Mutluluk 45 | Çocukluk |
-| Üniversiteler arası ligi şampiyon bitirmek | Fiziksel | 12 saat (12 sa) | %8 | Fiziksel 3600 + Mutluluk 720 | Fiziksel 225 + Mutluluk 45 | Gençlik |
-| Yeni bir kasabanın kurucusu olmak | Finansal + Takım + Zihinsel | 12 saat (12 sa) | %8 | Finansal 2160 + Takım 720 + Zihinsel 720 + Mutluluk 720 | Finansal 135 + Takım 45 + Zihinsel 45 + Mutluluk 45 | Yetişkinlik, Orta yaş |
+| {ideology} dünya kongresine başkanlık etmek | İdeoloji + Zihinsel | 4 saat (4 sa) | %15 | İdeoloji 1280 + Zihinsel 320 + Mutluluk 320 | İdeoloji 80 + Zihinsel 20 + Mutluluk 20 | Orta yaş |
+| {ideology} için kalıcı bir akademi açmak | İdeoloji + Finansal | 4 saat (4 sa) | %15 | İdeoloji 1280 + Finansal 320 + Mutluluk 320 | İdeoloji 80 + Finansal 20 + Mutluluk 20 | Yaşlılık |
+| {ideology} için küresel bir hareket başlatmak | İdeoloji + Finansal | 4 saat (4 sa) | %15 | İdeoloji 1280 + Finansal 320 + Mutluluk 320 | İdeoloji 80 + Finansal 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
+| {religion} büyük buluşmasına rehberlik etmek | Din + Zihinsel | 4 saat (4 sa) | %15 | Din 1280 + Zihinsel 320 + Mutluluk 320 | Din 80 + Zihinsel 20 + Mutluluk 20 | Yaşlılık |
+| {team} için unutulmaz golü atmak | Takım + Fiziksel | 4 saat (4 sa) | %15 | Takım 1280 + Fiziksel 320 + Mutluluk 320 | Takım 80 + Fiziksel 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
+| {team} yüzüncü yıl yürüyüşüne şehir boyunca önderlik etmek | Takım + Finansal | 4 saat (4 sa) | %15 | Takım 1280 + Finansal 320 + Mutluluk 320 | Takım 80 + Finansal 20 + Mutluluk 20 | Yaşlılık |
+| Bir asırdır bilginleri uğraştıran bilmeceyi çözmek | Zihinsel + Finansal | 4 saat (4 sa) | %15 | Zihinsel 1280 + Finansal 320 + Mutluluk 320 | Zihinsel 80 + Finansal 20 + Mutluluk 20 | Yaşlılık |
+| Bütün kasabayı doyuran bir miras bırakmak | Finansal + Takım | 4 saat (4 sa) | %15 | Finansal 1280 + Takım 320 + Mutluluk 320 | Finansal 80 + Takım 20 + Mutluluk 20 | Yaşlılık |
+| Bütün sokak için harçlık bankası açmak | Finansal + Zihinsel | 4 saat (4 sa) | %15 | Finansal 1280 + Zihinsel 320 + Mutluluk 320 | Finansal 80 + Zihinsel 20 + Mutluluk 20 | Çocukluk |
+| Dağ başında kutsal bir yürüyüşe öncülük etmek | Din + İdeoloji + Zihinsel + Fiziksel | 4 saat (4 sa) | %15 | Din 640 + İdeoloji 320 + Zihinsel 320 + Fiziksel 320 + Mutluluk 320 | Din 40 + İdeoloji 20 + Zihinsel 20 + Fiziksel 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
+| Garajdaki bir fikri servet değerinde bir şirkete çevirmek | Finansal + Zihinsel | 4 saat (4 sa) | %15 | Finansal 1280 + Zihinsel 320 + Mutluluk 320 | Finansal 80 + Zihinsel 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
+| Gelecekten gelen zaman kapsülünü açmak | Zihinsel + Finansal | 4 saat (4 sa) | %15 | Zihinsel 1280 + Finansal 320 + Mutluluk 320 | Zihinsel 80 + Finansal 20 + Mutluluk 20 | Çocukluk |
+| Gizli mağara hazinesini bulmak | Zihinsel + Fiziksel + Finansal | 4 saat (4 sa) | %15 | Zihinsel 960 + Fiziksel 320 + Finansal 320 + Mutluluk 320 | Zihinsel 60 + Fiziksel 20 + Finansal 20 + Mutluluk 20 | Çocukluk |
+| Hayırseverlik ödülünü devlet töreninde almak | Finansal + Din | 4 saat (4 sa) | %15 | Finansal 1280 + Din 320 + Mutluluk 320 | Finansal 80 + Din 20 + Mutluluk 20 | Yaşlılık |
+| Küresel bir krizde piyasayı doğru okuyup serveti ikiye katlamak | Finansal + Zihinsel | 4 saat (4 sa) | %15 | Finansal 1280 + Zihinsel 320 + Mutluluk 320 | Finansal 80 + Zihinsel 20 + Mutluluk 20 | Orta yaş |
+| On yılın konferansını vermek | Zihinsel + Fiziksel | 4 saat (4 sa) | %15 | Zihinsel 1280 + Fiziksel 320 + Mutluluk 320 | Zihinsel 80 + Fiziksel 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
+| Ödünç bir bisikletle ulusal triatlonu kazanmak | Fiziksel + Takım | 4 saat (4 sa) | %15 | Fiziksel 1280 + Takım 320 + Mutluluk 320 | Fiziksel 80 + Takım 20 + Mutluluk 20 | Gençlik, Yetişkinlik, Orta yaş |
+| Seksen yaşında kupa finalinde ilk vuruşu yapmak | Fiziksel + Zihinsel + Finansal + Takım | 4 saat (4 sa) | %15 | Fiziksel 640 + Zihinsel 320 + Finansal 320 + Takım 320 + Mutluluk 320 | Fiziksel 40 + Zihinsel 20 + Finansal 20 + Takım 20 + Mutluluk 20 | Yaşlılık |
+| Ulusal gençlik şampiyonasında altın madalya kazanmak | Fiziksel + Zihinsel + Finansal | 4 saat (4 sa) | %15 | Fiziksel 960 + Zihinsel 320 + Finansal 320 + Mutluluk 320 | Fiziksel 60 + Zihinsel 20 + Finansal 20 + Mutluluk 20 | Gençlik |
+| Yazdığın şarkıyla dünya listelerine girmek | Zihinsel + Finansal | 4 saat (4 sa) | %15 | Zihinsel 1280 + Finansal 320 + Mutluluk 320 | Zihinsel 80 + Finansal 20 + Mutluluk 20 | Gençlik |
+| Yazın büyük ağaç ev keşif gezisini kazanmak | Fiziksel + Zihinsel | 4 saat (4 sa) | %15 | Fiziksel 1280 + Zihinsel 320 + Mutluluk 320 | Fiziksel 80 + Zihinsel 20 + Mutluluk 20 | Çocukluk |
+| {ideology} fikrini tanımlayan bildiriyi yazmak | İdeoloji + Zihinsel | 8 saat (8 sa) | %8 | İdeoloji 1920 + Zihinsel 480 + Mutluluk 480 | İdeoloji 120 + Zihinsel 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
+| {ideology} hayalinin bir ömür sonra gerçekleştiğini görmek | İdeoloji + Zihinsel | 8 saat (8 sa) | %8 | İdeoloji 1920 + Zihinsel 480 + Mutluluk 480 | İdeoloji 120 + Zihinsel 30 + Mutluluk 30 | Yaşlılık |
+| {religion} adına dünya çapında bir yardım ağı kurmak | Din + Finansal | 8 saat (8 sa) | %8 | Din 1920 + Finansal 480 + Mutluluk 480 | Din 120 + Finansal 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
+| {religion} cemaatindeki eski bir kırgınlığı gidermek | Din + Takım | 8 saat (8 sa) | %8 | Din 1920 + Takım 480 + Mutluluk 480 | Din 120 + Takım 30 + Mutluluk 30 | Yaşlılık |
+| {religion} için yeni bir ibadet yeri yaptırmak | Din + Finansal | 8 saat (8 sa) | %8 | Din 1920 + Finansal 480 + Mutluluk 480 | Din 120 + Finansal 30 + Mutluluk 30 | Yetişkinlik, Orta yaş |
+| {team} iflasın eşiğinden geri getirmek | Takım + Finansal | 8 saat (8 sa) | %8 | Takım 1920 + Finansal 480 + Mutluluk 480 | Takım 120 + Finansal 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
+| {team} mirasını yeni nesle devretmek | Takım + Zihinsel | 8 saat (8 sa) | %8 | Takım 1920 + Zihinsel 480 + Mutluluk 480 | Takım 120 + Zihinsel 30 + Mutluluk 30 | Yaşlılık |
+| Bütün ülkenin oynamaya başladığı bir oyun icat etmek | Zihinsel + Finansal | 8 saat (8 sa) | %8 | Zihinsel 1920 + Finansal 480 + Mutluluk 480 | Zihinsel 120 + Finansal 30 + Mutluluk 30 | Çocukluk |
+| Çocuk girişimciler zirvesinde yılın ödülünü almak | Finansal + Zihinsel + Fiziksel | 8 saat (8 sa) | %8 | Finansal 1440 + Zihinsel 480 + Fiziksel 480 + Mutluluk 480 | Finansal 90 + Zihinsel 30 + Fiziksel 30 + Mutluluk 30 | Çocukluk |
+| Çocuk krallığının kralı olup tüm şenliği yönetmek | Zihinsel + Fiziksel + Finansal | 8 saat (8 sa) | %8 | Zihinsel 1440 + Fiziksel 480 + Finansal 480 + Mutluluk 480 | Zihinsel 90 + Fiziksel 30 + Finansal 30 + Mutluluk 30 | Çocukluk |
+| Çöküşün eşiğindeki bir firmayı tek başına kurtarmak | Finansal + Zihinsel | 8 saat (8 sa) | %8 | Finansal 1920 + Zihinsel 480 + Mutluluk 480 | Finansal 120 + Zihinsel 30 + Mutluluk 30 | Yetişkinlik |
+| Dünya kupası finalinde {team} teknik direktörlüğü yapmak | Zihinsel + Finansal + Takım + İdeoloji | 8 saat (8 sa) | %8 | Zihinsel 960 + Finansal 480 + Takım 480 + İdeoloji 480 + Mutluluk 480 | Zihinsel 60 + Finansal 30 + Takım 30 + İdeoloji 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
+| Ejderha masalının kahramanı olup köyü kurtarmak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %8 | Fiziksel 1440 + Zihinsel 480 + Finansal 480 + Mutluluk 480 | Fiziksel 90 + Zihinsel 30 + Finansal 30 + Mutluluk 30 | Çocukluk |
+| Eski bir dükkânı ünlü bir simgeye dönüştürmek | Finansal + Zihinsel | 8 saat (8 sa) | %8 | Finansal 1920 + Zihinsel 480 + Mutluluk 480 | Finansal 120 + Zihinsel 30 + Mutluluk 30 | Yaşlılık |
+| Kıtalar arası bir hayır turuna çıkmak | Fiziksel + Zihinsel + Finansal + Din | 8 saat (8 sa) | %8 | Fiziksel 960 + Zihinsel 480 + Finansal 480 + Din 480 + Mutluluk 480 | Fiziksel 60 + Zihinsel 30 + Finansal 30 + Din 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
+| Milli takım seçmelerinden çağrı almak | Fiziksel + Takım | 8 saat (8 sa) | %8 | Fiziksel 1920 + Takım 480 + Mutluluk 480 | Fiziksel 120 + Takım 30 + Mutluluk 30 | Gençlik |
+| Okyanusun en derin noktasına inmek | Fiziksel + Zihinsel | 8 saat (8 sa) | %8 | Fiziksel 1920 + Zihinsel 480 + Mutluluk 480 | Fiziksel 120 + Zihinsel 30 + Mutluluk 30 | Orta yaş |
+| Olimpiyat meşalesini taşımak | Fiziksel | 8 saat (8 sa) | %8 | Fiziksel 2400 + Mutluluk 480 | Fiziksel 150 + Mutluluk 30 | Yetişkinlik |
+| Orta yaşta tüm hayatı değiştiren bir girişim kurmak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %8 | Fiziksel 1440 + Zihinsel 480 + Finansal 480 + Mutluluk 480 | Fiziksel 90 + Zihinsel 30 + Finansal 30 + Mutluluk 30 | Orta yaş |
+| Ömürlük bilgeliğini dünya zirvesine anlatmak | Zihinsel + Finansal + Din + İdeoloji | 8 saat (8 sa) | %8 | Zihinsel 960 + Finansal 480 + Din 480 + İdeoloji 480 + Mutluluk 480 | Zihinsel 60 + Finansal 30 + Din 30 + İdeoloji 30 + Mutluluk 30 | Yaşlılık |
+| Şehir genelinde dev bir hayır hastanesi inşasına liderlik etmek | Finansal + Din + Takım | 8 saat (8 sa) | %8 | Finansal 1440 + Din 480 + Takım 480 + Mutluluk 480 | Finansal 90 + Din 30 + Takım 30 + Mutluluk 30 | Orta yaş |
+| Şehrin en büyük şirketini çöküşten kurtarmak | Finansal + Takım | 8 saat (8 sa) | %8 | Finansal 1920 + Takım 480 + Mutluluk 480 | Finansal 120 + Takım 30 + Mutluluk 30 | Gençlik, Yetişkinlik, Orta yaş |
+| Yaşlılar için ülke çapında bir yaşam festivali kurmak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %8 | Fiziksel 1440 + Zihinsel 480 + Finansal 480 + Mutluluk 480 | Fiziksel 90 + Zihinsel 30 + Finansal 30 + Mutluluk 30 | Yaşlılık |
+| Yıllardır süren bir anlaşmazlığı barışla bitirmek | İdeoloji + Zihinsel + Takım | 8 saat (8 sa) | %8 | İdeoloji 1440 + Zihinsel 480 + Takım 480 + Mutluluk 480 | İdeoloji 90 + Zihinsel 30 + Takım 30 + Mutluluk 30 | Yaşlılık |
+| Yüzüncü yaş koşusunu bitirip rekor kırmak | Fiziksel + Zihinsel + Finansal | 8 saat (8 sa) | %8 | Fiziksel 1440 + Zihinsel 480 + Finansal 480 + Mutluluk 480 | Fiziksel 90 + Zihinsel 30 + Finansal 30 + Mutluluk 30 | Yaşlılık |
+| {ideology} adına uluslararası bir fon kurmak | İdeoloji + Finansal | 12 saat (12 sa) | %5 | İdeoloji 2880 + Finansal 720 + Mutluluk 720 | İdeoloji 180 + Finansal 45 + Mutluluk 45 | Orta yaş |
+| {ideology} gençlik zirvesinde bildiriyi sunmak | İdeoloji + Zihinsel | 12 saat (12 sa) | %5 | İdeoloji 2880 + Zihinsel 720 + Mutluluk 720 | İdeoloji 180 + Zihinsel 45 + Mutluluk 45 | Gençlik |
+| {ideology} hareketinin yaşayan efsanesi ilan edilmek | İdeoloji + Zihinsel | 12 saat (12 sa) | %5 | İdeoloji 2880 + Zihinsel 720 + Mutluluk 720 | İdeoloji 180 + Zihinsel 45 + Mutluluk 45 | Yaşlılık |
+| {religion} cemaatinin ulu önderi olarak anılmak | Din + Zihinsel | 12 saat (12 sa) | %5 | Din 2880 + Zihinsel 720 + Mutluluk 720 | Din 180 + Zihinsel 45 + Mutluluk 45 | Yaşlılık |
+| {religion} gençlik kongresinde ana konuşmayı yapmak | Din + Zihinsel | 12 saat (12 sa) | %5 | Din 2880 + Zihinsel 720 + Mutluluk 720 | Din 180 + Zihinsel 45 + Mutluluk 45 | Gençlik |
+| {religion} için dev bir yardım vakfı kurmak | Din + Finansal | 12 saat (12 sa) | %5 | Din 2880 + Finansal 720 + Mutluluk 720 | Din 180 + Finansal 45 + Mutluluk 45 | Yetişkinlik |
+| {religion} öğretisini anlatan konferans serisini tamamlamak | Din + Zihinsel | 12 saat (12 sa) | %5 | Din 2880 + Zihinsel 720 + Mutluluk 720 | Din 180 + Zihinsel 45 + Mutluluk 45 | Orta yaş |
+| {team} altyapısından A takıma yükselmek | Takım + Fiziksel | 12 saat (12 sa) | %5 | Takım 2880 + Fiziksel 720 + Mutluluk 720 | Takım 180 + Fiziksel 45 + Mutluluk 45 | Gençlik |
+| {team} için yeni stadyumun temelini atmak | Takım + Finansal | 12 saat (12 sa) | %5 | Takım 2880 + Finansal 720 + Mutluluk 720 | Takım 180 + Finansal 45 + Mutluluk 45 | Yetişkinlik |
+| {team} kulübünün başkanlığını kazanmak | Takım + Zihinsel | 12 saat (12 sa) | %5 | Takım 2880 + Zihinsel 720 + Mutluluk 720 | Takım 180 + Zihinsel 45 + Mutluluk 45 | Orta yaş |
+| {team} tarihinin fahri başkanı seçilmek | Takım + Zihinsel | 12 saat (12 sa) | %5 | Takım 2880 + Zihinsel 720 + Mutluluk 720 | Takım 180 + Zihinsel 45 + Mutluluk 45 | Yaşlılık |
+| Çocuk Olimpiyatları'nda şampiyon olmak | Fiziksel + Zihinsel | 12 saat (12 sa) | %5 | Fiziksel 2880 + Zihinsel 720 + Mutluluk 720 | Fiziksel 180 + Zihinsel 45 + Mutluluk 45 | Çocukluk |
+| Çocuk yaşta borsa yarışmasında birinci olmak | Finansal + Zihinsel | 12 saat (12 sa) | %5 | Finansal 2880 + Zihinsel 720 + Mutluluk 720 | Finansal 180 + Zihinsel 45 + Mutluluk 45 | Çocukluk |
+| Dünyaca ödüllü bir buluşa imza atmak | Zihinsel + Finansal | 12 saat (12 sa) | %5 | Zihinsel 2880 + Finansal 720 + Mutluluk 720 | Zihinsel 180 + Finansal 45 + Mutluluk 45 | Yetişkinlik |
+| Dünyanın en yüksek dağlarından birine tırmanmak | Fiziksel + Zihinsel | 12 saat (12 sa) | %5 | Fiziksel 2880 + Zihinsel 720 + Mutluluk 720 | Fiziksel 180 + Zihinsel 45 + Mutluluk 45 | Orta yaş |
+| İlk girişimini milyonluk değerlemeyle satmak | Finansal + Zihinsel | 12 saat (12 sa) | %5 | Finansal 2880 + Zihinsel 720 + Mutluluk 720 | Finansal 180 + Zihinsel 45 + Mutluluk 45 | Gençlik |
+| Kayıp antik kütüphaneyi bulmak | Zihinsel | 12 saat (12 sa) | %5 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Yaşlılık |
+| Kendi tasarımın gökdeleni açmak | Finansal + Zihinsel | 12 saat (12 sa) | %5 | Finansal 2880 + Zihinsel 720 + Mutluluk 720 | Finansal 180 + Zihinsel 45 + Mutluluk 45 | Yetişkinlik |
+| Milyonlara ilham veren bir {ideology} kitabı yazmak | İdeoloji + Zihinsel | 12 saat (12 sa) | %5 | İdeoloji 2880 + Zihinsel 720 + Mutluluk 720 | İdeoloji 180 + Zihinsel 45 + Mutluluk 45 | Yetişkinlik |
+| Nobel düzeyinde bir buluşa imza atmak | Zihinsel | 12 saat (12 sa) | %5 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Yetişkinlik, Orta yaş |
+| Ödüllü bir belgesel yönetmek | Zihinsel | 12 saat (12 sa) | %5 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Orta yaş |
+| Ömür boyu çalışmanı kapsayan külliyatı yayımlamak | Zihinsel | 12 saat (12 sa) | %5 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Yaşlılık |
+| Seksen yaşında dünya masterlar şampiyonasına katılmak | Fiziksel + Zihinsel | 12 saat (12 sa) | %5 | Fiziksel 2880 + Zihinsel 720 + Mutluluk 720 | Fiziksel 180 + Zihinsel 45 + Mutluluk 45 | Yaşlılık |
+| Sektörün en büyük birleşmesini yönetmek | Finansal | 12 saat (12 sa) | %5 | Finansal 3600 + Mutluluk 720 | Finansal 225 + Mutluluk 45 | Orta yaş |
+| Servetini nesillere yetecek bir vakfa devretmek | Finansal | 12 saat (12 sa) | %5 | Finansal 3600 + Mutluluk 720 | Finansal 225 + Mutluluk 45 | Yaşlılık |
+| Sıfırdan kurduğun şirketi halka arz etmek | Finansal + Zihinsel | 12 saat (12 sa) | %5 | Finansal 2880 + Zihinsel 720 + Mutluluk 720 | Finansal 180 + Zihinsel 45 + Mutluluk 45 | Yetişkinlik |
+| Sınıf arkadaşlarınla gerçek bir mini şirket kurmak | Finansal + Zihinsel | 12 saat (12 sa) | %5 | Finansal 2880 + Zihinsel 720 + Mutluluk 720 | Finansal 180 + Zihinsel 45 + Mutluluk 45 | Çocukluk |
+| Tek başına bisikletle tüm şehri dolaşmak | Fiziksel | 12 saat (12 sa) | %5 | Fiziksel 3600 + Mutluluk 720 | Fiziksel 225 + Mutluluk 45 | Çocukluk |
+| Ultra maraton rekorunu kırmak | Fiziksel | 12 saat (12 sa) | %5 | Fiziksel 3600 + Mutluluk 720 | Fiziksel 225 + Mutluluk 45 | Yetişkinlik |
+| Ulusal bilgi yarışmasını kazanmak | Zihinsel | 12 saat (12 sa) | %5 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Çocukluk |
+| Uluslararası bilim olimpiyatında madalya almak | Zihinsel | 12 saat (12 sa) | %5 | Zihinsel 3600 + Mutluluk 720 | Zihinsel 225 + Mutluluk 45 | Gençlik |
+| Uzay turisti olarak yörüngeye çıkmak | Finansal + Fiziksel | 12 saat (12 sa) | %5 | Finansal 2880 + Fiziksel 720 + Mutluluk 720 | Finansal 180 + Fiziksel 45 + Mutluluk 45 | Yetişkinlik, Orta yaş |
+| Ülkenin en büyük bilim fuarını kazanmak | Zihinsel + Fiziksel + Finansal | 12 saat (12 sa) | %5 | Zihinsel 2160 + Fiziksel 720 + Finansal 720 + Mutluluk 720 | Zihinsel 135 + Fiziksel 45 + Finansal 45 + Mutluluk 45 | Çocukluk |
+| Üniversiteler arası ligi şampiyon bitirmek | Fiziksel | 12 saat (12 sa) | %5 | Fiziksel 3600 + Mutluluk 720 | Fiziksel 225 + Mutluluk 45 | Gençlik |
+| Yeni bir kasabanın kurucusu olmak | Finansal + Takım + Zihinsel | 12 saat (12 sa) | %5 | Finansal 2160 + Takım 720 + Zihinsel 720 + Mutluluk 720 | Finansal 135 + Takım 45 + Zihinsel 45 + Mutluluk 45 | Yetişkinlik, Orta yaş |
 
 ## Grup görevler (24)
 
