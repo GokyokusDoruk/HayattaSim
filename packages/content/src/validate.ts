@@ -7,7 +7,7 @@ import {
   DIFFICULTIES,
   IDENTITY_CATEGORIES,
   LIFE_STAGES,
-  rareDifficulty,
+  RARITY_TIERS,
   TASK_CATEGORIES,
 } from "@hayattasim/shared";
 import {
@@ -26,7 +26,6 @@ import {
   type EventSize,
   type GroupTaskTemplate,
   type PersonalEvent,
-  RARE_RARITIES,
   type RareTaskTemplate,
   type TaskTemplate,
 } from "./schema.js";
@@ -39,7 +38,7 @@ export const CATALOG_TARGETS = {
   tasks: { count: 595, enforced: true },
   groupTasks: { count: 24, enforced: true },
   /** Nadir ve efsanevi tasklar; her dönem × kategori × tür × zorluk hücresinde en az biri (T51, T57). */
-  rareTasks: { count: 292, enforced: true },
+  rareTasks: { count: 304, enforced: true },
   dailyEvents: {
     count: 104,
     bySize: { small: 45, medium: 49, large: 10 } satisfies Record<EventSize, number>,
@@ -118,31 +117,30 @@ function groupCoverageIssues(tasks: GroupTaskTemplate[], enforced: boolean): Cat
 }
 
 /**
- * Her dönem × ana kategori × tür × zorlukta (Kolay: 1 ve 2 saat, Orta: 4, Zor: 8 ve 12) en az bir
- * nadir/efsanevi task: seçilen kategoriye göre 4. aday hep o kategoriden çıkar (Doruk, T51).
+ * Her dönem × ana kategori × (tür, süre) diliminde en az bir nadir/efsanevi task (T69): seçilen
+ * zorluğun dilimleri (`RARITY_TIERS`) için 4. aday hep o kategoriden çıkar (Doruk, T51).
  */
 function rareCoverageIssues(tasks: RareTaskTemplate[], enforced: boolean): CatalogIssue[] {
   const issues: CatalogIssue[] = [];
+  const tiers = DIFFICULTIES.flatMap((d) => RARITY_TIERS[d]);
   for (const stage of LIFE_STAGES) {
     for (const category of TASK_CATEGORIES) {
       if (stage === "childhood" && CHILDHOOD_LOCKED_CATEGORIES.includes(category)) continue;
-      for (const rarity of RARE_RARITIES) {
-        for (const difficulty of DIFFICULTIES) {
-          const found = tasks.some(
-            (t) =>
-              t.stages.includes(stage) &&
-              t.categories[0] === category &&
-              t.rarity === rarity &&
-              rareDifficulty(t.hours) === difficulty,
-          );
-          if (found) continue;
-          issues.push({
-            level: enforced ? "error" : "warning",
-            file: CATALOG_FILES.rareTasks.file,
-            where: `${stage}/${category}/${rarity}/${difficulty}`,
-            message: "4. aday çıkmaz: bu dönem, kategori, tür ve zorlukta nadir/efsanevi task yok",
-          });
-        }
+      for (const tier of tiers) {
+        const found = tasks.some(
+          (t) =>
+            t.stages.includes(stage) &&
+            t.categories[0] === category &&
+            t.rarity === tier.rarity &&
+            t.hours === tier.hours,
+        );
+        if (found) continue;
+        issues.push({
+          level: enforced ? "error" : "warning",
+          file: CATALOG_FILES.rareTasks.file,
+          where: `${stage}/${category}/${tier.rarity}/${tier.hours}sa`,
+          message: "4. aday çıkmaz: bu dönem, kategori, tür ve sürede nadir/efsanevi task yok",
+        });
       }
     }
   }

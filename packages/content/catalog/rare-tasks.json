@@ -4378,5 +4378,185 @@
       "tr": "Barışçı Diplomasi",
       "en": "Peaceful Diplomacy"
     }
+  },
+  {
+    "id": "rare-starting-the-fans-chant",
+    "rarity": "rare",
+    "categories": ["team"],
+    "hours": 1,
+    "stages": ["youth"],
+    "title": {
+      "tr": "{team} taraftar korosunu başlatmak",
+      "en": "Starting the {team} fans' chant"
+    },
+    "skills": {
+      "tr": "Taraftar Coşkusu",
+      "en": "Fan Energy"
+    }
+  },
+  {
+    "id": "rare-winning-applause-at-a-street-talk",
+    "rarity": "rare",
+    "categories": ["ideology"],
+    "hours": 1,
+    "stages": ["youth", "middleAge"],
+    "title": {
+      "tr": "{ideology} sokak söyleşisinde alkış toplamak",
+      "en": "Winning applause at the {ideology} street talk"
+    },
+    "skills": {
+      "tr": "Hitabet",
+      "en": "Rhetoric"
+    }
+  },
+  {
+    "id": "rare-sharing-table-at-the-celebration",
+    "rarity": "rare",
+    "categories": ["religion"],
+    "hours": 1,
+    "stages": ["adulthood", "middleAge", "oldAge"],
+    "title": {
+      "tr": "{religion} topluluğunun kutlamasında paylaşım sofrası kurmak",
+      "en": "Setting up a sharing table at the {religion} community celebration"
+    },
+    "skills": {
+      "tr": "Paylaşım + Cömertlik",
+      "en": "Sharing + Generosity"
+    }
+  },
+  {
+    "id": "legend-finding-a-golden-coin-in-the-piggy-bank",
+    "rarity": "legendary",
+    "categories": ["financial"],
+    "hours": 1,
+    "stages": ["childhood"],
+    "title": {
+      "tr": "Kumbaranda altın bir sikke bulmak",
+      "en": "Finding a golden coin in your piggy bank"
+    },
+    "skills": {
+      "tr": "Şanslı Keşif",
+      "en": "Lucky Find"
+    }
+  },
+  {
+    "id": "legend-completing-a-brutal-obstacle-course",
+    "rarity": "legendary",
+    "categories": ["physical"],
+    "hours": 1,
+    "stages": ["youth", "adulthood", "middleAge"],
+    "title": {
+      "tr": "Zorlu bir engel parkurunu tek seferde tamamlamak",
+      "en": "Completing a brutal obstacle course in one go"
+    },
+    "skills": {
+      "tr": "Atletik Mükemmellik",
+      "en": "Athletic Excellence"
+    }
+  },
+  {
+    "id": "legend-a-move-that-lifts-the-stands",
+    "rarity": "legendary",
+    "categories": ["team"],
+    "hours": 1,
+    "stages": ["youth", "adulthood", "middleAge"],
+    "title": {
+      "tr": "{team} maçında tribünleri ayağa kaldıran bir hareket yapmak",
+      "en": "Pulling off a move that brings the {team} stands to their feet"
+    },
+    "skills": {
+      "tr": "Sahne Hâkimiyeti",
+      "en": "Crowd Control"
+    }
+  },
+  {
+    "id": "legend-a-special-blessing-from-the-sage",
+    "rarity": "legendary",
+    "categories": ["religion"],
+    "hours": 1,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{religion} topluluğunun bilgesinden özel bir dua almak",
+      "en": "Receiving a special blessing from the {religion} sage"
+    },
+    "skills": {
+      "tr": "Manevi Bereket",
+      "en": "Spiritual Blessing"
+    }
+  },
+  {
+    "id": "legend-solving-a-decades-old-maths-problem",
+    "rarity": "legendary",
+    "categories": ["mental"],
+    "hours": 2,
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
+    "title": {
+      "tr": "Onlarca yıldır çözülemeyen bir matematik problemini çözmek",
+      "en": "Solving a maths problem unsolved for decades"
+    },
+    "skills": {
+      "tr": "Matematik Dehâsı",
+      "en": "Maths Genius"
+    }
+  },
+  {
+    "id": "legend-saving-a-collapsing-company",
+    "rarity": "legendary",
+    "categories": ["financial"],
+    "hours": 2,
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
+    "title": {
+      "tr": "Çökmek üzere olan bir şirketi iflastan kurtarmak",
+      "en": "Saving a collapsing company from bankruptcy"
+    },
+    "skills": {
+      "tr": "Kriz Yönetimi",
+      "en": "Crisis Management"
+    }
+  },
+  {
+    "id": "legend-finding-the-lost-sacred-text",
+    "rarity": "legendary",
+    "categories": ["religion"],
+    "hours": 2,
+    "stages": ["youth", "adulthood", "middleAge"],
+    "title": {
+      "tr": "{religion} topluluğunun kayıp kutsal metnini bulmak",
+      "en": "Finding the lost sacred text of the {religion} community"
+    },
+    "skills": {
+      "tr": "Kutsal Keşif",
+      "en": "Sacred Discovery"
+    }
+  },
+  {
+    "id": "legend-spreading-the-idea-worldwide",
+    "rarity": "legendary",
+    "categories": ["ideology"],
+    "hours": 2,
+    "stages": ["youth", "adulthood", "middleAge", "oldAge"],
+    "title": {
+      "tr": "{ideology} fikrinin dünyaya yayılmasını sağlamak",
+      "en": "Spreading the {ideology} idea across the world"
+    },
+    "skills": {
+      "tr": "Fikir Önderliği",
+      "en": "Idea Leadership"
+    }
+  },
+  {
+    "id": "legend-welcoming-the-legendary-captain-back",
+    "rarity": "legendary",
+    "categories": ["team"],
+    "hours": 2,
+    "stages": ["oldAge"],
+    "title": {
+      "tr": "{team} stadyumunda efsane kaptanı yıllar sonra karşılamak",
+      "en": "Welcoming the legendary captain back to the {team} stadium after years"
+    },
+    "skills": {
+      "tr": "Vefa + Saygı",
+      "en": "Loyalty + Respect"
+    }
   }
 ]

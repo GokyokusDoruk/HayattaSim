@@ -40,6 +40,8 @@ export default function NewTaskScreen() {
   const [category, setCategory] = useState<TaskCategory | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
   const [cards, setCards] = useState<TaskCard[] | null>(null);
+  /** Bu kategoride süren ya da toplanmamış bir task var: yenisi başlatılamaz (T69). */
+  const [categoryBusy, setCategoryBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<TaskErrorKey | null>(null);
@@ -55,7 +57,11 @@ export default function NewTaskScreen() {
     let active = true;
     setCards(null);
     fetchCandidates(authClient, category, difficulty).then(
-      (res) => active && setCards(res.candidates),
+      (res) => {
+        if (!active) return;
+        setCards(res.candidates);
+        setCategoryBusy(res.categoryBusy);
+      },
       (err: unknown) => active && setError(taskErrorKey(err)),
     );
     return () => {
@@ -105,7 +111,15 @@ export default function NewTaskScreen() {
         }}
       />
       {error ? <FormError>{t(`tasks.errors.${error}`)}</FormError> : null}
-      {cards ? <Cards cards={cards} busy={busy} onStart={(card) => void start(card)} /> : null}
+      {cards && categoryBusy ? <FormError>{t("tasks.errors.CATEGORY_BUSY")}</FormError> : null}
+      {cards ? (
+        <Cards
+          cards={cards}
+          busy={busy}
+          locked={categoryBusy}
+          onStart={(card) => void start(card)}
+        />
+      ) : null}
     </Screen>
   );
 }
@@ -113,10 +127,12 @@ export default function NewTaskScreen() {
 function Cards({
   cards,
   busy,
+  locked,
   onStart,
 }: {
   cards: TaskCard[];
   busy: string | null;
+  locked: boolean;
   onStart(card: TaskCard): void;
 }) {
   const { t } = useTranslation();
@@ -173,14 +189,14 @@ function Cards({
               <DetailedAmounts card={card} side="rewards" />
               <Text style={styles.sub}>{t("tasks.losses")}</Text>
               <DetailedAmounts card={card} side="losses" />
-              {card.fitsSeason ? (
+              {card.fitsSeason && !locked ? (
                 <Button
                   testID="task-start"
                   title={t("tasks.start")}
                   busy={busy === card.templateId}
                   onPress={() => onStart(card)}
                 />
-              ) : (
+              ) : card.fitsSeason ? null : (
                 <Text style={styles.noSeason}>{t("tasks.noSeason")}</Text>
               )}
             </View>

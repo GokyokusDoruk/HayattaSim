@@ -487,9 +487,9 @@ describe("şablon ödülü", () => {
 });
 
 describe("nadir ve efsanevi tasklar (T45)", () => {
-  it("292 task: her dönem, ana kategori, tür ve zorlukta en az biri vardır (T51)", () => {
+  it("304 task: her dönem, ana kategori, tür ve zorlukta en az biri vardır (T51)", () => {
     const { rareTasks } = validateCatalogDir().catalog;
-    expect(rareTasks).toHaveLength(292);
+    expect(rareTasks).toHaveLength(304);
     expect(
       rareTasks.filter(
         (t) =>

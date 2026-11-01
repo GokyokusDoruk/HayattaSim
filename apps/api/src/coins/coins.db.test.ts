@@ -151,16 +151,16 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
   const buy = (p: Player, what: "task-slot" | "friend-slot") =>
     http().post(`/coins/${what}`).set(auth(p.token));
   const buyTax = (p: Player) => http().post("/coins/trade-tax-free").set(auth(p.token));
-  async function startTask(p: Player) {
+  async function startTask(p: Player, category = "physical") {
     const res = await http()
-      .get("/tasks/candidates?category=physical&difficulty=easy")
+      .get(`/tasks/candidates?category=${category}&difficulty=easy`)
       .set(auth(p.token))
       .expect(200);
     const started = await http()
       .post("/tasks/start")
       .set(auth(p.token))
       .send({
-        category: "physical",
+        category,
         difficulty: "easy",
         templateId: res.body.candidates[0].templateId,
       })
@@ -231,13 +231,25 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
 
   it("4. slotla 4 task aynı anda çalışır", async () => {
     const p = await player(5000);
-    for (let i = 0; i < 3; i++) await startTask(p);
-    await http()
-      .get("/tasks/candidates?category=mental&difficulty=easy")
-      .set(auth(p.token))
-      .expect(200);
+    // Aynı kategoriden aynı anda tek task (T69): çocuklukta 3 kategori var, 4. task doğrudan eklenir.
+    for (const category of ["physical", "mental", "financial"]) await startTask(p, category);
     await buy(p, "task-slot").expect(200);
-    await startTask(p).catch(() => undefined);
+    const character = await db.character.findFirstOrThrow({ where: { accountId: p.id } });
+    const template = await db.taskTemplate.findFirstOrThrow({ where: { kind: "normal" } });
+    await db.taskRun.create({
+      data: {
+        characterId: character.id,
+        templateId: template.id,
+        categories: ["physical"],
+        difficulty: "easy",
+        title: { tr: "Deneme", en: "Test" },
+        successPct: 50,
+        rewards: { physical: 60 },
+        losses: { physical: 30 },
+        startedAt: clock.now(),
+        endsAt: new Date(clock.now().getTime() + 2 * 3_600_000),
+      },
+    });
     const active = (await http().get("/tasks/active").set(auth(p.token)).expect(200)).body;
     expect(active.slots).toEqual({ used: 4, total: 4 });
   });

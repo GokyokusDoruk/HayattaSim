@@ -231,9 +231,10 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         expect(cards.slice(0, 3).map((c) => c.rarity)).toEqual(["common", "common", "common"]);
         const rare = cards[3]!;
         expect(["rare", "legendary"]).toContain(rare.rarity);
-        // Çocukluk Kolay: 2 ya da 4 saatlik nadir/efsanevi; Mutluluk her zaman var, kayıp küçük.
-        // T68: nadir 1/2 sa %50 / %30, efsanevi 1/2 sa %40 / %30; yetenek yok.
-        expect([50, 30, 40]).toContain(rare.successPct);
+        // Kolay: 1 saatlik nadir (%50, 120) ya da efsanevi (%40, 480); Mutluluk her zaman var.
+        // T69: seçilen zorluğa göre süre; yetenek yok.
+        expect([50, 40]).toContain(rare.successPct);
+        expect(rare.durationMs).toBe(60 * MIN);
         expect(rare.rewards.happiness).toBeGreaterThan(0);
         expect(rare.losses.happiness).toBeGreaterThan(0);
         const sum = (a: Record<string, number>) => Object.values(a).reduce((x, y) => x + y, 0);
@@ -261,44 +262,63 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       }
     });
 
-    it("nadir/efsanevi zarı iş başına bir kez atılır: kategori ve zorluk değişse de aynı kalır, iş başlayınca yenilenir (T53)", async () => {
+    it("adaylar (4. aday dahil) kategori ve zorluk başına saklanır; iş başlayınca değişmez, toplanınca yenilenir (T69)", async () => {
       (config as { rareTasks: string }).rareTasks = "demo";
       try {
         const { token } = await player();
-        const kinds = new Set<string>();
-        for (const [category, difficulty] of [
-          ["physical", "easy"],
-          ["mental", "easy"],
-          ["financial", "medium"],
-          ["physical", "hard"],
-          ["physical", "easy"],
-        ] as const) {
-          const cards = (await candidates(token, category, difficulty).expect(200)).body
-            .candidates as (Card & { rarity: string })[];
-          for (const c of cards.slice(3)) kinds.add(c.rarity);
-        }
-        // Deneme ayarında her seçimde 4. aday çıkar; hepsi aynı zardan (tek tür).
-        expect(kinds.size).toBe(1);
-        const characterId = (await db.pickRoll.findFirstOrThrow()).characterId;
-        expect(await db.pickRoll.count({ where: { characterId } })).toBe(1);
-        const first = (await candidates(token, "physical", "easy").expect(200)).body
-          .candidates as Card[];
+        const ids = async (category: string, difficulty: string) =>
+          (
+            (await candidates(token, category, difficulty).expect(200)).body.candidates as Card[]
+          ).map((c) => c.templateId);
+        const physicalEasy = await ids("physical", "easy");
+        expect(physicalEasy).toHaveLength(4); // deneme ayarında 4. aday hep çıkar
+        // Başka kategori ve zorluğa bakmak bu seçimi değiştirmez.
+        await ids("mental", "easy");
+        await ids("physical", "hard");
+        expect(await ids("physical", "easy")).toEqual(physicalEasy);
+        const characterId = (await db.character.findFirstOrThrow()).id;
+        // Zor seçimde 4. aday zorluğa göre gelir: süre 4, 8 ya da 12 saat (T69).
+        const hardCards = (await candidates(token, "physical", "hard").expect(200)).body
+          .candidates as { durationMs: number }[];
+        expect([4 * 60, 8 * 60, 12 * 60]).toContain(hardCards[3]!.durationMs / MIN);
+
+        const run = (
+          await start(token, {
+            category: "physical",
+            difficulty: "easy",
+            templateId: physicalEasy[0]!,
+          }).expect(201)
+        ).body.run as { id: string };
+        // İş sürerken adaylar silinmez.
+        expect(await ids("physical", "easy")).toEqual(physicalEasy);
+        const offers = (category: string) =>
+          db.taskOffer.count({
+            where: { characterId, category: category as "physical", difficulty: "easy" },
+          });
+        expect(await offers("physical")).toBe(1);
+        // Bitirip toplayınca o kategori ve zorluğun adayları silinir; diğerleri kalır.
+        await db.taskRun.update({
+          where: { id: run.id },
+          data: {
+            status: "SUCCEEDED",
+            roll: 0,
+            startedAt: new Date(clock.now().getTime() - 2000),
+            endsAt: new Date(clock.now().getTime() - 1000),
+            resolvedAt: clock.now(),
+          },
+        });
         await http()
-          .post("/tasks/start")
+          .post(`/tasks/${run.id}/collect`)
           .set("Authorization", `Bearer ${token}`)
-          .send({ category: "physical", difficulty: "easy", templateId: first[0]!.templateId })
-          .expect(201);
-        // Başlayan işle zar ve bütün adaylar silinir; sıradaki seçim yeni zar atar.
-        expect(await db.pickRoll.count({ where: { characterId } })).toBe(0);
-        expect(await db.taskOffer.count({ where: { characterId } })).toBe(0);
-        await candidates(token, "physical", "easy").expect(200);
-        expect(await db.pickRoll.count({ where: { characterId } })).toBe(1);
+          .expect(200);
+        expect(await offers("physical")).toBe(0);
+        expect(await offers("mental")).toBe(1);
       } finally {
         (config as { rareTasks: string }).rareTasks = "off";
       }
     });
 
-    it("aynı seçim için adaylar task başlatılana kadar değişmez", async () => {
+    it("aynı seçim için adaylar iş toplanana kadar değişmez", async () => {
       const { token } = await player();
       const ids = async () =>
         ((await candidates(token, "mental", "medium").expect(200)).body.candidates as Card[]).map(
@@ -379,13 +399,42 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       const list = (await active(token).expect(200)).body;
       expect(list.runs.map((r: { id: string }) => r.id)).toEqual([res.body.run.id]);
 
-      // Aynı aday ikinci kez başlatılamaz: başlatınca o seçimin adayları silinir.
+      // Aynı kategoriden aynı anda tek task (T69): ikinci Fiziksel başlatılamaz.
       const again = await start(token, {
         category: "physical",
         difficulty: "easy",
-        templateId: offered[1]!.templateId,
+        templateId: offered[2]!.templateId,
       }).expect(409);
-      expect(again.body.code).toBe("NOT_OFFERED");
+      expect(again.body.code).toBe("CATEGORY_BUSY");
+      const busy = await candidates(token, "physical", "easy").expect(200);
+      expect(busy.body.categoryBusy).toBe(true);
+      expect((await candidates(token, "mental", "easy").expect(200)).body.categoryBusy).toBe(false);
+    });
+
+    it("aynı kategoriden aynı anda tek task: başka kategori başlar, toplayınca yenisi başlar (T69)", async () => {
+      const { token } = await player();
+      const first = (await startFirst(token, "physical", "easy", 201)).body.run as { id: string };
+      // Zorluk fark etmez: Fiziksel Orta da engellenir.
+      const refused = await startFirst(token, "physical", "medium", 409);
+      expect(refused.body.code).toBe("CATEGORY_BUSY");
+      await startFirst(token, "mental", "easy", 201);
+      await db.taskRun.update({
+        where: { id: first.id },
+        data: {
+          status: "SUCCEEDED",
+          roll: 0,
+          startedAt: new Date(clock.now().getTime() - 2000),
+          endsAt: new Date(clock.now().getTime() - 1000),
+          resolvedAt: clock.now(),
+        },
+      });
+      // Biten ama toplanmamış task da kategoriyi tutar.
+      expect((await startFirst(token, "physical", "medium", 409)).body.code).toBe("CATEGORY_BUSY");
+      await http()
+        .post(`/tasks/${first.id}/collect`)
+        .set("Authorization", `Bearer ${token}`)
+        .expect(200);
+      await startFirst(token, "physical", "medium", 201);
     });
 
     it("sunulmamış şablon başlatılamaz", async () => {
@@ -399,23 +448,32 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       expect(res.body.code).toBe("NOT_OFFERED");
     });
 
+    /** Yetişkin (13. gün) ve meslekli oyuncu: 6 kategori de açık, slot sınırı denenebilir. */
+    async function adult(): Promise<string> {
+      const { email } = await player();
+      const character = await db.character.findFirstOrThrow();
+      await db.character.update({ where: { id: character.id }, data: { profession: "ARTIST" } });
+      clock.set("2026-10-30T10:00:00Z");
+      return login(email);
+    }
+
     it("3 slot dolunca 4. task başlatılamaz", async () => {
-      const { token } = await player();
+      const token = await adult();
       for (const category of ["physical", "mental", "financial"]) {
         await startFirst(token, category, "easy", 201);
       }
-      const res = await startFirst(token, "physical", "hard", 409);
+      const res = await startFirst(token, "religion", "easy", 409);
       expect(res.body.code).toBe("SLOTS_FULL");
       expect((await active(token).expect(200)).body.slots).toEqual({ used: 3, total: 3 });
     });
 
     it("aynı anda gelen iki başlatmadan yalnızca biri son slotu alır", async () => {
-      const { token } = await player();
+      const token = await adult();
       await startFirst(token, "physical", "easy", 201);
       await startFirst(token, "mental", "easy", 201);
       const [a, b] = await Promise.all([
         candidates(token, "financial", "easy").expect(200),
-        candidates(token, "physical", "medium").expect(200),
+        candidates(token, "religion", "easy").expect(200),
       ]);
       const results = await Promise.all([
         start(token, {
@@ -424,8 +482,8 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
           templateId: a.body.candidates[0].templateId,
         }),
         start(token, {
-          category: "physical",
-          difficulty: "medium",
+          category: "religion",
+          difficulty: "easy",
           templateId: b.body.candidates[0].templateId,
         }),
       ]);
@@ -460,10 +518,11 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
 
       clock.set("2026-10-18T20:59:00Z"); // İstanbul 23:59
       let fresh = await login(email);
-      const before = (await candidates(fresh, "physical", "easy").expect(200)).body.candidates[0];
+      // Finansal: çocuklukta süre bonusu yok; ertesi gün Fiziksel aynı anda başlayabilsin (T69).
+      const before = (await candidates(fresh, "financial", "easy").expect(200)).body.candidates[0];
       expect(before).toMatchObject({ successPct: 85, durationMs: 120 * MIN });
       const lucky = await start(fresh, {
-        category: "physical",
+        category: "financial",
         difficulty: "easy",
         templateId: before.templateId,
       }).expect(201);

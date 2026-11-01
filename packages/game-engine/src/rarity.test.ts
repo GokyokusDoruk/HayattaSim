@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  pickRareCandidate,
-  pickRareTemplate,
-  stableIndex,
-  type RareTemplate,
-  rollRarity,
-} from "./rarity.js";
+import { pickRareCandidate, stableIndex, type RareTemplate, rollRarity } from "./rarity.js";
 import type { OwnedSkill } from "./skills.js";
 import { previewTask } from "./task.js";
 
@@ -14,118 +8,127 @@ const fixed = (values: number[]) => {
   return (n: number) => Math.min(n - 1, values[i++] ?? 0);
 };
 
-describe("nadir ve efsanevi 4. aday (T45)", () => {
-  it("gerçek oranlar: efsanevi %2, nadir %10, kalan %88 hiçbiri", () => {
-    expect(rollRarity(() => 0, false)).toBe("legendary");
-    expect(rollRarity(() => 199, false)).toBe("legendary");
-    expect(rollRarity(() => 200, false)).toBe("rare");
-    expect(rollRarity(() => 1199, false)).toBe("rare");
-    expect(rollRarity(() => 1200, false)).toBeNull();
-    expect(rollRarity(() => 9999, false)).toBeNull();
+describe("nadir ve efsanevi 4. aday (T45, T69)", () => {
+  it("Kolay: efsanevi %30 (1 saat), nadir %50 (1 saat), kalan %20 hiçbiri", () => {
+    expect(rollRarity(() => 0, false, "easy")).toMatchObject({ rarity: "legendary", hours: 1 });
+    expect(rollRarity(() => 2999, false, "easy")).toMatchObject({ rarity: "legendary" });
+    expect(rollRarity(() => 3000, false, "easy")).toMatchObject({ rarity: "rare", hours: 1 });
+    expect(rollRarity(() => 7999, false, "easy")).toMatchObject({ rarity: "rare" });
+    expect(rollRarity(() => 8000, false, "easy")).toBeNull();
+    expect(rollRarity(() => 9999, false, "easy")).toBeNull();
   });
 
-  it("deneme ayarı: hep çıkar, %70 nadir %30 efsanevi", () => {
-    expect(rollRarity(() => 0, true)).toBe("legendary");
-    expect(rollRarity(() => 2999, true)).toBe("legendary");
-    expect(rollRarity(() => 3000, true)).toBe("rare");
-    expect(rollRarity(() => 9999, true)).toBe("rare");
-  });
-
-  const pool: RareTemplate[] = [
-    {
-      id: "r-easy",
-      rarity: "rare",
-      difficulty: "easy",
-      stages: ["adulthood"],
-      categories: ["physical"],
-    },
-    {
-      id: "r-easy-2",
-      rarity: "rare",
-      difficulty: "easy",
-      stages: ["adulthood"],
-      categories: ["physical"],
-    },
-    {
-      id: "r-hard",
-      rarity: "rare",
-      difficulty: "hard",
-      stages: ["adulthood"],
-      categories: ["physical"],
-    },
-    {
-      id: "r-mental",
-      rarity: "rare",
-      difficulty: "easy",
-      stages: ["adulthood"],
-      categories: ["mental"],
-    },
-    {
-      id: "r-kid",
-      rarity: "rare",
-      difficulty: "easy",
-      stages: ["childhood"],
-      categories: ["physical"],
-    },
-    {
-      id: "l-easy",
+  it("Orta: efsanevi %20 (2 saat), nadir %50 (2 saat)", () => {
+    expect(rollRarity(() => 1999, false, "medium")).toMatchObject({
       rarity: "legendary",
-      difficulty: "easy",
-      stages: ["adulthood"],
-      categories: ["physical"],
-    },
+      hours: 2,
+    });
+    expect(rollRarity(() => 2000, false, "medium")).toMatchObject({ rarity: "rare", hours: 2 });
+    expect(rollRarity(() => 6999, false, "medium")).toMatchObject({ rarity: "rare" });
+    expect(rollRarity(() => 7000, false, "medium")).toBeNull();
+  });
+
+  it("Zor: efsanevi %10 (4 saat) + %5 (8 saat) + %2 (12 saat); nadir %40 (4 saat) + %10 (8 saat)", () => {
+    expect(rollRarity(() => 999, false, "hard")).toMatchObject({ rarity: "legendary", hours: 4 });
+    expect(rollRarity(() => 1000, false, "hard")).toMatchObject({ rarity: "legendary", hours: 8 });
+    expect(rollRarity(() => 1499, false, "hard")).toMatchObject({ rarity: "legendary", hours: 8 });
+    expect(rollRarity(() => 1500, false, "hard")).toMatchObject({ rarity: "legendary", hours: 12 });
+    expect(rollRarity(() => 1699, false, "hard")).toMatchObject({ rarity: "legendary", hours: 12 });
+    expect(rollRarity(() => 1700, false, "hard")).toMatchObject({ rarity: "rare", hours: 4 });
+    expect(rollRarity(() => 5699, false, "hard")).toMatchObject({ rarity: "rare", hours: 4 });
+    expect(rollRarity(() => 5700, false, "hard")).toMatchObject({ rarity: "rare", hours: 8 });
+    expect(rollRarity(() => 6699, false, "hard")).toMatchObject({ rarity: "rare", hours: 8 });
+    expect(rollRarity(() => 6700, false, "hard")).toBeNull();
+  });
+
+  it("uzun vadede nadir %50, efsanevi kolayda %30", () => {
+    let seed = 99;
+    const random = (max: number) => {
+      seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+      return Math.floor((seed / 2 ** 32) * max);
+    };
+    let rare = 0;
+    let legendary = 0;
+    for (let i = 0; i < 6000; i += 1) {
+      const tier = rollRarity(random, false, "easy");
+      if (tier?.rarity === "rare") rare += 1;
+      if (tier?.rarity === "legendary") legendary += 1;
+    }
+    expect(rare / 6000).toBeGreaterThan(0.47);
+    expect(rare / 6000).toBeLessThan(0.53);
+    expect(legendary / 6000).toBeGreaterThan(0.27);
+    expect(legendary / 6000).toBeLessThan(0.33);
+  });
+
+  it("deneme ayarı: 4. aday hep çıkar (dilimlerin toplamı içinde)", () => {
+    // Gerçek zar `randomInt(toplam)` ile atılır: kolayda 8000, zorda 6700 değer.
+    expect(rollRarity(fixed([0]), true, "easy")).toMatchObject({ rarity: "legendary" });
+    expect(rollRarity(fixed([2999]), true, "easy")).toMatchObject({ rarity: "legendary" });
+    expect(rollRarity(fixed([3000]), true, "easy")).toMatchObject({ rarity: "rare" });
+    expect(rollRarity(fixed([9999]), true, "easy")).toMatchObject({ rarity: "rare" });
+    expect(rollRarity(fixed([9999]), true, "hard")).toMatchObject({ rarity: "rare", hours: 8 });
+  });
+
+  const t = (
+    id: string,
+    rarity: "rare" | "legendary",
+    hours: 1 | 2 | 4 | 8 | 12,
+    category: "physical" | "mental" | "financial",
+    stage: "adulthood" | "childhood" = "adulthood",
+  ): RareTemplate => ({
+    id,
+    rarity,
+    hours,
+    difficulty: hours === 1 ? "easy" : hours === 2 ? "medium" : "hard",
+    stages: [stage],
+    categories: [category],
+  });
+  const pool: RareTemplate[] = [
+    t("r-easy", "rare", 1, "physical"),
+    t("r-easy-2", "rare", 1, "physical"),
+    t("r-medium", "rare", 2, "physical"),
+    t("r-hard", "rare", 4, "physical"),
+    t("r-mental", "rare", 1, "mental"),
+    t("r-kid", "rare", 1, "physical", "childhood"),
+    t("l-easy", "legendary", 1, "physical"),
+    t("r-fin-8", "rare", 8, "financial"),
   ];
 
-  it("türe, zorluğa ve döneme uyan şablondan seçer", () => {
+  it("türe, süreye ve döneme uyan şablondan seçer", () => {
     const request = { stage: "adulthood", difficulty: "easy", category: "physical" } as const;
-    // Zar 5000 (demo: nadir), sonra havuzdan ikinci şablon.
-    expect(pickRareCandidate(pool, request, fixed([5000, 1]), true)?.id).toBe("r-easy-2");
-    expect(pickRareCandidate(pool, request, fixed([0, 0]), true)?.id).toBe("l-easy");
+    // Zar 5000 → nadir (1 saat), sonra havuzdan ikinci şablon.
+    expect(pickRareCandidate(pool, request, fixed([5000, 1]), false)?.id).toBe("r-easy-2");
+    expect(pickRareCandidate(pool, request, fixed([0, 0]), false)?.id).toBe("l-easy");
     expect(
-      pickRareCandidate(pool, { ...request, difficulty: "hard" }, fixed([5000, 0]), true)?.id,
-    ).toBe("r-hard");
+      pickRareCandidate(pool, { ...request, difficulty: "medium" }, fixed([3000, 0]), false)?.id,
+    ).toBe("r-medium");
   });
 
   it("4. aday seçilen kategorinin ana kategori olduğu şablondan çıkar", () => {
     const request = { stage: "adulthood", difficulty: "easy", category: "mental" } as const;
-    expect(pickRareCandidate(pool, request, fixed([5000, 0]), true)?.id).toBe("r-mental");
+    expect(pickRareCandidate(pool, request, fixed([5000, 0]), false)?.id).toBe("r-mental");
     expect(
-      pickRareCandidate(pool, { ...request, category: "financial" }, fixed([5000]), true),
+      pickRareCandidate(pool, { ...request, category: "financial" }, fixed([5000]), false),
     ).toBeNull();
   });
 
-  it("önceden atılmış zarla seçim kararlıdır: aynı tohum aynı şablonu verir (T53)", () => {
+  it("tam süre yoksa aynı türün en yakın süresine düşer", () => {
+    const request = { stage: "adulthood", difficulty: "hard", category: "financial" } as const;
+    // Zar 2000 → nadir 4 saat; finansalda yalnız 8 saatlik var.
+    expect(pickRareCandidate(pool, request, fixed([2000, 0]), false)?.id).toBe("r-fin-8");
+  });
+
+  it("zar tutmazsa ya da tür/dönemde şablon yoksa null", () => {
     const request = { stage: "adulthood", difficulty: "easy", category: "physical" } as const;
-    const first = pickRareTemplate(pool, "rare", request, "zar-1");
-    expect(first?.rarity).toBe("rare");
-    for (let i = 0; i < 5; i += 1) {
-      expect(pickRareTemplate(pool, "rare", request, "zar-1")?.id).toBe(first?.id);
-    }
-    expect(pickRareTemplate(pool, "legendary", { ...request, category: "mental" }, "x")).toBeNull();
+    expect(pickRareCandidate(pool, request, fixed([9000]), false)).toBeNull();
+    expect(
+      pickRareCandidate(pool, { ...request, category: "financial" }, fixed([0]), false),
+    ).toBeNull(); // finansalda efsanevi şablon yok
+    expect(
+      pickRareCandidate(pool, { ...request, stage: "oldAge" }, fixed([5000]), false),
+    ).toBeNull();
     expect(stableIndex("a", 7)).toBe(stableIndex("a", 7));
     expect(stableIndex("a", 1)).toBe(0);
-  });
-
-  it("zar tutmazsa ya da tür/zorluk/dönemde şablon yoksa null", () => {
-    const request = { stage: "adulthood", difficulty: "easy", category: "physical" } as const;
-    expect(pickRareCandidate(pool, request, fixed([5000]), false)).toBeNull();
-    // Efsanevi zarı ama efsanevi şablon yalnız Kolay'da.
-    expect(
-      pickRareCandidate(
-        pool,
-        { stage: "adulthood", difficulty: "hard", category: "physical" },
-        fixed([0]),
-        true,
-      ),
-    ).toBeNull();
-    expect(
-      pickRareCandidate(
-        pool,
-        { stage: "oldAge", difficulty: "easy", category: "physical" },
-        fixed([5000]),
-        true,
-      ),
-    ).toBeNull();
   });
 });
 
@@ -165,17 +168,27 @@ describe("nadir task kartı (previewTask geçersiz kılmaları)", () => {
 });
 
 describe("günün özel eventleri ve yetenekler (T46)", () => {
-  it("nadir +%50: nadir %10 → %15 (aralık 200–1700), efsanevi aynı", () => {
-    expect(rollRarity(() => 1699, false, { rarePct: 50 })).toBe("rare");
-    expect(rollRarity(() => 1700, false, { rarePct: 50 })).toBeNull();
-    expect(rollRarity(() => 199, false, { rarePct: 50 })).toBe("legendary");
+  it("nadir +%50 (Kolay): nadir %50 → %75, efsanevi dilimi aynı", () => {
+    expect(rollRarity(() => 2999, false, "easy", { rarePct: 50 })).toMatchObject({
+      rarity: "legendary",
+    });
+    expect(rollRarity(() => 10_499, false, "easy", { rarePct: 50 })).toMatchObject({
+      rarity: "rare",
+    });
+    expect(rollRarity(() => 10_500, false, "easy", { rarePct: 50 })).toBeNull();
   });
 
-  it("efsanevi +%50: efsanevi %2 → %3, nadir aralığı kayar ama aynı genişlikte kalır", () => {
-    expect(rollRarity(() => 299, false, { legendaryPct: 50 })).toBe("legendary");
-    expect(rollRarity(() => 300, false, { legendaryPct: 50 })).toBe("rare");
-    expect(rollRarity(() => 1299, false, { legendaryPct: 50 })).toBe("rare");
-    expect(rollRarity(() => 1300, false, { legendaryPct: 50 })).toBeNull();
+  it("efsanevi +%50 (Kolay): efsanevi %30 → %45, nadir dilimi kayar ama aynı genişlikte kalır", () => {
+    expect(rollRarity(() => 4499, false, "easy", { legendaryPct: 50 })).toMatchObject({
+      rarity: "legendary",
+    });
+    expect(rollRarity(() => 4500, false, "easy", { legendaryPct: 50 })).toMatchObject({
+      rarity: "rare",
+    });
+    expect(rollRarity(() => 9499, false, "easy", { legendaryPct: 50 })).toMatchObject({
+      rarity: "rare",
+    });
+    expect(rollRarity(() => 9500, false, "easy", { legendaryPct: 50 })).toBeNull();
   });
 
   const strong: OwnedSkill[] = [

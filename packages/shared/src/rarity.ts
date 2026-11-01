@@ -12,17 +12,43 @@ export type TaskRarity = (typeof TASK_RARITIES)[number];
 export const RARE_TASK_HOURS = [1, 2, 4, 8, 12] as const;
 export type RareTaskHours = (typeof RARE_TASK_HOURS)[number];
 
-/** Kolay seçimde 1 ve 2 saatlik, Orta'da 4, Zor'da 8 ve 12 saatlik nadir tasklar çıkar. */
+/** T69: Kolay seçimde 1 saatlik, Orta'da 2 saatlik, Zor'da 4, 8 ve 12 saatlik nadir/efsanevi tasklar çıkar. */
 export function rareDifficulty(hours: RareTaskHours): Difficulty {
-  return hours >= 8 ? "hard" : hours === 4 ? "medium" : "easy";
+  return hours >= 4 ? "hard" : hours === 2 ? "medium" : "easy";
 }
 
 /**
- * Seçimde nadir ya da efsanevi 4. adayın çıkma olasılığı (on binde): efsanevi %2, nadir %10;
- * ikisi aynı anda çıkmaz. Deneme ayarı açıksa 4. aday hep çıkar: %70 nadir, %30 efsanevi.
+ * Seçilen zorluğa göre 4. adayın (nadir ya da efsanevi) türü, süresi ve çıkma olasılığı (on binde),
+ * T69 (Doruk, 2026-11-01). Her satır bir seçim için ayrı bir dilimdir; sırayla (efsanevi önce) tek
+ * zarla seçilir, toplam %100'ü geçmez, kalan olasılıkta 4. aday çıkmaz.
+ * - Nadir: her zorlukta %50. Kolay 1 saat (120), Orta 2 saat (240), Zor 4 saat (480; %40) ya da 8 saat
+ *   (960; %10).
+ * - Efsanevi: Kolay %30 (1 saat), Orta %20 (2 saat), Zor %10 (4 saat) + %5 (daha zor, 8 saat) + %2 (en
+ *   zor, 12 saat); son ikisi Zor seçerken gelebilir.
  */
-export const RARITY_APPEAR_PER_10000 = { legendary: 200, rare: 1000 } as const;
-export const RARITY_DEMO_LEGENDARY_PER_10000 = 3000;
+export interface RarityTier {
+  rarity: Exclude<TaskRarity, "common">;
+  hours: RareTaskHours;
+  per10000: number;
+}
+
+export const RARITY_TIERS: Record<Difficulty, readonly RarityTier[]> = {
+  easy: [
+    { rarity: "legendary", hours: 1, per10000: 3000 },
+    { rarity: "rare", hours: 1, per10000: 5000 },
+  ],
+  medium: [
+    { rarity: "legendary", hours: 2, per10000: 2000 },
+    { rarity: "rare", hours: 2, per10000: 5000 },
+  ],
+  hard: [
+    { rarity: "legendary", hours: 4, per10000: 1000 },
+    { rarity: "legendary", hours: 8, per10000: 500 },
+    { rarity: "legendary", hours: 12, per10000: 200 },
+    { rarity: "rare", hours: 4, per10000: 4000 },
+    { rarity: "rare", hours: 8, per10000: 1000 },
+  ],
+};
 
 /**
  * Başarı şansı (temel, %), T68 (Doruk, 2026-10-31): nadir 1/2/4/8 saat %50/30/15/5; efsanevi
