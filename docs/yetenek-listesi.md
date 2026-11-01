@@ -34,14 +34,14 @@ Açma ve geliştirme (++) maliyetleri ilgili kategorinin kendi puanından ödeni
 | Din | Din | İnanç | Din İş Başarı Oranı +%5 | 250 | İnanç++ (Din İş Başarı Oranı +%10) | 400 |
 | Din | Din | İbadet | Din İş Başarı Oranı +%5; Din İş Süresi −%10 | 1000 | İbadet++ (Din İş Başarı Oranı +%10; Din İş Süresi −%15) | 1250 |
 | Din | Din | Mistik | Din İş Başarı Oranı +%5; Din İş Kaybı −%25 | 2000 | Mistik++ (Din İş Başarı Oranı +%10; Din İş Kaybı −%40) | 3000 |
-| Din | Din | Avatar | Din İş Başarı Oranı +%5; Tüm İşlerde Kazanç +%10 | 1200 | Avatar++ (Din İş Başarı Oranı +%10; Tüm İşlerde Kazanç +%15) | 1500 |
+| Din | Din | Avatar | Din İş Başarı Oranı +%5; Tüm İşlerde Kazanç +%10 | 3500 | Avatar++ (Din İş Başarı Oranı +%10; Tüm İşlerde Kazanç +%15) | 4500 |
 | Takım | Fanatizm | Acemi | Takım İş Başarı Oranı +%5 | 250 | Acemi++ (Takım İş Başarı Oranı +%10) | 400 |
 | Takım | Fanatizm | Amigo | Takım İş Başarı Oranı +%5; Takım İş Kaybı −%25 | 1000 | Amigo++ (Takım İş Başarı Oranı +%10; Takım İş Kaybı −%40) | 1250 |
 | Takım | Fanatizm | Takım Kaptanı | Takım İş Başarı Oranı +%5; Takım İş Kazancı +%25 | 2000 | Takım Kaptanı++ (Takım İş Başarı Oranı +%10; Takım İş Kazancı +%40) | 3000 |
-| Takım | Fanatizm | Klüp İkonu | Takım İş Başarı Oranı +%5; Tüm İşlerde Süre −%10 | 1200 | Klüp İkonu++ (Takım İş Başarı Oranı +%10; Tüm İşlerde Süre −%15) | 1500 |
+| Takım | Fanatizm | Klüp İkonu | Takım İş Başarı Oranı +%5; Tüm İşlerde Süre −%10 | 3500 | Klüp İkonu++ (Takım İş Başarı Oranı +%10; Tüm İşlerde Süre −%15) | 4500 |
 | İdeoloji | Fikir | Manifesto | İdeoloji İş Başarı Oranı +%5 | 250 | Manifesto++ (İdeoloji İş Başarı Oranı +%10) | 400 |
 | İdeoloji | Fikir | Radikal | İdeoloji İş Başarı Oranı +%5; İdeoloji İş Kazancı +%25 | 1000 | Radikal++ (İdeoloji İş Başarı Oranı +%10; İdeoloji İş Kazancı +%40) | 1250 |
 | İdeoloji | Fikir | Doktrin Ustası | İdeoloji İş Başarı Oranı +%5; İdeoloji İş Süresi −%10 | 2000 | Doktrin Ustası++ (İdeoloji İş Başarı Oranı +%10; İdeoloji İş Süresi −%15) | 3000 |
-| İdeoloji | Fikir | Supreme Leader | İdeoloji İş Başarı Oranı +%5; Tüm İşlerde Kayıp −%10 | 1200 | Supreme Leader++ (İdeoloji İş Başarı Oranı +%10; Tüm İşlerde Kayıp −%15) | 1500 |
+| İdeoloji | Fikir | Supreme Leader | İdeoloji İş Başarı Oranı +%5; Tüm İşlerde Kayıp −%10 | 3500 | Supreme Leader++ (İdeoloji İş Başarı Oranı +%10; Tüm İşlerde Kayıp −%15) | 4500 |
 
-Bir dalı baştan sona açmak: ilk üç yetenek 3250 puan; Din, Takım ve İdeoloji dallarında dördüncü yetenekle 4450 puan. Hepsini geliştirmek ayrıca 4650 (dört yetenekte 6150) puan tutar.
+Bir dalı baştan sona açmak: ilk üç yetenek 3250 puan; Din, Takım ve İdeoloji dallarında dördüncü yetenekle 6750 puan. Hepsini geliştirmek ayrıca 4650 (dört yetenekte 9150) puan tutar.

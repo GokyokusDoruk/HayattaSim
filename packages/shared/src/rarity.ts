@@ -19,12 +19,13 @@ export function rareDifficulty(hours: RareTaskHours): Difficulty {
 
 /**
  * Seçilen zorluğa göre 4. adayın (nadir ya da efsanevi) türü, süresi ve çıkma olasılığı (on binde),
- * T69 (Doruk, 2026-11-01). Her satır bir seçim için ayrı bir dilimdir; sırayla (efsanevi önce) tek
- * zarla seçilir, toplam %100'ü geçmez, kalan olasılıkta 4. aday çıkmaz.
- * - Nadir: her zorlukta %50. Kolay 1 saat (120), Orta 2 saat (240), Zor 4 saat (480; %40) ya da 8 saat
- *   (960; %10).
- * - Efsanevi: Kolay %30 (1 saat), Orta %20 (2 saat), Zor %10 (4 saat) + %5 (daha zor, 8 saat) + %2 (en
- *   zor, 12 saat); son ikisi Zor seçerken gelebilir.
+ * T70 (Doruk, 2026-11-01). Her satır bir seçim için ayrı bir dilimdir; sırayla (efsanevi önce) tek
+ * zarla seçilir; aynı anda en çok bir nadir ya da efsanevi aday çıkar, kalan olasılıkta hiçbiri çıkmaz.
+ * Aday her zaman seçilen kategoriden gelir.
+ * - Nadir: Kolay %30 (1 saat, 120), Orta %20 (2 saat, 240), Zor %10 (4 saat, 480); en zor nadir
+ *   (8 saat, 960) Zor seçerken %5.
+ * - Efsanevi: Kolay, Orta ve Zor %10 (1/2/4 saat); daha zor (8 saat) ve en zor (12 saat) %5'er, ikisi de
+ *   Zor seçerken gelebilir.
  */
 export interface RarityTier {
   rarity: Exclude<TaskRarity, "common">;
@@ -34,19 +35,19 @@ export interface RarityTier {
 
 export const RARITY_TIERS: Record<Difficulty, readonly RarityTier[]> = {
   easy: [
-    { rarity: "legendary", hours: 1, per10000: 3000 },
-    { rarity: "rare", hours: 1, per10000: 5000 },
+    { rarity: "legendary", hours: 1, per10000: 1000 },
+    { rarity: "rare", hours: 1, per10000: 3000 },
   ],
   medium: [
-    { rarity: "legendary", hours: 2, per10000: 2000 },
-    { rarity: "rare", hours: 2, per10000: 5000 },
+    { rarity: "legendary", hours: 2, per10000: 1000 },
+    { rarity: "rare", hours: 2, per10000: 2000 },
   ],
   hard: [
     { rarity: "legendary", hours: 4, per10000: 1000 },
     { rarity: "legendary", hours: 8, per10000: 500 },
-    { rarity: "legendary", hours: 12, per10000: 200 },
-    { rarity: "rare", hours: 4, per10000: 4000 },
-    { rarity: "rare", hours: 8, per10000: 1000 },
+    { rarity: "legendary", hours: 12, per10000: 500 },
+    { rarity: "rare", hours: 4, per10000: 1000 },
+    { rarity: "rare", hours: 8, per10000: 500 },
   ],
 };
 

@@ -15,8 +15,7 @@ describe("game-config", () => {
     }
   });
 
-  it("ilk üç beceri maliyeti artan sırada (S4 yalnız kimlik dallarında; T69'da S4'e dokunulmadı)", () => {
-    const firstThree = SKILL_LEVEL_COST.slice(0, 3);
-    expect([...firstThree]).toEqual([...firstThree].sort((a, b) => a - b));
+  it("beceri maliyetleri artan sırada", () => {
+    expect([...SKILL_LEVEL_COST]).toEqual([...SKILL_LEVEL_COST].sort((a, b) => a - b));
   });
 });
