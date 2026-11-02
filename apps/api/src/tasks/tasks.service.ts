@@ -54,7 +54,6 @@ import { collectedEvents, gameHour, recordQuestEvent } from "../quests/quest-pro
 import { applyChange } from "../points/apply-change.js";
 import type { AppConfig } from "../config.js";
 import { APP_CONFIG } from "../tokens.js";
-import { taskDurationMs } from "./fast-tasks.js";
 import { categoryBusy, type Slots, slots, slotsFull } from "./slots.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
@@ -401,10 +400,7 @@ export class TasksService {
       }
       if (found.status !== "RUNNING" || found.endsAt <= now) throw conflict("TASK_FINISHED");
       if (found.groupTaskId) throw conflict("GROUP_TASK_NO_SPEED_UP");
-      const cost = speedUpCost(
-        found.endsAt.getTime() - now.getTime(),
-        found.endsAt.getTime() - found.startedAt.getTime(),
-      );
+      const cost = speedUpCost(found.endsAt.getTime() - now.getTime());
       // 1 saatten az kalan task hemen bitirilemez (Doruk, T28).
       if (cost === null) throw conflict("SPEED_UP_UNDER_HOUR");
       const coins = await changeCoins(tx, accountId, -cost, {
@@ -554,21 +550,6 @@ export class TasksService {
       base: { ...explained.base },
       parts: explained.parts.map((p) => ({ ...p })),
     };
-    const baseMs = explained.base.durationMs;
-    if (this.config.fastTasks) {
-      // Deneme ayarında süreler aynı oranda küçülür; döküm toplamı gerçek süreye eşit kalır.
-      const scale = (ms: number) => taskDurationMs(true, template.difficulty, ms, baseMs);
-      preview.durationMs = scale(preview.durationMs);
-      breakdown.base.durationMs = scale(baseMs);
-      let sum = breakdown.base.durationMs;
-      for (const part of breakdown.parts) {
-        part.durationMs =
-          Math.round((part.durationMs * (breakdown.base.durationMs / baseMs)) / 1000) * 1000;
-        sum += part.durationMs;
-      }
-      const last = breakdown.parts[breakdown.parts.length - 1];
-      if (last) last.durationMs += preview.durationMs - sum;
-    }
     const endsAt = new Date(this.clock.now().getTime() + preview.durationMs);
     return {
       templateId: template.id,

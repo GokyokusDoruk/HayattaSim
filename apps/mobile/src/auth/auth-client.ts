@@ -7,6 +7,8 @@ export interface Account {
   firstName: string;
   lastName: string;
   language: Language;
+  /** Misafir hesap: çıkışta silinir, sosyal özellikler kapalıdır. */
+  isGuest: boolean;
 }
 
 interface AuthResult {
@@ -76,6 +78,13 @@ export class AuthClient {
 
   async register(input: RegisterInput): Promise<Account> {
     return this.accept(await this.send("POST", "/auth/register", input));
+  }
+
+  /** Misafir girişi: yalnızca karakter adı; hesap çıkışta silinir. */
+  async guest(name: string, language: Language): Promise<Account> {
+    return this.accept(
+      await this.send("POST", "/auth/guest", { name, ageConfirmed: true, language }),
+    );
   }
 
   async login(email: string, password: string): Promise<Account> {

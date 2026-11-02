@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, useAuth } from "@/auth/auth-context";
 import { CharacterProvider, useCharacter } from "@/character/character-context";
+import { BootSplash } from "@/splash/boot-splash";
 import { ScreenFlash } from "@/effects/screen-flash";
 import { initI18n } from "@/i18n";
 import { IntroProvider, useIntro } from "@/intro/intro-context";
@@ -28,10 +29,9 @@ export default function RootLayout() {
     void initI18n().then(() => setI18nReady(true));
   }, []);
 
-  // Kayıtlı dil okunana kadar (bir anlık) boş ekran: önce Türkçe görünüp İngilizceye zıplamasın.
-  if (!i18nReady) return null;
-
-  return (
+  // Kayıtlı dil okunana kadar uygulama çizilmez (önce Türkçe görünüp İngilizceye zıplamasın);
+  // bu sürede ve sonrasında açılış animasyonu görünür.
+  const app = !i18nReady ? null : (
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <ScreenFlash />
@@ -49,6 +49,13 @@ export default function RootLayout() {
         </IntroGate>
       </AuthProvider>
     </SafeAreaProvider>
+  );
+
+  return (
+    <>
+      {app}
+      <BootSplash ready={i18nReady} />
+    </>
   );
 }
 

@@ -8,7 +8,7 @@ import {
   Query,
   UseGuards,
 } from "@nestjs/common";
-import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
+import { AuthGuard, CurrentAccountId, NoGuestGuard } from "../auth/auth.guard.js";
 import {
   type Leaderboard,
   type LeaderboardScope,
@@ -22,7 +22,7 @@ import {
 
 /** Canlı sıralama (görev 7.2): `?scope=all` (varsayılan) ya da `?scope=friends`. */
 @Controller("leaderboard")
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, NoGuestGuard)
 export class LeaderboardController {
   constructor(
     @Inject(LeaderboardService) private readonly leaderboard: LeaderboardService,

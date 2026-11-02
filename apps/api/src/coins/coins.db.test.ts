@@ -259,12 +259,12 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     const run = await startTask(p);
     // Başarı şansı %0 olsa da hızlandırılan task başarılıdır.
     await db.taskRun.update({ where: { id: run.id }, data: { successPct: 0 } });
-    // Kalan 3 sa 26 dk → 3 saat → 30 coin (Kolay task 2 saattir; bitişi kısa süre öncesine çekmeyiz).
+    // Oyun 4 kat hızlı: gerçek 51 dk = oyun ölçeğinde 3 sa 24 dk → 3 saat → 30 coin.
     await db.taskRun.update({
       where: { id: run.id },
       data: {
         startedAt: new Date(clock.now().getTime() - 10 * 60_000),
-        endsAt: new Date(clock.now().getTime() + 206 * 60_000),
+        endsAt: new Date(clock.now().getTime() + 51 * 60_000),
       },
     });
     const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(200))
@@ -298,14 +298,14 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect(collected.body.run.collected).toMatchObject({ physical: run.rewards.physical });
   });
 
-  it("süre kısaltma: 1 saatten az kaldıysa hemen bitirilemez", async () => {
+  it("süre kısaltma: 1 oyun saatinden az (gerçek 15 dk) kaldıysa hemen bitirilemez", async () => {
     const p = await player(100);
     const run = await startTask(p);
     await db.taskRun.update({
       where: { id: run.id },
       data: {
-        startedAt: new Date(clock.now().getTime() - 210 * 60_000),
-        endsAt: new Date(clock.now().getTime() + 30 * 60_000),
+        startedAt: new Date(clock.now().getTime() - 20 * 60_000),
+        endsAt: new Date(clock.now().getTime() + 14 * 60_000),
       },
     });
     const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(409))
@@ -315,14 +315,14 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect((await db.taskRun.findUniqueOrThrow({ where: { id: run.id } })).status).toBe("RUNNING");
   });
 
-  it("süre kısaltma: toplam süresi 1 saatten kısa task (hızlı mod) sabit 10 coinle biter", async () => {
+  it("süre kısaltma: gerçek 15 dakika kalan task 1 oyun saatidir, 10 coinle biter", async () => {
     const p = await player(100);
     const run = await startTask(p);
     await db.taskRun.update({
       where: { id: run.id },
       data: {
-        startedAt: new Date(clock.now().getTime() - 10_000),
-        endsAt: new Date(clock.now().getTime() + 20_000),
+        startedAt: new Date(clock.now().getTime() - 15 * 60_000),
+        endsAt: new Date(clock.now().getTime() + 15 * 60_000),
       },
     });
     const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(200))

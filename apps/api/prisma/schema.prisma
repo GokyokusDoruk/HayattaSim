@@ -42,6 +42,9 @@ model Account {
   /// argon2id özeti; şifrenin kendisi hiçbir yerde saklanmaz.
   passwordHash     String               @map("password_hash")
   language         Language             @default(tr)
+  /// Misafir hesap: yalnızca karakter adıyla açılır (e-posta yer tutucudur, şifre kullanılamaz);
+  /// çıkışta ya da 24 saat kullanılmazsa karakteriyle birlikte silinir. Sosyal özellikler kapalıdır.
+  isGuest          Boolean              @default(false) @map("is_guest")
   /// Kayıtta "13 yaşından büyüğüm" beyanının verildiği an.
   ageConfirmedAt   DateTime             @map("age_confirmed_at") @db.Timestamptz(3)
   createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)

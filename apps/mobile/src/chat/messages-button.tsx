@@ -2,6 +2,8 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { useAuth } from "@/auth/auth-context";
+
 import { useUnreadTotal } from "./use-unread";
 
 /** Sağ üstteki mesaj simgesi: okunmamış sayısı rozet olarak görünür, basınca mesajlar açılır (Doruk, T56). */
@@ -9,6 +11,8 @@ export function MessagesButton() {
   const { t } = useTranslation();
   const router = useRouter();
   const unread = useUnreadTotal();
+  const { state } = useAuth();
+  if (state.status === "signedIn" && state.account.isGuest) return null;
   return (
     <Pressable
       testID="open-messages"

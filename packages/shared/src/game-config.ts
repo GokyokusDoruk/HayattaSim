@@ -3,6 +3,18 @@
 
 export const GAME_TIME_ZONE = "Europe/Istanbul";
 
+/**
+ * Oyun hızı çarpanı (Doruk, 2026-11-02): oyun bu kadar kat hızlıdır. Task ve nadir/efsanevi task süreleri
+ * bu sayıya bölünür (8 saatlik task 2 saat sürer), task ödülleri ve kayıpları bu sayıya bölünür
+ * (küsürat tek yerde, bonuslar uygulandıktan sonra yuvarlanır) ve yetenek ağacı maliyetleri bu sayıya
+ * bölünür (yukarı yuvarlanır). Hepsi bu tek sayıya bağlıdır; 1 yapılırsa eski hız geri gelir.
+ * Tablolardaki "saat" değerleri (2/4/8, 1/2/4/8/12) görev kimliği olarak kalır, gerçek süre değildir.
+ */
+export const GAME_SPEED = 4;
+
+/** Yetenek maliyeti gibi tam sayı kalması gereken değerler için: hıza bölünür, yukarı yuvarlanır. */
+export const scaleCost = (cost: number): number => Math.ceil(cost / GAME_SPEED);
+
 export const ATTRIBUTE_CATEGORIES = ["physical", "mental", "financial"] as const;
 export const IDENTITY_CATEGORIES = ["religion", "team", "ideology"] as const;
 export const TASK_CATEGORIES = [...ATTRIBUTE_CATEGORIES, ...IDENTITY_CATEGORIES] as const;
@@ -52,8 +64,9 @@ export const LIFE_STAGE_DAYS: Record<LifeStage, { firstDay: number; lastDay: num
   oldAge: { firstDay: 25, lastDay: null },
 };
 
-export const SKILL_LEVEL_COST = [250, 1000, 2000, 3500] as const;
-export const SKILL_UPGRADE_COST = [400, 1250, 3000, 4500] as const;
+/** Yetenek açma ve geliştirme maliyetleri `GAME_SPEED`'e bölünmüş hâlidir (S1 250 → 63). */
+export const SKILL_LEVEL_COST: readonly number[] = [250, 1000, 2000, 3500].map(scaleCost);
+export const SKILL_UPGRADE_COST: readonly number[] = [400, 1250, 3000, 4500].map(scaleCost);
 
 export const STARTING_ATTRIBUTE_POINTS = 1500;
 export const STARTING_IDENTITY_POINTS = 0;
@@ -219,3 +232,6 @@ export const GROUP_NAME_MAX_LENGTH = 30;
 export const GROUP_CHAT_MIN_INVITES = 2;
 /** Bu kadar farklı oyuncunun şikâyet ettiği mesaj herkesten gizlenir (OD-33). */
 export const REPORTS_TO_HIDE = 3;
+
+/** Misafir hesap bu kadar saat kullanılmazsa karakteriyle birlikte silinir (çıkış yapınca anında silinir). */
+export const GUEST_IDLE_HOURS = 24;

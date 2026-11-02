@@ -31,7 +31,8 @@ const SocialContext = createContext<SocialValue | null>(null);
  */
 export function SocialProvider({ children }: { children: ReactNode }) {
   const { state } = useAuth();
-  const signedIn = state.status === "signedIn";
+  // Misafirlerin arkadaşlığı yoktur (API 403 verir), yoklama yapılmaz.
+  const signedIn = state.status === "signedIn" && !state.account.isGuest;
   const showRequest = useShowFriendRequestNotice();
   const notify = useRef(showRequest);
   notify.current = showRequest;

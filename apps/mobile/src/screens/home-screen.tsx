@@ -17,6 +17,7 @@ import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { useShowAccessory } from "@/realtime/realtime-context";
 import { useTradesLeft } from "@/trades/use-trades-left";
+import { GuestBanner } from "@/auth/guest-banner";
 import { Button } from "@/ui/form";
 
 // Ana ekran: task slotları; diğer bölümler sonraki fazlarda gelecek.
@@ -36,12 +37,14 @@ export function HomeScreen() {
     return def ? [def] : [];
   }) satisfies AccessoryDef[];
   const firstName = state.status === "signedIn" ? state.account.firstName : "";
+  const guest = state.status === "signedIn" && state.account.isGuest;
   const character = characterState.status === "ready" ? characterState.character : null;
   const tradesLeft = useTradesLeft();
   const [coins] = useCoins();
 
   return (
     <Screen>
+      {guest ? <GuestBanner /> : null}
       <View style={styles.header}>
         {character ? <Text style={styles.avatar}>{AVATAR_EMOJI[character.avatarId]}</Text> : null}
         <Text testID="greeting" style={styles.title} accessibilityRole="header">
@@ -70,18 +73,20 @@ export function HomeScreen() {
       ) : null}
       <PersonalEventCard resultOnly />
       <View style={styles.action}>
-        <Button
-          testID="open-trades"
-          title={
-            tradesLeft === null
-              ? t("trades.open")
-              : tradesLeft > 0
-                ? t("trades.openRemaining", { count: tradesLeft })
-                : t("trades.openNoneLeft")
-          }
-          variant="secondary"
-          onPress={() => router.push("/trades")}
-        />
+        {guest ? null : (
+          <Button
+            testID="open-trades"
+            title={
+              tradesLeft === null
+                ? t("trades.open")
+                : tradesLeft > 0
+                  ? t("trades.openRemaining", { count: tradesLeft })
+                  : t("trades.openNoneLeft")
+            }
+            variant="secondary"
+            onPress={() => router.push("/trades")}
+          />
+        )}
         <Button
           testID="open-coins"
           title={coins === null ? t("coins.title") : t("coins.open", { count: coins })}
@@ -94,12 +99,14 @@ export function HomeScreen() {
           variant="secondary"
           onPress={() => router.push("/shop")}
         />
-        <Button
-          testID="open-leaderboard"
-          title={t("leaderboard.open")}
-          variant="secondary"
-          onPress={() => router.push("/leaderboard")}
-        />
+        {guest ? null : (
+          <Button
+            testID="open-leaderboard"
+            title={t("leaderboard.open")}
+            variant="secondary"
+            onPress={() => router.push("/leaderboard")}
+          />
+        )}
       </View>
       <Text testID="layout-info" style={styles.meta}>
         {t("home.layoutInfo", {
@@ -132,7 +139,7 @@ export function HomeScreen() {
         />
         <Button
           testID="logout"
-          title={t("auth.logout")}
+          title={guest ? t("auth.guest.logout") : t("auth.logout")}
           variant="secondary"
           onPress={() => void logout()}
         />

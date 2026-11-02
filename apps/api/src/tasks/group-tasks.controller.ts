@@ -11,7 +11,7 @@ import {
 } from "@nestjs/common";
 import { GROUP_TASK_MAX_MEMBERS } from "@hayattasim/shared";
 import { z } from "zod";
-import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
+import { AuthGuard, CurrentAccountId, NoGuestGuard } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
 import { type GroupTasksOverview, GroupTasksService } from "./group-tasks.service.js";
 
@@ -29,7 +29,7 @@ const uuid = new ParseUUIDPipe();
  * `code` ile gelir (ör. SLOTS_FULL, PARTNER_SLOTS_FULL, ALREADY_IN_GROUP_TASK).
  */
 @Controller("group-tasks")
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, NoGuestGuard)
 export class GroupTasksController {
   constructor(@Inject(GroupTasksService) private readonly groups: GroupTasksService) {}
 

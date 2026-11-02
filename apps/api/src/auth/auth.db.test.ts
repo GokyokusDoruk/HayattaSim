@@ -5,6 +5,8 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AccountsModule } from "../accounts/accounts.module.js";
+import { AccountDeletionService } from "../accounts/account-deletion.service.js";
+import { GuestCleanupHandler } from "../accounts/guest-cleanup.handler.js";
 import { Clock, FakeClock } from "../clock/clock.js";
 import { loadConfig } from "../config.js";
 import { Database } from "../infra/infra.module.js";
@@ -86,6 +88,7 @@ describe.skipIf(!url)("kayıt, giriş, oturum", () => {
         firstName: "Ada",
         lastName: "Yılmaz",
         language: "tr",
+        isGuest: false,
       });
       expect(res.body).toMatchObject({
         accessToken: expect.any(String),
@@ -239,6 +242,62 @@ describe.skipIf(!url)("kayıt, giriş, oturum", () => {
       const { body } = await register().expect(201);
       await db.account.delete({ where: { id: body.account.id } });
       expect(await db.session.count()).toBe(0);
+    });
+  });
+
+  describe("misafir girişi", () => {
+    const guest = (body: object = { name: "Misafir Ada", ageConfirmed: true }) =>
+      http().post("/auth/guest").send(body);
+
+    it("yalnızca karakter adıyla hesap açar: yer tutucu e-posta, kullanılamaz şifre, misafir işareti", async () => {
+      const res = await guest().expect(201);
+      expect(res.body.account).toMatchObject({ isGuest: true, firstName: "Misafir Ada" });
+      expect(res.body.account.email).toMatch(/^guest-.+@guest.invalid$/);
+      expect(res.body).toMatchObject({ accessToken: expect.any(String) });
+      const stored = await db.account.findUniqueOrThrow({ where: { id: res.body.account.id } });
+      expect(stored.isGuest).toBe(true);
+      // Yer tutucu e-postayla şifreyle giriş yapılamaz.
+      await login(stored.email, "herhangi-bir-sifre").expect(401);
+      // Giriş yapılmış misafir /me ile kendini görür.
+      const me = await http()
+        .get("/me")
+        .set("Authorization", `Bearer ${res.body.accessToken}`)
+        .expect(200);
+      expect(me.body.isGuest).toBe(true);
+    });
+
+    it("geçersiz ad ya da 13 yaş beyanı olmadan açılmaz", async () => {
+      await guest({ name: "ab", ageConfirmed: true }).expect(400);
+      await guest({ name: "Misafir Ada", ageConfirmed: false }).expect(400);
+      await guest({ name: "Misafir Ada" }).expect(400);
+      expect(await db.account.count()).toBe(0);
+    });
+
+    it("çıkış yapınca hesap ve oturumlar silinir", async () => {
+      const res = await guest().expect(201);
+      await http().post("/auth/logout").send({ refreshToken: res.body.refreshToken }).expect(204);
+      expect(await db.account.count()).toBe(0);
+      expect(await db.session.count()).toBe(0);
+    });
+
+    it("kayıtlı oyuncunun çıkışı hesabı silmez", async () => {
+      const reg = await register().expect(201);
+      await http().post("/auth/logout").send({ refreshToken: reg.body.refreshToken }).expect(204);
+      expect(await db.account.count()).toBe(1);
+    });
+
+    it("24 saattir kullanılmayan misafir temizlik işiyle silinir, kullanılan ve kayıtlı kalır", async () => {
+      const idle = await guest().expect(201);
+      await register().expect(201);
+      clock.set("2026-10-18T20:00:00Z");
+      const active = await guest({ name: "Aktif Misafir", ageConfirmed: true }).expect(201);
+      clock.set("2026-10-19T11:00:00Z"); // idle: 25 saat, active: 15 saat
+      const handler = new GuestCleanupHandler(db, clock, new AccountDeletionService(db, clock));
+      await handler.process();
+      const ids = (await db.account.findMany({ select: { id: true } })).map((a) => a.id);
+      expect(ids).not.toContain(idle.body.account.id);
+      expect(ids).toContain(active.body.account.id);
+      expect(await db.account.count()).toBe(2); // kayıtlı + aktif misafir
     });
   });
 

@@ -17,6 +17,21 @@ export const en: Messages = {
       toRegister: "Sign up",
       forgot: "Forgot password",
     },
+    guest: {
+      title: "Play as a guest",
+      intro: "Try it without an account: just type a character name.",
+      name: "Character name",
+      ageConfirm: "I am {{age}} years old or older",
+      submit: "Start as a guest",
+      warningTitle: "A guest character is not permanent",
+      warning:
+        "When you log out, or if you don't play for {{hours}} hours, your character, points and progress are deleted. Friends, chat, trades and the leaderboard are closed to guests. Sign up to keep your progress.",
+      banner: "You are a guest: your character is deleted when you leave. Sign up to keep it.",
+      toRegister: "Sign up",
+      logout: "Leave and delete character",
+      accountNote:
+        "Your guest account has no email or password. Your character and progress are deleted when you log out.",
+    },
     forgot: {
       title: "Forgot password",
       intro: "Enter your email and we'll send you a link to set a new password.",
@@ -62,6 +77,11 @@ export const en: Messages = {
     },
     logout: "Sign out",
   },
+  site: {
+    back: "dorukplays.com",
+    backLabel: "Back to the DorukPlays home page",
+  },
+  splash: { presents: "Presents", loading: "Loading" },
   home: {
     greeting: "Hello, {{name}}!",
     subtitle: "Your character is ready. Start a task and collect your points when it ends.",

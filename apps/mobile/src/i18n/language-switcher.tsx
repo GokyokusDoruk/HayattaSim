@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
+import { SiteLink } from "@/ui/site-link";
 
 /** Başlıktaki TR / EN düğmeleri; seçili dil vurgulanır. Giriş yapılmışsa seçim hesaba da yazılır. */
 export function LanguageSwitcher() {
@@ -11,34 +12,38 @@ export function LanguageSwitcher() {
   const current = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : undefined;
 
   return (
-    <View
-      style={styles.row}
-      accessibilityRole="radiogroup"
-      accessibilityLabel={t("language.label")}
-    >
-      {SUPPORTED_LANGUAGES.map((language) => {
-        const selected = language === current;
-        return (
-          <Pressable
-            key={language}
-            testID={`language-${language}`}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
-            accessibilityLabel={LANGUAGE_NAMES[language]}
-            onPress={() => void changeLanguage(language)}
-            style={[styles.option, selected && styles.selected]}
-          >
-            <Text style={[styles.label, selected && styles.selectedLabel]}>
-              {language.toUpperCase()}
-            </Text>
-          </Pressable>
-        );
-      })}
+    <View style={styles.outer}>
+      <SiteLink />
+      <View
+        style={styles.row}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t("language.label")}
+      >
+        {SUPPORTED_LANGUAGES.map((language) => {
+          const selected = language === current;
+          return (
+            <Pressable
+              key={language}
+              testID={`language-${language}`}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              accessibilityLabel={LANGUAGE_NAMES[language]}
+              onPress={() => void changeLanguage(language)}
+              style={[styles.option, selected && styles.selected]}
+            >
+              <Text style={[styles.label, selected && styles.selectedLabel]}>
+                {language.toUpperCase()}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  outer: { flexDirection: "row", alignItems: "center" },
   row: { flexDirection: "row", gap: 4, marginHorizontal: 12 },
   option: {
     paddingVertical: 4,

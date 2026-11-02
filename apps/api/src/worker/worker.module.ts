@@ -1,4 +1,6 @@
 import { type DynamicModule, Module } from "@nestjs/common";
+import { AccountDeletionService } from "../accounts/account-deletion.service.js";
+import { GuestCleanupHandler } from "../accounts/guest-cleanup.handler.js";
 import { ClockModule } from "../clock/clock.module.js";
 import type { AppConfig } from "../config.js";
 import { DailyEventHandler } from "../events/daily-event.handler.js";
@@ -41,6 +43,8 @@ export class WorkerModule {
         DailyEventHandler,
         TaskResolveHandler,
         LeaderboardSnapshotHandler,
+        AccountDeletionService,
+        GuestCleanupHandler,
         {
           provide: JOB_HANDLERS,
           inject: [
@@ -49,6 +53,7 @@ export class WorkerModule {
             TaskResolveHandler,
             LeaderboardSnapshotHandler,
             SeasonCloseHandler,
+            GuestCleanupHandler,
           ],
           useFactory: (...handlers: unknown[]) => handlers,
         },

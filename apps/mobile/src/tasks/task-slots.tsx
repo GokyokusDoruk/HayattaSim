@@ -181,10 +181,7 @@ export function TaskSlots({
 
   const askingRun = runs?.find((run) => run.id === asking) ?? null;
   const askingCost = askingRun
-    ? speedUpCost(
-        new Date(askingRun.endsAt).getTime() - now.getTime(),
-        new Date(askingRun.endsAt).getTime() - new Date(askingRun.startedAt).getTime(),
-      )
+    ? speedUpCost(new Date(askingRun.endsAt).getTime() - now.getTime())
     : null;
   const notEnough = askingCost !== null && (coins ?? 0) < askingCost;
 

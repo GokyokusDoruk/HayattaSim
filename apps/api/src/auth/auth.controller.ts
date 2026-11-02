@@ -1,5 +1,7 @@
 import { Body, Controller, HttpCode, Inject, Post } from "@nestjs/common";
 import {
+  normalizeCharacterName,
+  validateCharacterName,
   EMAIL_MAX_LENGTH,
   NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
@@ -28,6 +30,17 @@ const loginSchema = z.object({
   password: z.string().min(1).max(PASSWORD_MAX_LENGTH),
 });
 
+const guestSchema = z.object({
+  /** Karakter adı; kurallar karakter oluşturmadakiyle aynıdır. */
+  name: z.string().superRefine((name, ctx) => {
+    const error = validateCharacterName(name);
+    if (error) ctx.addIssue({ code: "custom", message: error });
+  }),
+  /** "13 yaşından büyüğüm" beyanı misafir girişte de gerekir. */
+  ageConfirmed: z.literal(true),
+  language: z.enum(["tr", "en"]).default("tr"),
+});
+
 const refreshSchema = z.object({ refreshToken: z.string().min(1).max(200) });
 const resetRequestSchema = z.object({ email: z.string().trim().min(1).max(EMAIL_MAX_LENGTH) });
 const resetSchema = z.object({ token: z.string().min(1).max(200), password });
@@ -40,6 +53,13 @@ export class AuthController {
   register(@Body() body: unknown): Promise<AuthResult> {
     const { firstName, lastName, email, password, language } = parseBody(registerSchema, body);
     return this.auth.register({ firstName, lastName, email, password, language });
+  }
+
+  /** Misafir girişi: yalnızca karakter adı; hesap çıkışta silinir. */
+  @Post("guest")
+  guest(@Body() body: unknown): Promise<AuthResult> {
+    const { name, language } = parseBody(guestSchema, body);
+    return this.auth.guest(normalizeCharacterName(name), language);
   }
 
   @Post("login")

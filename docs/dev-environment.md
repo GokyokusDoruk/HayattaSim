@@ -57,7 +57,7 @@ satırı sil ve yeniden başlat. Production'da bu ayar açılamaz.
 
 `.env` içine `RARE_TASKS=demo` yazıp `pnpm dev:web`'i yeniden başlatınca task seçiminde 4. kart her
 zaman çıkar (%70 nadir, %30 efsanevi). Varsayılan (`normal`) nadir %10, efsanevi %2 çıkar; `off` hiç
-çıkarmaz (testler bunu kullanır). Production'da `demo` açılamaz. Yeni task listesi için
+çıkarmaz (testler bunu kullanır). Production'da `demo` ve `off` açılamaz. Yeni task listesi için
 `pnpm db:migrate:deploy` ve `pnpm db:seed` çalıştır.
 
 ### Web smoke testleri (`pnpm test:e2e`)

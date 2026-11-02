@@ -122,7 +122,7 @@ export class LeaderboardService {
   async seasonBoard(seasonId: string, options: { final?: boolean } = {}): Promise<SeasonBoard> {
     const [characters, groups] = await Promise.all([
       this.db.character.findMany({
-        where: { seasonId, startingPointsAt: { not: null } },
+        where: { seasonId, startingPointsAt: { not: null }, account: { isGuest: false } },
         select: {
           id: true,
           accountId: true,

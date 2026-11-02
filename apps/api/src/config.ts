@@ -15,15 +15,18 @@ export interface AppConfig {
    * gönderilmez, API günlüğüne yazılır (geliştirme); production'da zorunludur.
    */
   smtpUrl: string | null;
+  /**
+   * `MAIL_OFF=1`: e-posta hiç gönderilmez ve günlüğe de yazılmaz (şifre sıfırlama bağlantıları
+   * ulaşmaz). Production'da SMTP_URL yerine bilerek seçilir; SMTP hazır olunca kaldırılır.
+   */
+  mailOff: boolean;
   /** E-postaların gönderen adresi. */
   mailFrom: string;
   /** Oyunun adresi; e-postadaki bağlantılar buna göre kurulur (ör. şifre sıfırlama). */
   appUrl: string;
-  /** Geçici deneme: task süreleri 10/20/30 saniye (`FAST_TASKS=1`); production'da kapalı. */
-  fastTasks: boolean;
   /**
    * Nadir/efsanevi 4. aday (`RARE_TASKS`): "normal" nadir %10 ve efsanevi %2 olasılıkla çıkar;
-   * "demo" hep çıkar (%70 nadir, %30 efsanevi; production'da açılamaz); "off" hiç çıkmaz (testler).
+   * "demo" hep çıkar (%70 nadir, %30 efsanevi); "off" hiç çıkmaz (testler). Production'da ikisi de reddedilir.
    */
   rareTasks: "normal" | "demo" | "off";
 }
@@ -40,7 +43,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const required = [
     "DATABASE_URL",
     "REDIS_URL",
-    ...(production ? ["JWT_SECRET", "SMTP_URL", "APP_URL"] : []),
+    ...(production
+      ? ["JWT_SECRET", "APP_URL", ...(env.MAIL_OFF === "1" ? [] : ["SMTP_URL"])]
+      : []),
   ];
   const missing = required.filter((key) => !env[key]);
   if (missing.length > 0) {
@@ -62,15 +67,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new AppConfigError("JWT_SECRET production'da geliştirme anahtarı olamaz.");
   }
 
-  const fastTasks = env.FAST_TASKS === "1";
-  if (production && fastTasks) {
-    throw new AppConfigError("FAST_TASKS production'da açılamaz.");
-  }
-
   const rareTasks =
     env.RARE_TASKS === "demo" ? "demo" : env.RARE_TASKS === "off" ? "off" : "normal";
-  if (production && rareTasks === "demo") {
-    throw new AppConfigError("RARE_TASKS=demo production'da açılamaz.");
+  if (production && rareTasks !== "normal") {
+    throw new AppConfigError(
+      "RARE_TASKS production'da `normal` olmalı (demo/off yalnız geliştirme ve test).",
+    );
   }
 
   const corsOrigins = (env.CORS_ORIGINS ?? "http://localhost:8081")
@@ -87,9 +89,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     corsOrigins,
     rateLimit: env.RATE_LIMIT !== "off",
     smtpUrl: env.SMTP_URL || null,
+    mailOff: env.MAIL_OFF === "1",
     mailFrom: env.MAIL_FROM || "HayattaSim <noreply@hayattasim.local>",
     appUrl: (env.APP_URL || "http://localhost:8081").replace(/\/+$/, ""),
-    fastTasks,
     rareTasks,
   };
 }
