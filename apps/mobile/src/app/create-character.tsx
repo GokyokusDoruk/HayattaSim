@@ -28,9 +28,12 @@ type ErrorKey = CreateErrorKey | "avatarRequired";
 
 export default function CreateCharacterScreen() {
   const { t } = useTranslation();
-  const { logout } = useAuth();
+  const { logout, state } = useAuth();
   const { create } = useCharacter();
-  const [name, setName] = useState("");
+  // Misafir giriş ekranında yazdığı ad burada hazır gelir (değiştirebilir).
+  const [name, setName] = useState(
+    state.status === "signedIn" && state.account.isGuest ? state.account.firstName : "",
+  );
   const [avatarId, setAvatarId] = useState<AvatarId | null>(null);
   const [look, setLook] = useState<{ gender: Gender; skinTone: SkinTone }>({
     gender: DEFAULT_GENDER,

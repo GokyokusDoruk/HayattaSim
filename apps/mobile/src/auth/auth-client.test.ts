@@ -8,6 +8,7 @@ const account = {
   firstName: "Ada",
   lastName: "Yılmaz",
   language: "en",
+  isGuest: false,
 };
 
 function memoryStorage(initial: string | null = null): TokenStorage & { token: string | null } {

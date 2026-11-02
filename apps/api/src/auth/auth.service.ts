@@ -1,3 +1,4 @@
+import { randomBytes, randomUUID } from "node:crypto";
 import {
   BadRequestException,
   ConflictException,
@@ -12,6 +13,7 @@ import {
   SESSION_TTL_DAYS,
   normalizeEmail,
 } from "@hayattasim/shared";
+import { AccountDeletionService } from "../accounts/account-deletion.service.js";
 import { Clock } from "../clock/clock.js";
 import type { Account, Language } from "../generated/prisma/client.js";
 import { Prisma } from "../generated/prisma/client.js";
@@ -31,6 +33,8 @@ export interface PrivateAccount {
   firstName: string;
   lastName: string;
   language: Language;
+  /** Misafir hesap: çıkışta silinir, sosyal özellikler kapalıdır. */
+  isGuest: boolean;
 }
 
 export interface AuthResult {
@@ -51,8 +55,8 @@ export interface RegisterInput {
 const SESSION_TTL_MS = SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
 
 export function toPrivateAccount(account: Account): PrivateAccount {
-  const { id, email, firstName, lastName, language } = account;
-  return { id, email, firstName, lastName, language };
+  const { id, email, firstName, lastName, language, isGuest } = account;
+  return { id, email, firstName, lastName, language, isGuest };
 }
 
 const invalidCredentials = () =>
@@ -78,6 +82,7 @@ export class AuthService {
     @Inject(LoginAttempts) private readonly attempts: LoginAttempts,
     @Inject(Mailer) private readonly mailer: Mailer,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(AccountDeletionService) private readonly deletion: AccountDeletionService,
   ) {}
 
   async register(input: RegisterInput): Promise<AuthResult> {
@@ -104,6 +109,26 @@ export class AuthService {
       }
       throw err;
     }
+  }
+
+  /**
+   * Misafir girişi: yalnızca karakter adı alınır. Hesap, çıkışta ya da `GUEST_IDLE_HOURS` saat
+   * kullanılmazsa karakteriyle birlikte silinir. E-posta yer tutucudur, şifre kimseye verilmez.
+   * `firstName` karakter adı için saklanır (karakter oluşturma ekranı buradan doldurur).
+   */
+  async guest(name: string, language: Language): Promise<AuthResult> {
+    const account = await this.db.account.create({
+      data: {
+        email: `guest-${randomUUID()}@guest.invalid`,
+        firstName: name,
+        lastName: "-",
+        language,
+        passwordHash: await hashPassword(randomBytes(32).toString("base64url")),
+        ageConfirmedAt: this.clock.now(),
+        isGuest: true,
+      },
+    });
+    return this.startSession(account);
   }
 
   /** Üst üste 3 hatalı şifreden sonra bu e-postayla giriş 15 dakika kapanır (T33). */
@@ -224,9 +249,17 @@ export class AuthService {
 
   /** Bu cihazdaki oturumu kapatır. Belirteç zaten geçersizse de sessizce başarılı sayılır. */
   async logout(refreshToken: string): Promise<void> {
-    await this.db.session.deleteMany({
-      where: { tokenHash: this.tokens.hashRefreshToken(refreshToken) },
+    const tokenHash = this.tokens.hashRefreshToken(refreshToken);
+    const session = await this.db.session.findUnique({
+      where: { tokenHash },
+      select: { account: { select: { id: true, isGuest: true } } },
     });
+    // Misafir çıkınca hesabı ve karakteri silinir.
+    if (session?.account.isGuest) {
+      await this.deletion.purge(session.account.id);
+      return;
+    }
+    await this.db.session.deleteMany({ where: { tokenHash } });
   }
 
   private async startSession(account: Account): Promise<AuthResult> {

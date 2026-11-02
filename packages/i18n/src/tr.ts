@@ -16,6 +16,21 @@ export const tr = {
       toRegister: "Kayıt ol",
       forgot: "Şifremi unuttum",
     },
+    guest: {
+      title: "Misafir olarak oyna",
+      intro: "Hesap açmadan dene: yalnızca karakter adını yaz.",
+      name: "Karakter adı",
+      ageConfirm: "{{age}} yaşında ya da daha büyüğüm",
+      submit: "Misafir olarak başla",
+      warningTitle: "Misafir karakter kalıcı değildir",
+      warning:
+        "Çıkış yaptığında ya da {{hours}} saat oyuna girmediğinde karakterin, puanların ve ilerlemen silinir. Arkadaş, sohbet, takas ve sıralama misafirlere kapalıdır. İlerlemeni saklamak için kayıt ol.",
+      banner: "Misafirsin: çıkınca karakterin silinir. Saklamak için kayıt ol.",
+      toRegister: "Kayıt ol",
+      logout: "Çık ve karakteri sil",
+      accountNote:
+        "Misafir hesabın e-posta ya da şifre içermez. Çıkış yaptığında karakterin ve ilerlemen silinir.",
+    },
     forgot: {
       title: "Şifremi unuttum",
       intro: "E-postanı yaz; yeni şifre belirlemen için bir bağlantı gönderelim.",
@@ -63,6 +78,11 @@ export const tr = {
     },
     logout: "Çıkış yap",
   },
+  site: {
+    back: "dorukplays.com",
+    backLabel: "DorukPlays ana sayfasına dön",
+  },
+  splash: { presents: "Sunar", loading: "Yükleniyor" },
   home: {
     greeting: "Merhaba, {{name}}!",
     subtitle: "Karakterin hazır. İş başlat, bitince puanlarını topla.",

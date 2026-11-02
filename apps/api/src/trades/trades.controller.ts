@@ -12,7 +12,7 @@ import {
 } from "@nestjs/common";
 import { TRADABLE_KINDS, TRADE_MIN_AMOUNT } from "@hayattasim/shared";
 import { z } from "zod";
-import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
+import { AuthGuard, CurrentAccountId, NoGuestGuard } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
 import { type TradesOverview, TradesService } from "./trades.service.js";
 
@@ -32,7 +32,7 @@ const uuid = new ParseUUIDPipe();
  * ile gelir (ör. TRADE_DAILY_LIMIT, INSUFFICIENT_POINTS).
  */
 @Controller("trades")
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, NoGuestGuard)
 export class TradesController {
   constructor(@Inject(TradesService) private readonly trades: TradesService) {}
 

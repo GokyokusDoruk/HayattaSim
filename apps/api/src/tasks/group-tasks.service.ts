@@ -18,7 +18,6 @@ import {
   type LifeStage,
   type Profession,
   type TaskCategory,
-  TASK_DIFFICULTY,
 } from "@hayattasim/shared";
 import { CharactersService } from "../characters/characters.service.js";
 import { type PlayerState, playerState } from "../characters/player-state.js";
@@ -38,7 +37,6 @@ import { Notifier } from "../realtime/realtime.js";
 import { FriendsService } from "../social/friends.service.js";
 import type { AppConfig } from "../config.js";
 import { APP_CONFIG } from "../tokens.js";
-import { taskDurationMs } from "./fast-tasks.js";
 import { type Slots, slots, slotsFull } from "./slots.js";
 import { taskResolveJob } from "./task-resolve.handler.js";
 
@@ -473,13 +471,7 @@ export class GroupTasksService {
         this.own(template, s.stage, s.character.profession, averaged, effects),
       ]),
     );
-    const durationMs = taskDurationMs(
-      this.config.fastTasks,
-      template.difficulty,
-      shared.durationMs,
-      TASK_DIFFICULTY[template.difficulty].hours * 3_600_000,
-    );
-    return { ...shared, durationMs, members };
+    return { ...shared, members };
   }
 
   /** Üyenin kendi kazancı ve kaybı: kendi dönemi ve mesleği, ortalama beceriler, günün eventi. */
@@ -535,12 +527,7 @@ export class GroupTasksService {
       title: template.title as Localized,
       categories: categoriesOf(template),
       difficulty: template.difficulty,
-      durationMs: taskDurationMs(
-        this.config.fastTasks,
-        template.difficulty,
-        solo.durationMs,
-        TASK_DIFFICULTY[template.difficulty].hours * 3_600_000,
-      ),
+      durationMs: solo.durationMs,
       successPct: solo.successPct,
       rewards: own.rewards,
       losses: own.losses,

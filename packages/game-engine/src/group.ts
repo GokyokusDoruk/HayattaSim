@@ -15,6 +15,7 @@ import {
   type Difficulty,
   MAX_SUCCESS_CHANCE,
   TASK_CATEGORIES,
+  GAME_SPEED,
   GROUP_BASE_SUCCESS,
   TASK_DIFFICULTY,
   type TaskCategory,
@@ -124,7 +125,7 @@ export function previewGroupTask(input: GroupTaskInput): GroupTaskPreview {
       60 *
       (100 - skills.speedPct - skills.speedAllPct) *
       (100 + event.durationPct),
-    100 * 100,
+    100 * 100 * GAME_SPEED,
   );
   return { durationMs: minutes * MINUTE_MS, successPct, skills };
 }

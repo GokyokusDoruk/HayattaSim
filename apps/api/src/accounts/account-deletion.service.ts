@@ -27,6 +27,11 @@ export class AccountDeletionService {
         message: "WRONG_PASSWORD",
       });
     }
+    await this.purge(accountId);
+  }
+
+  /** Şifre sorulmadan siler: hesap silme (şifre doğrulandıktan sonra) ve misafir temizliği kullanır. */
+  async purge(accountId: string): Promise<void> {
     const now = this.clock.now();
     await this.db.$transaction(async (tx) => {
       const characters = await tx.character.findMany({

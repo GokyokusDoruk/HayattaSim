@@ -1,4 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Bu dosya kuralları (bonuslar, birleşim, yuvarlama) 1 kat hızda sınar; 4 kat hız game-speed.test.ts içindedir.
+vi.mock("@hayattasim/shared", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@hayattasim/shared")>()),
+  GAME_SPEED: 1,
+}));
 import { DAILY_EVENT_WEIGHTS, pickDailyEvent } from "./daily-event.js";
 import { previewTask, type TaskInput } from "./task.js";
 

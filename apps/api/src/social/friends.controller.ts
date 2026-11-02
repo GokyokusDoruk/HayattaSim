@@ -12,7 +12,7 @@ import {
 } from "@nestjs/common";
 import { CHARACTER_NAME_MAX_LENGTH } from "@hayattasim/shared";
 import { z } from "zod";
-import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
+import { AuthGuard, CurrentAccountId, NoGuestGuard } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
 import { RateLimit } from "../rate-limit/rate-limit.js";
 import {
@@ -37,7 +37,7 @@ const uuid = new ParseUUIDPipe();
  * gelir (ör. FRIEND_LIMIT, ALREADY_FRIENDS).
  */
 @Controller("friends")
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, NoGuestGuard)
 export class FriendsController {
   constructor(@Inject(FriendsService) private readonly friends: FriendsService) {}
 
@@ -84,7 +84,7 @@ export class FriendsController {
 
 /** Engellenen oyuncular. */
 @Controller("blocks")
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, NoGuestGuard)
 export class BlocksController {
   constructor(@Inject(FriendsService) private readonly friends: FriendsService) {}
 

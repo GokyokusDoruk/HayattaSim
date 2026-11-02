@@ -18,6 +18,8 @@ interface AuthContextValue {
   state: AuthState;
   login(email: string, password: string): Promise<void>;
   register(input: Omit<RegisterInput, "language">): Promise<void>;
+  /** Misafir girişi: yalnızca karakter adı; çıkışta hesap ve karakter silinir. */
+  guest(name: string): Promise<void>;
   logout(): Promise<void>;
   /** E-postadaki bağlantıyla yeni şifreyi kaydeder ve oturum açar. */
   resetPassword(token: string, password: string): Promise<void>;
@@ -60,6 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             language: i18n.resolvedLanguage === "en" ? "en" : "tr",
           }),
         ),
+      guest: async (name) =>
+        signIn(await authClient.guest(name, i18n.resolvedLanguage === "en" ? "en" : "tr")),
       logout: async () => {
         await authClient.logout();
         setState({ status: "signedOut" });

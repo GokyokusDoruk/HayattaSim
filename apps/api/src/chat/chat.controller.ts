@@ -18,7 +18,7 @@ import {
   MESSAGE_MAX_LENGTH,
 } from "@hayattasim/shared";
 import { z } from "zod";
-import { AuthGuard, CurrentAccountId } from "../auth/auth.guard.js";
+import { AuthGuard, CurrentAccountId, NoGuestGuard } from "../auth/auth.guard.js";
 import { parseBody } from "../common/validation.js";
 import { RateLimit } from "../rate-limit/rate-limit.js";
 import { type ConversationView, ChatService, type MessageView } from "./chat.service.js";
@@ -37,7 +37,7 @@ const pageSchema = z.object({ before: z.uuid().optional() });
  * MEMBERS_NOT_FRIENDS, GROUP_TOO_SMALL), hız sınırı 429 TOO_MANY_MESSAGES.
  */
 @Controller("conversations")
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, NoGuestGuard)
 export class ConversationsController {
   constructor(@Inject(ChatService) private readonly chat: ChatService) {}
 
@@ -145,7 +145,7 @@ export class ConversationsController {
 }
 
 @Controller("messages")
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, NoGuestGuard)
 export class MessagesController {
   constructor(@Inject(ChatService) private readonly chat: ChatService) {}
 

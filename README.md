@@ -20,6 +20,8 @@ pnpm db:seed                  # içerik kataloglarını (task, event, grup adlar
 pnpm dev:web                  # servisleri, API'yi ve web uygulamasını birlikte başlatır
 ```
 
+Canlıya alma: [docs/deploy.md](docs/deploy.md). Hız ölçeği: `GAME_SPEED` (docs/game-rules.md, T73).
+
 Web uygulaması <http://localhost:8081> adresinde açılır (ilk açılışta derleme birkaç saniye sürebilir). Durdurmak için terminalde `Ctrl+C`.
 
 API'yi kontrol etmek için tarayıcıda <http://localhost:3000/health> aç. Her şey yolundaysa şunu görürsün:

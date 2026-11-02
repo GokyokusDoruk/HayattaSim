@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { photoTabButton } from "@/backgrounds/photo-tab-button";
 import { PersonalGateProvider, usePersonalGate } from "@/events/personal-gate";
 import { MessagesButton } from "@/chat/messages-button";
+import { useAuth } from "@/auth/auth-context";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 
 export const unstable_settings = { initialRouteName: "index" };
@@ -31,6 +32,8 @@ function TabBar() {
   const router = useRouter();
   const segments = useSegments();
   const { pending } = usePersonalGate();
+  const { state } = useAuth();
+  const guest = state.status === "signedIn" && state.account.isGuest;
   const onEvents = segments[segments.length - 1] === "events";
   useEffect(() => {
     if (pending && !onEvents) router.replace("/events");
@@ -111,6 +114,8 @@ function TabBar() {
         name="trades"
         listeners={lock("trades")}
         options={{
+          // Takas kayıtlı oyunculara aittir; misafirlerde sekme gizlenir.
+          href: guest ? null : undefined,
           tabBarButton: photoTabButton("trades"),
           tabBarItemStyle: pendingItemStyle,
           title: t("tabs.trades"),

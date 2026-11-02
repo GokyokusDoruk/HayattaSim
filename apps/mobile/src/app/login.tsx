@@ -6,6 +6,7 @@ import { Text, View } from "react-native";
 import { useAuth } from "@/auth/auth-context";
 import { errorKey } from "@/auth/error-message";
 import { type LoginErrors, validateLogin } from "@/auth/validation";
+import { GuestSection } from "@/auth/guest-section";
 import { Screen } from "@/layout/screen";
 import { authStyles as styles } from "@/ui/auth-styles";
 import { Button, FormError, TextField } from "@/ui/form";
@@ -13,13 +14,8 @@ import { Button, FormError, TextField } from "@/ui/form";
 export default function LoginScreen() {
   const { t } = useTranslation();
   const { login } = useAuth();
-  // Yerel geliştirmede kolay giriş: bilgiler apps/mobile/.env'den (git'e girmez) gelir, yalnız geliştirme derlemesinde.
-  const [email, setEmail] = useState(
-    __DEV__ ? (process.env.EXPO_PUBLIC_DEV_LOGIN_EMAIL ?? "") : "",
-  );
-  const [password, setPassword] = useState(
-    __DEV__ ? (process.env.EXPO_PUBLIC_DEV_LOGIN_PASSWORD ?? "") : "",
-  );
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<LoginErrors>({});
   const [formError, setFormError] = useState<ReturnType<typeof errorKey> | null>(null);
   const [busy, setBusy] = useState(false);
@@ -81,6 +77,7 @@ export default function LoginScreen() {
             {t("auth.login.toRegister")}
           </Link>
         </Text>
+        <GuestSection />
       </View>
     </Screen>
   );

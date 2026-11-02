@@ -49,7 +49,12 @@ export default function AccountScreen() {
         <Text style={authStyles.title} accessibilityRole="header">
           {t("account.title")}
         </Text>
-        {account ? (
+        {account?.isGuest ? (
+          <View style={styles.info}>
+            <Text style={styles.infoText}>{t("auth.guest.accountNote")}</Text>
+          </View>
+        ) : null}
+        {account && !account.isGuest ? (
           <View style={styles.info}>
             <Text style={styles.infoText}>
               {t("account.name", { name: `${account.firstName} ${account.lastName}` })}
@@ -59,57 +64,59 @@ export default function AccountScreen() {
         ) : null}
         <Button
           testID="logout"
-          title={t("auth.logout")}
+          title={account?.isGuest ? t("auth.guest.logout") : t("auth.logout")}
           variant="secondary"
           onPress={() => void logout()}
         />
 
-        <View style={styles.danger}>
-          <Text style={styles.dangerTitle} accessibilityRole="header">
-            {t("account.deleteTitle")}
-          </Text>
-          <Text style={styles.dangerText}>{t("account.deleteInfo")}</Text>
-          {error ? <FormError>{t(`account.errors.${error}`)}</FormError> : null}
-          <TextField
-            testID="delete-password"
-            label={t("account.password")}
-            value={password}
-            onChangeText={(value) => {
-              setPassword(value);
-              setConfirming(false);
-            }}
-            secureTextEntry
-            autoComplete="current-password"
-            textContentType="password"
-          />
-          {confirming ? (
-            <View testID="delete-confirm" style={styles.confirm}>
-              <Text style={styles.confirmText} accessibilityRole="alert">
-                {t("account.confirm")}
-              </Text>
-              <Button
-                testID="delete-confirm-yes"
-                title={t("account.confirmYes")}
-                variant="danger"
-                busy={busy}
-                onPress={() => void submit()}
-              />
-              <Button
-                testID="delete-confirm-no"
-                title={t("account.confirmNo")}
-                variant="secondary"
-                onPress={() => setConfirming(false)}
-              />
-            </View>
-          ) : (
-            <Button
-              testID="delete-account"
-              title={t("account.deleteSubmit")}
-              variant="danger"
-              onPress={ask}
+        {account?.isGuest ? null : (
+          <View style={styles.danger}>
+            <Text style={styles.dangerTitle} accessibilityRole="header">
+              {t("account.deleteTitle")}
+            </Text>
+            <Text style={styles.dangerText}>{t("account.deleteInfo")}</Text>
+            {error ? <FormError>{t(`account.errors.${error}`)}</FormError> : null}
+            <TextField
+              testID="delete-password"
+              label={t("account.password")}
+              value={password}
+              onChangeText={(value) => {
+                setPassword(value);
+                setConfirming(false);
+              }}
+              secureTextEntry
+              autoComplete="current-password"
+              textContentType="password"
             />
-          )}
-        </View>
+            {confirming ? (
+              <View testID="delete-confirm" style={styles.confirm}>
+                <Text style={styles.confirmText} accessibilityRole="alert">
+                  {t("account.confirm")}
+                </Text>
+                <Button
+                  testID="delete-confirm-yes"
+                  title={t("account.confirmYes")}
+                  variant="danger"
+                  busy={busy}
+                  onPress={() => void submit()}
+                />
+                <Button
+                  testID="delete-confirm-no"
+                  title={t("account.confirmNo")}
+                  variant="secondary"
+                  onPress={() => setConfirming(false)}
+                />
+              </View>
+            ) : (
+              <Button
+                testID="delete-account"
+                title={t("account.deleteSubmit")}
+                variant="danger"
+                onPress={ask}
+              />
+            )}
+          </View>
+        )}
       </View>
     </Screen>
   );

@@ -26,7 +26,7 @@ describe("loadConfig: kimlik doğrulama", () => {
     expect(() => loadConfig({ ...base, NODE_ENV: "production" })).toThrow(/JWT_SECRET/);
     expect(() =>
       loadConfig({ ...base, NODE_ENV: "production", JWT_SECRET: "x".repeat(32) }),
-    ).toThrow(/SMTP_URL, APP_URL/);
+    ).toThrow(/APP_URL, SMTP_URL/);
     expect(() =>
       loadConfig({ ...base, NODE_ENV: "production", JWT_SECRET: DEV_JWT_SECRET }),
     ).toThrow(AppConfigError);
@@ -59,22 +59,11 @@ describe("loadConfig: e-posta", () => {
     ).toMatchObject({ smtpUrl: "smtp://mail.test:25", appUrl: "https://oyun.test" });
   });
 
-  it("FAST_TASKS=1 kısa task sürelerini açar; production'da reddedilir", () => {
-    expect(loadConfig(base).fastTasks).toBe(false);
-    expect(loadConfig({ ...base, FAST_TASKS: "1" }).fastTasks).toBe(true);
-    expect(() =>
-      loadConfig({
-        ...base,
-        NODE_ENV: "production",
-        JWT_SECRET: "x".repeat(32),
-        SMTP_URL: "smtp://mail.test:25",
-        APP_URL: "https://oyun.test",
-        FAST_TASKS: "1",
-      }),
-    ).toThrow(/FAST_TASKS/);
+  it("FAST_TASKS artık yok: verilse de yok sayılır (hız GAME_SPEED ile ayarlanır)", () => {
+    expect(loadConfig({ ...base, FAST_TASKS: "1" })).not.toHaveProperty("fastTasks");
   });
 
-  it("RARE_TASKS=demo nadir task denemesini açar, off kapatır; production'da demo reddedilir", () => {
+  it("RARE_TASKS=demo nadir task denemesini açar, off kapatır; production'da ikisi de reddedilir", () => {
     expect(loadConfig(base).rareTasks).toBe("normal");
     expect(loadConfig({ ...base, RARE_TASKS: "demo" }).rareTasks).toBe("demo");
     expect(loadConfig({ ...base, RARE_TASKS: "off" }).rareTasks).toBe("off");
@@ -88,5 +77,31 @@ describe("loadConfig: e-posta", () => {
         RARE_TASKS: "demo",
       }),
     ).toThrow(/RARE_TASKS/);
+    expect(() =>
+      loadConfig({
+        ...base,
+        NODE_ENV: "production",
+        JWT_SECRET: "x".repeat(40),
+        SMTP_URL: "smtp://mail.test:25",
+        APP_URL: "https://oyun.test",
+        RARE_TASKS: "off",
+      }),
+    ).toThrow(/RARE_TASKS/);
+  });
+});
+
+describe("MAIL_OFF", () => {
+  const prod = {
+    DATABASE_URL: "postgresql://x",
+    REDIS_URL: "redis://x",
+    NODE_ENV: "production",
+    JWT_SECRET: "x".repeat(40),
+    APP_URL: "https://oyun.test",
+  };
+
+  it("production'da SMTP_URL ya da MAIL_OFF=1 zorunlu", () => {
+    expect(() => loadConfig(prod)).toThrow(/SMTP_URL/);
+    expect(loadConfig({ ...prod, MAIL_OFF: "1" }).mailOff).toBe(true);
+    expect(loadConfig({ ...prod, SMTP_URL: "smtp://mail.test:25" }).mailOff).toBe(false);
   });
 });

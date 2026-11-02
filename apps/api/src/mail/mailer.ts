@@ -49,13 +49,22 @@ export class LogMailer extends Mailer {
   }
 }
 
+/** `MAIL_OFF=1`: e-posta gönderilmez ve içeriği (bağlantılar) günlüğe yazılmaz. */
+export class NullMailer extends Mailer {
+  async send(): Promise<void> {}
+}
+
 @Module({
   providers: [
     {
       provide: Mailer,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig): Mailer =>
-        config.smtpUrl ? new SmtpMailer(config.smtpUrl, config.mailFrom) : new LogMailer(),
+        config.smtpUrl
+          ? new SmtpMailer(config.smtpUrl, config.mailFrom)
+          : config.mailOff
+            ? new NullMailer()
+            : new LogMailer(),
     },
   ],
   exports: [Mailer],
