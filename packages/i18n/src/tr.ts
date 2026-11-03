@@ -18,7 +18,8 @@ export const tr = {
     },
     guest: {
       title: "Misafir olarak oyna",
-      intro: "Hesap açmadan dene: yalnızca karakter adını yaz.",
+      intro:
+        "Hesap açmadan dene: yalnızca karakter adını yaz. Oyun bir hafta sürer ve uzun soluklu bir oyundur; bu yüzden kayıt olmanı tavsiye ederiz.",
       name: "Karakter adı",
       ageConfirm: "{{age}} yaşında ya da daha büyüğüm",
       submit: "Misafir olarak başla",
