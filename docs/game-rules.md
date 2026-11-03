@@ -4,7 +4,7 @@
 
 Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[OD-x]** işaretli yerler henüz netleşmemiş kurallardır; uygulamada `open-decisions.md`'deki varsayılan değer kullanılır ve tüm sayısal değerler `packages/shared/src/game-config.ts` içinde tek yerde tutulur.
 
-> **Oyun hızı (T73):** oyun 4 kat hızlıdır (`GAME_SPEED = 4`). Bu belgedeki task süreleri (2/4/8 saat), ödül/kayıp sayıları ve yetenek maliyetleri **nominal** değerlerdir; oyunda süreler, task ödülleri ve kayıplar ve yetenek maliyetleri 4'e bölünür (örn. 8 saatlik task 2 saat sürer, S1 63 puandır). Hemen bitir ücreti oyun saatiyle hesaplanır (T73a).
+> **Oyun hızı (T73, T77):** task süreleri 4 kat kısadır (`GAME_SPEED = 4`): bu belgedeki 2/4/8 saatlik süreler oyunda 30 dk / 1 sa / 2 sa sürer. Ödüller, kayıplar ve yetenek maliyetleri bu belgede yazdığı gibidir (4'e bölünmez). Hemen bitir ücreti gerçek kalan saate göre hesaplanır.
 
 ## 1. Dil ve saat
 

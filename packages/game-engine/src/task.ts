@@ -13,6 +13,7 @@
 import {
   CHILDHOOD_LOCKED_CATEGORIES,
   GAME_SPEED,
+  VALUE_DIVISOR,
   type Difficulty,
   LIFE_STAGE_BONUS,
   type LifeStage,
@@ -204,7 +205,7 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
             (100 + life.gainPct) *
             (100 * n + eventTimesN) *
             (100 + event.happinessPct),
-          gainDen * 100 * 100 * n * 100 * GAME_SPEED,
+          gainDen * 100 * 100 * n * 100 * VALUE_DIVISOR,
         ),
       );
       losses.happiness = baseLoss;
@@ -212,7 +213,7 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
     }
     rewards[key] = roundHalfUp(
       base * gainNum * (100 + life.gainPct) * (100 + (event.gain[key] ?? 0)),
-      gainDen * 100 * 100 * GAME_SPEED,
+      gainDen * 100 * 100 * VALUE_DIVISOR,
     );
     const reductions = [...skills.lossReductions[main], ...skills.lossReductionsAll];
     reductions.push(...life.lossReductions);
@@ -221,7 +222,7 @@ function previewWith(input: TaskInput, enabled: EnabledSources): TaskPreview {
       1,
       ceilDiv(
         baseLoss * kept * (100 + (event.loss[key] ?? 0)),
-        100 ** reductions.length * 100 * GAME_SPEED,
+        100 ** reductions.length * 100 * VALUE_DIVISOR,
       ),
     );
   }
