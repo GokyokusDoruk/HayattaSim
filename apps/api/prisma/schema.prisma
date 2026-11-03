@@ -24,7 +24,7 @@ enum SeasonStatus {
   CLOSED
 }
 
-/// Yetişkinliğe geçerken (11. kişisel gün) seçilir, sezon sonuna kadar değişmez.
+/// Yetişkinliğe geçerken (3. kişisel gün) seçilir, sezon sonuna kadar değişmez.
 enum Profession {
   WHITE_COLLAR
   WORKER

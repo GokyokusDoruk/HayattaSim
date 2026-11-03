@@ -31,11 +31,11 @@ describe("coin fiyatları", () => {
     expect(speedUpCost(0)).toBeNull();
   });
 
-  it("4 kat hızda gerçek 15 dakika kalan task 1 oyun saatidir (10 coin), 14 dakika hızlandırılamaz", () => {
-    expect(GAME_SPEED).toBe(4);
-    expect(speedUpCost(15 * 60_000)).toBe(10);
-    expect(speedUpCost(14 * 60_000)).toBeNull();
-    // Zor task başında (gerçek 2 sa = 8 oyun saati) 80 coin: süre kısalmadan öncekiyle aynı fiyat
-    expect(speedUpCost(120 * 60_000)).toBe(80);
+  it("16 kat hızda gerçek 4 dakika kalan task 1 oyun saatidir (10 coin), 3 dakika hızlandırılamaz", () => {
+    expect(GAME_SPEED).toBe(16);
+    expect(speedUpCost(4 * 60_000)).toBe(10);
+    expect(speedUpCost(3 * 60_000)).toBeNull();
+    // Zor task başında (gerçek 30 dk = 8 oyun saati) 80 coin: süre kısalmadan öncekiyle aynı fiyat
+    expect(speedUpCost(30 * 60_000)).toBe(80);
   });
 });

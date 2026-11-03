@@ -52,7 +52,7 @@ test("kayıt, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
   await expect(page.getByTestId("personal-result").first()).toBeVisible();
   await page.getByTestId("tab-tasks").click();
   await expect(page.getByTestId("points-strip")).toBeVisible();
-  await expect(page.getByTestId("points-physical")).toHaveText("1000");
+  await expect(page.getByTestId("points-physical")).toHaveText("600");
   await expect(page.getByTestId("task-slots")).toBeVisible();
   await expect(page.getByTestId("task-slot-count")).toBeVisible();
 });
@@ -89,7 +89,7 @@ test("yetenek ağacı sekmesi: puan, ağaç, alt sekmeler, yetenek açma", async
   await expect(page.getByTestId("wallet-physical")).toHaveText("1500");
   await page.getByTestId("unlock-strength").click();
   await page.getByTestId("skill-confirm-yes").click();
-  await expect(page.getByTestId("wallet-physical")).toHaveText("1850");
+  await expect(page.getByTestId("wallet-physical")).toHaveText("500");
   // Açılan yeteneğin sağında geliştirme düğümü belirir.
   await expect(page.getByText("Kaslı++")).toBeVisible();
   await page.getByTestId("skills-tab-mental").click();
@@ -159,6 +159,22 @@ test("task başlatma", async ({ page }) => {
   await expect(page.getByTestId("task-remaining")).toBeVisible();
   // Süren işte kazanç ve kayıp görünür.
   await expect(page.getByTestId("task-pending")).toBeVisible();
+
+  // İşi süren kategorinin sekmesi basılamaz; diğer kategoriler seçilebilir.
+  await page.getByTestId("task-empty-slot").first().click();
+  await expect(page.getByTestId("task-category-physical")).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByTestId("task-category-busy-note")).toBeVisible();
+  await page.getByTestId("task-category-physical").click({ force: true });
+  await expect(page.getByTestId("task-category-physical")).not.toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page.getByTestId("task-category-mental")).not.toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await page.goBack();
+  await expect(page.getByTestId("task-run-running")).toBeVisible();
 
   // Süren slota dokununca "hemen bitir" penceresi açılır; coin yoksa uyarı verir.
   await page.getByTestId("task-run-running").click();

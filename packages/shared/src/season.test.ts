@@ -11,19 +11,56 @@ import {
 } from "./season.js";
 
 describe("toSeasonKey", () => {
-  it("ay İstanbul gece yarısında değişir (UTC'de bir gün önce 21:00)", () => {
-    expect(toSeasonKey(new Date("2026-10-31T20:59:59.999Z"))).toBe("2026-10");
-    expect(toSeasonKey(new Date("2026-10-31T21:00:00Z"))).toBe("2026-11");
+  it("sezon pazartesi İstanbul gece yarısında değişir (UTC'de pazar 21:00)", () => {
+    expect(toSeasonKey(new Date("2026-11-01T20:59:59.999Z"))).toBe("2026-10-26");
+    expect(toSeasonKey(new Date("2026-11-01T21:00:00Z"))).toBe("2026-11-02");
   });
 
-  it("yıl sınırını İstanbul'a göre geçer", () => {
-    expect(toSeasonKey(new Date("2026-12-31T20:59:59Z"))).toBe("2026-12");
-    expect(toSeasonKey(new Date("2026-12-31T21:00:00Z"))).toBe("2027-01");
+  it("haftanın her günü aynı pazartesi anahtarını verir", () => {
+    expect(toSeasonKey(new Date("2026-11-04T10:00:00Z"))).toBe("2026-11-02");
+    expect(toSeasonKey(new Date("2026-11-08T10:00:00Z"))).toBe("2026-11-02");
+  });
+
+  it("yıl sınırını geçen hafta eski yılın pazartesisiyle adlanır", () => {
+    expect(toSeasonKey(new Date("2027-01-01T10:00:00Z"))).toBe("2026-12-28");
+    expect(toSeasonKey(new Date("2027-01-03T21:00:00Z"))).toBe("2027-01-04");
   });
 });
 
 describe("seasonBounds", () => {
-  it("Ekim 2026: 1 Ekim 00:00 İstanbul → 1 Kasım 00:00 İstanbul", () => {
+  it("26 Ekim 2026 haftası: pazartesi 00:00 İstanbul → sonraki pazartesi 00:00 İstanbul", () => {
+    expect(seasonBounds("2026-10-26")).toEqual({
+      key: "2026-10-26",
+      startsAt: new Date("2026-10-25T21:00:00Z"),
+      endsAt: new Date("2026-11-01T21:00:00Z"),
+    });
+  });
+
+  it("yılı aşan sezon ertesi yılın ocağında biter", () => {
+    const { startsAt, endsAt } = seasonBounds("2026-12-28");
+    expect(startsAt.toISOString()).toBe("2026-12-27T21:00:00.000Z");
+    expect(endsAt.toISOString()).toBe("2027-01-03T21:00:00.000Z");
+  });
+
+  it("her sezon tam 7 gündür", () => {
+    for (const key of ["2026-10-26", "2026-12-28", "2028-02-28"]) {
+      const { startsAt, endsAt } = seasonBounds(key);
+      expect((endsAt.getTime() - startsAt.getTime()) / (24 * 60 * 60 * 1000)).toBe(7);
+    }
+  });
+
+  it("art arda sezonlar boşluksuz ve çakışmasız ilerler", () => {
+    expect(seasonBounds("2026-10-26").endsAt).toEqual(seasonBounds("2026-11-02").startsAt);
+    expect(seasonBounds("2026-12-28").endsAt).toEqual(seasonBounds("2027-01-04").startsAt);
+  });
+
+  it("Türkiye'nin yaz saatli dönemini de doğru hesaplar (2015: UTC+2 → UTC+3)", () => {
+    expect(seasonBounds("2015-01-26").startsAt.toISOString()).toBe("2015-01-25T22:00:00.000Z");
+    expect(seasonBounds("2015-06-29").startsAt.toISOString()).toBe("2015-06-28T21:00:00.000Z");
+  });
+
+  it("eski aylık anahtarlar hâlâ okunur (canlıda açık kalmış eski sezon satırları)", () => {
+    expect(isSeasonKey("2026-10")).toBe(true);
     expect(seasonBounds("2026-10")).toEqual({
       key: "2026-10",
       startsAt: new Date("2026-09-30T21:00:00Z"),
@@ -31,59 +68,36 @@ describe("seasonBounds", () => {
     });
   });
 
-  it("Aralık sezonu ertesi yılın Ocak'ında biter", () => {
-    const { startsAt, endsAt } = seasonBounds("2026-12");
-    expect(startsAt.toISOString()).toBe("2026-11-30T21:00:00.000Z");
-    expect(endsAt.toISOString()).toBe("2026-12-31T21:00:00.000Z");
-  });
-
-  it("şubat uzunluğu: 2027'de 28, 2028'de 29 gün", () => {
-    const days = (key: string) => {
-      const { startsAt, endsAt } = seasonBounds(key);
-      return (endsAt.getTime() - startsAt.getTime()) / (24 * 60 * 60 * 1000);
-    };
-    expect(days("2027-02")).toBe(28);
-    expect(days("2028-02")).toBe(29);
-    expect(days("2026-10")).toBe(31);
-  });
-
-  it("art arda sezonlar boşluksuz ve çakışmasız ilerler", () => {
-    expect(seasonBounds("2026-10").endsAt).toEqual(seasonBounds("2026-11").startsAt);
-    expect(seasonBounds("2026-12").endsAt).toEqual(seasonBounds("2027-01").startsAt);
-  });
-
-  it("Türkiye'nin yaz saatli dönemini de doğru hesaplar (2015: UTC+2 → UTC+3)", () => {
-    expect(seasonBounds("2015-02").startsAt.toISOString()).toBe("2015-01-31T22:00:00.000Z");
-    expect(seasonBounds("2015-07").startsAt.toISOString()).toBe("2015-06-30T21:00:00.000Z");
-  });
-
-  it.each(["2026-13", "2026-00", "2026-1", "26-10", "2026/10", ""])("%j geçersiz", (key) => {
-    expect(isSeasonKey(key)).toBe(false);
-    expect(() => seasonBounds(key)).toThrow(RangeError);
-  });
+  it.each(["2026-13", "2026-00", "2026-1", "26-10", "2026/10", "2026-10-32", "2026-13-01", ""])(
+    "%j geçersiz",
+    (key) => {
+      expect(isSeasonKey(key)).toBe(false);
+      expect(() => seasonBounds(key)).toThrow(RangeError);
+    },
+  );
 });
 
 describe("seasonAt", () => {
   it("başlangıç anı sezona dahil, bitiş anı sonraki sezona aittir", () => {
-    const october = seasonBounds("2026-10");
-    expect(seasonAt(october.startsAt).key).toBe("2026-10");
-    expect(seasonAt(october.endsAt).key).toBe("2026-11");
+    const week = seasonBounds("2026-10-26");
+    expect(seasonAt(week.startsAt).key).toBe("2026-10-26");
+    expect(seasonAt(week.endsAt).key).toBe("2026-11-02");
   });
 });
 
 describe("sezon bitişi", () => {
-  const october = seasonBounds("2026-10"); // bitiş: 2026-10-31T21:00Z
+  const week = seasonBounds("2026-10-26"); // bitiş: 2026-11-01T21:00Z (2 Kasım 00:00 İstanbul)
 
   it("kalan süreyi verir, sezon bittiyse 0", () => {
-    expect(msUntilSeasonEnd(october, new Date("2026-10-31T09:00:00Z"))).toBe(12 * 60 * 60 * 1000);
-    expect(msUntilSeasonEnd(october, new Date("2026-11-02T00:00:00Z"))).toBe(0);
+    expect(msUntilSeasonEnd(week, new Date("2026-11-01T09:00:00Z"))).toBe(12 * 60 * 60 * 1000);
+    expect(msUntilSeasonEnd(week, new Date("2026-11-03T00:00:00Z"))).toBe(0);
   });
 
-  it("31 Ekim 12:00 İstanbul'da başlayan 12 saatlik task tam sınırda biter, yetişmez", () => {
-    const start = new Date("2026-10-31T09:00:00Z");
+  it("pazar 12:00 İstanbul'da başlayan 12 saatlik task tam sınırda biter, yetişmez", () => {
+    const start = new Date("2026-11-01T09:00:00Z");
     const finish = (hours: number) => new Date(start.getTime() + hours * 60 * 60 * 1000);
-    expect(finishesWithinSeason(october, finish(8))).toBe(true);
-    expect(finishesWithinSeason(october, finish(12))).toBe(false);
+    expect(finishesWithinSeason(week, finish(8))).toBe(true);
+    expect(finishesWithinSeason(week, finish(12))).toBe(false);
   });
 });
 

@@ -4,11 +4,11 @@
 export const GAME_TIME_ZONE = "Europe/Istanbul";
 
 /**
- * Oyun hızı çarpanı (Doruk, 2026-11-02): task ve nadir/efsanevi task SÜRELERİ bu sayıya bölünür
+ * Oyun hızı çarpanı (Doruk, 2026-11-02; 4 -> 8 -> 4 -> 16: 2026-11-03): task ve nadir/efsanevi task SÜRELERİ bu sayıya bölünür
  * (8 saatlik task 2 saat sürer). Tablolardaki "saat" değerleri (2/4/8, 1/2/4/8/12) görev kimliği olarak
  * kalır, gerçek süre değildir. 1 yapılırsa eski hız döner. Ödül, kayıp ve maliyetler bundan etkilenmez.
  */
-export const GAME_SPEED = 4;
+export const GAME_SPEED = 16;
 
 /**
  * Task ödül/kayıpları ve yetenek maliyetlerinin bölücüsü. Doruk 2026-11-03'te bunları eski değerlerine
@@ -55,23 +55,32 @@ export const GROUP_REWARD_MULTIPLIER = 2;
 
 export const MAX_SUCCESS_CHANCE = 1;
 
-export const AGE_YEARS_PER_DAY = 3;
+/** Bir sezon (oyun) 7 gün sürer: pazartesi 00:00'dan pazartesi 00:00'a (Doruk, T82). */
+export const SEASON_DAYS = 7;
+
+/** Her tam gün +12 yaş: 1. gün 0, 7. gün 72 yaş (Doruk, T82; önceden gün başı +3, sezon 31 gün). */
+export const AGE_YEARS_PER_DAY = 12;
 
 export const LIFE_STAGES = ["childhood", "youth", "adulthood", "middleAge", "oldAge"] as const;
 export type LifeStage = (typeof LIFE_STAGES)[number];
 
 /** Kişisel gün aralıkları (1'den başlar, `lastDay` dahil). */
 export const LIFE_STAGE_DAYS: Record<LifeStage, { firstDay: number; lastDay: number | null }> = {
-  childhood: { firstDay: 1, lastDay: 6 },
-  youth: { firstDay: 7, lastDay: 12 },
-  adulthood: { firstDay: 13, lastDay: 18 },
-  middleAge: { firstDay: 19, lastDay: 24 },
-  oldAge: { firstDay: 25, lastDay: null },
+  childhood: { firstDay: 1, lastDay: 1 },
+  youth: { firstDay: 2, lastDay: 2 },
+  adulthood: { firstDay: 3, lastDay: 4 },
+  middleAge: { firstDay: 5, lastDay: 6 },
+  oldAge: { firstDay: 7, lastDay: null },
 };
 
-/** Yetenek açma ve geliştirme maliyetleri (`VALUE_DIVISOR` 1 iken S1 250, ++ 400). */
-export const SKILL_LEVEL_COST: readonly number[] = [250, 1000, 2000, 3500].map(scaleCost);
-export const SKILL_UPGRADE_COST: readonly number[] = [400, 1250, 3000, 4500].map(scaleCost);
+/** Yetenek açma ve geliştirme maliyetleri (Doruk, T80: eski değerlerin 4 katı; S1 1000, ++ 1600). */
+export const SKILL_COST_MULTIPLIER = 4;
+export const SKILL_LEVEL_COST: readonly number[] = [250, 1000, 2000, 3500].map(
+  (cost) => scaleCost(cost) * SKILL_COST_MULTIPLIER,
+);
+export const SKILL_UPGRADE_COST: readonly number[] = [400, 1250, 3000, 4500].map(
+  (cost) => scaleCost(cost) * SKILL_COST_MULTIPLIER,
+);
 
 export const STARTING_ATTRIBUTE_POINTS = 1500;
 export const STARTING_IDENTITY_POINTS = 0;

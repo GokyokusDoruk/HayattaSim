@@ -423,7 +423,7 @@ export class TasksService {
     return { run: toPublicRun(run), slots: await this.slots(character.id), coins, cost };
   }
 
-  /** Meslek seçmemiş (13. gün ve sonrası) ya da başlangıç puanını dağıtmamış oyuncu task göremez. */
+  /** Meslek seçmemiş (3. gün ve sonrası) ya da başlangıç puanını dağıtmamış oyuncu task göremez. */
   private async player(accountId: string): Promise<PlayerState> {
     const { character, season } = await this.characters.characterForTaskStart(accountId);
     if (!character.startingPointsAt) throw conflict("START_PENDING");

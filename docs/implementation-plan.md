@@ -189,3 +189,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-10-29/30 — #78-#82: başlangıç puanı 1500 ve kaydırmalı dağıtım (T60), aksesuar sistemi (envanter, günlük mağaza, görevden düşme, 114 aksesuar, kopya/sat/birleştir; T61-T64), 3B profil karakteri sonra çöp adam (T65 yerine T66 geçti), aksesuar nadirliği task nadirliğine bağlı (T67), geliştirmede giriş ekranı `.env` ile dolu. T61-T64 ve T66 🟡 onay bekliyor.
 - 2026-11-01 — #83 ve #84: görev dengesi (kolay %75, grup kazancı ×2, yetenek yüzdeleri, 76 yeni görev; T68), yetenek maliyetleri, rastgele sabit adaylar, kategori başına tek task (T69-T70), düşürülmüş nadir/efsanevi oranları ve 4 saatlik nadir/efsanevi Orta seçimde (T71-T72) birleşti.
 - 2026-11-01 — Birleşmemiş kalan `security-hardening` dalı (secret taraması, Dependabot, CI izinleri, `.gitignore`, API güvenlik başlıkları) güncel main üzerine alındı. `background-assets` ve `tasks-tab-photo` dallarının içeriği zaten main'de.
+- 2026-11-03 — T79: GAME_SPEED 4 → 8 (süreler 2 kat kısa); docs/task-values.md eklendi (tüm işlerin süre/kazanç/kayıp tablosu).
+- 2026-11-03 — T80: GAME_SPEED 8 → 4, yetenek maliyetleri 4 kat (S1 1000 … S4 14000); task-values.md yeniden üretildi.
+- 2026-11-03 — T81: GAME_SPEED 4 → 16 (süreler 4 kat daha kısa); task-values.md yeniden üretildi.
+- 2026-11-03 — T82: oyun süresi 1 hafta (sezon = pazartesi–pazartesi, anahtar pazartesinin tarihi); dönemler 7 güne ölçeklendi (1 / 2 / 3–4 / 5–6 / 7), günde +12 yaş, meslek 3. günde; haftalık snapshot kalktı.

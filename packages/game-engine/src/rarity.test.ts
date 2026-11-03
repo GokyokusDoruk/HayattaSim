@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-// Bu dosya kuralları (bonuslar, birleşim, yuvarlama) 1 kat hızda sınar; 4 kat hız game-speed.test.ts içindedir.
+// Bu dosya kuralları (bonuslar, birleşim, yuvarlama) 1 kat hızda sınar; GAME_SPEED hızı game-speed.test.ts içindedir.
 vi.mock("@hayattasim/shared", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@hayattasim/shared")>()),
   GAME_SPEED: 1,

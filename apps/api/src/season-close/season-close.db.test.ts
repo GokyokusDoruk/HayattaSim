@@ -63,11 +63,11 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
     app = moduleRef.createNestApplication();
     await app.init();
     await db.$executeRaw`TRUNCATE task_templates, daily_events, personal_events, identity_groups CASCADE`;
-    await seedCatalog(db, loadCatalog(), new Date("2026-10-18T00:00:00Z"));
+    await seedCatalog(db, loadCatalog(), new Date("2026-10-19T00:00:00Z"));
   });
 
   beforeEach(async () => {
-    clock.set("2026-10-18T10:00:00Z");
+    clock.set("2026-10-19T10:00:00Z");
     await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
 
@@ -145,8 +145,8 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
         ...(status === "RUNNING" ? {} : { resolvedAt: new Date(endsAt), roll: 0 }),
       },
     });
-  // 1 Kasım 2026 00:00 İstanbul = 31 Ekim 21:00 UTC: Ekim sezonu biter.
-  const SEASON_END = "2026-10-31T21:00:00Z";
+  // 26 Ekim 2026 pazartesi 00:00 İstanbul = 25 Ekim 21:00 UTC: 19 Ekim haftası (sezonu) biter.
+  const SEASON_END = "2026-10-25T21:00:00Z";
 
   it("son sıralamayı bakiyelerle alır, cepteki kimlik puanını ×1 sayar, karakterin verisini siler", async () => {
     const ada = await player("Ada");
@@ -154,49 +154,49 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
     await wallets(ada, { physical: 1000, religion: 200 });
     await wallets(can, { physical: 1050 });
     await db.character.update({ where: { id: ada.characterId }, data: { profession: "ARTIST" } });
-    await run(ada, "SUCCEEDED", "2026-10-31T20:00:00Z"); // "Topla" denmedi: sayılmaz
+    await run(ada, "SUCCEEDED", "2026-10-25T20:00:00Z"); // "Topla" denmedi: sayılmaz
     await run(can, "RUNNING", SEASON_END); // sonucu yazılmadı: beklenmez
     await db.personalEventDay.create({
       data: {
         characterId: ada.characterId,
-        date: new Date("2026-10-31T00:00:00Z"),
+        date: new Date("2026-10-25T00:00:00Z"),
         eventId: "personal-park-race",
         choice: 0,
         roll: 100,
         succeeded: true,
         change: { mental: 30 },
-        chosenAt: new Date("2026-10-31T09:00:00Z"),
-        createdAt: new Date("2026-10-31T08:00:00Z"),
+        chosenAt: new Date("2026-10-25T09:00:00Z"),
+        createdAt: new Date("2026-10-25T08:00:00Z"),
       },
     });
     await db.quest.create({
       data: {
         characterId: ada.characterId,
         period: "seasonal",
-        periodKey: "2026-10",
+        periodKey: "2026-10-19",
         slot: 0,
         templateId: "seasonal-skill-s3",
         target: 1,
         coins: 100,
         progress: 1,
-        completedAt: new Date("2026-10-30T10:00:00Z"),
-        createdAt: new Date("2026-10-01T10:00:00Z"),
+        completedAt: new Date("2026-10-24T10:00:00Z"),
+        createdAt: new Date("2026-10-19T10:00:00Z"),
       },
     });
 
     // Sezon bitmeden kapanmaz.
-    clock.set("2026-10-31T20:59:00Z");
+    clock.set("2026-10-25T20:59:00Z");
     expect(await close.unsettled()).toEqual([]);
     expect(await handler.overdue(clock.now())).toEqual([]);
 
-    clock.set("2026-10-31T21:00:05Z");
+    clock.set("2026-10-25T21:00:05Z");
     expect(await handler.overdue(clock.now())).toEqual([
-      expect.objectContaining({ name: "season-close", key: "2026-10" }),
+      expect.objectContaining({ name: "season-close", key: "2026-10-19" }),
     ]);
     await handler.process();
 
     const final = await db.leaderboardSnapshot.findFirstOrThrow({
-      where: { kind: "final", key: "2026-10" },
+      where: { kind: "final", key: "2026-10-19" },
       include: { entries: { orderBy: { position: "asc" } } },
     });
     expect(final.takenAt.toISOString()).toBe(new Date(SEASON_END).toISOString());
@@ -205,7 +205,7 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
       [1, "Ada", 1200],
       [2, "Can", 1050],
     ]);
-    const season = await db.season.findUniqueOrThrow({ where: { key: "2026-10" } });
+    const season = await db.season.findUniqueOrThrow({ where: { key: "2026-10-19" } });
     expect(season.status).toBe("CLOSED");
     expect(season.settledAt).not.toBeNull();
     expect(await handler.overdue(clock.now())).toEqual([]);
@@ -254,7 +254,7 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
       },
     });
 
-    clock.set("2026-10-31T21:10:00Z");
+    clock.set("2026-10-25T21:10:00Z");
     await handler.process();
     const next = await login(ada);
     const me = await http().get("/characters/me").set(auth(next.token)).expect(200);
@@ -265,7 +265,7 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
       .set(auth(next.token))
       .send({ name: "Ada", avatarId: "owl", gender: "male", skinTone: "tone3" })
       .expect(201);
-    expect(created.body.seasonKey).toBe("2026-11");
+    expect(created.body.seasonKey).toBe("2026-10-26");
     // Yeni sezonda adı başkası aldıysa alınamaz.
     const canNow = await login(can);
     await http()
@@ -275,7 +275,7 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
       .expect(409);
     expect(created.body.startingPointsPending).toBe(true);
     const fresh = await db.character.findFirstOrThrow({
-      where: { accountId: ada.id, season: { key: "2026-11" } },
+      where: { accountId: ada.id, season: { key: "2026-10-26" } },
       include: { wallets: true },
     });
     expect(fresh.wallets).toEqual([]);
@@ -285,9 +285,6 @@ describe.skipIf(!url)("sezon kapanışı ve açılışı (görev 7.4)", () => {
     // Eski sezonun karakteri ve son kaydı arşivde kalır.
     expect(await db.character.count({ where: { accountId: ada.id } })).toBe(2);
     const archive = (await get(next, "")) as { kind: string; myRank: number }[];
-    expect(archive.map((s) => [s.kind, s.myRank])).toEqual([
-      ["final", 1],
-      ["weekly", 1],
-    ]);
+    expect(archive.map((s) => [s.kind, s.myRank])).toEqual([["final", 1]]);
   });
 });

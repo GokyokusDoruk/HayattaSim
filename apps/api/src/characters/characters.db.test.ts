@@ -51,7 +51,7 @@ describe.skipIf(!url)("karakter oluşturma", () => {
   });
 
   beforeEach(async () => {
-    clock.set("2026-10-18T10:00:00Z");
+    clock.set("2026-10-19T10:00:00Z"); // pazartesi: sezonun 1. günü
     await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
 
@@ -98,8 +98,8 @@ describe.skipIf(!url)("karakter oluşturma", () => {
       avatarId: "fox",
       gender: "male",
       skinTone: "tone3",
-      seasonKey: "2026-10",
-      birthDate: "2026-10-18",
+      seasonKey: "2026-10-19",
+      birthDate: "2026-10-19",
       profession: null,
       startingPointsPending: true,
     };
@@ -142,14 +142,14 @@ describe.skipIf(!url)("karakter oluşturma", () => {
   });
 
   it("doğum günü İstanbul takvimine göre yazılır", async () => {
-    clock.set("2026-10-18T21:30:00Z"); // İstanbul 19 Ekim 00:30
+    clock.set("2026-10-19T21:30:00Z"); // İstanbul 20 Ekim 00:30
     const res = await create(await signUp(), {
       name: "Gece Kuşu",
       avatarId: "owl",
       gender: "male",
       skinTone: "tone3",
     }).expect(201);
-    expect(res.body.birthDate).toBe("2026-10-19");
+    expect(res.body.birthDate).toBe("2026-10-20");
   });
 
   it('"Işık" alınmışsa "ışık" ve "IŞIK" alınamaz', async () => {
@@ -200,7 +200,7 @@ describe.skipIf(!url)("karakter oluşturma", () => {
       skinTone: "tone3",
     }).expect(201);
 
-    clock.set("2026-10-31T21:00:00Z"); // İstanbul 1 Kasım 00:00
+    clock.set("2026-10-25T21:00:00Z"); // İstanbul pazartesi 26 Ekim 00:00: yeni sezon
     // Erişim belirteci 15 dakikalık; aynı hesapla yeniden giriş yapılır.
     const login = await http()
       .post("/auth/login")
@@ -213,7 +213,7 @@ describe.skipIf(!url)("karakter oluşturma", () => {
       gender: "male",
       skinTone: "tone3",
     }).expect(201);
-    expect(res.body).toMatchObject({ seasonKey: "2026-11", birthDate: "2026-11-01" });
+    expect(res.body).toMatchObject({ seasonKey: "2026-10-26", birthDate: "2026-10-26" });
   });
 
   it("aynı anda aynı adı isteyen iki oyuncudan yalnızca biri alır", async () => {
@@ -261,9 +261,9 @@ describe.skipIf(!url)("karakter oluşturma", () => {
   });
 
   describe("zorunlu meslek (görev 3.6)", () => {
-    // Karakter 18 Ekim'de doğar: 23 Ekim 6. gün (çocukluk), 29 Ekim 12. gün (gençlik), 30 Ekim 13. gün (yetişkinlik).
-    const DAY_10 = "2026-10-23T09:00:00Z";
-    const DAY_11 = "2026-10-30T09:00:00Z";
+    // Karakter 19 Ekim'de doğar: 20 Ekim 2. gün (gençlik), 21 Ekim 3. gün (yetişkinlik).
+    const DAY_10 = "2026-10-20T09:00:00Z";
+    const DAY_11 = "2026-10-21T09:00:00Z";
     const choose = (token: string, body: object) =>
       http().post("/characters/me/profession").set("Authorization", `Bearer ${token}`).send(body);
 
@@ -294,12 +294,12 @@ describe.skipIf(!url)("karakter oluşturma", () => {
           (err: { response?: { code?: string } }) => err.response?.code,
         );
 
-    it("13. gün ve sonrasında meslek yokken task başlatma reddedilir", async () => {
+    it("3. gün ve sonrasında meslek yokken task başlatma reddedilir", async () => {
       const { accountId } = await characterOn(DAY_11);
       expect(await startCode(accountId)).toBe("PROFESSION_REQUIRED");
     });
 
-    it("çocuklukta meslek istenmez ve seçilemez", async () => {
+    it("gençlikte meslek istenmez ve seçilemez", async () => {
       const { token, accountId } = await characterOn(DAY_10);
       expect(await startCode(accountId)).toBeNull();
       const res = await choose(token, { profession: "ARTIST" }).expect(409);
@@ -315,7 +315,7 @@ describe.skipIf(!url)("karakter oluşturma", () => {
       const again = await choose(token, { profession: "ARTIST" }).expect(409);
       expect(again.body.code).toBe("PROFESSION_ALREADY_CHOSEN");
       const stored = await db.character.findFirstOrThrow({ where: { accountId } });
-      expect(stored.professionChosenAt?.toISOString()).toBe("2026-10-30T09:00:00.000Z");
+      expect(stored.professionChosenAt?.toISOString()).toBe("2026-10-21T09:00:00.000Z");
     });
 
     it("aynı anda iki seçimden yalnızca biri yazılır", async () => {
