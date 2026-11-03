@@ -52,7 +52,7 @@ test("kayıt, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
   await expect(page.getByTestId("personal-result").first()).toBeVisible();
   await page.getByTestId("tab-tasks").click();
   await expect(page.getByTestId("points-strip")).toBeVisible();
-  await expect(page.getByTestId("points-physical")).toHaveText("1000");
+  await expect(page.getByTestId("points-physical")).toHaveText("600");
   await expect(page.getByTestId("task-slots")).toBeVisible();
   await expect(page.getByTestId("task-slot-count")).toBeVisible();
 });
@@ -89,7 +89,7 @@ test("yetenek ağacı sekmesi: puan, ağaç, alt sekmeler, yetenek açma", async
   await expect(page.getByTestId("wallet-physical")).toHaveText("1500");
   await page.getByTestId("unlock-strength").click();
   await page.getByTestId("skill-confirm-yes").click();
-  await expect(page.getByTestId("wallet-physical")).toHaveText("1850");
+  await expect(page.getByTestId("wallet-physical")).toHaveText("1250");
   // Açılan yeteneğin sağında geliştirme düğümü belirir.
   await expect(page.getByText("Kaslı++")).toBeVisible();
   await page.getByTestId("skills-tab-mental").click();
