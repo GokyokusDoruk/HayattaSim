@@ -191,3 +191,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-11-01 — Birleşmemiş kalan `security-hardening` dalı (secret taraması, Dependabot, CI izinleri, `.gitignore`, API güvenlik başlıkları) güncel main üzerine alındı. `background-assets` ve `tasks-tab-photo` dallarının içeriği zaten main'de.
 - 2026-11-03 — T79: GAME_SPEED 4 → 8 (süreler 2 kat kısa); docs/task-values.md eklendi (tüm işlerin süre/kazanç/kayıp tablosu).
 - 2026-11-03 — T80: GAME_SPEED 8 → 4, yetenek maliyetleri 4 kat (S1 1000 … S4 14000); task-values.md yeniden üretildi.
+- 2026-11-03 — T81: GAME_SPEED 4 → 16 (süreler 4 kat daha kısa); task-values.md yeniden üretildi.

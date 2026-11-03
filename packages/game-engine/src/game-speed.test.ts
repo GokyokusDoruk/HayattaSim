@@ -1,4 +1,4 @@
-// Oyun 4 kat hızlı (GAME_SPEED = 4; Doruk 2026-11-02 4 kat, 2026-11-03 8 kat, sonra yine 4 kat) ama yalnız task SÜRELERİ: ödül, kayıp ve yetenek
+// Oyun 16 kat hızlı (GAME_SPEED = 16; Doruk 2026-11-02 4 kat, 2026-11-03 8, yine 4, sonra 16 kat) ama yalnız task SÜRELERİ: ödül, kayıp ve yetenek
 // ödül/kayıp eski değerlerinde (VALUE_DIVISOR = 1), yetenek maliyetleri eskinin 4 katı (T80). Diğer test dosyaları kuralları
 // 1 kat hızda sınar; burada gerçek ölçekler var.
 import {
@@ -13,20 +13,20 @@ import { previewTask } from "./task.js";
 
 const base = { stage: "adulthood", profession: null, skills: [] } as const;
 
-describe("GAME_SPEED = 4, yalnız süre", () => {
+describe("GAME_SPEED = 16, yalnız süre", () => {
   it("ölçekler", () => {
-    expect(GAME_SPEED).toBe(4);
+    expect(GAME_SPEED).toBe(16);
     expect(VALUE_DIVISOR).toBe(1);
   });
 
-  it("süreler 4'e bölünür: kolay 2 sa → 30 dk, orta 4 sa → 1 sa, zor 8 sa → 2 sa", () => {
+  it("süreler 16'ya bölünür: kolay 2 sa → 8 dk (7,5 yukarı yuvarlanır), orta 4 sa → 15 dk, zor 8 sa → 30 dk", () => {
     const dk = (difficulty: "easy" | "medium" | "hard") =>
       previewTask({ ...base, difficulty, categories: ["mental"], rewards: { mental: 60 } })
         .durationMs / 60_000;
-    expect([dk("easy"), dk("medium"), dk("hard")]).toEqual([30, 60, 120]);
+    expect([dk("easy"), dk("medium"), dk("hard")]).toEqual([8, 15, 30]);
   });
 
-  it("nadir/efsanevi saatler de bölünür: 1 sa → 15 dk, 12 sa → 3 sa", () => {
+  it("nadir/efsanevi saatler de bölünür: 1 sa → 4 dk (3,75 yukarı yuvarlanır), 12 sa → 45 dk", () => {
     const dk = (hours: number) =>
       previewTask({
         ...base,
@@ -35,7 +35,7 @@ describe("GAME_SPEED = 4, yalnız süre", () => {
         rewards: { mental: 60 },
         hours,
       }).durationMs / 60_000;
-    expect([dk(1), dk(12)]).toEqual([15, 180]);
+    expect([dk(1), dk(12)]).toEqual([4, 45]);
   });
 
   it("ödül ve kayıp bölünmez: kolay saf task 60 kazandırır, başarısızlıkta 30 kaybettirir", () => {
@@ -51,7 +51,7 @@ describe("GAME_SPEED = 4, yalnız süre", () => {
 
   it("grup taskı süresi de bölünür", () => {
     const g = previewGroupTask({ difficulty: "hard", categories: ["mental"], memberSkills: [[]] });
-    expect(g.durationMs / 60_000).toBe(120);
+    expect(g.durationMs / 60_000).toBe(30);
   });
 
   it("yetenek maliyetleri eskinin 4 katı", () => {

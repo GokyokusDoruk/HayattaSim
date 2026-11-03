@@ -4,7 +4,7 @@
 
 Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[OD-x]** işaretli yerler henüz netleşmemiş kurallardır; uygulamada `open-decisions.md`'deki varsayılan değer kullanılır ve tüm sayısal değerler `packages/shared/src/game-config.ts` içinde tek yerde tutulur.
 
-> **Oyun hızı (T73, T77, T79, T80):** task süreleri 4 kat kısadır (`GAME_SPEED = 4`; T79'da kısa süre 8 yapılmış, T80'de 4'e geri alındı): bu belgedeki 2/4/8 saatlik süreler oyunda 30 dk / 1 sa / 2 sa sürer. Ödüller ve kayıplar bu belgede yazdığı gibidir (bölünmez); yetenek maliyetleri T80'de 4 katına çıktı. Hemen bitir ücreti oyun saatine göre hesaplanır: kalan gerçek süre × 4, her oyun saati 10 coin, 1 oyun saatinden (15 dk) az kalanda düğme yok (T78). Tüm işlerin güncel süre/kazanç/kayıp tablosu: [task-values.md](task-values.md).
+> **Oyun hızı (T73, T77, T79, T80, T81):** task süreleri 16 kat kısadır (`GAME_SPEED = 16`; önce 4, T79'da 8, T80'de tekrar 4, T81'de 16): bu belgedeki 2/4/8 saatlik süreler oyunda 8 dk / 15 dk / 30 dk sürer (nadir/efsanevi 1 sa → 4 dk, 12 sa → 45 dk; dakikaya yukarı yuvarlanır). Ödüller ve kayıplar bu belgede yazdığı gibidir (bölünmez); yetenek maliyetleri T80'de 4 katına çıktı. Hemen bitir ücreti oyun saatine göre hesaplanır: kalan gerçek süre × 16, her oyun saati 10 coin, 1 oyun saatinden (3,75 dk) az kalanda düğme yok (T78). Tüm işlerin güncel süre/kazanç/kayıp tablosu: [task-values.md](task-values.md).
 
 ## 1. Dil ve saat
 
