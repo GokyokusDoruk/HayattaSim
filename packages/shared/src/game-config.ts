@@ -4,11 +4,11 @@
 export const GAME_TIME_ZONE = "Europe/Istanbul";
 
 /**
- * Oyun hızı çarpanı (Doruk, 2026-11-02; 4 -> 8: 2026-11-03): task ve nadir/efsanevi task SÜRELERİ bu sayıya bölünür
+ * Oyun hızı çarpanı (Doruk, 2026-11-02; 4 -> 8 ve yine 4: 2026-11-03): task ve nadir/efsanevi task SÜRELERİ bu sayıya bölünür
  * (8 saatlik task 2 saat sürer). Tablolardaki "saat" değerleri (2/4/8, 1/2/4/8/12) görev kimliği olarak
  * kalır, gerçek süre değildir. 1 yapılırsa eski hız döner. Ödül, kayıp ve maliyetler bundan etkilenmez.
  */
-export const GAME_SPEED = 8;
+export const GAME_SPEED = 4;
 
 /**
  * Task ödül/kayıpları ve yetenek maliyetlerinin bölücüsü. Doruk 2026-11-03'te bunları eski değerlerine
@@ -69,9 +69,14 @@ export const LIFE_STAGE_DAYS: Record<LifeStage, { firstDay: number; lastDay: num
   oldAge: { firstDay: 25, lastDay: null },
 };
 
-/** Yetenek açma ve geliştirme maliyetleri (`VALUE_DIVISOR` 1 iken S1 250, ++ 400). */
-export const SKILL_LEVEL_COST: readonly number[] = [250, 1000, 2000, 3500].map(scaleCost);
-export const SKILL_UPGRADE_COST: readonly number[] = [400, 1250, 3000, 4500].map(scaleCost);
+/** Yetenek açma ve geliştirme maliyetleri (Doruk, T80: eski değerlerin 4 katı; S1 1000, ++ 1600). */
+export const SKILL_COST_MULTIPLIER = 4;
+export const SKILL_LEVEL_COST: readonly number[] = [250, 1000, 2000, 3500].map(
+  (cost) => scaleCost(cost) * SKILL_COST_MULTIPLIER,
+);
+export const SKILL_UPGRADE_COST: readonly number[] = [400, 1250, 3000, 4500].map(
+  (cost) => scaleCost(cost) * SKILL_COST_MULTIPLIER,
+);
 
 export const STARTING_ATTRIBUTE_POINTS = 1500;
 export const STARTING_IDENTITY_POINTS = 0;

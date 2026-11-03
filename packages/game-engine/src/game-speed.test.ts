@@ -1,5 +1,5 @@
-// Oyun 8 kat hızlı (GAME_SPEED = 8; Doruk 2026-11-02 4 kat, 2026-11-03 8 kat) ama yalnız task SÜRELERİ: ödül, kayıp ve yetenek
-// maliyetleri eski değerlerinde (VALUE_DIVISOR = 1, Doruk 2026-11-03). Diğer test dosyaları kuralları
+// Oyun 4 kat hızlı (GAME_SPEED = 4; Doruk 2026-11-02 4 kat, 2026-11-03 8 kat, sonra yine 4 kat) ama yalnız task SÜRELERİ: ödül, kayıp ve yetenek
+// ödül/kayıp eski değerlerinde (VALUE_DIVISOR = 1), yetenek maliyetleri eskinin 4 katı (T80). Diğer test dosyaları kuralları
 // 1 kat hızda sınar; burada gerçek ölçekler var.
 import {
   GAME_SPEED,
@@ -13,20 +13,20 @@ import { previewTask } from "./task.js";
 
 const base = { stage: "adulthood", profession: null, skills: [] } as const;
 
-describe("GAME_SPEED = 8, yalnız süre", () => {
+describe("GAME_SPEED = 4, yalnız süre", () => {
   it("ölçekler", () => {
-    expect(GAME_SPEED).toBe(8);
+    expect(GAME_SPEED).toBe(4);
     expect(VALUE_DIVISOR).toBe(1);
   });
 
-  it("süreler 8'e bölünür: kolay 2 sa → 15 dk, orta 4 sa → 30 dk, zor 8 sa → 1 sa", () => {
+  it("süreler 4'e bölünür: kolay 2 sa → 30 dk, orta 4 sa → 1 sa, zor 8 sa → 2 sa", () => {
     const dk = (difficulty: "easy" | "medium" | "hard") =>
       previewTask({ ...base, difficulty, categories: ["mental"], rewards: { mental: 60 } })
         .durationMs / 60_000;
-    expect([dk("easy"), dk("medium"), dk("hard")]).toEqual([15, 30, 60]);
+    expect([dk("easy"), dk("medium"), dk("hard")]).toEqual([30, 60, 120]);
   });
 
-  it("nadir/efsanevi saatler de bölünür: 1 sa → 8 dk (yukarı yuvarlanır), 12 sa → 1,5 sa", () => {
+  it("nadir/efsanevi saatler de bölünür: 1 sa → 15 dk, 12 sa → 3 sa", () => {
     const dk = (hours: number) =>
       previewTask({
         ...base,
@@ -35,7 +35,7 @@ describe("GAME_SPEED = 8, yalnız süre", () => {
         rewards: { mental: 60 },
         hours,
       }).durationMs / 60_000;
-    expect([dk(1), dk(12)]).toEqual([8, 90]);
+    expect([dk(1), dk(12)]).toEqual([15, 180]);
   });
 
   it("ödül ve kayıp bölünmez: kolay saf task 60 kazandırır, başarısızlıkta 30 kaybettirir", () => {
@@ -51,11 +51,11 @@ describe("GAME_SPEED = 8, yalnız süre", () => {
 
   it("grup taskı süresi de bölünür", () => {
     const g = previewGroupTask({ difficulty: "hard", categories: ["mental"], memberSkills: [[]] });
-    expect(g.durationMs / 60_000).toBe(60);
+    expect(g.durationMs / 60_000).toBe(120);
   });
 
-  it("yetenek maliyetleri eski değerlerinde", () => {
-    expect([...SKILL_LEVEL_COST]).toEqual([250, 1000, 2000, 3500]);
-    expect([...SKILL_UPGRADE_COST]).toEqual([400, 1250, 3000, 4500]);
+  it("yetenek maliyetleri eskinin 4 katı", () => {
+    expect([...SKILL_LEVEL_COST]).toEqual([1000, 4000, 8000, 14000]);
+    expect([...SKILL_UPGRADE_COST]).toEqual([1600, 5000, 12000, 18000]);
   });
 });

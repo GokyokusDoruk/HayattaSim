@@ -190,3 +190,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-11-01 — #83 ve #84: görev dengesi (kolay %75, grup kazancı ×2, yetenek yüzdeleri, 76 yeni görev; T68), yetenek maliyetleri, rastgele sabit adaylar, kategori başına tek task (T69-T70), düşürülmüş nadir/efsanevi oranları ve 4 saatlik nadir/efsanevi Orta seçimde (T71-T72) birleşti.
 - 2026-11-01 — Birleşmemiş kalan `security-hardening` dalı (secret taraması, Dependabot, CI izinleri, `.gitignore`, API güvenlik başlıkları) güncel main üzerine alındı. `background-assets` ve `tasks-tab-photo` dallarının içeriği zaten main'de.
 - 2026-11-03 — T79: GAME_SPEED 4 → 8 (süreler 2 kat kısa); docs/task-values.md eklendi (tüm işlerin süre/kazanç/kayıp tablosu).
+- 2026-11-03 — T80: GAME_SPEED 8 → 4, yetenek maliyetleri 4 kat (S1 1000 … S4 14000); task-values.md yeniden üretildi.
