@@ -325,7 +325,7 @@ export const tr = {
     speedUpGroup: "Grup işleri hemen bitirilemez.",
     speedUpConfirm:
       "Bu iş {{cost}} coin karşılığında hemen ve başarılı biter. Elinde {{coins}} coin var.",
-    speedUpUnderHour: "Bu işin bitmesine 1 saatten az kaldı; hemen bitirilemez.",
+    speedUpUnderHour: "Bu işin bitmesine 15 dakikadan az kaldı; hemen bitirilemez.",
     speedUpOk: "Tamam",
     spedUp: "Hemen bitirildi: başarılı",
     speedUpYes: "Evet, bitir",
@@ -342,7 +342,7 @@ export const tr = {
       NOT_ENOUGH_COINS: "Yeterli coinin yok.",
       TASK_FINISHED: "Bu iş zaten bitti.",
       GROUP_TASK_NO_SPEED_UP: "Grup işleri hızlandırılamaz.",
-      SPEED_UP_UNDER_HOUR: "1 saatten az kalan iş hemen bitirilemez.",
+      SPEED_UP_UNDER_HOUR: "15 dakikadan az kalan iş hemen bitirilemez.",
       NETWORK: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       UNKNOWN: "Bir şeyler ters gitti, tekrar dene.",
     },
