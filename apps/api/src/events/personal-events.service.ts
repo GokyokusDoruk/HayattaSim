@@ -200,7 +200,7 @@ export class PersonalEventsService {
     return this.view(updated, { ...player, profession: character.profession }, modifiers, false);
   }
 
-  /** Meslek seçmemiş (13. gün ve sonrası) ya da başlangıç puanını dağıtmamış oyuncunun eventi yok. */
+  /** Meslek seçmemiş (3. gün ve sonrası) ya da başlangıç puanını dağıtmamış oyuncunun eventi yok. */
   private async eligibleCharacter(accountId: string): Promise<Character> {
     const { character } = await this.characters.characterForTaskStart(accountId);
     if (!character.startingPointsAt) throw conflict("START_PENDING");

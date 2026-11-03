@@ -99,11 +99,11 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     app = moduleRef.createNestApplication();
     await app.init();
     await db.$executeRaw`TRUNCATE task_templates, daily_events, personal_events, identity_groups CASCADE`;
-    await seedCatalog(db, loadCatalog(), new Date("2026-10-18T00:00:00Z"));
+    await seedCatalog(db, loadCatalog(), new Date("2026-10-19T00:00:00Z"));
   });
 
   beforeEach(async () => {
-    clock.set("2026-10-18T10:00:00Z"); // karakter bugün doğar: 1. gün, çocukluk
+    clock.set("2026-10-19T10:00:00Z"); // pazartesi, karakter bugün doğar: 1. gün, çocukluk
     forcedRoll = null;
     dailyEventId = "daily-downpour";
     await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
@@ -167,7 +167,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
   it("günde bir event, çocukluk eventlerinden; gün içinde aynı kalır", async () => {
     const { token } = await player();
     const first = (await today(token).expect(200)).body.event as View;
-    expect(first.date).toBe("2026-10-18");
+    expect(first.date).toBe("2026-10-19");
     const event = await db.personalEvent.findUniqueOrThrow({ where: { id: first.eventId } });
     expect(event.stages).toContain("childhood");
     expect(first.options).toHaveLength(2);
@@ -249,7 +249,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     const { email, token } = await player();
     const view = await pin(token, "personal-park-race");
     await choose(token, view.id, 1).expect(200);
-    clock.set("2026-10-18T21:30:00Z"); // İstanbul 19 Ekim 00:30
+    clock.set("2026-10-19T21:30:00Z"); // İstanbul 20 Ekim 00:30
     const fresh = await login(email);
     await collect(fresh, view.id).expect(200);
     expect(await balance("mental")).toBe(783);
@@ -259,10 +259,10 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     const { email, token } = await player();
     const view = await pin(token, "personal-park-race");
     await choose(token, view.id, 1).expect(200);
-    clock.set("2026-10-18T21:30:00Z");
+    clock.set("2026-10-19T21:30:00Z");
     const fresh = await login(email);
     const next = (await today(fresh).expect(200)).body.event as View;
-    expect(next.date).toBe("2026-10-19");
+    expect(next.date).toBe("2026-10-20");
     expect(await balance("mental")).toBe(783);
     await collect(fresh, view.id).expect(409, /ALREADY_COLLECTED/);
   });
@@ -271,7 +271,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     const { email, token } = await player();
     expect(((await today(token).expect(200)).body.event as View).isNew).toBe(true);
     expect(((await today(token).expect(200)).body.event as View).isNew).toBe(false);
-    clock.set("2026-10-18T21:00:00Z");
+    clock.set("2026-10-19T21:00:00Z");
     const fresh = await login(email);
     expect(((await today(fresh).expect(200)).body.event as View).isNew).toBe(true);
     expect(((await today(fresh).expect(200)).body.event as View).isNew).toBe(false);
@@ -280,11 +280,11 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
   it("gece yarısı hak yanar: dünkü event seçilemez, bugün yeni event gelir", async () => {
     const { email, token } = await player();
     const yesterday = (await today(token).expect(200)).body.event as View;
-    clock.set("2026-10-18T21:00:00Z"); // İstanbul 19 Ekim 00:00
+    clock.set("2026-10-19T21:00:00Z"); // İstanbul 20 Ekim 00:00
     const fresh = await login(email);
     await choose(fresh, yesterday.id, 0).expect(409, /EVENT_EXPIRED/);
     const next = (await today(fresh).expect(200)).body.event as View;
-    expect(next.date).toBe("2026-10-19");
+    expect(next.date).toBe("2026-10-20");
     expect(next.id).not.toBe(yesterday.id);
   });
 
@@ -292,7 +292,7 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     const { email } = await player();
     const character = await db.character.findFirstOrThrow();
     await db.character.update({ where: { id: character.id }, data: { profession: "ARTIST" } });
-    clock.set("2026-10-30T10:00:00Z"); // 13. gün, yetişkinlik
+    clock.set("2026-10-21T10:00:00Z"); // 3. gün, yetişkinlik
     const token = await login(email);
     // Aynı gün 30 kez yeniden seçtirilir (satır silinip): hep uygun eventlerden çıkar.
     const seen = new Set<string>();
@@ -324,11 +324,11 @@ describe.skipIf(!url)("kişisel seçimli event (görev 5.2)", () => {
     expect(view.options[1]?.always).toEqual({ mental: 33 });
   });
 
-  it("başlangıç puanı dağıtılmadan 409 START_PENDING; 13. gün meslek yoksa PROFESSION_REQUIRED", async () => {
+  it("başlangıç puanı dağıtılmadan 409 START_PENDING; 3. gün meslek yoksa PROFESSION_REQUIRED", async () => {
     const { token } = await player(false);
     await today(token).expect(409, /START_PENDING/);
     const second = await player();
-    clock.set("2026-10-30T10:00:00Z");
+    clock.set("2026-10-21T10:00:00Z");
     await today(await login(second.email)).expect(409, /PROFESSION_REQUIRED/);
   });
 });

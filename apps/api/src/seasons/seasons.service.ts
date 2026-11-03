@@ -5,7 +5,7 @@ import type { Season } from "../generated/prisma/client.js";
 import { Database } from "../infra/infra.module.js";
 
 /**
- * Aktif sezonu bulur, yoksa oluşturur. Sezon = İstanbul takviminde bir ay
+ * Aktif sezonu bulur, yoksa oluşturur. Sezon = İstanbul takviminde bir hafta (pazartesi–pazar)
  * (sınırlar: `@hayattasim/shared` → `seasonBounds`).
  */
 @Injectable()
@@ -16,7 +16,7 @@ export class SeasonsService {
   ) {}
 
   /**
-   * Şu anki sezon. Ayın ilk isteği sezonu oluşturur ve süresi dolmuş ACTIVE sezonları
+   * Şu anki sezon. Haftanın ilk isteği sezonu oluşturur ve süresi dolmuş ACTIVE sezonları
    * CLOSED yapar; böylece aynı anda tek ACTIVE sezon olur. Aynı anda gelen istekler
    * aynı satırı alır (`key` benzersiz, ikinci ekleme sessizce atlanır).
    * Kapanışın diğer adımları worker'daki `season-close` işindedir (görev 7.4).
@@ -29,7 +29,7 @@ export class SeasonsService {
 
     return this.db.$transaction(async (tx) => {
       await tx.season.updateMany({
-        where: { status: "ACTIVE", endsAt: { lte: now } },
+        where: { status: "ACTIVE", OR: [{ endsAt: { lte: now } }, { key: { not: bounds.key } }] },
         data: { status: "CLOSED", closedAt: now },
       });
       await tx.season.createMany({ data: [bounds], skipDuplicates: true });

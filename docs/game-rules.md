@@ -6,6 +6,8 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 
 > **Oyun hızı (T73, T77, T79, T80, T81):** task süreleri 16 kat kısadır (`GAME_SPEED = 16`; önce 4, T79'da 8, T80'de tekrar 4, T81'de 16): bu belgedeki 2/4/8 saatlik süreler oyunda 8 dk / 15 dk / 30 dk sürer (nadir/efsanevi 1 sa → 4 dk, 12 sa → 45 dk; dakikaya yukarı yuvarlanır). Ödüller ve kayıplar bu belgede yazdığı gibidir (bölünmez); yetenek maliyetleri T80'de 4 katına çıktı. Hemen bitir ücreti oyun saatine göre hesaplanır: kalan gerçek süre × 16, her oyun saati 10 coin, 1 oyun saatinden (3,75 dk) az kalanda düğme yok (T78). Tüm işlerin güncel süre/kazanç/kayıp tablosu: [task-values.md](task-values.md).
 
+> **Oyun süresi (T82):** bir oyun (sezon) **1 hafta** sürer; dönemler 7 güne ölçeklendi (Çocukluk 1. gün, Gençlik 2., Yetişkinlik 3–4., Orta yaş 5–6., Yaşlılık 7. gün; günde +12 yaş). Bu belgede "31 gün", "ay" ya da "13. gün" gibi eski ifadeler bu kurala göre okunmalıdır.
+
 ## 1. Dil ve saat
 
 - Ürün dili Türkçe (varsayılan) ve İngilizce; anında geçiş, tercih cihazda ve hesapta kalıcı.
@@ -18,7 +20,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 - Her hesabın sezon başına **bir aktif karakteri** vardır. Görünen oyuncu adı karakter adıdır.
 - Oyuncu birkaç hazır avatardan birini seçer. Ad sezon içinde değiştirilemez; yeni sezonda boşsa aynı ad tekrar alınabilir (Doruk).
 - Karakter adı aynı sezonda benzersizdir: Unicode NFKC normalizasyonu + büyük/küçük harf duyarsız karşılaştırma (Türkçe İ/ı kuralı için [OD-3]).
-- **Sezon** = İstanbul takviminde bir ay. Her **tam sunucu günü** karakteri **3 yıl** yaşlandırır (Doruk, 2026-10-17; önceki 2 yıl kuralının yerine).
+- **Sezon** = İstanbul takviminde **bir hafta** (pazartesi 00:00 – sonraki pazartesi 00:00); oyun 1 haftada biter (Doruk, T82; önceden 1 ay). Sezon anahtarı haftanın pazartesisidir (ör. `2026-11-02`). Her **tam sunucu günü** karakteri **12 yıl** yaşlandırır (T82; önceden 3 yıl).
 - Sezon sonunda sıfırlanan: karakter, özellikler, beceriler, kimlik puanları, meslek, aktif tasklar, harcanmamış puanlar, mesajlar (yeni sezonda sohbetler boş başlar; Doruk, T22).
   Korunan: hesap, coin bakiyesi, coinle alınan kalıcı haklar (slot, arkadaş yeri), arkadaşlıklar, sezon sıralama arşivi ve rozetler.
   Sezon bitince "Topla" denmemiş task ve seçimli event sonuçları sayılmaz. Eski karakterden yalnızca adı, avatarı, mesleği, son puanı ve sırası kalır, gerisi silinir; oyuncu yeni sezonda yeni karakter açar (ad başkası almadıysa yeniden alınabilir) [T32].
@@ -59,17 +61,17 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 
 "Kişisel gün" = karakter oluşturulduktan sonra tamamlanan tam sunucu günü (1. kişisel gün oluşturma günüdür, [OD-1]).
 
-| Dönem | Kişisel gün | Yaş (0'dan başlar, günde +3) | Bonus |
+| Dönem | Kişisel gün | Yaş (0'dan başlar, günde +12) | Bonus |
 |---|---|---|---|
-| Çocukluk | 1–6 | 0–15 | **Zihni Açık:** zihinsel kazanç +%10, zihinsel task süresi %10 kısa |
-| Gençlik | 7–12 | 18–33 | **Bedensel Gelişim:** fiziksel kazanç +%10, fiziksel task süresi %10 kısa |
-| Yetişkinlik | 13–18 | 36–51 | **İş Hayatı:** finansal kazanç +%10, finansal task süresi %10 kısa, ideoloji kazancı +%10 |
-| Orta yaş | 19–24 | 54–69 | **Gelir Geçer:** tüm kayıplar %25 az, takım kazancı +%10 |
-| Yaşlılık | 25+ | 72–90+ | **Olgunluk:** tüm tasklarda kazanç +%25, dini kazanç +%10 |
+| Çocukluk | 1 | 0 | **Zihni Açık:** zihinsel kazanç +%10, zihinsel task süresi %10 kısa |
+| Gençlik | 2 | 12 | **Bedensel Gelişim:** fiziksel kazanç +%10, fiziksel task süresi %10 kısa |
+| Yetişkinlik | 3–4 | 24–36 | **İş Hayatı:** finansal kazanç +%10, finansal task süresi %10 kısa, ideoloji kazancı +%10 |
+| Orta yaş | 5–6 | 48–60 | **Gelir Geçer:** tüm kayıplar %25 az, takım kazancı +%10 |
+| Yaşlılık | 7 | 72 | **Olgunluk:** tüm tasklarda kazanç +%25, dini kazanç +%10 |
 
 Dönem bonusu yalnız o dönemde geçerlidir; sonraki döneme geçince kaybolur (Doruk, T58). Kategoriye özel kazanç ve süre bonusu taskın **ana kategorisi** (ilk kategori) eşleşince taskın tüm puanlarına (mutluluk dahil) uygulanır; seçimli eventlerde kazancı o puanın kategorisine göre eşleşir. Meslek bonusu ile toplanır.
 
-- Yetişkinliğe geçerken oyuncudan **meslek seçmesi istenir** (Beyaz Yaka / İşçi / Sanatçı). Seçim **zorunludur**: oyuncu 13. gün veya sonra ne zaman bağlanırsa bağlansın, meslek seçmeden yeni task başlatamaz (Doruk).
+- Yetişkinliğe geçerken oyuncudan **meslek seçmesi istenir** (Beyaz Yaka / İşçi / Sanatçı). Seçim **zorunludur**: oyuncu 3. gün veya sonra ne zaman bağlanırsa bağlansın, meslek seçmeden yeni task başlatamaz (Doruk).
 - Dönem sayısı ve günleri T57 ile 3'ten 5'e çıktı (Doruk). Din, Takım ve İdeoloji tasklarının kilidi Gençlikte açılır; meslek yetişkinlikte seçilir. Yetişkinlik tasklarının tamamı Gençlik, Orta yaş ve Yaşlılıkta da çıkar; her dönemin kendine özel tasklari da vardır.
 - Çocuklukta tasklar kendi özelliğinin puanını verir; bazıları ek mutluluk da verir (bkz. §8).
 
@@ -186,7 +188,7 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
 
 ## 11. Coin ve görevler
 
-- Günlük (her gün değişir), haftalık (pazartesi yenilenir) ve sezonluk görevler coin verir. Coin **gerçek parayla satın alınamaz**.
+- Günlük (her gün değişir), haftalık (sezon 1 hafta olduğundan sezonla birlikte yenilenir) ve sezonluk görevler coin verir. Coin **gerçek parayla satın alınamaz**.
 - Hedef: ortalama oyuncu ayda **~1000 coin** kazanır, yani ayda bir ek slot alabilir (Doruk). Şablonlar: [quests-draft.md](quests-draft.md).
 - Her gün oyuna ilk girişte **5 coin** "oyuna girdin" ödülü verilir (Doruk, T26).
 - Her gün 3 günlük görev verilir (5'er coin, 00:00'da yenilenir). Görev bitince ana ekranda "Görev tamamlandı" ve **Topla** düğmesi çıkar; coin Topla ile alınır. Toplanmayan görevin coini ertesi gün ilk açılışta kendiliğinden eklenir. Task görevlerini yalnızca **başarılı** task ilerletir. Puan görevi taskların (normal ve grup) ve seçimli eventlerin kazandırdığı puanları sayar; kaybedilen puan düşülmez. Çocuklukta kimlik görevleri gelmez (Doruk, T27).
@@ -213,4 +215,4 @@ Başarı şansı yalnızca taskın kategorisine uyan becerilerle artar; kimlik y
   - Meslek seçilmemişse tüm k değerleri 1'dir.
   - Haftalık snapshot'larda Kimlik Puanı o anki değerlerle hesaplanır; sezon finali snapshot'ında sezon sonundaki değerler kullanılır [OD-4].
 - Canlı sıralama sezon içinde güncellenir: ana ekrandaki "Sıralama" düğmesi oyuncunun puan ayrıntısını, herkesin ya da yalnızca arkadaşların sıralamasını (ilk 100) ve grupların sezon sırasını gösterir. Sezon ortasında grup çarpanı o anki sıraya göredir; eşit puanlılar aynı sırayı alır [T30]. Gruba yatırılmamış kimlik puanı sezon içinde sayılmaz, sezon sonu sıralamasında ×1 sayılır [T32]. Snapshot'larda coin ödülü yoktur; üst sıralara profilde görünen **rozet** verilir (Doruk): yalnızca sezon sonu kaydında 1. altın, 2–3. gümüş, 4–10. bronz; haftalık kayıtlarda rozet yoktur [T31].
-- **Resmî Leaderboard Snapshot:** her pazartesi 00:00 `Europe/Istanbul` anında alınır ve değiştirilemez şekilde arşivlenir. Sezon sonunda ayrıca son snapshot alınır [OD-18]. Haftalık kayıt biten haftanın (pazartesi–pazar) sıralamasıdır; ayın 1'i pazartesiyse yalnızca sezon sonu kaydı alınır. Kayıtta oyuna başlamış bütün oyuncular ad, avatar ve puan ayrıntısıyla, gruplar da o anki toplam ve çarpanla saklanır. Sıralama sayfasındaki "Geçmiş sıralamalar" düğmesi bütün sezonların kayıtlarını ve oyuncunun her kayıttaki sırasını gösterir [T31].
+- **Resmî Leaderboard Snapshot:** her pazartesi 00:00 `Europe/Istanbul` anında alınır ve değiştirilemez şekilde arşivlenir. Sezon sonunda ayrıca son snapshot alınır [OD-18]. Sezon 1 hafta olduğundan her pazartesi aynı zamanda sezon sonudur: haftalık kayıt ayrıca alınmaz, yalnızca sezon sonu kaydı vardır (T82). Kayıtta oyuna başlamış bütün oyuncular ad, avatar ve puan ayrıntısıyla, gruplar da o anki toplam ve çarpanla saklanır. Sıralama sayfasındaki "Geçmiş sıralamalar" düğmesi bütün sezonların kayıtlarını ve oyuncunun her kayıttaki sırasını gösterir [T31].

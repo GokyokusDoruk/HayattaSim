@@ -25,7 +25,7 @@ export function personalDay(birthDate: string, today: string): number {
   return days + 1;
 }
 
-/** Kişisel güne göre yaş: 1. gün 0, 13. gün 36, 25. gün 72. */
+/** Kişisel güne göre yaş: 1. gün 0, 3. gün 24, 7. gün 72. */
 export function ageOnDay(day: number): number {
   return (day - 1) * AGE_YEARS_PER_DAY;
 }
@@ -43,7 +43,7 @@ export interface LifeStatus {
   age: number;
   stage: LifeStage;
   stageBonus: TaskBonus;
-  /** Sonraki dönem ve ona kalan gün (ör. 4. günde gençliğe 3 gün); son dönemde null. */
+  /** Sonraki dönem ve ona kalan gün (ör. 1. günde gençliğe 1 gün); son dönemde null. */
   next: { stage: Exclude<LifeStage, "childhood">; inDays: number } | null;
 }
 

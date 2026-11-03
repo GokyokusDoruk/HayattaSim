@@ -1,10 +1,13 @@
-// Sezon takvimi: bir sezon, İstanbul takviminde bir aydır (docs/game-rules.md §2).
-// Sezon ayın 1'i 00:00 İstanbul'da başlar (dahil), sonraki ayın 1'i 00:00 İstanbul'da biter (hariç).
+// Sezon takvimi: bir sezon, İstanbul takviminde bir haftadır (docs/game-rules.md §2, T82).
+// Sezon pazartesi 00:00 İstanbul'da başlar (dahil), sonraki pazartesi 00:00 İstanbul'da biter (hariç).
+// Anahtar, haftanın pazartesisinin tarihidir (ör. "2026-11-02"). Eski aylık anahtarlar ("2026-10")
+// geriye dönük okunabilir: canlıda açık kalmış eski sezon satırları bozulmasın diye.
 
-import { GAME_TIME_ZONE } from "./game-config.js";
+import { GAME_TIME_ZONE, SEASON_DAYS } from "./game-config.js";
 import { toGameDate } from "./time.js";
 
-const SEASON_KEY_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const SEASON_KEY_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const LEGACY_MONTH_KEY_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 
 const zonedPartsFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: GAME_TIME_ZONE,
@@ -43,29 +46,38 @@ function gameMidnight(year: number, month: number, day: number): Date {
 }
 
 export interface SeasonBounds {
-  /** İstanbul takvimine göre ay, ör. "2026-10". */
+  /** Haftanın pazartesisinin İstanbul tarihi, ör. "2026-11-02". */
   key: string;
-  /** Ayın 1'i 00:00 İstanbul (dahil). */
+  /** Pazartesi 00:00 İstanbul (dahil). */
   startsAt: Date;
-  /** Sonraki ayın 1'i 00:00 İstanbul (hariç). */
+  /** Sonraki pazartesi 00:00 İstanbul (hariç). */
   endsAt: Date;
 }
 
 export function isSeasonKey(key: string): boolean {
-  return SEASON_KEY_PATTERN.test(key);
+  return SEASON_KEY_PATTERN.test(key) || LEGACY_MONTH_KEY_PATTERN.test(key);
 }
 
-/** Verilen anın düştüğü sezonun anahtarı. Ör. 2026-10-31T21:00Z (İstanbul 1 Kasım 00:00) → "2026-11". */
+/** Verilen anın düştüğü sezonun anahtarı. Ör. 2026-11-04T10:00Z (çarşamba) → "2026-11-02" (pazartesi). */
 export function toSeasonKey(instant: Date): string {
-  return toGameDate(instant).slice(0, 7);
+  return gameWeekAt(instant).date;
 }
 
 /** Sezon anahtarının başlangıç ve bitiş anları. */
 export function seasonBounds(key: string): SeasonBounds {
-  const match = SEASON_KEY_PATTERN.exec(key);
-  if (!match) throw new RangeError(`Geçersiz sezon anahtarı: ${key}`);
-  const year = Number(match[1]);
-  const month = Number(match[2]);
+  const week = SEASON_KEY_PATTERN.exec(key);
+  if (week) {
+    const [year, month, day] = [Number(week[1]), Number(week[2]), Number(week[3])];
+    return {
+      key,
+      startsAt: gameMidnight(year, month, day),
+      endsAt: gameMidnight(year, month, day + SEASON_DAYS),
+    };
+  }
+  const legacy = LEGACY_MONTH_KEY_PATTERN.exec(key);
+  if (!legacy) throw new RangeError(`Geçersiz sezon anahtarı: ${key}`);
+  const year = Number(legacy[1]);
+  const month = Number(legacy[2]);
   const next = month === 12 ? { year: year + 1, month: 1 } : { year, month: month + 1 };
   return {
     key,

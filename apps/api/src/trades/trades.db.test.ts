@@ -84,7 +84,7 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
   });
 
   beforeEach(async () => {
-    clock.set("2026-10-18T10:00:00Z");
+    clock.set("2026-10-19T10:00:00Z");
     offers.length = 0;
     await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
@@ -333,7 +333,7 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
     );
 
     // Ertesi gün hak yenilenir.
-    clock.set("2026-10-18T21:00:00Z");
+    clock.set("2026-10-19T21:00:00Z");
     ada.token = await login(ada.email);
     ece.token = await login(ece.email);
     expect((await overview(ada)).remainingToday).toBe(1);
@@ -371,7 +371,7 @@ describe.skipIf(!url)("puan takası (görev 6.4)", () => {
 
     const third = (await propose(ada, can, ["physical", 100], ["ideology", 100]).expect(200)).body
       .outgoing as TradeView;
-    clock.set("2026-10-18T21:00:00Z");
+    clock.set("2026-10-19T21:00:00Z");
     can.token = await login(can.email);
     expect((await overview(can)).incoming).toEqual([]);
     expect((await accept(can, third.id).expect(409)).body.code).toBe("TRADE_EXPIRED");

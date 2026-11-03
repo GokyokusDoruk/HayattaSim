@@ -112,11 +112,11 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
     app = moduleRef.createNestApplication();
     await app.init();
     await db.$executeRaw`TRUNCATE task_templates, daily_events, personal_events, identity_groups CASCADE`;
-    await seedCatalog(db, loadCatalog(), new Date("2026-10-18T00:00:00Z"));
+    await seedCatalog(db, loadCatalog(), new Date("2026-10-19T00:00:00Z"));
   });
 
   beforeEach(async () => {
-    clock.set("2026-10-18T10:00:00Z"); // karakter bugün doğar: çocukluk
+    clock.set("2026-10-19T10:00:00Z"); // pazartesi, karakter bugün doğar: çocukluk
     scheduled.length = 0;
     cancelled.length = 0;
     await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
@@ -183,14 +183,6 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
       }),
     });
   }
-  async function login(p: Player) {
-    const account = await db.account.findUniqueOrThrow({ where: { id: p.id } });
-    const res = await http()
-      .post("/auth/login")
-      .send({ email: account.email, password: "gizli-sifre-123" })
-      .expect(200);
-    p.token = res.body.accessToken as string;
-  }
   async function startTask(p: Player, category = "physical") {
     const res = await http()
       .get(`/tasks/candidates?category=${category}&difficulty=easy`)
@@ -244,7 +236,7 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
   });
 
   it("task başlatma ve toplama görevleri ilerletir; biten görevin coini Topla ile alınır", async () => {
-    clock.set("2026-10-18T06:00:00Z"); // İstanbul 09:00
+    clock.set("2026-10-19T06:00:00Z"); // İstanbul 09:00
     const p = await player(0);
     await quests(p);
     await setQuests(p, [
@@ -299,7 +291,7 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
       where: { characterId: character.id },
       data: { progress: 1, completedAt: clock.now() },
     });
-    clock.set("2026-10-19T10:00:00Z");
+    clock.set("2026-10-20T10:00:00Z");
     await http()
       .post("/auth/login")
       .send({ email: `qu${accounts}@example.com`, password: "gizli-sifre-123" })
@@ -307,7 +299,7 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
       .then((r) => (p.token = r.body.accessToken as string));
     const both = await Promise.all([quests(p), quests(p)]);
     expect(both.every((o) => o.coins === 15)).toBe(true); // 2 giriş + 1 görev
-    const old = await db.quest.findFirstOrThrow({ where: { periodKey: "2026-10-18" } });
+    const old = await db.quest.findFirstOrThrow({ where: { periodKey: "2026-10-19" } });
     expect(old.collectedAt).not.toBeNull();
   });
 
@@ -340,14 +332,14 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
     expect(view.weekly).toHaveLength(3);
     expect(view.seasonal).toHaveLength(5);
     expect(view.weekly.every((q) => [25, 50, 75].includes(q.coins))).toBe(true);
-    // 2026-10-18 pazar: hafta 2026-10-19 pazartesi 00:00 İstanbul'da biter.
-    expect(view.weekEndsAt).toBe("2026-10-18T21:00:00.000Z");
+    // Sezon 1 haftadır: hafta ve sezon 2026-10-26 pazartesi 00:00 İstanbul'da birlikte biter.
+    expect(view.weekEndsAt).toBe("2026-10-25T21:00:00.000Z");
     const again = await quests(p);
     expect(again.seasonal.map((q) => q.id)).toEqual(view.seasonal.map((q) => q.id));
   });
 
   it("günün bütün günlük görevleri bitince haftalık görev ilerler; dönem görevleri bakışta sayılır", async () => {
-    clock.set("2026-10-18T06:00:00Z"); // İstanbul 09:00
+    clock.set("2026-10-19T06:00:00Z"); // İstanbul 09:00
     const p = await player(0);
     await quests(p);
     await setQuests(p, [
@@ -360,30 +352,13 @@ describe.skipIf(!url)("günlük görevler ve giriş ödülü (görev 7.1b)", () 
     expect(view.daily.map((q) => q.completed)).toEqual([true]);
     expect(view.weekly.map((q) => q.progress)).toEqual([1]);
     expect(view.seasonal.map((q) => q.progress)).toEqual([0]);
-    // Karakter 25. gününde: yaşlılık.
+    // Karakter 7. gününde: yaşlılık.
     const character = await db.character.findFirstOrThrow({ where: { accountId: p.id } });
     await db.character.update({
       where: { id: character.id },
-      data: { birthDate: new Date("2026-09-24T00:00:00Z") },
+      data: { birthDate: new Date("2026-10-13T00:00:00Z") },
     });
     view = await quests(p);
     expect(view.seasonal.map((q) => [q.progress, q.completed])).toEqual([[1, true]]);
-  });
-
-  it("geçen haftadan toplanmamış haftalık görevin coini yeni haftada eklenir", async () => {
-    const p = await player(0);
-    await quests(p);
-    await setQuests(p, [["weekly-trade", 2]], 20);
-    const character = await db.character.findFirstOrThrow({ where: { accountId: p.id } });
-    await db.quest.updateMany({
-      where: { characterId: character.id },
-      data: { progress: 2, completedAt: clock.now() },
-    });
-    expect((await quests(p)).coins).toBe(5);
-    clock.set("2026-10-19T10:00:00Z"); // pazartesi: yeni hafta
-    await login(p);
-    const view = await quests(p);
-    expect(view.coins).toBe(5 + 5 + 20);
-    expect(view.weekly.every((q) => !q.completed)).toBe(true);
   });
 });

@@ -19,10 +19,14 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const format = (lang: string, date: Date, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(lang, { ...options, timeZone: "UTC" }).format(date);
 
-/** Sezon anahtarı: "2026-10" → "Ekim 2026". */
+/** Sezon anahtarı (haftanın pazartesisi): "2026-11-02" → "2 Kasım 2026"; eski aylık "2026-10" → "Ekim 2026". */
 function formatSeason(key: string, lang: string): string {
-  const [year, month] = key.split("-").map(Number) as [number, number];
-  return format(lang, new Date(Date.UTC(year, month - 1, 1)), { month: "long", year: "numeric" });
+  const [year, month, day] = key.split("-").map(Number) as [number, number, number | undefined];
+  return format(lang, new Date(Date.UTC(year, month - 1, day ?? 1)), {
+    ...(day === undefined ? {} : { day: "numeric" }),
+    month: "long",
+    year: "numeric",
+  });
 }
 
 /** Haftalık kaydın pazartesisi biten haftayı adlandırır: "2026-10-19" → 12 Ekim … 18 Ekim 2026. */

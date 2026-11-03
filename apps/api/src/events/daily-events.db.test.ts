@@ -91,24 +91,24 @@ describe.skipIf(!url)("ortak günlük event (görev 5.1)", () => {
     expect(first).toHaveLength(1);
   });
 
-  it("bir sezonda (31 gün) hiçbir event iki kez çıkmaz; yeni sezonda yine çıkabilir", async () => {
-    clock.set("2026-09-30T21:00:00Z"); // 1 Ekim 00:00 İstanbul
-    const october: string[] = [];
-    for (let day = 0; day < 31; day++) {
-      october.push((await events.today()).event.id);
+  it("bir sezonda (7 gün) hiçbir event iki kez çıkmaz; yeni sezonda yine çıkabilir", async () => {
+    clock.set("2026-10-18T21:00:00Z"); // 19 Ekim pazartesi 00:00 İstanbul
+    const week: string[] = [];
+    for (let day = 0; day < 7; day++) {
+      week.push((await events.today()).event.id);
       clock.advance(DAY_MS);
     }
-    expect(new Set(october).size).toBe(31);
+    expect(new Set(week).size).toBe(7);
     const rows = await db.dailyEventDay.findMany({ include: { season: true } });
-    expect(new Set(rows.map((r) => r.season.key))).toEqual(new Set(["2026-10"]));
+    expect(new Set(rows.map((r) => r.season.key))).toEqual(new Set(["2026-10-19"]));
 
-    // Kasım yeni sezondur: Ekim'de çıkanlar yine seçilebilir, gün Kasım sezonuna yazılır.
-    const november = await events.today();
+    // 26 Ekim yeni sezondur: geçen hafta çıkanlar yine seçilebilir, gün yeni sezona yazılır.
+    const next = await events.today();
     const row = await db.dailyEventDay.findUniqueOrThrow({
-      where: { date: new Date("2026-11-01T00:00:00Z") },
+      where: { date: new Date("2026-10-26T00:00:00Z") },
       include: { season: true },
     });
-    expect(row).toMatchObject({ eventId: november.event.id, season: { key: "2026-11" } });
+    expect(row).toMatchObject({ eventId: next.event.id, season: { key: "2026-10-26" } });
   });
 
   it("emekliye ayrılmış event seçilmez", async () => {

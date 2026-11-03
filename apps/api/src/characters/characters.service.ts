@@ -115,7 +115,7 @@ export class CharactersService {
   }
 
   /**
-   * Mesleği seçer (game-rules §7): 13. günden (yetişkinlik) önce seçilemez, seçildikten sonra sezon
+   * Mesleği seçer (game-rules §7): 3. günden (yetişkinlik) önce seçilemez, seçildikten sonra sezon
    * sonuna kadar değişmez. Koşullu güncelleme, aynı anda gelen iki seçimden yalnızca birini yazar.
    */
   async chooseProfession(accountId: string, profession: Profession): Promise<PublicCharacter> {
@@ -139,7 +139,7 @@ export class CharactersService {
   }
 
   /**
-   * Yeni task başlatmadan önce çağrılır (görev 4.2): 13. gün ve sonrasında meslek seçmemiş oyuncu
+   * Yeni task başlatmadan önce çağrılır (görev 4.2): 3. gün ve sonrasında meslek seçmemiş oyuncu
    * task başlatamaz (OD-34).
    */
   async characterForTaskStart(

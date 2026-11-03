@@ -56,7 +56,7 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
   });
 
   beforeEach(async () => {
-    clock.set("2026-10-18T10:00:00Z");
+    clock.set("2026-10-19T10:00:00Z");
     await db.$executeRaw`TRUNCATE sessions, characters, seasons, accounts CASCADE`;
   });
 
@@ -174,7 +174,7 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
     expect((await equip(token, "solar-hat")).body.code).toBe("CANNOT_WEAR");
 
     // Başka gruba yatırım: hâlâ giyemez. Güneş grubuna daha çok yatırınca mensup olur.
-    const at = new Date("2026-10-18T10:00:00Z");
+    const at = new Date("2026-10-19T10:00:00Z");
     await db.identityInvestment.create({
       data: { characterId, groupId: "identity-mesopotamian-root", amount: 100, reachedAt: at },
     });
@@ -327,8 +327,8 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
     it("giriş yapınca bugünün teklifi, bakiye ve yenilenme anı gelir", async () => {
       const { token } = await player();
       const body = (await shop(token).expect(200)).body;
-      expect(body.date).toBe("2026-10-18");
-      expect(body.refreshesAt).toBe("2026-10-18T21:00:00.000Z"); // ertesi gün 00:00 İstanbul
+      expect(body.date).toBe("2026-10-19");
+      expect(body.refreshesAt).toBe("2026-10-19T21:00:00.000Z"); // ertesi gün 00:00 İstanbul
       expect(body.coins).toBe(0);
       // Meslek yok: yalnız herkesin giyebildiği aksesuarlar; katalogda tek nadirlik sıradan.
       expect(body.offers).toHaveLength(1);
@@ -385,14 +385,14 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
       ]);
       expect(today[2].accessoryId).toMatch(/^worker-/); // efsanevi işçi aksesuarı
       expect((await shop(token)).body.offers).toEqual(today); // aynı gün aynı teklif
-      clock.set("2026-10-19T10:00:00Z");
+      clock.set("2026-10-20T10:00:00Z");
       // Erişim belirtecinin süresi doldu: yeniden giriş.
       const login = await http()
         .post("/auth/login")
         .send({ email: `oyuncu${accounts}@example.com`, password: "gizli-sifre-123" })
         .expect(200);
       const tomorrow = (await shop(login.body.accessToken as string).expect(200)).body;
-      expect(tomorrow.date).toBe("2026-10-19");
+      expect(tomorrow.date).toBe("2026-10-20");
     });
 
     it("giriş yapmadan mağaza açılmaz", async () => {
