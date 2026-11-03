@@ -324,7 +324,7 @@ export const en: Messages = {
     speedUpGroup: "Group tasks can't be finished early.",
     speedUpConfirm:
       "This task finishes now, successfully, for {{cost}} coins. You have {{coins}} coins.",
-    speedUpUnderHour: "Less than an hour is left on this task, so it can't be finished early.",
+    speedUpUnderHour: "Less than 15 minutes are left on this task, so it can't be finished early.",
     speedUpOk: "OK",
     spedUp: "Finished early: success",
     speedUpYes: "Yes, finish",
@@ -341,7 +341,7 @@ export const en: Messages = {
       NOT_ENOUGH_COINS: "You don't have enough coins.",
       TASK_FINISHED: "This task has already finished.",
       GROUP_TASK_NO_SPEED_UP: "Group tasks can't be sped up.",
-      SPEED_UP_UNDER_HOUR: "Tasks with less than an hour left can't be finished early.",
+      SPEED_UP_UNDER_HOUR: "Tasks with less than 15 minutes left can't be finished early.",
       NETWORK: "Couldn't reach the server. Check your connection and try again.",
       UNKNOWN: "Something went wrong, try again.",
     },
