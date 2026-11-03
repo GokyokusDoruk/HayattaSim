@@ -595,6 +595,8 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       for (const rarity of ["common", "rare", "legendary"] as const) {
         await db.characterAccessory.deleteMany();
         const { email, run } = await running(100);
+        // Nadir ve efsanevi aksesuarlar yalnız meslek ya da kimlik grubu içindir: meslek verilir.
+        await db.character.update({ where: { id: run.characterId }, data: { profession: "WORKER" } });
         await db.taskRun.update({ where: { id: run.id }, data: { rarity } });
         resolver.random = () => 0;
         try {
