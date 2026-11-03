@@ -190,10 +190,10 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       for (const card of cards) {
         expect(card).toMatchObject({
           difficulty: "easy",
-          // Kolay 2 saat ÷ GAME_SPEED(8) = 15 dk (ödül ve kayıp bölünmez); Zihni Açık yalnız zihinsel işi hızlandırır.
-          durationMs: 15 * MIN,
+          // Kolay 2 saat ÷ GAME_SPEED(4) = 30 dk (ödül ve kayıp bölünmez); Zihni Açık yalnız zihinsel işi hızlandırır.
+          durationMs: 30 * MIN,
           successPct: 75,
-          endsAt: "2026-10-18T10:15:00.000Z",
+          endsAt: "2026-10-18T10:30:00.000Z",
           fitsSeason: true,
         });
         // Ana kategori Fiziksel; kolay task toplamı 60 puan (mutluluk dahil).
@@ -234,7 +234,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         // Kolay: 1 saatlik nadir (%50, 120) ya da efsanevi (%40, 480); Mutluluk her zaman var.
         // T69: seçilen zorluğa göre süre; yetenek yok.
         expect([50, 40]).toContain(rare.successPct);
-        expect(rare.durationMs).toBe(8 * MIN); // 1 sa ÷ 8 = 7,5 dk, yukarı yuvarlanır
+        expect(rare.durationMs).toBe(15 * MIN);
         expect(rare.rewards.happiness).toBeGreaterThan(0);
         expect(rare.losses.happiness).toBeGreaterThan(0);
         const sum = (a: Record<string, number>) => Object.values(a).reduce((x, y) => x + y, 0);
@@ -284,8 +284,8 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
               durationMs: number;
             }[]
           )[3]!.durationMs / MIN;
-        expect([15, 30]).toContain(await extra("financial", "medium"));
-        expect([60, 90]).toContain(await extra("physical", "hard"));
+        expect([30, 60]).toContain(await extra("financial", "medium"));
+        expect([120, 180]).toContain(await extra("physical", "hard"));
 
         const run = (
           await start(token, {
@@ -397,7 +397,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         status: "RUNNING",
         successPct: 75,
         startedAt: "2026-10-18T10:00:00.000Z",
-        endsAt: "2026-10-18T10:15:00.000Z",
+        endsAt: "2026-10-18T10:30:00.000Z",
       });
       expect(res.body.slots).toEqual({ used: 1, total: 3 });
 
@@ -525,7 +525,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       let fresh = await login(email);
       // Finansal: çocuklukta süre bonusu yok; ertesi gün Fiziksel aynı anda başlayabilsin (T69).
       const before = (await candidates(fresh, "financial", "easy").expect(200)).body.candidates[0];
-      expect(before).toMatchObject({ successPct: 85, durationMs: 15 * MIN });
+      expect(before).toMatchObject({ successPct: 85, durationMs: 30 * MIN });
       const lucky = await start(fresh, {
         category: "financial",
         difficulty: "easy",
@@ -536,8 +536,8 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       clock.set("2026-10-18T21:01:00Z"); // İstanbul 00:01, ertesi gün
       fresh = await login(email);
       const after = (await candidates(fresh, "physical", "easy").expect(200)).body.candidates[0];
-      // Şans eski hâline döner, süre %10 uzar: 15 dk × 1,1 = 16,5 → 17 dk.
-      expect(after).toMatchObject({ successPct: 75, durationMs: 17 * MIN });
+      // Şans eski hâline döner, süre %10 uzar: 120 dk × 1,1 = 132 dk.
+      expect(after).toMatchObject({ successPct: 75, durationMs: 33 * MIN });
       await start(fresh, {
         category: "physical",
         difficulty: "easy",
