@@ -22,9 +22,9 @@ export const tr = {
       name: "Karakter adı",
       ageConfirm: "{{age}} yaşında ya da daha büyüğüm",
       submit: "Misafir olarak başla",
-      warningTitle: "Misafir karakter kalıcı değildir",
+      warningTitle: "Kayıt olmanı tavsiye ederiz",
       warning:
-        "Çıkış yaptığında ya da {{hours}} saat oyuna girmediğinde karakterin, puanların ve ilerlemen silinir. Arkadaş, sohbet, takas ve sıralama misafirlere kapalıdır. İlerlemeni saklamak için kayıt ol.",
+        "HayattaSim bir hafta süren, uzun soluklu bir oyun. Misafir karakter kalıcı değildir: çıkış yaptığında ya da {{hours}} saat oyuna girmediğinde karakterin, puanların ve ilerlemen silinir. Arkadaş, sohbet, takas ve sıralama misafirlere kapalıdır. Haftayı sonuna kadar oynamak için kayıt olmanı tavsiye ederiz.",
       banner: "Misafirsin: çıkınca karakterin silinir. Saklamak için kayıt ol.",
       toRegister: "Kayıt ol",
       logout: "Çık ve karakteri sil",

@@ -23,9 +23,9 @@ export const en: Messages = {
       name: "Character name",
       ageConfirm: "I am {{age}} years old or older",
       submit: "Start as a guest",
-      warningTitle: "A guest character is not permanent",
+      warningTitle: "We recommend signing up",
       warning:
-        "When you log out, or if you don't play for {{hours}} hours, your character, points and progress are deleted. Friends, chat, trades and the leaderboard are closed to guests. Sign up to keep your progress.",
+        "HayattaSim is a long game that runs for a whole week. A guest character is not permanent: when you log out, or if you don't play for {{hours}} hours, your character, points and progress are deleted. Friends, chat, trades and the leaderboard are closed to guests. We recommend signing up so you can play the week through to the end.",
       banner: "You are a guest: your character is deleted when you leave. Sign up to keep it.",
       toRegister: "Sign up",
       logout: "Leave and delete character",
