@@ -13,7 +13,8 @@ try {
   & scp -i $key $tmp "${server}:/tmp/hs-tunnel"
   if ($LASTEXITCODE -ne 0) { throw 'Sunucuya gönderilemedi (scp).' }
 } finally { Remove-Item $tmp -Force -ErrorAction SilentlyContinue }
-$remote = 'cd ~/hayattasim && T=$(cat /tmp/hs-tunnel) && rm -f /tmp/hs-tunnel && sed -i "s|^TUNNEL_TOKEN=.*|TUNNEL_TOKEN=$T|" docker/.env.prod && sudo docker compose -f docker/compose.prod.yml --env-file docker/.env.prod up -d --force-recreate cloudflared && grep -c "^TUNNEL_TOKEN=eyJ" docker/.env.prod'
-& ssh -i $key $server $remote
+& scp -i $key (Join-Path $PSScriptRoot 'set-tunnel-token.sh') "${server}:/tmp/set-tunnel-token.sh"
+if ($LASTEXITCODE -ne 0) { throw 'Betik gönderilemedi (scp).' }
+& ssh -i $key $server 'bash /tmp/set-tunnel-token.sh'
 if ($LASTEXITCODE -ne 0) { throw 'Sunucuda tunnel başlatılamadı.' }
 Write-Host 'Tunnel başlatıldı.'
