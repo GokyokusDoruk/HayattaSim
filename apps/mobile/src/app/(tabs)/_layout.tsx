@@ -114,10 +114,10 @@ function TabBar() {
         name="trades"
         listeners={lock("trades")}
         options={{
-          // Takas kayıtlı oyunculara aittir; misafirlerde sekme gizlenir.
-          href: guest ? null : undefined,
-          tabBarButton: photoTabButton("trades"),
-          tabBarItemStyle: pendingItemStyle,
+          // Takas kayıtlı oyunculara aittir; misafirlerde sekme düğmesi çizilmez ("href" ile "tabBarButton"
+          // birlikte kullanılamaz, bu yüzden href verilmez).
+          tabBarButton: guest ? () => null : photoTabButton("trades"),
+          tabBarItemStyle: guest ? { display: "none" } : pendingItemStyle,
           title: t("tabs.trades"),
           tabBarButtonTestID: "tab-trades",
           tabBarIcon: () => <View style={{ width: 24, height: 2 }} />,
