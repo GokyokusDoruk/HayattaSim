@@ -19,7 +19,8 @@ export const en: Messages = {
     },
     guest: {
       title: "Play as a guest",
-      intro: "Try it without an account: just type a character name.",
+      intro:
+        "Try it without an account: just type a character name. A game lasts one week and is meant for the long haul, so we recommend registering.",
       name: "Character name",
       ageConfirm: "I am {{age}} years old or older",
       submit: "Start as a guest",
