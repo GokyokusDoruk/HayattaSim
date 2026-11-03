@@ -4,11 +4,11 @@
 export const GAME_TIME_ZONE = "Europe/Istanbul";
 
 /**
- * Oyun hızı çarpanı (Doruk, 2026-11-02): task ve nadir/efsanevi task SÜRELERİ bu sayıya bölünür
+ * Oyun hızı çarpanı (Doruk, 2026-11-02; 4 -> 8: 2026-11-03): task ve nadir/efsanevi task SÜRELERİ bu sayıya bölünür
  * (8 saatlik task 2 saat sürer). Tablolardaki "saat" değerleri (2/4/8, 1/2/4/8/12) görev kimliği olarak
  * kalır, gerçek süre değildir. 1 yapılırsa eski hız döner. Ödül, kayıp ve maliyetler bundan etkilenmez.
  */
-export const GAME_SPEED = 4;
+export const GAME_SPEED = 8;
 
 /**
  * Task ödül/kayıpları ve yetenek maliyetlerinin bölücüsü. Doruk 2026-11-03'te bunları eski değerlerine
