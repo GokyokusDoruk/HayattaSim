@@ -286,6 +286,8 @@ export const tr = {
     pickTitle: "Yeni iş",
     category: "Kategori",
     difficulty: "Zorluk",
+    categoryBusyNote: "İşi süren kategori seçilemez; işi toplayınca yeniden açılır.",
+    allCategoriesBusy: "Tüm kategorilerde işin var. Biri bitip toplanınca yeni iş seçebilirsin.",
     pickIntro:
       "Kategori ve zorluk seç; sana 3 aday çıkar, nadiren 4. aday olarak nadir ya da efsanevi bir iş da gelir. Adaylar sen birini başlatana kadar değişmez.",
     rarity: { common: "Sıradan İş", rare: "✦ Nadir İş", legendary: "★ Efsanevi İş" },

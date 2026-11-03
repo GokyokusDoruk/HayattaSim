@@ -285,6 +285,10 @@ export const en: Messages = {
     pickTitle: "New task",
     category: "Category",
     difficulty: "Difficulty",
+    categoryBusyNote:
+      "Categories with a task in progress cannot be picked; they open again once you collect it.",
+    allCategoriesBusy:
+      "You have a task in every category. Collect one when it finishes to pick a new task.",
     pickIntro:
       "Pick a category and difficulty to get 3 candidates; now and then a rare or legendary task shows up as a 4th. They stay the same until you start one.",
     rarity: { common: "Common task", rare: "✦ Rare task", legendary: "★ Legendary task" },

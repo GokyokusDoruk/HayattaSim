@@ -19,6 +19,7 @@ import { duration, durationKey, rarityGlow, taskColors } from "@/tasks/task-mode
 import { DetailedAmounts, DurationDetail, SuccessDetail } from "@/tasks/bonus-breakdown";
 import { useTitle } from "@/tasks/task-text";
 import {
+  fetchActive,
   fetchCandidates,
   startTask,
   type TaskCard,
@@ -42,6 +43,8 @@ export default function NewTaskScreen() {
   const [cards, setCards] = useState<TaskCard[] | null>(null);
   /** Bu kategoride süren ya da toplanmamış bir task var: yenisi başlatılamaz (T69). */
   const [categoryBusy, setCategoryBusy] = useState(false);
+  /** İşi süren ya da toplanmamış kategoriler: sekmeleri basılamaz (aynı kategoriden tek iş, T69). */
+  const [busyCategories, setBusyCategories] = useState<TaskCategory[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<TaskErrorKey | null>(null);
@@ -51,6 +54,26 @@ export default function NewTaskScreen() {
       ? lifeStatus(character.character.birthDate, new Date()).stage
       : null;
   const categories = TASK_CATEGORIES.filter((c) => stage && isTaskCategoryOpen(stage, c));
+
+  useEffect(() => {
+    let active = true;
+    fetchActive(authClient).then(
+      // Sunucudaki kuralla aynı: bir işin ana kategorisi (ilk kategorisi) o kategoriyi tutar.
+      (res) => active && setBusyCategories(res.runs.flatMap((run) => run.categories.slice(0, 1))),
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  // Seçili kategori meşgul çıktıysa seçim kaldırılır.
+  useEffect(() => {
+    if (category && busyCategories.includes(category)) {
+      setCategory(null);
+      setCards(null);
+    }
+  }, [category, busyCategories]);
 
   useEffect(() => {
     if (!category || !difficulty) return;
@@ -94,11 +117,21 @@ export default function NewTaskScreen() {
         selected={category}
         label={(c) => t(`categories.${c}`)}
         testPrefix="task-category"
+        disabled={busyCategories}
         onSelect={(c) => {
           setError(null);
           setCategory(c);
         }}
       />
+      {categories.length > 0 && categories.every((c) => busyCategories.includes(c)) ? (
+        <Text testID="task-all-busy" style={authStyles.note}>
+          {t("tasks.allCategoriesBusy")}
+        </Text>
+      ) : busyCategories.some((c) => categories.includes(c)) ? (
+        <Text testID="task-category-busy-note" style={authStyles.note}>
+          {t("tasks.categoryBusyNote")}
+        </Text>
+      ) : null}
       <Text style={styles.label}>{t("tasks.difficulty")}</Text>
       <Chips
         values={DIFFICULTIES}

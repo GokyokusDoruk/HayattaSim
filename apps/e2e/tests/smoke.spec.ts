@@ -160,6 +160,22 @@ test("task başlatma", async ({ page }) => {
   // Süren işte kazanç ve kayıp görünür.
   await expect(page.getByTestId("task-pending")).toBeVisible();
 
+  // İşi süren kategorinin sekmesi basılamaz; diğer kategoriler seçilebilir.
+  await page.getByTestId("task-empty-slot").first().click();
+  await expect(page.getByTestId("task-category-physical")).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByTestId("task-category-busy-note")).toBeVisible();
+  await page.getByTestId("task-category-physical").click({ force: true });
+  await expect(page.getByTestId("task-category-physical")).not.toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page.getByTestId("task-category-mental")).not.toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await page.goBack();
+  await expect(page.getByTestId("task-run-running")).toBeVisible();
+
   // Süren slota dokununca "hemen bitir" penceresi açılır; coin yoksa uyarı verir.
   await page.getByTestId("task-run-running").click();
   await expect(page.getByTestId("task-speed-up-dialog")).toBeVisible();
