@@ -43,9 +43,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const required = [
     "DATABASE_URL",
     "REDIS_URL",
-    ...(production
-      ? ["JWT_SECRET", "APP_URL", ...(env.MAIL_OFF === "1" ? [] : ["SMTP_URL"])]
-      : []),
+    ...(production ? ["JWT_SECRET", "APP_URL", ...(env.MAIL_OFF === "1" ? [] : ["SMTP_URL"])] : []),
   ];
   const missing = required.filter((key) => !env[key]);
   if (missing.length > 0) {

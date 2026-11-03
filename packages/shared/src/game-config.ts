@@ -4,16 +4,21 @@
 export const GAME_TIME_ZONE = "Europe/Istanbul";
 
 /**
- * Oyun hızı çarpanı (Doruk, 2026-11-02): oyun bu kadar kat hızlıdır. Task ve nadir/efsanevi task süreleri
- * bu sayıya bölünür (8 saatlik task 2 saat sürer), task ödülleri ve kayıpları bu sayıya bölünür
- * (küsürat tek yerde, bonuslar uygulandıktan sonra yuvarlanır) ve yetenek ağacı maliyetleri bu sayıya
- * bölünür (yukarı yuvarlanır). Hepsi bu tek sayıya bağlıdır; 1 yapılırsa eski hız geri gelir.
- * Tablolardaki "saat" değerleri (2/4/8, 1/2/4/8/12) görev kimliği olarak kalır, gerçek süre değildir.
+ * Oyun hızı çarpanı (Doruk, 2026-11-02): task ve nadir/efsanevi task SÜRELERİ bu sayıya bölünür
+ * (8 saatlik task 2 saat sürer). Tablolardaki "saat" değerleri (2/4/8, 1/2/4/8/12) görev kimliği olarak
+ * kalır, gerçek süre değildir. 1 yapılırsa eski hız döner. Ödül, kayıp ve maliyetler bundan etkilenmez.
  */
 export const GAME_SPEED = 4;
 
-/** Yetenek maliyeti gibi tam sayı kalması gereken değerler için: hıza bölünür, yukarı yuvarlanır. */
-export const scaleCost = (cost: number): number => Math.ceil(cost / GAME_SPEED);
+/**
+ * Task ödül/kayıpları ve yetenek maliyetlerinin bölücüsü. Doruk 2026-11-03'te bunları eski değerlerine
+ * döndürdü (yalnız süre 4x hızlı), bu yüzden 1'dir. Ödül ve maliyetleri ölçeklemek istenirse tek yer burası;
+ * küsürat bonuslar uygulandıktan sonra tek yerde yuvarlanır (kazanç en yakın tam sayı, kayıp ve maliyet yukarı).
+ */
+export const VALUE_DIVISOR = 1;
+
+/** Yetenek maliyeti gibi tam sayı kalması gereken değerler için: bölünür, yukarı yuvarlanır. */
+export const scaleCost = (cost: number): number => Math.ceil(cost / VALUE_DIVISOR);
 
 export const ATTRIBUTE_CATEGORIES = ["physical", "mental", "financial"] as const;
 export const IDENTITY_CATEGORIES = ["religion", "team", "ideology"] as const;
@@ -64,7 +69,7 @@ export const LIFE_STAGE_DAYS: Record<LifeStage, { firstDay: number; lastDay: num
   oldAge: { firstDay: 25, lastDay: null },
 };
 
-/** Yetenek açma ve geliştirme maliyetleri `GAME_SPEED`'e bölünmüş hâlidir (S1 250 → 63). */
+/** Yetenek açma ve geliştirme maliyetleri (`VALUE_DIVISOR` 1 iken S1 250, ++ 400). */
 export const SKILL_LEVEL_COST: readonly number[] = [250, 1000, 2000, 3500].map(scaleCost);
 export const SKILL_UPGRADE_COST: readonly number[] = [400, 1250, 3000, 4500].map(scaleCost);
 

@@ -190,19 +190,16 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       for (const card of cards) {
         expect(card).toMatchObject({
           difficulty: "easy",
-          // Kolay 2 saat ÷ GAME_SPEED(4) = 30 dk; Zihni Açık yalnız zihinsel işi hızlandırır.
+          // Kolay 2 saat ÷ GAME_SPEED(4) = 30 dk (ödül ve kayıp bölünmez); Zihni Açık yalnız zihinsel işi hızlandırır.
           durationMs: 30 * MIN,
           successPct: 75,
           endsAt: "2026-10-18T10:30:00.000Z",
           fitsSeason: true,
         });
-        // Ana kategori Fiziksel; kolay task toplamı 60 ÷ 4 = 15 puan (mutluluk dahil); paylar ayrı
-        // ayrı yuvarlandığı için karmada 16 olabilir.
+        // Ana kategori Fiziksel; kolay task toplamı 60 puan (mutluluk dahil).
         expect(card.categories[0]).toBe("physical");
         const rewards = card.rewards as Record<string, number>;
-        const total = Object.values(rewards).reduce((sum, n) => sum + n, 0);
-        expect(total).toBeGreaterThanOrEqual(15);
-        expect(total).toBeLessThanOrEqual(16);
+        expect(Object.values(rewards).reduce((sum, n) => sum + n, 0)).toBe(60);
         expect(rewards.physical).toBeGreaterThan(rewards.mental ?? rewards.happiness ?? 0);
         expect(card.losses).toMatchObject({ physical: Math.ceil(rewards.physical! / 2) });
       }
@@ -241,7 +238,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         expect(rare.rewards.happiness).toBeGreaterThan(0);
         expect(rare.losses.happiness).toBeGreaterThan(0);
         const sum = (a: Record<string, number>) => Object.values(a).reduce((x, y) => x + y, 0);
-        expect(sum(rare.rewards)).toBeGreaterThanOrEqual(15);
+        expect(sum(rare.rewards)).toBeGreaterThanOrEqual(60);
         expect(sum(rare.losses)).toBeLessThan(sum(rare.rewards));
         // Aynı seçim değişmez; başlatılınca slotta aynı parıltı bilgisiyle durur.
         const again = (await candidates(token, "physical", "easy").expect(200)).body
@@ -697,7 +694,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       const { email, run } = await running(0);
       await db.pointWallet.update({
         where: { characterId_kind: { characterId: run.characterId, kind: "physical" } },
-        data: { balance: 5 },
+        data: { balance: 15 },
       });
       const loss = Math.ceil((run.rewards as Record<string, number>).physical! / 2);
       const token = await finish(email, run);
@@ -707,13 +704,13 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         result: { physical: -loss },
       });
 
-      // Kart kaybı ödülün yarısı (4'e bölünmüş hâliyle 8); cepte 5 var, 5 düşülür.
+      // Kart kaybı ödülün yarısı (30 ya da ★'ta 25); cepte 15 var, 15 düşülür.
       const res = await collect(token, run.id).expect(200);
-      expect(res.body.run.collected).toEqual({ physical: -5 });
+      expect(res.body.run.collected).toEqual({ physical: -15 });
       expect(await wallet(run.characterId, "physical")).toBe(0);
       const ledger = await db.pointLedger.findMany({ where: { reason: "task_loss" } });
       expect(ledger.map((l) => [l.kind, l.delta, l.idempotencyKey])).toEqual([
-        ["physical", -5, `task-loss:${run.id}:physical`],
+        ["physical", -15, `task-loss:${run.id}:physical`],
       ]);
     });
 

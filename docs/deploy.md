@@ -38,4 +38,5 @@
 
 - Kod değişince: `git pull` + 4. adımdaki komut (göçler başlarken otomatik uygulanır).
 - Yedek: `docker compose -f docker/compose.prod.yml --env-file docker/.env.prod exec db pg_dump -U hayattasim hayattasim > yedek.sql`
-- Hız ayarı: `packages/shared/src/game-config.ts` içindeki `GAME_SPEED` (T73).
+- Hız ayarı: `packages/shared/src/game-config.ts` içindeki `GAME_SPEED` (yalnız süre, T73/T77); ödül/maliyet bölücüsü `VALUE_DIVISOR`.
+- **Otomatik dağıtım yoktur.** PR birleşince canlı ortam kendiliğinden güncellenmez; sunucuda `git pull` + `docker compose ... up -d --build` gerekir (yukarıdaki komut). Şu an bunu Claude yapıyor; istenirse GitHub Actions ile otomatikleştirilebilir.
