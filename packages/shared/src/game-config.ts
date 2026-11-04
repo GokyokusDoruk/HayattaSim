@@ -73,14 +73,9 @@ export const LIFE_STAGE_DAYS: Record<LifeStage, { firstDay: number; lastDay: num
   oldAge: { firstDay: 7, lastDay: null },
 };
 
-/** Yetenek açma ve geliştirme maliyetleri (Doruk, T80: eski değerlerin 4 katı; S1 1000, ++ 1600). */
-export const SKILL_COST_MULTIPLIER = 4;
-export const SKILL_LEVEL_COST: readonly number[] = [250, 1000, 2000, 3500].map(
-  (cost) => scaleCost(cost) * SKILL_COST_MULTIPLIER,
-);
-export const SKILL_UPGRADE_COST: readonly number[] = [400, 1250, 3000, 4500].map(
-  (cost) => scaleCost(cost) * SKILL_COST_MULTIPLIER,
-);
+/** Yetenek açma ve geliştirme maliyetleri (T69-T70; T80'in 4 katı T83'te geri alındı: S1 250, ++ 400). */
+export const SKILL_LEVEL_COST: readonly number[] = [250, 1000, 2000, 3500].map(scaleCost);
+export const SKILL_UPGRADE_COST: readonly number[] = [400, 1250, 3000, 4500].map(scaleCost);
 
 export const STARTING_ATTRIBUTE_POINTS = 1500;
 export const STARTING_IDENTITY_POINTS = 0;
