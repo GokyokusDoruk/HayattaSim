@@ -188,18 +188,18 @@ describe.skipIf(!url)("puanlar ve beceriler", () => {
     it("maliyet düşer, dal sırayla açılır, yetersiz puanda hiçbir şey değişmez", async () => {
       const token = await started();
       let res = await post(token, "unlock", { branch: "strength" }).expect(200);
-      expect(res.body.wallets.physical).toBe(500);
+      expect(res.body.wallets.physical).toBe(1250);
 
       await setBalance("physical", 400);
       res = await post(token, "unlock", { branch: "strength" }).expect(409);
       expect(res.body.code).toBe("INSUFFICIENT_POINTS");
       expect((await get(token)).body.wallets.physical).toBe(400);
 
-      await setBalance("physical", 13000);
+      await setBalance("physical", 4150);
       res = await post(token, "unlock", { branch: "strength" }).expect(200);
-      expect(res.body.wallets.physical).toBe(9000);
+      expect(res.body.wallets.physical).toBe(3150);
       res = await post(token, "unlock", { branch: "strength" }).expect(200);
-      expect(res.body.wallets.physical).toBe(1000);
+      expect(res.body.wallets.physical).toBe(1150);
       expect(res.body.skills.map((s: { level: number }) => s.level)).toEqual([1, 2, 3]);
 
       res = await post(token, "unlock", { branch: "strength" }).expect(409);
@@ -210,34 +210,34 @@ describe.skipIf(!url)("puanlar ve beceriler", () => {
           orderBy: { createdAt: "asc" },
           select: { delta: true },
         }),
-      ).toEqual([{ delta: -1000 }, { delta: -4000 }, { delta: -8000 }]);
+      ).toEqual([{ delta: -250 }, { delta: -1000 }, { delta: -2000 }]);
     });
 
     it("dal kendi kategorisinin puanıyla ödenir", async () => {
       const token = await started();
       const res = await post(token, "unlock", { branch: "educator" }).expect(409);
       expect(res.body.code).toBe("INSUFFICIENT_POINTS");
-      await setBalance("team", 1000);
+      await setBalance("team", 250);
       const team = await post(token, "unlock", { branch: "fanaticism" }).expect(200);
       expect(team.body.wallets).toMatchObject({ physical: 1500, team: 0 });
     });
 
     it("aynı anda gelen iki harcamadan yalnızca parası yeten geçer", async () => {
       const token = await started();
-      await setBalance("physical", 1300);
+      await setBalance("physical", 300);
       const results = await Promise.all([
         post(token, "unlock", { branch: "strength" }),
         post(token, "unlock", { branch: "health" }),
       ]);
       expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
       const res = await get(token);
-      expect(res.body.wallets.physical).toBe(300);
+      expect(res.body.wallets.physical).toBe(50);
       expect(res.body.skills).toHaveLength(1);
     });
 
     it("aynı seviyeyi aynı anda iki kez açmak tek kez ödenir", async () => {
       const token = await started();
-      await setBalance("physical", 1400);
+      await setBalance("physical", 400);
       const results = await Promise.all([
         post(token, "unlock", { branch: "strength" }),
         post(token, "unlock", { branch: "strength" }),
@@ -246,20 +246,20 @@ describe.skipIf(!url)("puanlar ve beceriler", () => {
       // İkinci istek ya ilkini görüp S2'yi dener (puan yetmez) ya da aynı S1'de yarışı kaybeder.
       expect(statuses.sort()).toEqual([200, 409]);
       const res = await get(token);
-      expect(res.body.wallets.physical).toBe(400);
+      expect(res.body.wallets.physical).toBe(150);
       expect(res.body.skills).toEqual([{ branch: "strength", level: 1, upgraded: false }]);
     });
   });
 
   describe("beceri geliştirme", () => {
-    it("açılmış beceri bir kez geliştirilir (S1+ 1600)", async () => {
+    it("açılmış beceri bir kez geliştirilir (S1+ 400)", async () => {
       const token = await started();
       await post(token, "unlock", { branch: "strength" }).expect(200);
 
-      await setBalance("physical", 800);
+      await setBalance("physical", 200);
       let res = await post(token, "upgrade", { branch: "strength", level: 1 }).expect(409);
       expect(res.body.code).toBe("INSUFFICIENT_POINTS");
-      await setBalance("physical", 1600);
+      await setBalance("physical", 400);
       res = await post(token, "upgrade", { branch: "strength", level: 1 }).expect(200);
       expect(res.body.wallets.physical).toBe(0);
       expect(res.body.skills).toEqual([{ branch: "strength", level: 1, upgraded: true }]);

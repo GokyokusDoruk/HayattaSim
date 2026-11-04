@@ -1,5 +1,5 @@
 // Oyun 16 kat hızlı (GAME_SPEED = 16; Doruk 2026-11-02 4 kat, 2026-11-03 8, yine 4, sonra 16 kat) ama yalnız task SÜRELERİ: ödül, kayıp ve yetenek
-// ödül/kayıp eski değerlerinde (VALUE_DIVISOR = 1), yetenek maliyetleri eskinin 4 katı (T80). Diğer test dosyaları kuralları
+// ödül/kayıp eski değerlerinde (VALUE_DIVISOR = 1), yetenek maliyetleri de T70 değerlerinde (T80'in 4 katı T83'te geri alındı). Diğer test dosyaları kuralları
 // 1 kat hızda sınar; burada gerçek ölçekler var.
 import {
   GAME_SPEED,
@@ -54,8 +54,8 @@ describe("GAME_SPEED = 16, yalnız süre", () => {
     expect(g.durationMs / 60_000).toBe(30);
   });
 
-  it("yetenek maliyetleri eskinin 4 katı", () => {
-    expect([...SKILL_LEVEL_COST]).toEqual([1000, 4000, 8000, 14000]);
-    expect([...SKILL_UPGRADE_COST]).toEqual([1600, 5000, 12000, 18000]);
+  it("yetenek maliyetleri T70 değerlerinde (T83)", () => {
+    expect([...SKILL_LEVEL_COST]).toEqual([250, 1000, 2000, 3500]);
+    expect([...SKILL_UPGRADE_COST]).toEqual([400, 1250, 3000, 4500]);
   });
 });

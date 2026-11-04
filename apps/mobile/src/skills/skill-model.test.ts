@@ -15,16 +15,16 @@ describe("beceri ekranı modeli", () => {
   it("sıradaki seviye, maliyeti ve puanın yetip yetmediği", () => {
     const rows = skillRows({
       skills: [{ branch: "strength", level: 1, upgraded: false }],
-      wallets: { ...wallets, physical: 1700 },
+      wallets: { ...wallets, physical: 450 },
     });
     const strength = rows.find((r) => r.branch === "strength");
-    expect(strength?.next).toEqual({ level: 2, cost: 4000, affordable: false });
+    expect(strength?.next).toEqual({ level: 2, cost: 1000, affordable: false });
     expect(rows.find((r) => r.branch === "health")?.next).toEqual({
       level: 1,
-      cost: 1000,
+      cost: 250,
       affordable: true,
     });
-    expect(strength?.levels[0]).toMatchObject({ owned: true, upgradeCost: 1600, canUpgrade: true });
+    expect(strength?.levels[0]).toMatchObject({ owned: true, upgradeCost: 400, canUpgrade: true });
     expect(strength?.levels[1]).toMatchObject({ owned: false, canUpgrade: false });
   });
 
