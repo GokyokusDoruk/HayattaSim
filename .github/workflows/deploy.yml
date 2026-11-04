@@ -1,0 +1,60 @@
+name: Deploy
+
+# main'e her birleşmede canlı sunucuyu günceller (docs/deploy.md).
+# Gerekli repo gizlileri: DEPLOY_SSH_KEY (özel anahtar), DEPLOY_HOST (sunucu adresi),
+# DEPLOY_USER (örn. ubuntu). Gizliler yoksa iş atlanır, hata vermez.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    env:
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+    steps:
+      - name: Gizliler tanımlı mı?
+        id: gate
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ] || [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ]; then
+            echo "Dağıtım gizlileri tanımlı değil, atlanıyor."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
+
+      - name: Sunucuya gönder ve yeniden başlat
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -T 15 "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          SSH="ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes $DEPLOY_USER@$DEPLOY_HOST"
+          # Sunucudaki ~/hayattasim git klonu değildir: temiz kopya açılır, docker/.env.prod'a dokunulmaz.
+          git archive HEAD | $SSH 'mkdir -p ~/hayattasim && tar -x -C ~/hayattasim'
+          $SSH 'cd ~/hayattasim && docker compose -f docker/compose.prod.yml --env-file docker/.env.prod up -d --build'
+
+      - name: Sağlık kontrolü
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS https://hayattasim-api.dorukplays.com/health; then exit 0; fi
+            sleep 6
+          done
+          echo "API sağlık kontrolü başarısız" >&2
+          exit 1
