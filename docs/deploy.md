@@ -39,4 +39,4 @@
 - Kod değişince: `git pull` + 4. adımdaki komut (göçler başlarken otomatik uygulanır).
 - Yedek: `docker compose -f docker/compose.prod.yml --env-file docker/.env.prod exec db pg_dump -U hayattasim hayattasim > yedek.sql`
 - Hız ayarı: `packages/shared/src/game-config.ts` içindeki `GAME_SPEED` (yalnız süre, T73/T77); ödül/maliyet bölücüsü `VALUE_DIVISOR`.
-- **Otomatik dağıtım yoktur.** PR birleşince canlı ortam kendiliğinden güncellenmez; sunucuda `git pull` + `docker compose ... up -d --build` gerekir (yukarıdaki komut). Şu an bunu Claude yapıyor; istenirse GitHub Actions ile otomatikleştirilebilir.
+- **Otomatik dağıtım (T84):** `main`'e her birleşmede `.github/workflows/deploy.yml` çalışır: `git archive HEAD` ile temiz kopyayı sunucudaki `~/hayattasim` içine açar (`docker/.env.prod` korunur), `docker compose ... up -d --build` çalıştırır, sonra `/health` kontrol eder. Repo gizlileri (Settings → Secrets and variables → Actions): `DEPLOY_SSH_KEY` (sunucuya girebilen özel anahtarın tamamı), `DEPLOY_HOST` (sunucu IP'si), `DEPLOY_USER` (`ubuntu`). Gizliler yoksa iş atlanır. Elle tetiklemek için Actions → Deploy → Run workflow.
