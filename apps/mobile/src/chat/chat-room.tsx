@@ -181,16 +181,24 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
       <Stack.Screen
         options={{ title: (conversation && conversationTitle(conversation)) || t("chat.title") }}
       />
-      {isGroup && conversation ? (
+      {!isGroup && conversation?.other && canSend ? (
         <Pressable
-          testID="group-info"
+          testID="chat-trade"
           accessibilityRole="button"
-          onPress={() => router.push(`/group/${conversationId}`)}
+          onPress={() =>
+            router.navigate({
+              pathname: "/messages",
+              params: {
+                segment: "trades",
+                to: conversation.other?.playerId ?? "",
+                open: String(Date.now()),
+                n: String(Date.now()),
+              },
+            })
+          }
           style={styles.groupBar}
         >
-          <Text style={styles.groupBarText}>
-            {t("chat.groupInfo", { count: conversation.members.length + 1 })}
-          </Text>
+          <Text style={styles.groupBarText}>{t("chat.trade")}</Text>
         </Pressable>
       ) : null}
       <ScrollView

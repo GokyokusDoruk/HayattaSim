@@ -8,7 +8,7 @@ import { authClient } from "@/auth/auth-context";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { Screen } from "@/layout/screen";
 import { useChatMessage } from "@/realtime/realtime-context";
-import { Button, FormError } from "@/ui/form";
+import { FormError } from "@/ui/form";
 
 import {
   type ChatErrorKey,
@@ -19,8 +19,8 @@ import {
 } from "./chat-client";
 
 /**
- * Sohbetler (bire bir ve grup): son mesajı en yeni olan önce, okunmamış sayısıyla. Yeni mesaj
- * gelince yenilenir. Üstte "Grup kur" düğmesi.
+ * Sohbetler (bire bir): son mesajı en yeni olan önce, okunmamış sayısıyla. Yeni mesaj gelince
+ * yenilenir.
  */
 export function ConversationsPanel() {
   const { t } = useTranslation();
@@ -30,7 +30,9 @@ export function ConversationsPanel() {
 
   const load = useCallback(async () => {
     try {
-      setConversations((await fetchConversations(authClient)).conversations);
+      // Grup mesajlaşması kaldırıldı (Doruk, 2026-11-04): yalnızca bire bir sohbetler listelenir.
+      const all = (await fetchConversations(authClient)).conversations;
+      setConversations(all.filter((c) => c.kind === "DIRECT"));
       setError(null);
     } catch (err) {
       setError(chatErrorKey(err));
@@ -46,14 +48,6 @@ export function ConversationsPanel() {
 
   return (
     <Screen>
-      <View style={styles.action}>
-        <Button
-          testID="new-group"
-          title={t("chat.newGroup")}
-          variant="secondary"
-          onPress={() => router.push("/new-group")}
-        />
-      </View>
       {error ? <FormError>{t(`chat.errors.${error}`)}</FormError> : null}
       {conversations?.length === 0 ? (
         <Text style={styles.muted}>{t("chat.noConversations")}</Text>
@@ -95,7 +89,6 @@ export function ConversationsPanel() {
 }
 
 const styles = StyleSheet.create({
-  action: { alignSelf: "flex-start" },
   row: {
     flexDirection: "row",
     alignItems: "center",

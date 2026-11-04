@@ -281,7 +281,7 @@ function AccessoryRewardDialog({
         title={t("accessories.goInventory")}
         onPress={() => {
           onClose();
-          router.navigate("/");
+          router.navigate("/profile");
         }}
       />
       <Button
@@ -330,7 +330,10 @@ function FriendRequestNotice({ name, onClose }: { name: string; onClose(): void 
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.navigate({ pathname: "/", params: { segment: "friends" } });
+        router.navigate({
+          pathname: "/messages",
+          params: { segment: "friends", view: "requests", n: String(Date.now()) },
+        });
       }}
       style={[styles.notice, styles.chat]}
     >
@@ -351,7 +354,10 @@ function QuestNotice({ event, onClose }: { event: QuestNoticeEvent; onClose(): v
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.navigate({ pathname: "/events", params: { segment: "quests" } });
+        router.navigate({
+          pathname: "/news",
+          params: { segment: "quests", n: String(Date.now()) },
+        });
       }}
       style={[styles.notice, styles.success]}
     >
@@ -373,7 +379,10 @@ function TradeNotice({ event, onClose }: { event: TradeOfferEvent; onClose(): vo
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.push("/trades");
+        router.navigate({
+          pathname: "/messages",
+          params: { segment: "trades", n: String(Date.now()) },
+        });
       }}
       style={[styles.notice, styles.trade]}
     >
@@ -420,7 +429,7 @@ function GroupUpdateNotice({ event, onClose }: { event: GroupTaskUpdateEvent; on
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.navigate("/tasks");
+        router.navigate("/");
       }}
       style={[styles.notice, started ? styles.group : styles.failure]}
     >
@@ -446,7 +455,7 @@ function Notice({ event, onClose }: { event: TaskFinishedEvent; onClose(): void 
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.navigate("/tasks");
+        router.navigate("/");
       }}
       style={[styles.notice, succeeded ? styles.success : styles.failure]}
     >

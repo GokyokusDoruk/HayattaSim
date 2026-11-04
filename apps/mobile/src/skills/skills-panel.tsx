@@ -49,7 +49,16 @@ interface SkillConfirm {
  * gösterilir (ör. oyun başındaki "Oyuna başla" düğmesi). `preview` ağaçları yalnızca gösterir: puan
  * dağıtılmadan önce neyin kaça açıldığını görmek için (Doruk, 2026-10-20); açma düğmesi ve cüzdan yoktur.
  */
-export function SkillsPanel({ intro, preview = false }: { intro?: ReactNode; preview?: boolean }) {
+export function SkillsPanel({
+  intro,
+  preview = false,
+  hideCategoryTabs = false,
+}: {
+  intro?: ReactNode;
+  preview?: boolean;
+  /** Ana ekrandaki puandan tek bir alanın ağacı açıldığında alt alan sekmeleri gizlenir. */
+  hideCategoryTabs?: boolean;
+}) {
   const { t } = useTranslation();
   const { state, busy, error, run, reload } = usePoints();
   const { state: characterState } = useCharacter();
@@ -119,7 +128,11 @@ export function SkillsPanel({ intro, preview = false }: { intro?: ReactNode; pre
 
   return (
     <Screen
-      footer={<CategoryTabs categories={categories} selected={category} onSelect={setSelected} />}
+      footer={
+        hideCategoryTabs ? undefined : (
+          <CategoryTabs categories={categories} selected={category} onSelect={setSelected} />
+        )
+      }
     >
       {intro}
       {error ? <FormError>{t(`skills.errors.${error}`)}</FormError> : null}

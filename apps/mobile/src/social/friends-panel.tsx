@@ -1,6 +1,6 @@
 import { type AvatarId, nextFriendSlotPrice } from "@hayattasim/shared";
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -43,6 +43,16 @@ export function FriendsPanel() {
   const router = useRouter();
   const { refresh: refreshSocial } = useSocial();
   const [view, setView] = useState<View_>("friends");
+  // Arkadaşlık isteği bildirimine basınca doğrudan gelen istekler açılır (Doruk, 2026-11-04).
+  const { view: requestedView, n: viewNonce } = useLocalSearchParams<{
+    view?: string;
+    n?: string;
+  }>();
+  useEffect(() => {
+    if (requestedView && (VIEWS as readonly string[]).includes(requestedView)) {
+      setView(requestedView as View_);
+    }
+  }, [requestedView, viewNonce]);
   const [coins, setCoins] = useCoins();
   const [friends, setFriends] = useState<FriendsOverview | null>(null);
   const [blocked, setBlocked] = useState<Player[]>([]);
