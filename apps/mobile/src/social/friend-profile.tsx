@@ -124,8 +124,8 @@ export function FriendProfileView({ playerId }: { playerId: string }) {
             variant="secondary"
             onPress={() =>
               router.push({
-                pathname: "/trades",
-                params: { to: profile.playerId, open: String(Date.now()) },
+                pathname: "/messages",
+                params: { segment: "trades", to: profile.playerId, open: String(Date.now()) },
               })
             }
           />

@@ -1,6 +1,6 @@
 import { type AvatarId, nextFriendSlotPrice } from "@hayattasim/shared";
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -9,6 +9,7 @@ import { openDirect } from "@/chat/chat-client";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { useCoins } from "@/coins/use-coins";
 import { usePurchase } from "@/coins/use-purchase";
+import { useAuth } from "@/auth/auth-context";
 import { Screen } from "@/layout/screen";
 import { Chips } from "@/ui/chips";
 import { Button, FormError, TextField } from "@/ui/form";
@@ -33,7 +34,7 @@ type View_ = "friends" | "requests" | "blocked";
 const VIEWS: readonly View_[] = ["friends", "requests", "blocked"];
 
 /**
- * Arkadaşlar sekmesi (game-rules §10, Doruk T40). Üç alt sekme: `friends` (adla istek gönderme,
+ * Arkadaşlar (sohbet bölümünde; game-rules §10, Doruk T40, T56 ve 2026-11-04). Üç alt sekme: `friends` (adla istek gönderme,
  * arkadaşlar, gönderilen istekler; arkadaşa dokununca arkadaş sayfası açılır),
  * `requests` (gelen istekleri kabul, ret ya da engelleme) ve `blocked` (engellenenler). Engelleme
  * ikinci dokunuşla onaylanır.
@@ -42,7 +43,16 @@ export function FriendsPanel() {
   const { t } = useTranslation();
   const router = useRouter();
   const { refresh: refreshSocial } = useSocial();
-  const [view, setView] = useState<View_>("friends");
+  const { state: auth } = useAuth();
+  const guest = auth.status === "signedIn" && auth.account.isGuest;
+  // Bildirimden gelince (`?view=requests`) gelen istekler açılır.
+  const { view: requestedView } = useLocalSearchParams<{ view?: string }>();
+  const [view, setView] = useState<View_>(
+    VIEWS.includes(requestedView as View_) ? (requestedView as View_) : "friends",
+  );
+  useEffect(() => {
+    if (VIEWS.includes(requestedView as View_)) setView(requestedView as View_);
+  }, [requestedView]);
   const [coins, setCoins] = useCoins();
   const [friends, setFriends] = useState<FriendsOverview | null>(null);
   const [blocked, setBlocked] = useState<Player[]>([]);
@@ -173,7 +183,21 @@ export function FriendsPanel() {
                   )
                 }
                 onProfile={() => router.push(`/friend/${f.playerId}`)}
-              />
+              >
+                {guest || !f.activeThisSeason ? null : (
+                  <Button
+                    testID={`friend-trade-${f.name}`}
+                    title={t("friends.trade")}
+                    variant="secondary"
+                    onPress={() =>
+                      router.navigate({
+                        pathname: "/messages",
+                        params: { segment: "trades", to: f.playerId, open: String(Date.now()) },
+                      })
+                    }
+                  />
+                )}
+              </Row>
             ))}
             {friends.friends.length > 0 ? (
               <Text style={styles.muted}>{t("friends.openHint")}</Text>

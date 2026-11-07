@@ -16,9 +16,9 @@ import { fetchPersonalEvent } from "./events-client";
 const REFRESH_MS = 60_000;
 
 interface PersonalGate {
-  /** Bugünün seçimli eventi seçilmeyi bekliyor: diğer sekmeler kilitlidir (Doruk, 2026-10-20). */
+  /** Bugünün seçimli eventi seçilmeyi bekliyor: diğer sayfalar kilitlidir (Doruk, 2026-10-20). */
   pending: boolean;
-  /** Event ilk yüklenene kadar true; bu sırada sekmeler kilitlenmez ve yönlendirme yapılmaz. */
+  /** Event ilk yüklenene kadar true; bu sırada sayfalar kilitlenmez ve yönlendirme yapılmaz. */
   loading: boolean;
   refresh(): void;
 }
@@ -26,10 +26,17 @@ interface PersonalGate {
 const GateContext = createContext<PersonalGate>({ pending: false, loading: false, refresh() {} });
 
 /**
- * Oyuncu her gün bugünün seçimli eventini seçmeden başka sekmelere geçemez. Event okunamazsa ya da
+ * Oyuncu her gün bugünün seçimli eventini seçmeden başka sayfaya geçemez. Event okunamazsa ya da
  * oyuncuya event çıkmıyorsa kapı açık kalır: ağ hatası oyuncuyu kilitlememeli.
  */
-export function PersonalGateProvider({ children }: { children: ReactNode }) {
+export function PersonalGateProvider({
+  children,
+  enabled = true,
+}: {
+  children: ReactNode;
+  /** Oyuncu oyuna girmeden (giriş, karakter oluşturma) event sorulmaz. */
+  enabled?: boolean;
+}) {
   const [state, setState] = useState<{ pending: boolean; loading: boolean }>({
     pending: false,
     loading: true,
@@ -41,10 +48,14 @@ export function PersonalGateProvider({ children }: { children: ReactNode }) {
     );
   }, []);
   useEffect(() => {
+    if (!enabled) {
+      setState({ pending: false, loading: true });
+      return;
+    }
     refresh();
     const id = setInterval(refresh, REFRESH_MS);
     return () => clearInterval(id);
-  }, [refresh]);
+  }, [enabled, refresh]);
 
   const value = useMemo(() => ({ ...state, refresh }), [state, refresh]);
   return <GateContext.Provider value={value}>{children}</GateContext.Provider>;

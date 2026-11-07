@@ -6,7 +6,7 @@ import { useAuth } from "@/auth/auth-context";
 
 import { useUnreadTotal } from "./use-unread";
 
-/** Sağ üstteki mesaj simgesi: okunmamış sayısı rozet olarak görünür, basınca mesajlar açılır (Doruk, T56). */
+/** Sağ üstteki mesaj simgesi: okunmamış sayısı rozet olarak görünür, basınca sohbet bölümü açılır (Doruk, T56). */
 export function MessagesButton() {
   const { t } = useTranslation();
   const router = useRouter();

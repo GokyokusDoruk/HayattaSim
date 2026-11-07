@@ -1,5 +1,5 @@
 import { MESSAGE_MAX_LENGTH } from "@hayattasim/shared";
-import { Stack, useRouter } from "expo-router";
+import { Stack } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -39,14 +39,13 @@ import { appendMessage } from "./chat-model";
 const LOAD_OLDER_AT = 60;
 
 /**
- * Sohbet (bire bir ya da grup): son 10 mesajla açılır, yukarı kaydırınca 10'ar eski mesaj yüklenir (Doruk,
- * T22); altta yazma kutusu. Yeni mesaj anında gelir ve sohbet okundu sayılır. Grupta mesajın
- * üstünde yazanın adı, en üstte "Grup bilgisi" bağlantısı görünür. Karşı tarafın mesajı "Şikâyet et" ile (ikinci dokunuşla onaylanır) şikâyet edilir.
+ * Sohbet (bire bir): son 10 mesajla açılır, yukarı kaydırınca 10'ar eski mesaj yüklenir (Doruk,
+ * T22); altta yazma kutusu. Yeni mesaj anında gelir ve sohbet okundu sayılır. Karşı tarafın mesajı
+ * "Şikâyet et" ile (ikinci dokunuşla onaylanır) şikâyet edilir. Grup sohbeti kaldırıldı (2026-11-04).
  */
 export function ChatRoom({ conversationId }: { conversationId: string }) {
   const { t } = useTranslation();
   const { gutter, maxContentWidth } = useLayout();
-  const router = useRouter();
   const { state } = useAuth();
   const myId = state.status === "signedIn" ? state.account.id : null;
   const scroll = useRef<ScrollViewInstance>(null);
@@ -175,24 +174,11 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
   };
 
   const canSend = conversation?.canSend ?? false;
-  const isGroup = conversation?.kind === "GROUP";
   return (
     <SafeAreaView style={styles.safeArea} edges={["bottom", "left", "right"]}>
       <Stack.Screen
         options={{ title: (conversation && conversationTitle(conversation)) || t("chat.title") }}
       />
-      {isGroup && conversation ? (
-        <Pressable
-          testID="group-info"
-          accessibilityRole="button"
-          onPress={() => router.push(`/group/${conversationId}`)}
-          style={styles.groupBar}
-        >
-          <Text style={styles.groupBarText}>
-            {t("chat.groupInfo", { count: conversation.members.length + 1 })}
-          </Text>
-        </Pressable>
-      ) : null}
       <ScrollView
         ref={scroll}
         testID="chat-scroll"
@@ -223,7 +209,6 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
                 testID={`message-${m.id}`}
                 style={[styles.bubble, m.mine ? styles.mine : styles.theirs]}
               >
-                {isGroup && !m.mine ? <Text style={styles.sender}>{m.senderName}</Text> : null}
                 <Text
                   style={[styles.body, m.mine && styles.mineText, m.hidden && styles.hiddenText]}
                 >
@@ -264,7 +249,7 @@ export function ChatRoom({ conversationId }: { conversationId: string }) {
           {error ? <FormError>{t(`chat.errors.${error}`)}</FormError> : null}
           {conversation && !canSend ? (
             <Text testID="chat-cannot-send" style={styles.muted}>
-              {t(isGroup ? "chat.groupClosed" : "chat.cannotSend")}
+              {t("chat.cannotSend")}
             </Text>
           ) : (
             <View style={styles.compose}>
@@ -306,15 +291,6 @@ const styles = StyleSheet.create({
   body: { fontSize: 16, color: "#11181c" },
   mineText: { color: "#ffffff" },
   mineTime: { color: "#d5dffb" },
-  sender: { fontSize: 12, fontWeight: "700", color: "#3e63dd" },
-  groupBar: {
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    backgroundColor: "#ffffff",
-    borderBottomWidth: 1,
-    borderColor: "#e0e1e6",
-  },
-  groupBarText: { fontSize: 14, color: "#3e63dd", fontWeight: "600", textAlign: "center" },
   hiddenText: { fontStyle: "italic", color: "#60646c" },
   time: { fontSize: 11, color: "#8b8d98", alignSelf: "flex-end" },
   report: { fontSize: 12, color: "#8b8d98", paddingHorizontal: 4 },

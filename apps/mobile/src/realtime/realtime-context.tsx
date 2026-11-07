@@ -109,7 +109,12 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     });
     socket.on(CHAT_MESSAGE, (event: ChatMessageEvent) => {
       const own = event.message.senderId === accountId;
-      if (!own && realtime.activeConversation.current !== event.conversationId) {
+      // Grup sohbeti kaldırıldı (Doruk, 2026-11-04): grup mesajı için kart çıkmaz.
+      if (
+        !own &&
+        !event.groupName &&
+        realtime.activeConversation.current !== event.conversationId
+      ) {
         setNotice({ kind: "chat", event });
       }
       for (const listener of realtime.chat) listener(event);
@@ -281,7 +286,7 @@ function AccessoryRewardDialog({
         title={t("accessories.goInventory")}
         onPress={() => {
           onClose();
-          router.navigate("/");
+          router.navigate("/profile");
         }}
       />
       <Button
@@ -309,9 +314,7 @@ function ChatNotice({ event, onClose }: { event: ChatMessageEvent; onClose(): vo
       style={[styles.notice, styles.chat]}
     >
       <Text style={styles.noticeTitle}>
-        {event.groupName
-          ? t("notices.groupMessage", { name: event.message.senderName, group: event.groupName })
-          : t("notices.chatMessage", { name: event.message.senderName })}
+        {t("notices.chatMessage", { name: event.message.senderName })}
       </Text>
       <Text style={styles.noticeBody} numberOfLines={2}>
         {event.message.body}
@@ -330,7 +333,10 @@ function FriendRequestNotice({ name, onClose }: { name: string; onClose(): void 
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.navigate({ pathname: "/", params: { segment: "friends" } });
+        router.navigate({
+          pathname: "/messages",
+          params: { segment: "friends", view: "requests" },
+        });
       }}
       style={[styles.notice, styles.chat]}
     >
@@ -373,7 +379,7 @@ function TradeNotice({ event, onClose }: { event: TradeOfferEvent; onClose(): vo
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.push("/trades");
+        router.navigate({ pathname: "/messages", params: { segment: "trades" } });
       }}
       style={[styles.notice, styles.trade]}
     >
@@ -420,7 +426,7 @@ function GroupUpdateNotice({ event, onClose }: { event: GroupTaskUpdateEvent; on
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.navigate("/tasks");
+        router.navigate("/");
       }}
       style={[styles.notice, started ? styles.group : styles.failure]}
     >
@@ -446,7 +452,7 @@ function Notice({ event, onClose }: { event: TaskFinishedEvent; onClose(): void 
       accessibilityLiveRegion="polite"
       onPress={() => {
         onClose();
-        router.navigate("/tasks");
+        router.navigate("/");
       }}
       style={[styles.notice, succeeded ? styles.success : styles.failure]}
     >

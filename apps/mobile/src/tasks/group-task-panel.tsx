@@ -123,7 +123,7 @@ export function GroupTaskPanel() {
           title={`← ${t("common.back")}`}
           variant="secondary"
           // Sayfa doğrudan açıldıysa (yenileme, bağlantı) geri gidilecek yığın olmayabilir.
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/tasks"))}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
         />
       </View>
       <View testID="group-rule" style={[styles.card, styles.note]}>

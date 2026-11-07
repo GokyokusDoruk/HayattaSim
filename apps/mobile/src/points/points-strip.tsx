@@ -68,9 +68,7 @@ export function PointsStrip({ refreshKey = 0 }: { refreshKey?: number }) {
           value={points.wallets[kind]}
           color={CATEGORY_COLOR[kind]}
           glow={ready.has(kind)}
-          onPress={() =>
-            router.setParams({ segment: "skills", category: kind, n: String(Date.now()) })
-          }
+          onPress={() => router.push({ pathname: "/skills", params: { category: kind } })}
         />
       ))}
       <Item
