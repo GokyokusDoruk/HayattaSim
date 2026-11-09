@@ -47,35 +47,40 @@ test("kayıt, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
   await expect(page.getByTestId("personal-welcome")).toBeVisible();
   await page.getByTestId("personal-choose-1").click();
   await page.getByTestId("personal-welcome-close").click();
-  await page.getByTestId("tab-home").click();
+  // Ana ekran yalnızca işleri gösterir; profil sol üstteki düğmeden açılır.
+  await page.goto("/");
+  await closeReveal(page);
+  await dismissWelcome(page);
+  await expect(page.getByTestId("task-slots")).toBeVisible();
+  await page.getByTestId("open-profile").click();
   await expect(page.getByTestId("greeting")).toContainText(name);
   await expect(page.getByTestId("personal-result").first()).toBeVisible();
-  await page.getByTestId("tab-tasks").click();
+  await page.goBack();
   await expect(page.getByTestId("points-strip")).toBeVisible();
   await expect(page.getByTestId("points-physical")).toHaveText("600");
   await expect(page.getByTestId("task-slots")).toBeVisible();
   await expect(page.getByTestId("task-slot-count")).toBeVisible();
 });
 
-test("seçimli event seçilmeden diğer sekmeler kilitli kalır", async ({ page }) => {
+test("seçimli event seçilmeden diğer sayfalar kilitli kalır", async ({ page }) => {
   const player = await createPlayer("Kilit", { chooseEvent: false });
   await login(page, player, { landing: "events" });
-  await page.getByTestId("tab-tasks").click({ force: true });
+  await page.goto("/");
   await expect(page.getByTestId("personal-welcome")).toBeVisible();
   await expect(page.getByTestId("daily-event-reveal")).toHaveCount(0);
   await expect(page.getByTestId("task-slots")).toHaveCount(0);
   await page.getByTestId("personal-choose-0").click();
   await page.getByTestId("personal-welcome-close").click();
-  await page.getByTestId("tab-tasks").click();
+  await page.goto("/");
   await expect(page.getByTestId("task-slots")).toBeVisible();
 });
 
-test("yetenek ağacı sekmesi: puan, ağaç, alt sekmeler, yetenek açma", async ({ page }) => {
+test("yetenek ağacı sayfası: puan, ağaç, alt sekmeler, yetenek açma", async ({ page }) => {
   const player = await createPlayer("Agac");
   await login(page, player);
   await dismissWelcome(page);
-  await page.getByTestId("tab-tasks").click();
-  await page.getByTestId("segment-tasks-skills").click();
+  // Yetenek ağacı sekmesi yok: ana ekrandaki puan adına basınca açılır.
+  await page.getByTestId("points-physical-open").click();
 
   // 1500 Fiziksel puan harcanmamış; ağaç ve Fiziksel/Zihinsel/Finansal sekmeleri görünür.
   await expect(page.getByTestId("wallet-physical")).toHaveText("1500");
@@ -99,9 +104,11 @@ test("yetenek ağacı sekmesi: puan, ağaç, alt sekmeler, yetenek açma", async
 test("puan şeridinden dokununca o yeteneğin ağacı açılır", async ({ page }) => {
   const player = await createPlayer("Serit");
   await login(page, player);
-  await page.getByTestId("tab-tasks").click();
   await page.getByTestId("points-mental-open").click();
   await expect(page.getByTestId("wallet-mental")).toBeVisible();
+  // Geri tuşuyla ana ekrana dönülür.
+  await page.goBack();
+  await expect(page.getByTestId("task-slots")).toBeVisible();
 });
 
 test("günün olayı ilk açılışta gösteriyle gelir, aynı gün tekrar çıkmaz", async ({ page }) => {
@@ -133,9 +140,11 @@ test("hatalı şifre uyarısı, giriş ve çıkış", async ({ page }) => {
 
   await page.getByTestId("login-password").fill(PASSWORD);
   await page.getByTestId("login-submit").click();
-  await expect(page.getByTestId("greeting")).toContainText(player.name);
+  await expect(page.getByTestId("task-slots")).toBeVisible();
   await closeReveal(page);
   await dismissWelcome(page);
+  await page.getByTestId("open-profile").click();
+  await expect(page.getByTestId("greeting")).toContainText(player.name);
   await page.getByTestId("logout").last().click();
   await expect(page.getByTestId("login-submit")).toBeVisible();
 });
@@ -143,7 +152,6 @@ test("hatalı şifre uyarısı, giriş ve çıkış", async ({ page }) => {
 test("task başlatma", async ({ page }) => {
   const player = await createPlayer("Task");
   await login(page, player);
-  await page.getByTestId("tab-tasks").click();
   await page.getByTestId("task-empty-slot").first().click();
   await page.getByTestId("task-category-physical").click();
   await page.getByTestId("task-difficulty-easy").click();
@@ -193,10 +201,10 @@ test("task başlatma", async ({ page }) => {
   await expect(page.getByTestId("coins-short")).toBeVisible();
 });
 
-test("eventler sekmesi: günün eventi ve seçimli event", async ({ page }) => {
+test("gazete düğmesi: günün eventi ve seçimli event", async ({ page }) => {
   const player = await createPlayer("Event");
   await login(page, player);
-  await page.getByTestId("tab-events").click();
+  await page.getByTestId("open-events").click();
   await expect(page.getByTestId("daily-event").filter({ visible: true })).toBeVisible();
   await expect(page.getByTestId("personal-event")).toBeVisible();
 });
@@ -209,20 +217,19 @@ test("arkadaşlık isteği ve mesaj", async ({ browser }) => {
   await login(adaPage, ada);
   await login(canPage, can);
 
-  await adaPage.getByTestId("tab-home").click();
-  await adaPage.getByTestId("segment-home-friends").click();
+  await adaPage.getByTestId("open-messages").first().click();
+  await adaPage.getByTestId("segment-messages-friends").click();
   await adaPage.getByTestId("friend-name").fill(can.name);
   await adaPage.getByTestId("friend-send").click();
   await expect(adaPage.getByTestId("friend-outgoing")).toBeVisible();
 
-  await canPage.getByTestId("tab-home").click();
-  await canPage.getByTestId("segment-home-friends").click();
+  await canPage.getByTestId("open-messages").first().click();
+  await canPage.getByTestId("segment-messages-friends").click();
   await canPage.getByTestId("friends-tab-requests").click();
   await canPage.getByTestId(`friend-accept-${ada.name}`).click();
 
   await adaPage.reload();
-  await adaPage.getByTestId("tab-home").click();
-  await adaPage.getByTestId("segment-home-friends").click();
+  await adaPage.getByTestId("segment-messages-friends").click();
   await adaPage.getByTestId(`friend-profile-${can.name}`).click();
   // Arkadaş sayfası: ad, dönem; yetenek puanı yok.
   await expect(adaPage.getByTestId("friend-profile-name")).toHaveText(can.name);
@@ -239,7 +246,7 @@ test("arkadaşlık isteği ve mesaj", async ({ browser }) => {
   await expect(canPage.getByTestId("chat-messages")).toContainText("Selam, nasılsın?");
 
   // Arkadaş sayfasından çıkarma onay penceresiyle sorulur.
-  await canPage.goto("/?segment=friends");
+  await canPage.goto("/messages?segment=friends");
   await canPage.getByTestId(`friend-profile-${ada.name}`).click();
   await canPage.getByTestId("friend-profile-remove").click();
   await expect(canPage.getByTestId("friend-profile-dialog")).toBeVisible();
@@ -247,7 +254,7 @@ test("arkadaşlık isteği ve mesaj", async ({ browser }) => {
   await expect(canPage.getByTestId("friend-list").last()).toContainText("Henüz arkadaşın yok");
 });
 
-test("takas sekmesi: teklif penceresi, vergi, karşı teklif ve kabul", async ({ browser }) => {
+test("takaslar sekmesi: teklif penceresi, vergi, karşı teklif ve kabul", async ({ browser }) => {
   const ada = await createPlayer("Ada");
   const can = await createPlayer("Can", { points: { physical: 0, mental: 1500, financial: 0 } });
   await befriend(ada, can);
@@ -256,9 +263,9 @@ test("takas sekmesi: teklif penceresi, vergi, karşı teklif ve kabul", async ({
   await login(adaPage, ada);
   await login(canPage, can);
 
-  // Arkadaş profilinden "Takas": Takas sekmesi açılır, teklif penceresi hazırdır.
-  await adaPage.getByTestId("tab-home").click();
-  await adaPage.getByTestId("segment-home-friends").click();
+  // Arkadaş profilinden "Takas": sohbet bölümünün Takaslar sekmesi açılır, teklif penceresi hazırdır.
+  await adaPage.getByTestId("open-messages").first().click();
+  await adaPage.getByTestId("segment-messages-friends").click();
   await adaPage.getByTestId(`friend-profile-${can.name}`).click();
   await adaPage.getByTestId("friend-profile-trade").click();
   await expect(adaPage.getByTestId("trade-form")).toBeVisible();
@@ -272,7 +279,8 @@ test("takas sekmesi: teklif penceresi, vergi, karşı teklif ve kabul", async ({
   await expect(adaPage.getByTestId("trade-outgoing")).toBeVisible();
 
   // Can değerleri değiştirip karşı teklif verir; Ada'ya düşer.
-  await canPage.getByTestId("tab-trades").click();
+  await canPage.getByTestId("open-messages").first().click();
+  await canPage.getByTestId("segment-messages-trades").click();
   await canPage.getByTestId(`trade-counter-${ada.name}`).click();
   await canPage.getByTestId("trade-give-amount").fill("80");
   await canPage.getByTestId("trade-want-amount").fill("60");
@@ -280,7 +288,7 @@ test("takas sekmesi: teklif penceresi, vergi, karşı teklif ve kabul", async ({
   await expect(canPage.getByTestId("trade-outgoing")).toBeVisible();
 
   await adaPage.reload();
-  await adaPage.getByTestId("tab-trades").click();
+  await adaPage.getByTestId("segment-messages-trades").click();
   await adaPage.getByTestId(`trade-accept-${can.name}`).click();
   await expect(adaPage.getByTestId("trade-completed")).toBeVisible();
 });
@@ -288,12 +296,16 @@ test("takas sekmesi: teklif penceresi, vergi, karşı teklif ve kabul", async ({
 test("sıralama sayfası ve görevler sekmesi açılır", async ({ page }) => {
   const player = await createPlayer("Sira");
   await login(page, player);
+  await page.getByTestId("open-profile").click();
   await page.getByTestId("open-leaderboard").click();
   await expect(page.getByTestId("leaderboard-me")).toBeVisible();
   await expect(page.getByTestId("leaderboard-me")).toContainText("sıra");
   await page.goto("/");
+  await closeReveal(page);
   await dismissWelcome(page);
-  await page.getByTestId("tab-events").click();
+  await page.getByTestId("open-events").click();
+  // Günün olayının ilk açılış gösterisi Olaylar sayfası açılınca çıkar.
+  await closeReveal(page);
   await page.getByTestId("segment-events-quests").click();
   await expect(page.getByTestId("quests-coins").last()).toContainText("coin");
   await expect(page.getByTestId("quests-daily").last()).toBeVisible();
@@ -321,6 +333,7 @@ test("şifremi unuttum ekranı ve bozuk bağlantı", async ({ page }) => {
 test("hesap silme", async ({ page }) => {
   const player = await createPlayer("Sil");
   await login(page, player);
+  await page.getByTestId("open-profile").click();
   await page.getByTestId("open-account").last().click();
   await page.getByTestId("delete-password").fill(PASSWORD);
   await page.getByTestId("delete-account").click();

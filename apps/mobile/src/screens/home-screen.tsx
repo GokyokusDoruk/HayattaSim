@@ -84,7 +84,7 @@ export function HomeScreen() {
                   : t("trades.openNoneLeft")
             }
             variant="secondary"
-            onPress={() => router.push("/trades")}
+            onPress={() => router.push({ pathname: "/messages", params: { segment: "trades" } })}
           />
         )}
         <Button

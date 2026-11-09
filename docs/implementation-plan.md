@@ -195,3 +195,4 @@ Durum: ✅ bitti · 🔄 sürüyor · ⏳ onay bekliyor · ⬜ başlanmadı
 - 2026-11-03 — T82: oyun süresi 1 hafta (sezon = pazartesi–pazartesi, anahtar pazartesinin tarihi); dönemler 7 güne ölçeklendi (1 / 2 / 3–4 / 5–6 / 7), günde +12 yaş, meslek 3. günde; haftalık snapshot kalktı.
 - 2026-11-04 — T83: yetenek maliyetleri dörtte birine indi (S1 250 … S4 3500; ++ 400 … 4500), `SKILL_COST_MULTIPLIER` kaldırıldı.
 - 2026-11-04 — T84: `main`'e her birleşmede otomatik canlıya alma (GitHub Actions `deploy.yml`, SSH); repo gizlileri gerekir.
+- 2026-11-04 — T85: tek ekranlı uygulama: alt sekmeler kalktı; ana ekranda yalnız işler, sol üstte profil, ortada gazete (olaylar ve görevler), sağ üstte mesajlar (Sohbetler / Arkadaşlar / Takaslar); grup sohbeti kaldırıldı; pop-up'lar ilgili sayfayı açar; sekme resimleri silindi; e2e testleri yeni düzene uyarlandı.

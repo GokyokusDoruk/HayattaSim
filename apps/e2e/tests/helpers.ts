@@ -105,7 +105,8 @@ export async function login(
     await expect(page.getByTestId("personal-welcome")).toBeVisible();
     return;
   }
-  await expect(page.getByTestId("greeting")).toBeVisible();
+  // Ana ekran yalnızca işleri gösterir (Doruk, 2026-11-04).
+  await expect(page.getByTestId("task-slots")).toBeVisible();
   await closeReveal(page);
   await dismissWelcome(page);
 }

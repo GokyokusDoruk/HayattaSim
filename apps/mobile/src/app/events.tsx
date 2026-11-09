@@ -4,7 +4,7 @@ import { EventsScreen } from "@/screens/events-screen";
 import { QuestsScreen } from "@/screens/quests-screen";
 import { Segments } from "@/ui/segments";
 
-/** Olaylar ve Görevler sekmesi (Doruk, T56). */
+/** Olaylar ve Görevler: üst ortadaki gazete düğmesinden açılır (Doruk, 2026-11-04). */
 export default function EventsAndQuests() {
   const { t } = useTranslation();
   return (

@@ -7,6 +7,11 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, useAuth } from "@/auth/auth-context";
 import { CharacterProvider, useCharacter } from "@/character/character-context";
+import { PersonalGateProvider } from "@/events/personal-gate";
+import { MessagesButton } from "@/chat/messages-button";
+import { NewspaperButton, ProfileButton } from "@/nav/home-header";
+import { PendingEventRedirect } from "@/nav/pending-event-redirect";
+import { View } from "react-native";
 import { BootSplash } from "@/splash/boot-splash";
 import { ScreenFlash } from "@/effects/screen-flash";
 import { initI18n } from "@/i18n";
@@ -100,47 +105,67 @@ function AppStack() {
   // Giriş yapmamış oyuncu yalnızca giriş/kayıt ekranlarını görür; yapmışsa bunlara dönemez.
   // Bu sezon karakteri olmayan oyuncu önce karakterini oluşturur, sonra başlangıç puanını dağıtır;
   // yetişkinliğe geçince de mesleğini seçer.
+  const playing = signedIn && hasCharacter && !starting && !choosing;
   return (
-    <Stack screenOptions={{ headerTitleAlign: "center", headerRight: () => <LanguageSwitcher /> }}>
-      <Stack.Protected guard={signedIn && hasCharacter && !starting && !choosing}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="new-task" options={{ title: t("tasks.pickTitle") }} />
-        <Stack.Screen name="friend/[playerId]" options={{ title: t("friends.pageTitle") }} />
-        <Stack.Screen name="group-task" options={{ title: t("groupTasks.title") }} />
-        <Stack.Screen name="coins" options={{ title: t("coins.title") }} />
-        <Stack.Screen name="shop" options={{ title: t("shop.title") }} />
-        <Stack.Screen name="coin-shop" options={{ title: t("coins.shop.title") }} />
-        <Stack.Screen name="leaderboard" options={{ title: t("leaderboard.title") }} />
-        <Stack.Screen
-          name="leaderboard-archive"
-          options={{ title: t("leaderboard.archive.title") }}
-        />
-        <Stack.Screen name="snapshot/[id]" options={{ title: t("leaderboard.archive.title") }} />
-        <Stack.Screen name="chat/[id]" options={{ title: t("chat.title") }} />
-        <Stack.Screen name="new-group" options={{ title: t("chat.groupTitle") }} />
-        <Stack.Screen name="group/[id]" options={{ title: t("chat.groupInfoTitle") }} />
-        <Stack.Screen name="messages" options={{ title: t("tabs.messages") }} />
-        <Stack.Screen name="account" options={{ title: t("account.title") }} />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn && choosing}>
-        <Stack.Screen name="choose-profession" options={{ title: t("profession.title") }} />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn && starting}>
-        <Stack.Screen name="start-points" options={{ title: t("skills.start.title") }} />
-      </Stack.Protected>
-      <Stack.Protected guard={introducing}>
-        <Stack.Screen name="intro" options={{ title: t("intro.title") }} />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn && !hasCharacter && !introducing}>
-        <Stack.Screen name="create-character" options={{ title: t("character.create.title") }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="login" options={{ title: t("auth.login.title") }} />
-        <Stack.Screen name="register" options={{ title: t("auth.register.title") }} />
-        <Stack.Screen name="forgot-password" options={{ title: t("auth.forgot.title") }} />
-        <Stack.Screen name="reset-password" options={{ title: t("auth.reset.title") }} />
-      </Stack.Protected>
-      <Stack.Screen name="+not-found" options={{ title: t("notFound.title") }} />
-    </Stack>
+    <PersonalGateProvider enabled={playing}>
+      {playing ? <PendingEventRedirect /> : null}
+      <Stack
+        screenOptions={{ headerTitleAlign: "center", headerRight: () => <LanguageSwitcher /> }}
+      >
+        <Stack.Protected guard={playing}>
+          <Stack.Screen
+            name="index"
+            options={{
+              title: t("common.appName"),
+              headerLeft: () => <ProfileButton />,
+              headerTitle: () => <NewspaperButton />,
+              headerRight: () => (
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <MessagesButton />
+                  <LanguageSwitcher />
+                </View>
+              ),
+            }}
+          />
+          <Stack.Screen name="profile" options={{ title: t("nav.profile") }} />
+          <Stack.Screen name="skills" options={{ title: t("nav.skills") }} />
+          <Stack.Screen name="events" options={{ title: t("nav.events") }} />
+          <Stack.Screen name="new-task" options={{ title: t("tasks.pickTitle") }} />
+          <Stack.Screen name="friend/[playerId]" options={{ title: t("friends.pageTitle") }} />
+          <Stack.Screen name="group-task" options={{ title: t("groupTasks.title") }} />
+          <Stack.Screen name="coins" options={{ title: t("coins.title") }} />
+          <Stack.Screen name="shop" options={{ title: t("shop.title") }} />
+          <Stack.Screen name="coin-shop" options={{ title: t("coins.shop.title") }} />
+          <Stack.Screen name="leaderboard" options={{ title: t("leaderboard.title") }} />
+          <Stack.Screen
+            name="leaderboard-archive"
+            options={{ title: t("leaderboard.archive.title") }}
+          />
+          <Stack.Screen name="snapshot/[id]" options={{ title: t("leaderboard.archive.title") }} />
+          <Stack.Screen name="chat/[id]" options={{ title: t("chat.title") }} />
+          <Stack.Screen name="messages" options={{ title: t("tabs.messages") }} />
+          <Stack.Screen name="account" options={{ title: t("account.title") }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && choosing}>
+          <Stack.Screen name="choose-profession" options={{ title: t("profession.title") }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && starting}>
+          <Stack.Screen name="start-points" options={{ title: t("skills.start.title") }} />
+        </Stack.Protected>
+        <Stack.Protected guard={introducing}>
+          <Stack.Screen name="intro" options={{ title: t("intro.title") }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !hasCharacter && !introducing}>
+          <Stack.Screen name="create-character" options={{ title: t("character.create.title") }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="login" options={{ title: t("auth.login.title") }} />
+          <Stack.Screen name="register" options={{ title: t("auth.register.title") }} />
+          <Stack.Screen name="forgot-password" options={{ title: t("auth.forgot.title") }} />
+          <Stack.Screen name="reset-password" options={{ title: t("auth.reset.title") }} />
+        </Stack.Protected>
+        <Stack.Screen name="+not-found" options={{ title: t("notFound.title") }} />
+      </Stack>
+    </PersonalGateProvider>
   );
 }
