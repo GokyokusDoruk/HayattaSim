@@ -45,9 +45,10 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -T 15 "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           SSH="ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes $DEPLOY_USER@$DEPLOY_HOST"
-          # Sunucudaki ~/hayattasim git klonu değildir: temiz kopya açılır, docker/.env.prod'a dokunulmaz.
-          git archive HEAD | $SSH 'mkdir -p ~/hayattasim && tar -x -C ~/hayattasim'
-          $SSH 'cd ~/hayattasim && docker compose -f docker/compose.prod.yml --env-file docker/.env.prod up -d --build'
+          # Sunucudaki ~/hayattasim git klonu değildir. Temiz kopya yeni klasöre açılır (üstüne açmak main'de
+          # silinen dosyaları canlıda bırakır), docker/.env.prod taşınır, klasörler yer değiştirir.
+          git archive HEAD | $SSH 'set -e; rm -rf ~/hayattasim-new; mkdir ~/hayattasim-new; tar -x -C ~/hayattasim-new'
+          $SSH 'set -e; cd ~; cp hayattasim/docker/.env.prod hayattasim-new/docker/.env.prod; rm -rf hayattasim-old; mv hayattasim hayattasim-old; mv hayattasim-new hayattasim; cd hayattasim; docker compose -f docker/compose.prod.yml --env-file docker/.env.prod up -d --build'
 
       - name: Sağlık kontrolü
         if: steps.gate.outputs.ready == 'true'
