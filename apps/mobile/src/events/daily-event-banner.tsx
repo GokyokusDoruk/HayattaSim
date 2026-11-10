@@ -1,14 +1,11 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
-import { authClient, useAuth } from "@/auth/auth-context";
+import { authClient } from "@/auth/auth-context";
 import { useNow } from "@/tasks/use-now";
 import { useTitle } from "@/tasks/task-text";
 
-import { DailyEventReveal } from "./daily-event-reveal";
-import { loadRevealSeen, saveRevealSeen, setRevealing } from "./reveal-store";
 import { EVENT_COLORS, effectParts, eventTone, untilChange } from "./daily-event-model";
 import { type DailySpecial, fetchTodayEvent, type TodayEvent } from "./events-client";
 
@@ -32,30 +29,6 @@ export function DailyEventBanner() {
     void load();
   }, [load]);
 
-  const { state } = useAuth();
-  const accountId = state.status === "signedIn" ? state.account.id : null;
-  const [reveal, setReveal] = useState(false);
-  // Günün olayı o gün ilk görüldüğünde büyük bir gösteriyle açılır (Doruk, T59).
-  const eventKey = today?.data.endsAt ?? null;
-  useEffect(() => {
-    if (!accountId || !eventKey) return;
-    let active = true;
-    void loadRevealSeen(AsyncStorage, accountId, eventKey).then((seen) => {
-      if (!active || seen) return;
-      setReveal(true);
-      setRevealing(true);
-      void saveRevealSeen(AsyncStorage, accountId, eventKey);
-    });
-    return () => {
-      active = false;
-    };
-  }, [accountId, eventKey]);
-  const closeReveal = () => {
-    setReveal(false);
-    setRevealing(false);
-  };
-  useEffect(() => () => setRevealing(false), []);
-
   const left = today ? untilChange(today.data.endsAt, now, today.offsetMs) : null;
   const expired = left?.ms === 0;
   useEffect(() => {
@@ -65,18 +38,7 @@ export function DailyEventBanner() {
   if (!today || !left) return null;
   const { event } = today.data;
   const colors = EVENT_COLORS[eventTone(event)][event.size];
-  const lines = [
-    ...event.effects.map((effect) => {
-      const parts = effectParts(effect);
-      return t("dailyEvent.effect", {
-        scope: t(`dailyEvent.scope.${parts.scope}`),
-        stat: t(`dailyEvent.stat.${parts.stat}`),
-        sign: parts.sign,
-        pct: parts.pct,
-      });
-    }),
-    ...event.specials.map((special) => specialText(t, special)),
-  ];
+  const lines = eventLines(t, event);
 
   return (
     <View
@@ -97,17 +59,27 @@ export function DailyEventBanner() {
         </Text>
       ))}
       <Text style={styles.hint}>{t("dailyEvent.hint", { h: left.h, m: left.m })}</Text>
-      {reveal ? (
-        <DailyEventReveal
-          tone={eventTone(event)}
-          size={event.size}
-          name={title(event.name)}
-          lines={lines}
-          onClose={closeReveal}
-        />
-      ) : null}
     </View>
   );
+}
+
+export function eventLines(
+  typedT: ReturnType<typeof useTranslation>["t"],
+  event: TodayEvent["event"],
+): string[] {
+  const t = typedT as unknown as (key: string, options?: Record<string, unknown>) => string;
+  return [
+    ...event.effects.map((effect) => {
+      const parts = effectParts(effect);
+      return t("dailyEvent.effect", {
+        scope: t(`dailyEvent.scope.${parts.scope}`),
+        stat: t(`dailyEvent.stat.${parts.stat}`),
+        sign: parts.sign,
+        pct: parts.pct,
+      });
+    }),
+    ...event.specials.map((special) => specialText(typedT, special)),
+  ];
 }
 
 function specialText(
