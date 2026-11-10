@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, useAuth } from "@/auth/auth-context";
 import { CharacterProvider, useCharacter } from "@/character/character-context";
+import { DailyEventRevealHost } from "@/events/daily-event-reveal-host";
 import { PersonalGateProvider } from "@/events/personal-gate";
 import { MessagesButton } from "@/chat/messages-button";
 import { NewspaperButton, ProfileButton } from "@/nav/home-header";
@@ -109,6 +110,7 @@ function AppStack() {
   return (
     <PersonalGateProvider enabled={playing}>
       {playing ? <PendingEventRedirect /> : null}
+      {playing ? <DailyEventRevealHost /> : null}
       <Stack
         screenOptions={{ headerTitleAlign: "center", headerRight: () => <LanguageSwitcher /> }}
       >
