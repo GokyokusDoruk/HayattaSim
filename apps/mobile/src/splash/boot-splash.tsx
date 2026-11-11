@@ -3,6 +3,8 @@ import { Animated, Easing, StyleSheet, Text, View } from "react-native";
 
 import { i18n } from "@/i18n";
 
+import { setSplashDone } from "./splash-store";
+
 const BRAND = "DorukPlays";
 /** Çubuk bu kadar sürede dolar (ms); görev barı gibi duraklayarak ilerler. */
 const FILL_MS = 2600;
@@ -66,9 +68,10 @@ export function BootSplash({ ready }: { ready: boolean }) {
       useNativeDriver: false,
     }).start(() => {
       setTimeout(() => {
-        Animated.timing(fade, { toValue: 0, duration: 450, useNativeDriver: false }).start(() =>
-          setGone(true),
-        );
+        Animated.timing(fade, { toValue: 0, duration: 450, useNativeDriver: false }).start(() => {
+          setGone(true);
+          setSplashDone(true);
+        });
       }, PRESENTS_HOLD_MS);
     });
   }, [finished, presents, fade]);

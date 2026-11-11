@@ -11,6 +11,7 @@ import { Button, FormError } from "@/ui/form";
 
 import { useQuests } from "@/quests/quests-context";
 import { untilChange } from "./daily-event-model";
+import { useSplashDone } from "@/splash/splash-store";
 import { useRevealing } from "./reveal-store";
 import { usePersonalGate } from "./personal-gate";
 import {
@@ -47,6 +48,7 @@ export function PersonalEventCard({
   const [busy, setBusy] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const revealing = useRevealing();
+  const splashDone = useSplashDone();
 
   const show = (event: PersonalEvent | null) =>
     setState(event ? { event, offsetMs: new Date(event.serverTime).getTime() - Date.now() } : null);
@@ -128,7 +130,7 @@ export function PersonalEventCard({
       {welcome ? null : body}
       <Text style={styles.hint}>{t("personalEvent.hint", { h: left.h, m: left.m })}</Text>
       <Modal
-        visible={welcome && !revealing}
+        visible={welcome && !revealing && splashDone}
         transparent
         animationType="fade"
         onRequestClose={() => {
