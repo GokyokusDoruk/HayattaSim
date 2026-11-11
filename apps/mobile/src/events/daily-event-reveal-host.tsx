@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useSplashDone } from "@/splash/splash-store";
 import { authClient, useAuth } from "@/auth/auth-context";
 import { useTitle } from "@/tasks/task-text";
 
@@ -23,9 +24,10 @@ export function DailyEventRevealHost() {
   const accountId = state.status === "signedIn" ? state.account.id : null;
   const [today, setToday] = useState<TodayEvent | null>(null);
   const [open, setOpen] = useState(false);
+  const splashDone = useSplashDone();
 
   useEffect(() => {
-    if (!accountId) return;
+    if (!accountId || !splashDone) return;
     let active = true;
     setRevealing(true); // Karar verilene kadar diğer pencereler beklesin.
     void (async () => {
@@ -48,7 +50,7 @@ export function DailyEventRevealHost() {
       active = false;
       setRevealing(false);
     };
-  }, [accountId]);
+  }, [accountId, splashDone]);
 
   if (!open || !today) return null;
   const { event } = today;

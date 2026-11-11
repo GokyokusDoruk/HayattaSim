@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Modal, StyleSheet, Text, View } from "react-native";
 
+import { useSplashDone } from "@/splash/splash-store";
+
 /** Ekranın üstünde açılan onay kutusu (pop-up): başlık, içerik ve altta düğmeler. */
 export function Dialog({
   visible,
@@ -16,8 +18,14 @@ export function Dialog({
   testID: string;
   children: ReactNode;
 }) {
+  const splashDone = useSplashDone();
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible && splashDone}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
       <View style={styles.backdrop}>
         <View testID={testID} style={styles.card} accessibilityViewIsModal>
           <Text style={styles.title} accessibilityRole="header">
