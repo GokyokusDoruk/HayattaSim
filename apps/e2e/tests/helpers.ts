@@ -90,21 +90,12 @@ export async function dismissWelcome(page: Page): Promise<void> {
     .catch(() => {});
 }
 
-export async function login(
-  page: Page,
-  player: Pick<Player, "email">,
-  { landing = "home" }: { landing?: "home" | "events" } = {},
-): Promise<void> {
+export async function login(page: Page, player: Pick<Player, "email">): Promise<void> {
   await page.goto("/login");
   await page.getByTestId("language-tr").last().click();
   await page.getByTestId("login-email").fill(player.email);
   await page.getByTestId("login-password").fill(PASSWORD);
   await page.getByTestId("login-submit").click();
-  if (landing === "events") {
-    await closeReveal(page);
-    await expect(page.getByTestId("personal-welcome")).toBeVisible();
-    return;
-  }
   // Ana ekran yalnızca işleri gösterir (Doruk, 2026-11-04).
   await expect(page.getByTestId("task-slots")).toBeVisible();
   await closeReveal(page);
