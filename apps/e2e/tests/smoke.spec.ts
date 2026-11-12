@@ -62,13 +62,13 @@ test("kayıt, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
   await expect(page.getByTestId("task-slot-count")).toBeVisible();
 });
 
-test("seçimli event seçilmeden diğer sayfalar kilitli kalır", async ({ page }) => {
+test("seçimli event seçilmemişse oyun yine ana sayfada (İşler) açılır", async ({ page }) => {
   const player = await createPlayer("Kilit", { chooseEvent: false });
-  await login(page, player, { landing: "events" });
-  await page.goto("/");
+  await login(page, player);
+  await expect(page.getByTestId("task-slots")).toBeVisible();
+  await expect(page.getByTestId("events-pending")).toBeVisible();
+  await page.getByTestId("open-events").click();
   await expect(page.getByTestId("personal-welcome")).toBeVisible();
-  await expect(page.getByTestId("daily-event-reveal")).toHaveCount(0);
-  await expect(page.getByTestId("task-slots")).toHaveCount(0);
   await page.getByTestId("personal-choose-0").click();
   await page.getByTestId("personal-welcome-close").click();
   await page.goto("/");

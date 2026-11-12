@@ -11,7 +11,6 @@ import { DailyEventRevealHost } from "@/events/daily-event-reveal-host";
 import { PersonalGateProvider } from "@/events/personal-gate";
 import { MessagesButton } from "@/chat/messages-button";
 import { NewspaperButton, ProfileButton } from "@/nav/home-header";
-import { PendingEventRedirect } from "@/nav/pending-event-redirect";
 import { View } from "react-native";
 import { BootSplash } from "@/splash/boot-splash";
 import { ScreenFlash } from "@/effects/screen-flash";
@@ -109,7 +108,6 @@ function AppStack() {
   const playing = signedIn && hasCharacter && !starting && !choosing;
   return (
     <PersonalGateProvider enabled={playing}>
-      {playing ? <PendingEventRedirect /> : null}
       {playing ? <DailyEventRevealHost /> : null}
       <Stack
         screenOptions={{ headerTitleAlign: "center", headerRight: () => <LanguageSwitcher /> }}
