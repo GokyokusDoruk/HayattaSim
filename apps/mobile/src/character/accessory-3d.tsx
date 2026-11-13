@@ -12,6 +12,9 @@ export interface WearSet {
   ring?: AccessoryDef;
   bottom?: AccessoryDef;
   shoes?: AccessoryDef;
+  glasses?: AccessoryDef;
+  belt?: AccessoryDef;
+  scarf?: AccessoryDef;
 }
 
 export function wearSet(items: readonly AccessoryDef[]): WearSet {
@@ -816,6 +819,159 @@ export function ShoeWear({
           </mesh>
         </group>
       ) : null}
+    </group>
+  );
+}
+
+/* ----------------------------------------------------------------------------------------- */
+/* Gözlük (baş merkezi orijin, yüz +z), kemer (bel) ve atkı (boyun)                            */
+/* ----------------------------------------------------------------------------------------- */
+
+export function GlassesWear({
+  def,
+  dims,
+}: {
+  def: AccessoryDef | undefined;
+  dims: BodyDimensions;
+}) {
+  if (!def) return null;
+  const r = dims.headR;
+  const { color, style } = def.look;
+  const lens = def.look.accent ?? "#bfeaff";
+  const dark = style === "shades";
+  const z = r * 0.93;
+  const frame = <meshStandardMaterial color={color} metalness={0.5} roughness={0.35} />;
+  const glass = (
+    <meshStandardMaterial
+      color={dark ? "#0b0d12" : lens}
+      transparent
+      opacity={dark ? 0.95 : 0.55}
+      roughness={0.1}
+    />
+  );
+  if (style === "shield") {
+    return (
+      <group position={[0, r * 0.12, z]}>
+        <mesh>
+          <boxGeometry args={[r * 1.7, r * 0.42, r * 0.12]} />
+          <meshStandardMaterial
+            color={lens}
+            transparent
+            opacity={0.6}
+            emissive={lens}
+            emissiveIntensity={0.35}
+          />
+        </mesh>
+        <mesh position={[0, r * 0.23, 0]}>
+          <boxGeometry args={[r * 1.74, r * 0.06, r * 0.14]} />
+          {frame}
+        </mesh>
+      </group>
+    );
+  }
+  const sides = style === "monocle" ? [1] : [-1, 1];
+  return (
+    <group position={[0, r * 0.12, z]}>
+      {sides.map((s) => (
+        <group key={s} position={[s * r * 0.38, 0, 0]}>
+          <mesh>
+            <torusGeometry args={[r * (style === "goggles" ? 0.3 : 0.26), r * 0.045, 8, 22]} />
+            {frame}
+          </mesh>
+          <mesh position={[0, 0, -r * 0.01]}>
+            <circleGeometry args={[r * (style === "goggles" ? 0.3 : 0.26), 22]} />
+            {glass}
+          </mesh>
+        </group>
+      ))}
+      {style === "monocle" ? (
+        <mesh position={[r * 0.38, -r * 0.45, 0]}>
+          <boxGeometry args={[r * 0.02, r * 0.5, r * 0.02]} />
+          {frame}
+        </mesh>
+      ) : (
+        <mesh>
+          <boxGeometry args={[r * 0.2, r * 0.04, r * 0.04]} />
+          {frame}
+        </mesh>
+      )}
+      {style === "goggles"
+        ? [-1, 1].map((s) => (
+            <mesh key={s} position={[s * r * 0.85, 0, -r * 0.35]} rotation={[0, s * 0.9, 0]}>
+              <boxGeometry args={[r * 0.5, r * 0.07, r * 0.04]} />
+              {frame}
+            </mesh>
+          ))
+        : null}
+    </group>
+  );
+}
+
+/** Kemer: belin etrafında halka ve toka (gövde orijini kalça çizgisidir). */
+export function BeltWear({ def, dims }: { def: AccessoryDef | undefined; dims: BodyDimensions }) {
+  if (!def) return null;
+  const { torsoW, torsoD, torsoH } = dims;
+  const { color, style } = def.look;
+  const accent = def.look.accent ?? "#d5d9e0";
+  const zScale = torsoD / torsoW;
+  const rad = torsoW * 0.98;
+  const y = torsoH * 0.2;
+  return (
+    <group position={[0, y, 0]}>
+      <mesh scale={[1, 1, zScale]}>
+        <cylinderGeometry args={[rad, rad, torsoH * (style === "sash" ? 0.11 : 0.06), 26]} />
+        <Mat color={color} />
+      </mesh>
+      {style === "chain" ? (
+        <mesh scale={[1, 1, zScale]} position={[0, -torsoH * 0.04, 0]}>
+          <torusGeometry args={[rad, torsoH * 0.012, 6, 28]} />
+          <meshStandardMaterial color={accent} metalness={0.85} roughness={0.25} />
+        </mesh>
+      ) : null}
+      <mesh position={[0, 0, rad * zScale * 1.02]}>
+        <boxGeometry args={[torsoW * 0.3, torsoH * 0.075, torsoW * 0.07]} />
+        <meshStandardMaterial color={accent} metalness={0.85} roughness={0.25} />
+      </mesh>
+      {style === "toolbelt"
+        ? [-1, 1].map((s) => (
+            <mesh key={s} position={[s * rad * 0.7, -torsoH * 0.07, rad * zScale * 0.72]}>
+              <boxGeometry args={[torsoW * 0.28, torsoH * 0.12, torsoW * 0.14]} />
+              <Mat color={accent} />
+            </mesh>
+          ))
+        : null}
+      {style === "sash" ? (
+        <mesh position={[rad * 0.55, -torsoH * 0.14, rad * zScale * 0.85]} rotation={[0, 0, 0.12]}>
+          <boxGeometry args={[torsoW * 0.22, torsoH * 0.26, torsoW * 0.04]} />
+          <Mat color={color} />
+        </mesh>
+      ) : null}
+    </group>
+  );
+}
+
+/** Atkı: boynu saran halka ve önde sarkan uç (gövde orijini kalça çizgisidir). */
+export function ScarfWear({ def, dims }: { def: AccessoryDef | undefined; dims: BodyDimensions }) {
+  if (!def) return null;
+  const { torsoW, torsoD, torsoH } = dims;
+  const { color } = def.look;
+  const accent = def.look.accent ?? shade(color, -0.3);
+  const rad = torsoW * 0.5;
+  const zScale = Math.max(0.8, torsoD / torsoW);
+  return (
+    <group position={[0, torsoH * 1.0, 0]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]} scale={[1, zScale, 1]}>
+        <torusGeometry args={[rad, torsoW * 0.17, 10, 26]} />
+        <Mat color={color} />
+      </mesh>
+      <mesh position={[rad * 0.35, -torsoH * 0.17, rad * zScale * 1.05]} rotation={[0.08, 0, 0.06]}>
+        <boxGeometry args={[torsoW * 0.3, torsoH * 0.34, torsoW * 0.06]} />
+        <Mat color={color} />
+      </mesh>
+      <mesh position={[rad * 0.35, -torsoH * 0.3, rad * zScale * 1.08]} rotation={[0.08, 0, 0.06]}>
+        <boxGeometry args={[torsoW * 0.31, torsoH * 0.05, torsoW * 0.065]} />
+        <Mat color={accent} />
+      </mesh>
     </group>
   );
 }

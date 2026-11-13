@@ -139,6 +139,9 @@ function focusTargets(dims: ReturnType<typeof bodyDimensions>) {
     top: at(0, dims.legH + dims.torsoH * 0.55, h * 1.05),
     bottom: at(0, dims.legH * 0.5, h * 1.1),
     shoes: at(0, rig.footH * 2, h * 0.7),
+    glasses: head,
+    belt: at(0, dims.legH + dims.torsoH * 0.2, h * 1.05),
+    scarf: at(0, dims.legH + dims.torsoH * 0.95, h * 0.8),
   } satisfies Record<Slot, { pos: Vector3; look: Vector3 }>;
 }
 

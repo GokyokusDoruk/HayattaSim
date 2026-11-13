@@ -7,9 +7,12 @@ import {
   BottomPelvis,
   BottomShin,
   BottomThigh,
+  BeltWear,
   EarringWear,
+  GlassesWear,
   HatWear,
   NecklaceWear,
+  ScarfWear,
   ShoeWear,
   TopForearm,
   TopTorso,
@@ -231,6 +234,8 @@ export function StickRig({
           {mat}
         </mesh>
         <TopTorso def={wear.top} dims={cd} female={female} />
+        <BeltWear def={wear.belt} dims={cd} />
+        <ScarfWear def={wear.scarf} dims={cd} />
         {arm(1)}
         {arm(-1)}
 
@@ -239,6 +244,7 @@ export function StickRig({
             <StickHead r={dims.headR} lr={lr} skin={skin} ink={ink} female={female} />
             <HatWear def={wear.hat} dims={dims} />
             <EarringWear def={wear.earring} dims={dims} />
+            <GlassesWear def={wear.glasses} dims={dims} />
           </group>
         </group>
       </group>

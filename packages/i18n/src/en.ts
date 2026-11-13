@@ -128,6 +128,9 @@ export const en: Messages = {
       ring: "Necklace",
       bottom: "Bottom",
       shoes: "Shoes",
+      glasses: "Glasses",
+      belt: "Belt",
+      scarf: "Scarf",
     },
   },
   shop: {
