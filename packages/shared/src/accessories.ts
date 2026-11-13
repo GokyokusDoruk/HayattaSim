@@ -6,7 +6,17 @@ import { ACCESSORY_CATALOG } from "./accessory-catalog.js";
 import type { Profession, TaskCategory } from "./game-config.js";
 import type { TaskRarity } from "./rarity.js";
 
-export const ACCESSORY_SLOTS = ["hat", "top", "earring", "ring", "bottom", "shoes"] as const;
+export const ACCESSORY_SLOTS = [
+  "hat",
+  "top",
+  "earring",
+  "ring",
+  "bottom",
+  "shoes",
+  "glasses",
+  "belt",
+  "scarf",
+] as const;
 export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number];
 
 /** Aksesuar nadirlikleri task nadirlikleriyle aynı üç basamaktır: sıradan, nadir, efsanevi. */

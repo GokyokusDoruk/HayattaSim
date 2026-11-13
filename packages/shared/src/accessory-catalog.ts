@@ -62,7 +62,9 @@ const GENERAL: AccessoryDef[] = [
 
 /** Bir mesleğin 18 aksesuarı: her slot için sıradan, nadir, efsanevi (sırayla). */
 type Trio = [[Name, AccessoryLook], [Name, AccessoryLook], [Name, AccessoryLook]];
+type NewSlot = "glasses" | "belt" | "scarf";
 type ProfessionSet = Record<AccessorySlot, Trio>;
+type ProfessionExtra = Record<NewSlot, Trio>;
 
 const PROFESSION_CATEGORY: Record<Profession, TaskCategory> = {
   WORKER: "physical",
@@ -84,6 +86,9 @@ const SLOT_ID: Record<AccessorySlot, string> = {
   ring: "ring",
   bottom: "bottom",
   shoes: "shoes",
+  glasses: "glasses",
+  belt: "belt",
+  scarf: "scarf",
 };
 
 /** İlk sürümde verilmiş kimlikler (envanterlerde kayıtlı) değişmesin diye korunur. */
@@ -109,7 +114,7 @@ function professionItems(profession: Profession, set: ProfessionSet): AccessoryD
   return out;
 }
 
-const WORKER: ProfessionSet = {
+const WORKER: Omit<ProfessionSet, NewSlot> = {
   hat: [
     [
       { tr: "Baret", en: "Hard Hat" },
@@ -196,7 +201,7 @@ const WORKER: ProfessionSet = {
   ],
 };
 
-const OFFICE: ProfessionSet = {
+const OFFICE: Omit<ProfessionSet, NewSlot> = {
   hat: [
     [
       { tr: "Fötr Şapka", en: "Fedora" },
@@ -283,7 +288,7 @@ const OFFICE: ProfessionSet = {
   ],
 };
 
-const ARTIST: ProfessionSet = {
+const ARTIST: Omit<ProfessionSet, NewSlot> = {
   hat: [
     [
       { tr: "Ressam Bereti", en: "Painter's Beret" },
@@ -370,7 +375,9 @@ const ARTIST: ProfessionSet = {
   ],
 };
 
-interface IdentitySet {
+type IdentityExtra = Record<NewSlot, [Name, AccessoryLook]>;
+
+interface IdentityBase {
   groupId: string;
   key: string;
   category: IdentityCategory;
@@ -382,6 +389,8 @@ interface IdentitySet {
   shoes: [Name, AccessoryLook];
 }
 
+type IdentitySet = IdentityBase & IdentityExtra;
+
 /** Her grupta nadirlik dağılımı: şapka nadir, üst efsanevi, küpe sıradan, yüzük nadir, alt ve ayakkabı sıradan. */
 const IDENTITY_RARITY: Record<AccessorySlot, AccessoryRarity> = {
   hat: "rare",
@@ -390,6 +399,9 @@ const IDENTITY_RARITY: Record<AccessorySlot, AccessoryRarity> = {
   ring: "rare",
   bottom: "common",
   shoes: "common",
+  glasses: "common",
+  belt: "rare",
+  scarf: "rare",
 };
 
 function identityItems(set: IdentitySet): AccessoryDef[] {
@@ -407,7 +419,7 @@ function identityItems(set: IdentitySet): AccessoryDef[] {
   });
 }
 
-const IDENTITY: IdentitySet[] = [
+const IDENTITY_BASE: IdentityBase[] = [
   {
     groupId: "identity-mesopotamian-root",
     key: "mesopotamia",
@@ -671,10 +683,280 @@ const IDENTITY: IdentitySet[] = [
   },
 ];
 
+/** Gözlük, kemer ve atkı (Doruk, 2026-11-14): her meslek için 3 slot × 3 nadirlik. */
+const WORKER_EXTRA: ProfessionExtra = {
+  glasses: [
+    [
+      { tr: "Koruyucu Gözlük", en: "Safety Goggles" },
+      { style: "goggles", color: "#f2c200", accent: "#bfeaff" },
+    ],
+    [
+      { tr: "Kaynak Gözlüğü", en: "Welding Goggles" },
+      { style: "goggles", color: "#4b5563", accent: "#1f6b3a" },
+    ],
+    [
+      { tr: "Çelik Bakış Vizörü", en: "Steel Gaze Visor" },
+      { style: "shield", color: "#b3141b", accent: "#ff7a45" },
+    ],
+  ],
+  belt: [
+    [
+      { tr: "İş Kemeri", en: "Work Belt" },
+      { style: "belt", color: "#6b4a2b" },
+    ],
+    [
+      { tr: "Alet Kemeri", en: "Tool Belt" },
+      { style: "toolbelt", color: "#8a5a2b", accent: "#c0c4cc" },
+    ],
+    [
+      { tr: "Şampiyon Kemeri", en: "Champion's Belt" },
+      { style: "belt", color: "#c9a227", accent: "#b3141b" },
+    ],
+  ],
+  scarf: [
+    [
+      { tr: "Ter Bezi", en: "Sweat Rag" },
+      { style: "scarf", color: "#d9d9d9" },
+    ],
+    [
+      { tr: "Kalın Yün Atkı", en: "Thick Wool Scarf" },
+      { style: "scarf", color: "#e8590c", accent: "#f2c200" },
+    ],
+    [
+      { tr: "Çelik Örgülü Atkı", en: "Steel-Weave Scarf" },
+      { style: "scarf", color: "#8e98a8", accent: "#3b4252" },
+    ],
+  ],
+};
+
+const OFFICE_EXTRA: ProfessionExtra = {
+  glasses: [
+    [
+      { tr: "Okuma Gözlüğü", en: "Reading Glasses" },
+      { style: "round", color: "#3b2a20" },
+    ],
+    [
+      { tr: "Çerçevesiz Gözlük", en: "Rimless Glasses" },
+      { style: "round", color: "#c0c4cc" },
+    ],
+    [
+      { tr: "Altın Monokl", en: "Golden Monocle" },
+      { style: "monocle", color: "#c9a227" },
+    ],
+  ],
+  belt: [
+    [
+      { tr: "Deri Kemer", en: "Leather Belt" },
+      { style: "belt", color: "#2b2118" },
+    ],
+    [
+      { tr: "Markalı Kemer", en: "Designer Belt" },
+      { style: "belt", color: "#1b1d22", accent: "#c0c4cc" },
+    ],
+    [
+      { tr: "Altın Tokalı Kemer", en: "Gold-Buckle Belt" },
+      { style: "belt", color: "#3b2a20", accent: "#f2c200" },
+    ],
+  ],
+  scarf: [
+    [
+      { tr: "Kışlık Atkı", en: "Winter Scarf" },
+      { style: "scarf", color: "#5b6b7a" },
+    ],
+    [
+      { tr: "İpek Atkı", en: "Silk Scarf" },
+      { style: "scarf", color: "#7a3f6f", accent: "#c9a227" },
+    ],
+    [
+      { tr: "Kaşmir Atkı", en: "Cashmere Scarf" },
+      { style: "scarf", color: "#d8c3a5", accent: "#8a6a3b" },
+    ],
+  ],
+};
+
+const ARTIST_EXTRA: ProfessionExtra = {
+  glasses: [
+    [
+      { tr: "Renkli Gözlük", en: "Colorful Glasses" },
+      { style: "round", color: "#e5484d", accent: "#3e63dd" },
+    ],
+    [
+      { tr: "Entel Gözlüğü", en: "Intellectual Frames" },
+      { style: "round", color: "#111418", accent: "#c9a227" },
+    ],
+    [
+      { tr: "Yıldız Gözlüğü", en: "Star Shades" },
+      { style: "shades", color: "#ff5d8f", accent: "#7de9ff" },
+    ],
+  ],
+  belt: [
+    [
+      { tr: "Boya Kemeri", en: "Paint Belt" },
+      { style: "toolbelt", color: "#3e63dd", accent: "#f2c200" },
+    ],
+    [
+      { tr: "Sahne Kemeri", en: "Stage Belt" },
+      { style: "belt", color: "#7a3f6f", accent: "#f2c200" },
+    ],
+    [
+      { tr: "Işıltılı Sahne Kuşağı", en: "Sparkling Stage Sash" },
+      { style: "sash", color: "#ff5d8f", accent: "#7de9ff" },
+    ],
+  ],
+  scarf: [
+    [
+      { tr: "Ressam Fuları", en: "Painter's Foulard" },
+      { style: "scarf", color: "#e5484d" },
+    ],
+    [
+      { tr: "Sahne Atkısı", en: "Stage Scarf" },
+      { style: "scarf", color: "#7a3f6f", accent: "#f2c200" },
+    ],
+    [
+      { tr: "Gökkuşağı Atkısı", en: "Rainbow Scarf" },
+      { style: "scarf", color: "#ff5d8f", accent: "#3e63dd" },
+    ],
+  ],
+};
+
+const IDENTITY_EXTRA: Record<string, IdentityExtra> = {
+  mesopotamia: {
+    glasses: [
+      { tr: "Kil Mercek Gözlüğü", en: "Clay Lens Spectacles" },
+      { style: "round", color: "#b5835a" },
+    ],
+    belt: [
+      { tr: "Hurma Lifi Kuşağı", en: "Palm-Fiber Sash" },
+      { style: "sash", color: "#d9b77a", accent: "#7a4b2a" },
+    ],
+    scarf: [
+      { tr: "Fırat Atkısı", en: "Euphrates Scarf" },
+      { style: "scarf", color: "#2f7d8c", accent: "#d9b77a" },
+    ],
+  },
+  anunnaki: {
+    glasses: [
+      { tr: "Gökgezen Vizörü", en: "Skywalker Visor" },
+      { style: "shield", color: "#c9a227", accent: "#7de9ff" },
+    ],
+    belt: [
+      { tr: "Yıldız Kuşağı", en: "Star Girdle" },
+      { style: "belt", color: "#1b1d22", accent: "#c9a227" },
+    ],
+    scarf: [
+      { tr: "Altın Gök Atkısı", en: "Golden Sky Scarf" },
+      { style: "scarf", color: "#c9a227", accent: "#2f4a8a" },
+    ],
+  },
+  solar: {
+    glasses: [
+      { tr: "Güneş Camı Gözlük", en: "Sunglass Lens" },
+      { style: "shades", color: "#f2a900", accent: "#ff7a45" },
+    ],
+    belt: [
+      { tr: "Güneş Kuşağı", en: "Sun Sash" },
+      { style: "sash", color: "#f2a900", accent: "#b3141b" },
+    ],
+    scarf: [
+      { tr: "Şafak Atkısı", en: "Dawn Scarf" },
+      { style: "scarf", color: "#ff9b54", accent: "#ffd166" },
+    ],
+  },
+  galactic: {
+    glasses: [
+      { tr: "Galaksi Gözlüğü", en: "Galaxy Goggles" },
+      { style: "goggles", color: "#3e3a8f", accent: "#7de9ff" },
+    ],
+    belt: [
+      { tr: "Kaptan Kemeri", en: "Captain's Belt" },
+      { style: "belt", color: "#1b1d22", accent: "#f2c200" },
+    ],
+    scarf: [
+      { tr: "Yıldız Taraftar Atkısı", en: "Star Fan Scarf" },
+      { style: "scarf", color: "#3e3a8f", accent: "#f2c200" },
+    ],
+  },
+  demirspor: {
+    glasses: [
+      { tr: "Tribün Gözlüğü", en: "Stand Shades" },
+      { style: "shades", color: "#1b1d22", accent: "#8e98a8" },
+    ],
+    belt: [
+      { tr: "Demir Kemer", en: "Iron Belt" },
+      { style: "belt", color: "#4b5563", accent: "#c0c4cc" },
+    ],
+    scarf: [
+      { tr: "Demirspor Atkısı", en: "Demirspor Scarf" },
+      { style: "scarf", color: "#1c4fa3", accent: "#b3141b" },
+    ],
+  },
+  metropol: {
+    glasses: [
+      { tr: "Metropol Gözlüğü", en: "Metropol Shades" },
+      { style: "shades", color: "#111418", accent: "#5b6b7a" },
+    ],
+    belt: [
+      { tr: "Birleşik Kemer", en: "United Belt" },
+      { style: "belt", color: "#1b1d22", accent: "#c0c4cc" },
+    ],
+    scarf: [
+      { tr: "Metropol Atkısı", en: "Metropol Scarf" },
+      { style: "scarf", color: "#b3141b", accent: "#f1e9d8" },
+    ],
+  },
+  romance: {
+    glasses: [
+      { tr: "Gül Camı Gözlük", en: "Rose-Tinted Glasses" },
+      { style: "round", color: "#ff8fab", accent: "#ffd1dc" },
+    ],
+    belt: [
+      { tr: "Saten Kuşak", en: "Satin Sash" },
+      { style: "sash", color: "#d6336c", accent: "#ffd1dc" },
+    ],
+    scarf: [
+      { tr: "Aşk Atkısı", en: "Love Scarf" },
+      { style: "scarf", color: "#e5484d", accent: "#ffd1dc" },
+    ],
+  },
+  scifi: {
+    glasses: [
+      { tr: "Hologram Gözlüğü", en: "Hologram Visor" },
+      { style: "shield", color: "#00e5ff", accent: "#101418" },
+    ],
+    belt: [
+      { tr: "Enerji Kemeri", en: "Energy Belt" },
+      { style: "belt", color: "#222a35", accent: "#00e5ff" },
+    ],
+    scarf: [
+      { tr: "Nöron Atkısı", en: "Neuron Scarf" },
+      { style: "scarf", color: "#00e5ff", accent: "#222a35" },
+    ],
+  },
+  horror: {
+    glasses: [
+      { tr: "Çatlak Gözlük", en: "Cracked Spectacles" },
+      { style: "round", color: "#4b4f5a", accent: "#8a0f1c" },
+    ],
+    belt: [
+      { tr: "Zincirli Kemer", en: "Chained Belt" },
+      { style: "chain", color: "#2a2118", accent: "#8e98a8" },
+    ],
+    scarf: [
+      { tr: "Kefen Atkısı", en: "Shroud Scarf" },
+      { style: "scarf", color: "#e8e3d3", accent: "#6b6f45" },
+    ],
+  },
+};
+
+const IDENTITY: IdentitySet[] = IDENTITY_BASE.map((set) => ({
+  ...set,
+  ...(IDENTITY_EXTRA[set.key] as IdentityExtra),
+}));
+
 export const ACCESSORY_CATALOG: readonly AccessoryDef[] = [
   ...GENERAL,
-  ...professionItems("WORKER", WORKER),
-  ...professionItems("WHITE_COLLAR", OFFICE),
-  ...professionItems("ARTIST", ARTIST),
+  ...professionItems("WORKER", { ...WORKER, ...WORKER_EXTRA }),
+  ...professionItems("WHITE_COLLAR", { ...OFFICE, ...OFFICE_EXTRA }),
+  ...professionItems("ARTIST", { ...ARTIST, ...ARTIST_EXTRA }),
   ...IDENTITY.flatMap(identityItems),
 ];

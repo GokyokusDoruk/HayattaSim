@@ -130,6 +130,9 @@ export const tr = {
       ring: "Kolye",
       bottom: "Alt kıyafet",
       shoes: "Ayakkabı",
+      glasses: "Gözlük",
+      belt: "Kemer",
+      scarf: "Atkı",
     },
   },
   shop: {
