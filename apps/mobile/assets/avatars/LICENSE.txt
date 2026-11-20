@@ -1,0 +1,9 @@
+avatar_male.glb, avatar_female.glb ve animations.glb şu CC0 1.0 (kamu malı) varlıklardan
+tools/avatar/quaternius/fit.py ile üretilmiştir:
+- Gövde, saç, göz, kaş: Quaternius - Universal Base Characters (Standard), https://quaternius.com
+- Animasyonlar: Quaternius - Universal Animation Library (Standard), https://quaternius.com
+- Kıyafetler: MakeHuman topluluğu varlıkları (Blender + MPFB ile tools/avatar/build_avatar.py)
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+body_*_adulthood.glb ve outfit_*_adulthood.glb eski MakeHuman avatarlarıdır; uygulama bunları
+yüklemez, fit.py kıyafet aktarımı için kaynak olarak okur.

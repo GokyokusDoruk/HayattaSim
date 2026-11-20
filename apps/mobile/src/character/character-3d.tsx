@@ -1,14 +1,49 @@
 import type { AccessoryDef, Gender, LifeStage, SkinTone } from "@hayattasim/shared";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Component, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { PanResponder, StyleSheet, View } from "react-native";
 import { type Group, Vector3 } from "three";
 
 import { Flag, ActionProps } from "./action-props";
 import { wearSet } from "./accessory-3d";
 import { bodyDimensions, bodyKindOf, rigOf, SKIN_COLORS } from "./body-model";
+import { ModelAvatar } from "./character-model";
 import { type Action, poseFor } from "./pose";
 import { StickRig, stickDimensions } from "./stick-rig";
+
+/**
+ * Varsayılan karakter Quaternius (CC0) modelidir; `?avatar=stick` çöp adamı, `?avatar=model` modeli seçer.
+ * Seçim tarayıcıda hatırlanır; model yüklenemezse çöp adama düşülür.
+ */
+function useStickAvatar(): boolean {
+  return useMemo(() => {
+    try {
+      if (typeof window === "undefined") return false;
+      const asked = new URLSearchParams(window.location.search).get("avatar");
+      if (asked) window.localStorage.setItem("avatar", asked);
+      return (asked ?? window.localStorage.getItem("avatar")) === "stick";
+    } catch {
+      return false;
+    }
+  }, []);
+}
+
+/** Model yüklenemezse (ya da yüklenirken) çöp adama düşer. */
+class ModelBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { failed: boolean }
+> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override componentDidCatch(error: unknown) {
+    console.error("3B model yüklenemedi, çöp adama dönüldü:", error);
+  }
+  override render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
 /** Kendi kendine dönüş hızı (radyan/sn): 360° yaklaşık 10 saniyede. */
 const SPIN_SPEED = 0.63;
@@ -218,17 +253,38 @@ function Scene({
         <Flag h={h} />
       </group>
     ) : null;
+  const useStick = useStickAvatar();
+  const stick = (
+    <StickRig
+      dims={dims}
+      gender={gender}
+      skin={skin}
+      stage={stage}
+      wear={wear}
+      getPose={getPose}
+      heldRight={heldRight}
+    />
+  );
   return (
     <group ref={group}>
-      <StickRig
-        dims={dims}
-        gender={gender}
-        skin={skin}
-        stage={stage}
-        wear={wear}
-        getPose={getPose}
-        heldRight={heldRight}
-      />
+      {useStick ? (
+        stick
+      ) : (
+        <ModelBoundary fallback={stick}>
+          <Suspense fallback={stick}>
+            <ModelAvatar
+              gender={gender}
+              skin={skin}
+              stage={stage}
+              wear={wear}
+              action={action ?? "idle"}
+              getPose={getPose}
+              heldRight={heldRight}
+              targetHeight={dims.height}
+            />
+          </Suspense>
+        </ModelBoundary>
+      )}
       {acting ? <ActionProps action={action} dims={dims} /> : null}
     </group>
   );
