@@ -6,6 +6,7 @@ import {
   NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  PLAYER_PASSWORD_MIN_LENGTH,
 } from "@hayattasim/shared";
 import { z } from "zod";
 import { parseBody } from "../common/validation.js";
@@ -41,6 +42,18 @@ const guestSchema = z.object({
   language: z.enum(["tr", "en"]).default("tr"),
 });
 
+const enterSchema = z.object({
+  /** Kullanıcı adı; kurallar karakter adıyla aynıdır (karakter oluşturma ekranı bununla dolar). */
+  username: z.string().superRefine((name, ctx) => {
+    const error = validateCharacterName(name);
+    if (error) ctx.addIssue({ code: "custom", message: error });
+  }),
+  password: z.string().min(PLAYER_PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
+  /** "13 yaşından büyüğüm" beyanı. */
+  ageConfirmed: z.literal(true),
+  language: z.enum(["tr", "en"]).default("tr"),
+});
+
 const refreshSchema = z.object({ refreshToken: z.string().min(1).max(200) });
 const resetRequestSchema = z.object({ email: z.string().trim().min(1).max(EMAIL_MAX_LENGTH) });
 const resetSchema = z.object({ token: z.string().min(1).max(200), password });
@@ -60,6 +73,14 @@ export class AuthController {
   guest(@Body() body: unknown): Promise<AuthResult> {
     const { name, language } = parseBody(guestSchema, body);
     return this.auth.guest(normalizeCharacterName(name), language);
+  }
+
+  /** Kullanıcı adı + şifre: hesap yoksa açar, varsa giriş yapar; 401 INVALID_CREDENTIALS. */
+  @Post("enter")
+  @HttpCode(200)
+  enter(@Body() body: unknown): Promise<AuthResult> {
+    const { username, password, language } = parseBody(enterSchema, body);
+    return this.auth.enter(normalizeCharacterName(username), password, language);
   }
 
   @Post("login")

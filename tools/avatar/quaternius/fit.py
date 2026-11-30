@@ -925,9 +925,20 @@ CLIPS = [
     "Dance_Loop",
 ]
 
+# Universal Animation Library 2 (CC0) klipleri: aynı iskelet, kemikler adla eşlenir. Kollarını
+# kavuşturup bekleme: boşta duruş döngüsü ve düşünme (2026-11-30). Dosya küçük kalsın diye yalnız
+# kullanılanlar alınır; yenisi eklenecekse avatar-actions.ts AVAILABLE_CLIPS de güncellenir.
+CLIPS_UAL2 = [
+    "Idle_FoldArms_Loop",
+]
 
-def write_animations(ual_path: str, out: str, clips: list[str] = CLIPS) -> None:
-    """Yalnız iskelet + seçili klipler. Kemik boylarını bozmamak için yalnız dönüş izleri (kalça hariç)."""
+
+def write_animations(ual_path: str, out: str, clips: list[str] = CLIPS, extra: list[tuple[str, list[str]]] | None = None) -> None:
+    """Yalnız iskelet + seçili klipler. Kemik boylarını bozmamak için yalnız dönüş izleri (kalça hariç).
+
+    `extra`: başka kütüphanelerden (ör. UAL2) (yol, klipler); iskelet ilk dosyadan alınır, ek dosyaların
+    kemikleri adla eşlenir.
+    """
     import pygltflib as P
 
     u = G.load(ual_path)
@@ -941,41 +952,52 @@ def write_animations(ual_path: str, out: str, clips: list[str] = CLIPS) -> None:
     par = G.parents(u)
     g.scenes = [P.Scene(nodes=[remap[i] for i in keep if par[i] < 0])]
     g.scene = 0
-    for a in u.animations:
-        if a.name not in clips:
-            continue
-        samplers, channels = [], []
-        for ch in a.channels:
-            name = u.nodes[ch.target.node].name
-            if ch.target.path == "scale":
+    by_name = {g.nodes[k].name: k for k in range(len(g.nodes))}
+
+    def add_clips(src, wanted: list[str]) -> None:
+        for a in src.animations:
+            if a.name not in wanted:
                 continue
-            if ch.target.path == "translation" and name != "pelvis":
-                continue
-            s = a.samplers[ch.sampler]
-            tin = G.accessor(u, s.input)
-            vals = G.accessor(u, s.output)
-            # Değişmeyen izleri at.
-            if np.abs(vals - vals[0]).max() < 1e-5 and ch.target.path == "rotation":
-                rest = np.array(u.nodes[ch.target.node].rotation or [0, 0, 0, 1])
-                if min(np.abs(vals[0] - rest).max(), np.abs(vals[0] + rest).max()) < 1e-4:
+            samplers, channels = [], []
+            for ch in a.channels:
+                name = src.nodes[ch.target.node].name
+                if name not in by_name:
                     continue
-            ia = b.acc(tin, "SCALAR", 5126, minmax=True)
-            oa = b.acc(vals, "VEC4" if ch.target.path == "rotation" else "VEC3", 5126)
-            samplers.append(P.AnimationSampler(input=ia, output=oa, interpolation=s.interpolation or "LINEAR"))
-            channels.append(P.AnimationChannel(sampler=len(samplers) - 1, target=P.AnimationChannelTarget(node=remap[ch.target.node], path=ch.target.path)))
-        g.animations.append(P.Animation(name=a.name, samplers=samplers, channels=channels))
+                if ch.target.path == "scale":
+                    continue
+                if ch.target.path == "translation" and name != "pelvis":
+                    continue
+                s = a.samplers[ch.sampler]
+                tin = G.accessor(src, s.input)
+                vals = G.accessor(src, s.output)
+                # Değişmeyen izleri at.
+                if np.abs(vals - vals[0]).max() < 1e-5 and ch.target.path == "rotation":
+                    rest = np.array(src.nodes[ch.target.node].rotation or [0, 0, 0, 1])
+                    if min(np.abs(vals[0] - rest).max(), np.abs(vals[0] + rest).max()) < 1e-4:
+                        continue
+                ia = b.acc(tin, "SCALAR", 5126, minmax=True)
+                oa = b.acc(vals, "VEC4" if ch.target.path == "rotation" else "VEC3", 5126)
+                samplers.append(P.AnimationSampler(input=ia, output=oa, interpolation=s.interpolation or "LINEAR"))
+                channels.append(P.AnimationChannel(sampler=len(samplers) - 1, target=P.AnimationChannelTarget(node=by_name[name], path=ch.target.path)))
+            g.animations.append(P.Animation(name=a.name, samplers=samplers, channels=channels))
+
+    add_clips(u, clips)
+    for path, wanted in extra or []:
+        add_clips(G.load(path), wanted)
     b.save(out)
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 4:
         print("kullanım: python fit.py <UniversalBaseCharacters klasörü> <UAL1_Standard.glb> <çıktı> [male|female ...]")
+        print("UAL2 klipleri için: UAL2=<UAL2_Standard.glb> ortam değişkeni")
         sys.exit(1)
     ubc, ual, out = sys.argv[1:4]
     genders = sys.argv[4:] or ["male", "female"]
     os.makedirs(out, exist_ok=True)
     if os.environ.get("SKIP_ANIM") != "1":
-        write_animations(ual, os.path.join(out, "animations.glb"))
+        ual2 = os.environ.get("UAL2")
+        write_animations(ual, os.path.join(out, "animations.glb"), extra=[(ual2, CLIPS_UAL2)] if ual2 else None)
         print("animations.glb yazıldı", flush=True)
     for gnd in genders:
         fit_gender(gnd, ubc, ual, out, int(os.environ.get("QA_ITERS", "3")))

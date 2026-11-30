@@ -11,15 +11,23 @@ export type LimbGroup = "armL" | "armR" | "legs" | "head";
 export interface ActionClip {
   /** Klip; yoksa poz tamamen prosedürel (`poseFor`). */
   clip?: string;
+  /**
+   * Sırayla dönen klipler (2026-11-30): karakter tek bir hareketi sonsuza dek tekrarlamasın, her
+   * `cycleSeconds` saniyede yumuşak geçişle sıradakine geçer. İlki `clip` ile aynıdır.
+   */
+  cycle?: readonly string[];
+  cycleSeconds?: number;
   /** Klip hızı çarpanı. */
   speed?: number;
   override?: readonly LimbGroup[];
 }
 
 export const ACTION_CLIPS: Record<Action, ActionClip> = {
-  idle: { clip: "Idle_Loop" },
+  // Boşta: normal duruş ile kollarını kavuşturup bekleme arasında gidip gelir (UAL2).
+  idle: { clip: "Idle_Loop", cycle: ["Idle_Loop", "Idle_FoldArms_Loop"], cycleSeconds: 7 },
   run: { clip: "Jog_Fwd_Loop" },
-  think: { clip: "Idle_Loop", override: ["armR", "armL", "head"] },
+  // Düşünme: kollar kavuşturulmuş tam vücut klibi; baş prosedürel olarak yana yatıp sallanır.
+  think: { clip: "Idle_FoldArms_Loop", override: ["head"] },
   count: { clip: "Idle_Loop", override: ["armR", "armL", "head"] },
   sport: { clip: "Idle_Loop", override: ["legs", "armR", "armL"] },
   // Kütüphanedeki diz çökme klibi yere eğilip tamir ediyor; ibadet için dik diz çöküş prosedürel.
@@ -36,4 +44,5 @@ export const AVAILABLE_CLIPS = [
   "Walk_Loop",
   "Interact",
   "Dance_Loop",
+  "Idle_FoldArms_Loop",
 ] as const;

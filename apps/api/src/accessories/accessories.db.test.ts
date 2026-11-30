@@ -1,5 +1,6 @@
 import "reflect-metadata";
 import type { INestApplication } from "@nestjs/common";
+import { accessoryById } from "@hayattasim/shared";
 import { Test } from "@nestjs/testing";
 import { PrismaPg } from "@prisma/adapter-pg";
 import request from "supertest";
@@ -196,8 +197,9 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
     await equip(token, "sneakers").expect(200);
 
     const character = await db.character.findUniqueOrThrow({ where: { id: characterId } });
+    // Efsanevi +5, sıradan +1 (10 kademe, 2026-11-30).
     expect((await playerState(db, character, clock.now())).accessorySuccess).toEqual({
-      physical: 4,
+      physical: 6,
     });
 
     await unequip(token, "hat").expect(200);
@@ -275,27 +277,30 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
       return { token, characterId };
     }
 
-    it("5 aynı aksesuar bir üst nadirlikte (aynı slottan) bir aksesuara dönüşür", async () => {
-      const { token } = await workerWith("worker-hardhat", 6);
+    it("3 aynı aksesuar bir üst kademede (aynı slottan) bir aksesuara dönüşür", async () => {
+      const { token } = await workerWith("worker-hardhat", 4);
       const res = await merge(token, "worker-hardhat").expect(200);
-      // Aynı slotta (şapka) bir üst nadirlik: yalnız Kaynakçı Maskesi.
-      expect(res.body.result).toBe("worker-welder-mask");
+      // Sıradan baret → seyrek (Kaliteli) bir şapka.
+      const result = accessoryById(res.body.result)!;
+      expect([result.rarity, result.slot]).toEqual(["uncommon", "hat"]);
       const owned = Object.fromEntries(
         res.body.owned.map((o: { id: string; quantity: number }) => [o.id, o.quantity]),
       );
-      expect(owned).toEqual({ "worker-hardhat": 1, "worker-welder-mask": 1 });
+      expect(owned).toEqual({ "worker-hardhat": 1, [result.id]: 1 });
     });
 
-    it("4 tane yetmez; efsanevi birleştirilemez; giyilen son kopya harcanamaz", async () => {
-      const { token } = await workerWith("worker-hardhat", 4);
+    it("2 tane yetmez; kozmik birleştirilemez; giyilen son kopya harcanamaz", async () => {
+      const { token } = await workerWith("worker-hardhat", 2);
       const few = await merge(token, "worker-hardhat");
       expect(few.status).toBe(409);
       expect(few.body.code).toBe("NOT_ENOUGH_COPIES");
 
-      const top = await workerWith("worker-iron-man-mask", 5);
-      expect((await merge(top.token, "worker-iron-man-mask")).body.code).toBe("CANNOT_MERGE");
+      const top = await workerWith("worker-iron-man-mask~cosmic", 3);
+      expect((await merge(top.token, "worker-iron-man-mask~cosmic")).body.code).toBe(
+        "CANNOT_MERGE",
+      );
 
-      const worn = await workerWith("worker-hardhat", 5);
+      const worn = await workerWith("worker-hardhat", 3);
       await http()
         .post("/accessories/equip")
         .set("Authorization", `Bearer ${worn.token}`)
@@ -304,17 +309,14 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
       expect((await merge(worn.token, "worker-hardhat")).body.code).toBe("WORN_LAST_COPY");
     });
 
-    it("üst nadirlikte giyebileceği aksesuar yoksa birleştirilemez; varsa aynı slottan seçilir", async () => {
-      // Mesleksiz oyuncunun herkese açık aksesuarları yalnız sıradandır: üst nadirlik yok.
-      const { token, characterId } = await player();
-      for (let i = 0; i < 5; i += 1) await service.grant(characterId, "sneakers", "grant");
-      expect((await merge(token, "sneakers")).body.code).toBe("CANNOT_MERGE");
+    it("kadim eşya birleştirilince kozmik olur; mesleksiz oyuncu da üst kademeye çıkabilir", async () => {
+      const ancient = await workerWith("worker-iron-man-mask~ancient", 3);
+      const res = await merge(ancient.token, "worker-iron-man-mask~ancient").expect(200);
+      expect(accessoryById(res.body.result)?.rarity).toBe("cosmic");
 
-      // İşçinin ayakkabı slotunda nadir bot var: aynı slottan seçilir.
-      const worker = await workerWith("sneakers", 5);
-      expect((await merge(worker.token, "sneakers").expect(200)).body.result).toBe(
-        "worker-shoes-rare",
-      );
+      const { token, characterId } = await player();
+      for (let i = 0; i < 3; i += 1) await service.grant(characterId, "sneakers", "grant");
+      expect((await merge(token, "sneakers").expect(200)).body.result).toBe("sneakers~uncommon");
     });
   });
 

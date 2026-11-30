@@ -4,7 +4,21 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { CATEGORY_COLOR, onCategoryColor } from "./category-colors";
 
-const RARITY_STARS = { common: "★", rare: "★★", legendary: "★★★" } as const;
+import { rarityTextColor } from "./rarity-colors";
+
+/** Kademe yıldızları: hurda 1, kozmik 10 yerine 1–5 yıldız + kozmikte ✦ (kısa kalsın). */
+const RARITY_STARS: Record<AccessoryDef["rarity"], string> = {
+  junk: "☆",
+  common: "★",
+  uncommon: "★",
+  rare: "★★",
+  superior: "★★",
+  epic: "★★★",
+  legendary: "★★★",
+  mythic: "★★★★",
+  ancient: "★★★★★",
+  cosmic: "✦★★★★★✦",
+};
 
 /** Aksesuarın özellik kategorisini gösteren renkli etiket (fiziksel mavi, zihinsel sarı ...). */
 export function CategoryChip({ category }: { category: AccessoryDef["category"] }) {
@@ -32,7 +46,7 @@ export function AccessoryDetails({ def }: { def: AccessoryDef }) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.name}>{def.name[lang]}</Text>
-      <Text style={styles.rarity}>
+      <Text style={[styles.rarity, { color: rarityTextColor(def.rarity) }]}>
         {RARITY_STARS[def.rarity]} {t(`accessories.rarity.${def.rarity}`)} ·{" "}
         {t(`accessories.slot.${def.slot}`)}
       </Text>

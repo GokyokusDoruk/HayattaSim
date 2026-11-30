@@ -3,29 +3,44 @@
 
 import {
   ACCESSORY_DROP_PER_10000,
-  ACCESSORY_RARITIES,
+  ACCESSORY_DROP_TIERS,
   type AccessoryDef,
   type AccessoryRarity,
   nextAccessoryRarity,
+  SHOP_RARITIES,
+  type TaskRarity,
 } from "@hayattasim/shared";
 import type { RandomInt } from "./candidates.js";
 
 /**
- * Başarıyla biten taskın aksesuar düşmesi: şans zarı her zaman %25'tir (yetenek, bonus ya da taskın
- * nadirliği şansı değiştirmez); düşerse aksesuarın nadirliği taskınkiyle aynıdır (sıradan task →
- * sıradan, nadir task → nadir, efsanevi task → efsanevi) ve o nadirlikten eşit olasılıkla biri seçilir.
- * O nadirlikte aday yoksa hiçbir şey düşmez. Adaylar önceden süzülmüş olmalı: giyebileceği aksesuarlar.
+ * Başarıyla biten taskın aksesuar düşmesi: şans zarı her zaman %27'dir (yetenek ya da bonus şansı
+ * değiştirmez). Düşerse kademe taskın nadirliğine göre `ACCESSORY_DROP_TIERS` tablosundan ikinci bir
+ * zarla seçilir (sıradan task çoğunlukla hurda/sıradan/seyrek, efsanevi task destansı ve üstü; kadim
+ * ve kozmik neredeyse hiç) ve o kademeden eşit olasılıkla bir eşya seçilir. O kademede aday yoksa
+ * hiçbir şey düşmez. Adaylar önceden süzülmüş olmalı: giyebileceği aksesuarlar.
  * Task başarısızsa çağıran bu fonksiyonu hiç çağırmaz.
  */
 export function rollAccessoryDrop(
   candidates: readonly Pick<AccessoryDef, "id" | "rarity">[],
-  taskRarity: AccessoryRarity,
+  taskRarity: TaskRarity,
   random: RandomInt,
 ): string | null {
-  const pool = candidates.filter((c) => c.rarity === taskRarity);
-  if (pool.length === 0) return null;
   if (random(10_000) >= ACCESSORY_DROP_PER_10000) return null;
+  const rarity = rollDropTier(taskRarity, random);
+  const pool = candidates.filter((c) => c.rarity === rarity);
+  if (pool.length === 0) return null;
   return (pool[random(pool.length)] as (typeof pool)[number]).id;
+}
+
+/** Düşen eşyanın kademesi: tablodaki dilimlere göre tek zar. */
+export function rollDropTier(taskRarity: TaskRarity, random: RandomInt): AccessoryRarity {
+  const tiers = ACCESSORY_DROP_TIERS[taskRarity];
+  let roll = random(10_000);
+  for (const tier of tiers) {
+    if (roll < tier.per10000) return tier.rarity;
+    roll -= tier.per10000;
+  }
+  return (tiers[tiers.length - 1] as (typeof tiers)[number]).rarity;
 }
 
 /** FNV-1a: küçük, hızlı, deterministik özet (güvenlik amacı yok). */
@@ -39,7 +54,7 @@ function hash(text: string): number {
 }
 
 /**
- * Günlük mağaza: her nadirlikten (sıradan, nadir, efsanevi) bir ürün. Seçim gün ve oyuncuya göre
+ * Günlük mağaza: `SHOP_RARITIES` kademelerinden (sıradan, nadir, efsanevi) birer ürün. Seçim gün ve oyuncuya göre
  * deterministiktir: aynı gün aynı oyuncu hep aynı teklifi görür, ertesi gün değişir. Adaylar oyuncunun
  * giyebileceği aksesuarlardır (sahip olduğu da dahil, böylece satın alınca teklif gün içinde kaymaz);
  * bir nadirlikte aday yoksa o ürün çıkmaz.
@@ -50,7 +65,7 @@ export function dailyShopOffer(
   candidates: readonly AccessoryDef[],
 ): AccessoryDef[] {
   const offer: AccessoryDef[] = [];
-  for (const rarity of ACCESSORY_RARITIES) {
+  for (const rarity of SHOP_RARITIES) {
     const pool = candidates
       .filter((c) => c.rarity === rarity)
       .sort((a, b) => a.id.localeCompare(b.id));
@@ -63,7 +78,7 @@ export function dailyShopOffer(
 /**
  * Birleştirme sonucu (T64): 5 aksesuar bir üst nadirlikte bir aksesuara dönüşür. Sonuç, oyuncunun
  * giyebileceği bir üst nadirlik aksesuarlarından rastgele seçilir; aynı slottan olan varsa yalnız
- * onlar aday olur. Efsanevi birleştirilemez; aday yoksa null.
+ * onlar aday olur. Kozmik birleştirilemez; aday yoksa null.
  */
 export function pickMergeResult(
   source: Pick<AccessoryDef, "rarity" | "slot">,

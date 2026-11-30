@@ -30,11 +30,16 @@ export default function CreateCharacterScreen() {
   const { t } = useTranslation();
   const { logout, state } = useAuth();
   const { create } = useCharacter();
-  // Misafir giriş ekranında yazdığı ad burada hazır gelir (değiştirebilir).
+  // Giriş ekranında yazdığı kullanıcı adı (ya da eski misafir adı) burada hazır gelir; değiştirebilir.
   const [name, setName] = useState(
-    state.status === "signedIn" && state.account.isGuest ? state.account.firstName : "",
+    state.status === "signedIn" &&
+      (state.account.isGuest || state.account.email.endsWith(".invalid"))
+      ? state.account.firstName
+      : "",
   );
-  const [avatarId, setAvatarId] = useState<AvatarId | null>(null);
+  // Avatar baştan seçili gelir: önceden boştu ve uyarı 3B önizlemenin üstünde, ekran dışında
+  // kaldığı için "Karakteri oluştur" hiçbir şey yapmıyor gibi görünüyordu.
+  const [avatarId, setAvatarId] = useState<AvatarId | null>(AVATAR_IDS[0] ?? null);
   const [look, setLook] = useState<{ gender: Gender; skinTone: SkinTone }>({
     gender: DEFAULT_GENDER,
     skinTone: DEFAULT_SKIN_TONE,
@@ -55,7 +60,11 @@ export default function CreateCharacterScreen() {
     setNameError(localError);
     setAvatarError(!avatarId);
     setFormError(null);
-    if (localError || !avatarId) return;
+    if (localError || !avatarId) {
+      // Uyarı yukarıda kalabilir; düğmenin hemen üstünde de gösterilir.
+      setFormError(localError ?? "avatarRequired");
+      return;
+    }
     setBusy(true);
     try {
       await create({ name, avatarId, ...look });
@@ -75,7 +84,6 @@ export default function CreateCharacterScreen() {
           {t("character.create.title")}
         </Text>
         <Text style={authStyles.note}>{t("character.create.intro")}</Text>
-        {formError ? <FormError>{message(formError)}</FormError> : null}
         <TextField
           testID="character-name"
           label={t("character.create.name")}
@@ -131,6 +139,7 @@ export default function CreateCharacterScreen() {
           />
           <AppearancePicker gender={look.gender} skinTone={look.skinTone} onChange={setLook} />
         </View>
+        {formError ? <FormError>{message(formError)}</FormError> : null}
         <Button
           testID="character-submit"
           title={t("character.create.submit")}

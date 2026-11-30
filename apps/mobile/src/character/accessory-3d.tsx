@@ -1,4 +1,4 @@
-import type { AccessoryDef } from "@hayattasim/shared";
+import { ACCESSORY_RARITY_COLOR, type AccessoryDef } from "@hayattasim/shared";
 import { useMemo } from "react";
 
 import { torsoPoints } from "./body-geometry";
@@ -17,9 +17,39 @@ export interface WearSet {
   scarf?: AccessoryDef;
 }
 
+/**
+ * Hiçbir şey giyilmemiş slotta karakter iç çamaşırıyla görünmesin diye (Doruk, 2026-11-30) yalnız
+ * görünüş için sade bir kıyafet: tişört, kumaş pantolon, spor ayakkabı. Envantere ya da bonusa girmez.
+ */
+const BASIC_OUTFIT: Pick<Required<WearSet>, "top" | "bottom" | "shoes"> = {
+  top: basic("top", "shirt", "#5b7db1", { tr: "Tişört", en: "T-shirt" }),
+  bottom: basic("bottom", "pants", "#3b4252", { tr: "Pantolon", en: "Trousers" }),
+  shoes: basic("shoes", "sneaker", "#f1f3f5", { tr: "Spor ayakkabı", en: "Sneakers" }),
+};
+
+function basic(
+  slot: "top" | "bottom" | "shoes",
+  style: string,
+  color: string,
+  name: AccessoryDef["name"],
+): AccessoryDef {
+  return {
+    id: `basic-${slot}`,
+    slot,
+    rarity: "common",
+    name,
+    category: "physical",
+    look: { style, color },
+  };
+}
+
 export function wearSet(items: readonly AccessoryDef[]): WearSet {
   const set: WearSet = {};
   for (const def of items) set[def.slot] = def;
+  // Tam vücut üst giysi (takım, cüppe) alt giyimi zaten gizler.
+  set.top ??= BASIC_OUTFIT.top;
+  set.bottom ??= BASIC_OUTFIT.bottom;
+  set.shoes ??= BASIC_OUTFIT.shoes;
   return set;
 }
 
@@ -306,7 +336,7 @@ export function EarringWear({
               </mesh>
             </group>
           )}
-          {def.rarity !== "common" ? (
+          {def.rarity !== "common" && def.rarity !== "junk" ? (
             <mesh position={[0, -r * 0.34, 0]} rotation={[Math.PI, 0, 0]}>
               <coneGeometry args={[r * 0.07, r * 0.2, 8]} />
               <meshStandardMaterial color={color} metalness={0.7} roughness={0.2} />
@@ -334,7 +364,8 @@ export function NecklaceWear({
   if (!def) return null;
   const r = dims.armR * 1.35;
   const color = def.look.color;
-  const gem = def.rarity === "common" ? null : def.rarity === "rare" ? "#7de9ff" : "#ff5d8f";
+  const gem =
+    def.rarity === "junk" || def.rarity === "common" ? null : ACCESSORY_RARITY_COLOR[def.rarity];
   return (
     <group position={[0, y, 0]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>

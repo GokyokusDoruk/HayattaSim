@@ -7,7 +7,8 @@
 //   efsanevi); kategorisi grubun kimlik kategorisidir (din, takım, ideoloji).
 // Bonus yüzdesi nadirliğe bağlıdır (accessories.ts): sıradan +%1, nadir +%2, efsanevi +%3.
 
-import type { AccessoryDef, AccessoryLook, AccessoryRarity, AccessorySlot } from "./accessories.js";
+import type { AccessoryDef, AccessoryLook, AccessorySlot } from "./accessories.js";
+import { ACCESSORY_RARITY_COLOR, type AccessoryRarity } from "./accessory-rarity.js";
 import type { IdentityCategory, Profession, TaskCategory } from "./game-config.js";
 
 type Name = { tr: string; en: string };
@@ -953,10 +954,61 @@ const IDENTITY: IdentitySet[] = IDENTITY_BASE.map((set) => ({
   ...(IDENTITY_EXTRA[set.key] as IdentityExtra),
 }));
 
-export const ACCESSORY_CATALOG: readonly AccessoryDef[] = [
+const BASE_CATALOG: readonly AccessoryDef[] = [
   ...GENERAL,
   ...professionItems("WORKER", { ...WORKER, ...WORKER_EXTRA }),
   ...professionItems("WHITE_COLLAR", { ...OFFICE, ...OFFICE_EXTRA }),
   ...professionItems("ARTIST", { ...ARTIST, ...ARTIST_EXTRA }),
   ...IDENTITY.flatMap(identityItems),
+];
+
+/**
+ * 10 kademe (Doruk, 2026-11-30): yeni kademeler için yeni model gerekmez, asıl eşyalar kademe rengine
+ * boyanır. Sıradan eşyanın hurda ve seyrek, nadir eşyanın üstün ve destansı, efsanevi eşyanın mitik,
+ * kadim ve kozmik hâli vardır. Kimlik `<asıl kimlik>~<kademe>`; asıl eşyaların kimlikleri değişmez.
+ */
+const TIER_VARIANTS: Partial<Record<AccessoryRarity, readonly AccessoryRarity[]>> = {
+  common: ["junk", "uncommon"],
+  rare: ["superior", "epic"],
+  legendary: ["mythic", "ancient", "cosmic"],
+};
+
+const TIER_PREFIX: Partial<Record<AccessoryRarity, Name>> = {
+  junk: { tr: "Yıpranmış", en: "Scrap" },
+  uncommon: { tr: "Kaliteli", en: "Fine" },
+  superior: { tr: "Usta İşi", en: "Masterwork" },
+  epic: { tr: "Destansı", en: "Epic" },
+  mythic: { tr: "Mitik", en: "Mythic" },
+  ancient: { tr: "Kadim", en: "Ancient" },
+  cosmic: { tr: "Kozmik", en: "Cosmic" },
+};
+
+/** Boyanmış eşyanın ikinci rengi: hurda soluk, kadim siyah-altın, kozmik gökkuşağı (camgöbeği vurgu). */
+const TIER_ACCENT: Partial<Record<AccessoryRarity, string>> = {
+  junk: "#4a4a4a",
+  ancient: "#111111",
+  cosmic: "#18FFFF",
+};
+
+function tierVariant(base: AccessoryDef, rarity: AccessoryRarity): AccessoryDef {
+  const prefix = TIER_PREFIX[rarity] as Name;
+  const accent = TIER_ACCENT[rarity] ?? base.look.accent;
+  return {
+    ...base,
+    id: `${base.id}~${rarity}`,
+    rarity,
+    name: { tr: `${prefix.tr} ${base.name.tr}`, en: `${prefix.en} ${base.name.en}` },
+    look: {
+      style: base.look.style,
+      color: ACCESSORY_RARITY_COLOR[rarity],
+      ...(accent ? { accent } : {}),
+    },
+  };
+}
+
+export const ACCESSORY_CATALOG: readonly AccessoryDef[] = [
+  ...BASE_CATALOG,
+  ...BASE_CATALOG.flatMap((base) =>
+    (TIER_VARIANTS[base.rarity] ?? []).map((rarity) => tierVariant(base, rarity)),
+  ),
 ];

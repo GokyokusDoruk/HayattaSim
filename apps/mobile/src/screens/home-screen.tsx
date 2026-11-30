@@ -17,7 +17,6 @@ import { Screen } from "@/layout/screen";
 import { useLayout } from "@/layout/use-layout";
 import { useShowAccessory } from "@/realtime/realtime-context";
 import { useTradesLeft } from "@/trades/use-trades-left";
-import { GuestBanner } from "@/auth/guest-banner";
 import { Button } from "@/ui/form";
 
 // Ana ekran: task slotları; diğer bölümler sonraki fazlarda gelecek.
@@ -44,7 +43,6 @@ export function HomeScreen() {
 
   return (
     <Screen>
-      {guest ? <GuestBanner /> : null}
       <View style={styles.header}>
         {character ? <Text style={styles.avatar}>{AVATAR_EMOJI[character.avatarId]}</Text> : null}
         <Text testID="greeting" style={styles.title} accessibilityRole="header">

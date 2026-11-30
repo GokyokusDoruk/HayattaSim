@@ -12,7 +12,11 @@ export const en: Messages = {
   auth: {
     login: {
       title: "Sign in",
-      submit: "Sign in",
+      submit: "Enter the game",
+      intro:
+        "Type a username and password. If it's your first time, your account is created right away; afterwards, use the same name and password.",
+      username: "Username",
+      usernameHint: "{{min}}–{{max}} characters; also your character's name",
       noAccount: "Don't have an account?",
       toRegister: "Sign up",
       forgot: "Forgot password",
@@ -67,11 +71,11 @@ export const en: Messages = {
       invalidEmail: "Enter a valid email address.",
       passwordTooShort: "Password must be at least {{min}} characters.",
       tooLong: "You can write at most {{max}} characters.",
-      ageRequired: "You must be at least {{age}} to sign up.",
+      ageRequired: "You must be at least {{age}} to play.",
       emailTaken: "An account with this email already exists.",
-      invalidCredentials: "Incorrect email or password.",
-      loginLocked:
-        'You entered a wrong password 3 times. Try again in 15 minutes, or use "Forgot password" to set a new one from the link we email you.',
+      invalidCredentials:
+        "This username is taken or the password is wrong. Check your password or pick another name.",
+      loginLocked: "You entered a wrong password 3 times. Try again in 15 minutes.",
       invalidResetToken: "This link is invalid or has expired. Ask for a new one.",
       network: "Couldn't reach the server. Check your connection and try again.",
       unknown: "Something went wrong, please try again.",
@@ -120,7 +124,18 @@ export const en: Messages = {
     },
     bonus: "+{{pct}}% {{category}} success chance",
     requiresProfession: "{{profession}} only",
-    rarity: { common: "Common", rare: "Rare", legendary: "Legendary" },
+    rarity: {
+      junk: "Junk",
+      common: "Common",
+      uncommon: "Uncommon",
+      rare: "Rare",
+      superior: "Superior",
+      epic: "Epic",
+      legendary: "Legendary",
+      mythic: "Mythic",
+      ancient: "Ancient",
+      cosmic: "Cosmic",
+    },
     slot: {
       hat: "Hat",
       top: "Top",
@@ -918,6 +933,7 @@ export const en: Messages = {
     title: "My account",
     email: "Email: {{email}}",
     name: "Name: {{name}}",
+    username: "Username: {{name}}",
     deleteTitle: "Delete account",
     deleteInfo:
       "Your account, character, points, friendships and messages will be deleted permanently. This cannot be undone. Only your character name and score stay in the past leaderboard archive.",

@@ -11,7 +11,9 @@ import {
   PASSWORD_RESET_COOLDOWN_SECONDS,
   PASSWORD_RESET_TTL_MINUTES,
   SESSION_TTL_DAYS,
+  characterNameKey,
   normalizeEmail,
+  playerLoginKey,
 } from "@hayattasim/shared";
 import { AccountDeletionService } from "../accounts/account-deletion.service.js";
 import { Clock } from "../clock/clock.js";
@@ -63,7 +65,7 @@ const invalidCredentials = () =>
   new UnauthorizedException({
     statusCode: 401,
     code: "INVALID_CREDENTIALS",
-    message: "E-posta veya şifre hatalı.",
+    message: "Kullanıcı adı veya şifre hatalı.",
   });
 
 const invalidSession = () =>
@@ -129,6 +131,44 @@ export class AuthService {
       },
     });
     return this.startSession(account);
+  }
+
+  /**
+   * Kullanıcı adı + şifre girişi (kayıt ekranı yok): bu adla hesap yoksa açılır ve oturum başlar;
+   * varsa şifre doğrulanır. Hesap kalıcıdır (misafir hesabı gibi silinmez). Ad büyük/küçük harf
+   * duyarsızdır; `firstName` karakter oluşturma ekranını doldurur.
+   */
+  async enter(username: string, password: string, language: Language): Promise<AuthResult> {
+    const key = playerLoginKey(characterNameKey(username));
+    this.attempts.assertOpen(key);
+    const existing = await this.db.account.findUnique({ where: { email: key } });
+    if (existing) {
+      if (!(await verifyPassword(existing.passwordHash, password))) {
+        this.attempts.failed(key);
+        throw invalidCredentials();
+      }
+      this.attempts.succeeded(key);
+      return this.startSession(existing);
+    }
+    try {
+      const account = await this.db.account.create({
+        data: {
+          email: key,
+          firstName: username,
+          lastName: "-",
+          language,
+          passwordHash: await hashPassword(password),
+          ageConfirmedAt: this.clock.now(),
+        },
+      });
+      return await this.startSession(account);
+    } catch (err) {
+      // Aynı ad aynı anda iki kez açılmaya çalışıldıysa kazanan hesaba şifreyle girilir.
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        throw invalidCredentials();
+      }
+      throw err;
+    }
   }
 
   /** Üst üste 3 hatalı şifreden sonra bu e-postayla giriş 15 dakika kapanır (T33). */
