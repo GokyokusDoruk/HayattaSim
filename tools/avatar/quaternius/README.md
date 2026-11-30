@@ -4,18 +4,18 @@ Oyundaki 3B karakter: **Quaternius Universal Base Characters** (CC0) gövdesi ve
 MakeHuman (CC0) kıyafetleri, animasyonlar **Quaternius Universal Animation Library** (CC0).
 `fit.py` kıyafetleri gövdeye oturtur ve uygulamanın kullandığı üç dosyayı üretir:
 
-| Dosya | İçerik |
-| --- | --- |
+| Dosya                                  | İçerik                                                                        |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
 | `avatar_male.glb`, `avatar_female.glb` | gövde, gözler, kaşlar, saçlar (`hair_*`), 20 kıyafet (`cloth_*`), tek iskelet |
-| `animations.glb` | yalnız iskelet + kullanılan klipler (Idle, Jog, Idle_Talking, Walk, ...) |
-| `reports/avatar_*.report.json` | kıyafet başına taşma ölçümü |
+| `animations.glb`                       | yalnız iskelet + kullanılan klipler (Idle, Jog, Idle_Talking, Walk, ...)      |
+| `reports/avatar_*.report.json`         | kıyafet başına taşma ölçümü                                                   |
 
 ## Çalıştırma
 
 Blender gerekmez; Python 3 + `numpy scipy pygltflib pillow` yeter.
 
 ```bash
-python fit.py "<Universal Base Characters[Standard] klasörü>" "<UAL1_Standard.glb>" <çıktı> [male|female]
+UAL2="<UAL2_Standard.glb>" python fit.py "<Universal Base Characters[Standard] klasörü>" "<UAL1_Standard.glb>" <çıktı> [male|female]
 cp <çıktı>/avatar_*.glb <çıktı>/animations.glb ../../../apps/mobile/assets/avatars/
 ```
 

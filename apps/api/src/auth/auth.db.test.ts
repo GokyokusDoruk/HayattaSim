@@ -245,6 +245,34 @@ describe.skipIf(!url)("kayıt, giriş, oturum", () => {
     });
   });
 
+  describe("kullanıcı adı + şifre girişi (kayıtsız)", () => {
+    const enter = (username: string, password: string, ageConfirmed = true) =>
+      http().post("/auth/enter").send({ username, password, ageConfirmed });
+
+    it("ilk girişte hesap açılır, sonra aynı ad ve şifreyle girilir; ad büyük/küçük harf duyarsız", async () => {
+      const first = await enter("Deniz Kaya", "1234").expect(200);
+      expect(first.body.account).toMatchObject({ firstName: "Deniz Kaya", isGuest: false });
+      expect(first.body.refreshToken).toBeTruthy();
+      const again = await enter("deniz kaya", "1234").expect(200);
+      expect(again.body.account.id).toBe(first.body.account.id);
+      expect(await db.account.count()).toBe(1);
+    });
+
+    it("alınmış ad yanlış şifreyle girilemez (yeni hesap açılmaz)", async () => {
+      await enter("Ece", "dogru-sifre").expect(200);
+      expect((await enter("Ece", "yanlis").expect(401)).body.code).toBe("INVALID_CREDENTIALS");
+      expect(await db.account.count()).toBe(1);
+      await enter("ECE", "dogru-sifre").expect(200);
+    });
+
+    it("geçersiz ad, kısa şifre ya da 13 yaş beyanı olmadan girilmez", async () => {
+      await enter("a", "1234").expect(400);
+      await enter("Ece", "123").expect(400);
+      await enter("Ece", "1234", false).expect(400);
+      expect(await db.account.count()).toBe(0);
+    });
+  });
+
   describe("misafir girişi", () => {
     const guest = (body: object = { name: "Misafir Ada", ageConfirmed: true }) =>
       http().post("/auth/guest").send(body);

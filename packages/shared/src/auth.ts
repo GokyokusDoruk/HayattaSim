@@ -26,3 +26,15 @@ export function isValidEmail(email: string): boolean {
 export const PASSWORD_RESET_TTL_MINUTES = 30;
 /** Aynı hesaba en fazla bu kadar saniyede bir sıfırlama e-postası gönderilir. */
 export const PASSWORD_RESET_COOLDOWN_SECONDS = 60;
+
+/**
+ * Kullanıcı adı + şifre girişi (Doruk, 2026-11-30): kayıt ekranı yok. Kullanıcı adı karakter adı
+ * kurallarına uyar; ilk girişte hesap açılır, sonra aynı ad ve şifreyle girilir. Kolay olsun diye
+ * şifre en az 4 karakterdir.
+ */
+export const PLAYER_PASSWORD_MIN_LENGTH = 4;
+
+/** Kullanıcı adının hesapta saklandığı giriş anahtarı (e-posta sütununu kullanır, gerçek adres değildir). */
+export function playerLoginKey(usernameKey: string): string {
+  return `${usernameKey}@oyuncu.hayattasim.invalid`;
+}

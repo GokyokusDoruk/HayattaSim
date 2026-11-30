@@ -56,10 +56,19 @@ export default function AccountScreen() {
         ) : null}
         {account && !account.isGuest ? (
           <View style={styles.info}>
-            <Text style={styles.infoText}>
-              {t("account.name", { name: `${account.firstName} ${account.lastName}` })}
-            </Text>
-            <Text style={styles.infoText}>{t("account.email", { email: account.email })}</Text>
+            {account.email.endsWith(".invalid") ? (
+              // Kullanıcı adıyla açılan hesap: e-posta yoktur, soyad yer tutucudur.
+              <Text style={styles.infoText}>
+                {t("account.username", { name: account.firstName })}
+              </Text>
+            ) : (
+              <>
+                <Text style={styles.infoText}>
+                  {t("account.name", { name: `${account.firstName} ${account.lastName}` })}
+                </Text>
+                <Text style={styles.infoText}>{t("account.email", { email: account.email })}</Text>
+              </>
+            )}
           </View>
         ) : null}
         <Button

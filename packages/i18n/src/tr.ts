@@ -11,7 +11,11 @@ export const tr = {
   auth: {
     login: {
       title: "Giriş yap",
-      submit: "Giriş yap",
+      submit: "Oyuna gir",
+      intro:
+        "Bir kullanıcı adı ve şifre yaz. İlk kez giriyorsan hesabın hemen açılır; sonra aynı ad ve şifreyle devam edersin.",
+      username: "Kullanıcı adı",
+      usernameHint: "{{min}}–{{max}} karakter; karakterinin adı da olur",
       noAccount: "Hesabın yok mu?",
       toRegister: "Kayıt ol",
       forgot: "Şifremi unuttum",
@@ -68,11 +72,11 @@ export const tr = {
       invalidEmail: "Geçerli bir e-posta adresi yaz.",
       passwordTooShort: "Şifre en az {{min}} karakter olmalı.",
       tooLong: "En fazla {{max}} karakter yazabilirsin.",
-      ageRequired: "Kayıt olmak için en az {{age}} yaşında olmalısın.",
+      ageRequired: "Oynamak için en az {{age}} yaşında olmalısın.",
       emailTaken: "Bu e-posta adresiyle zaten bir hesap var.",
-      invalidCredentials: "E-posta veya şifre hatalı.",
-      loginLocked:
-        '3 kez hatalı şifre girdin. 15 dakika sonra tekrar dene ya da "Şifremi unuttum" ile e-postana gelen bağlantıdan yeni şifre belirle.',
+      invalidCredentials:
+        "Bu kullanıcı adı alınmış ya da şifre hatalı. Şifreni kontrol et ya da başka bir ad seç.",
+      loginLocked: "3 kez hatalı şifre girdin. 15 dakika sonra tekrar dene.",
       invalidResetToken: "Bu bağlantı geçersiz ya da süresi dolmuş. Yeni bir bağlantı iste.",
       network: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       unknown: "Bir şeyler ters gitti, tekrar dene.",
@@ -122,7 +126,18 @@ export const tr = {
     },
     bonus: "+%{{pct}} {{category}} başarı oranı",
     requiresProfession: "Yalnızca {{profession}}",
-    rarity: { common: "Sıradan", rare: "Nadir", legendary: "Efsanevi" },
+    rarity: {
+      junk: "Hurda",
+      common: "Sıradan",
+      uncommon: "Seyrek",
+      rare: "Nadir",
+      superior: "Üstün",
+      epic: "Destansı",
+      legendary: "Efsanevi",
+      mythic: "Mitik",
+      ancient: "Kadim",
+      cosmic: "Kozmik",
+    },
     slot: {
       hat: "Şapka",
       top: "Üst kıyafet",
@@ -920,6 +935,7 @@ export const tr = {
     title: "Hesabım",
     email: "E-posta: {{email}}",
     name: "Ad: {{name}}",
+    username: "Kullanıcı adı: {{name}}",
     deleteTitle: "Hesabı sil",
     deleteInfo:
       "Hesabın, karakterin, puanların, arkadaşlıkların ve mesajların kalıcı olarak silinir. Bu geri alınamaz. Geçmiş sıralama arşivinde yalnızca karakter adın ve puanın kalır.",

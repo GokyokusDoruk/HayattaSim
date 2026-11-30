@@ -17,6 +17,8 @@ type AuthState =
 interface AuthContextValue {
   state: AuthState;
   login(email: string, password: string): Promise<void>;
+  /** Kullanıcı adı + şifre: ilk girişte hesap açılır, sonra aynı bilgilerle girilir. */
+  enter(username: string, password: string): Promise<void>;
   register(input: Omit<RegisterInput, "language">): Promise<void>;
   /** Misafir girişi: yalnızca karakter adı; çıkışta hesap ve karakter silinir. */
   guest(name: string): Promise<void>;
@@ -55,6 +57,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {
       state,
       login: async (email, password) => signIn(await authClient.login(email, password)),
+      enter: async (username, password) =>
+        signIn(
+          await authClient.enter(username, password, i18n.resolvedLanguage === "en" ? "en" : "tr"),
+        ),
       register: async (input) =>
         signIn(
           await authClient.register({

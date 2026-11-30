@@ -259,12 +259,12 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     const run = await startTask(p);
     // Başarı şansı %0 olsa da hızlandırılan task başarılıdır.
     await db.taskRun.update({ where: { id: run.id }, data: { successPct: 0 } });
-    // Oyun 16 kat hızlı: gerçek 13 dk = oyun ölçeğinde 3 sa 28 dk → 3 saat → 30 coin.
+    // Oyun 24 kat hızlı: gerçek 9 dk = oyun ölçeğinde 3 sa 36 dk → 3 saat → 30 coin.
     await db.taskRun.update({
       where: { id: run.id },
       data: {
         startedAt: new Date(clock.now().getTime() - 10 * 60_000),
-        endsAt: new Date(clock.now().getTime() + 13 * 60_000),
+        endsAt: new Date(clock.now().getTime() + 9 * 60_000),
       },
     });
     const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(200))
@@ -298,14 +298,14 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect(collected.body.run.collected).toMatchObject({ physical: run.rewards.physical });
   });
 
-  it("süre kısaltma: 1 oyun saatinden az (gerçek 3 dk) kaldıysa hemen bitirilemez", async () => {
+  it("süre kısaltma: 1 oyun saatinden az (gerçek 2 dk) kaldıysa hemen bitirilemez", async () => {
     const p = await player(100);
     const run = await startTask(p);
     await db.taskRun.update({
       where: { id: run.id },
       data: {
         startedAt: new Date(clock.now().getTime() - 20 * 60_000),
-        endsAt: new Date(clock.now().getTime() + 3 * 60_000),
+        endsAt: new Date(clock.now().getTime() + 2 * 60_000),
       },
     });
     const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(409))

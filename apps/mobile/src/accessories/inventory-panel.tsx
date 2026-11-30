@@ -1,5 +1,6 @@
 import {
   ACCESSORY_MERGE_COUNT,
+  ACCESSORY_RARITIES,
   ACCESSORY_SLOTS,
   type AccessoryRarity,
   accessoryById,
@@ -14,10 +15,12 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Button } from "@/ui/form";
 
 import { AccessoryDetails } from "./accessory-info";
+import { rarityBorderStyle, rarityTextColor } from "./rarity-colors";
 import { CATEGORY_COLOR, CATEGORY_TINT } from "./category-colors";
 import type { useAccessories } from "./use-accessories";
 
-const RARITY_DESC: AccessoryRarity[] = ["legendary", "rare", "common"];
+// En yüksek kademe (kozmik) en üstte.
+const RARITY_DESC: AccessoryRarity[] = [...ACCESSORY_RARITIES].reverse();
 const CATEGORY_ORDER: TaskCategory[] = [
   "physical",
   "mental",
@@ -26,24 +29,16 @@ const CATEGORY_ORDER: TaskCategory[] = [
   "team",
   "ideology",
 ];
-const RARITY_STYLE = {
-  legendary: { color: "#b7791f" },
-  rare: { color: "#3e63dd" },
-  common: { color: "#60646c" },
-} as const;
-
-/** Çerçeve nadirliği gösterir (Doruk, 2026-11-14); kartın zemini yine kategorinin rengidir. */
-const RARITY_BORDER: Record<AccessoryRarity, string> = {
-  common: "#9aa0a8",
-  rare: "#3e63dd",
-  legendary: "#e5a000",
-};
+/** Kademe başlığının rengi (açık griler beyaz zeminde okunsun diye koyulaştırıldı). */
+const RARITY_STYLE = Object.fromEntries(
+  ACCESSORY_RARITIES.map((r) => [r, { color: rarityTextColor(r) }]),
+) as Record<AccessoryRarity, { color: string }>;
 
 type Accessories = ReturnType<typeof useAccessories>;
 
 /**
  * Envanter (Doruk, 2026-10-29/30): kazanılan tüm aksesuarlar, aynı aksesuardan birden fazla olabilir
- * (xN). Karta dokununca Kuşan / Çıkar, Sat (yanında kazanılacak coin) ve 5 tane varsa Birleştir
+ * (xN). Karta dokununca Kuşan / Çıkar, Sat (yanında kazanılacak coin) ve 3 tane varsa Birleştir
  * düğmeleri açılır. Kart rengi aksesuarın verdiği özelliğe göredir.
  */
 export function InventoryPanel({
@@ -107,10 +102,8 @@ export function InventoryPanel({
         testID={`accessory-card-${def.id}`}
         style={[
           styles.card,
-          {
-            borderColor: RARITY_BORDER[def.rarity],
-            backgroundColor: CATEGORY_TINT[def.category],
-          },
+          rarityBorderStyle(def.rarity),
+          { backgroundColor: CATEGORY_TINT[def.category] },
           worn && styles.cardWorn,
           !canWear && styles.cardLocked,
         ]}

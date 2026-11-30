@@ -87,6 +87,13 @@ export class AuthClient {
     );
   }
 
+  /** Kullanıcı adı + şifre: hesap yoksa açılır, varsa giriş yapılır. */
+  async enter(username: string, password: string, language: Language): Promise<Account> {
+    return this.accept(
+      await this.send("POST", "/auth/enter", { username, password, ageConfirmed: true, language }),
+    );
+  }
+
   async login(email: string, password: string): Promise<Account> {
     return this.accept(await this.send("POST", "/auth/login", { email, password }));
   }

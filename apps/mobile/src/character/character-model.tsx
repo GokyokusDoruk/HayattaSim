@@ -129,6 +129,8 @@ interface Prepared {
   /** Animasyon dosyasındaki (manken) kalçanın dinlenme konumu: klip konumu buna göre farka çevrilir. */
   clipPelvisRest: Vector3;
   stoop: number;
+  /** Klip döngüsü için geçen süre (sn). */
+  elapsed: number;
 }
 
 interface Anchors {
@@ -434,6 +436,7 @@ function prepare(
     clips,
     clipPelvisRest: clipPelvis ? clipPelvis.position.clone() : restPelvisPos.clone(),
     stoop: shape.stoop,
+    elapsed: 0,
   } as Prepared;
   // Ölçüler dinlenme (kollar aşağıda) pozunda alınır; çapalar da bu pozda dünya eksenine hizalanır.
   prepared.dims = { legH: 0 } as BodyDimensions;
@@ -579,8 +582,15 @@ function applyWear(prepared: Prepared, wear: WearSet, gender: Gender, stage: Lif
 /** Animasyon karesi: klip, kalça konumu, yaşa göre duruş ve gerekirse prosedürel uzuvlar. */
 function animate(prepared: Prepared, action: Action, pose: Pose, delta: number): void {
   const spec = ACTION_CLIPS[action];
-  const clip = spec.clip ? prepared.clips.get(spec.clip) : undefined;
-  if (!spec.clip || !clip) {
+  prepared.elapsed += delta;
+  // Dönen kliplerde (boşta duruş) sıradaki klip zamana göre seçilir; dosyada yoksa ilkine düşer.
+  const cycled =
+    spec.cycle && spec.cycle.length > 1
+      ? spec.cycle[Math.floor(prepared.elapsed / (spec.cycleSeconds ?? 8)) % spec.cycle.length]
+      : undefined;
+  const name = cycled && prepared.clips.has(cycled) ? cycled : spec.clip;
+  const clip = name ? prepared.clips.get(name) : undefined;
+  if (!name || !clip) {
     // Tamamen prosedürel poz (ibadet): klibi durdur; diz çökerken uzun etek adım kısıtı uygulanmaz.
     if (prepared.current) {
       prepared.current.action.stop();
@@ -592,11 +602,12 @@ function animate(prepared: Prepared, action: Action, pose: Pose, delta: number):
     prepared.legScale = legScale;
     return;
   }
-  if (prepared.current?.name !== spec.clip) {
+  if (prepared.current?.name !== name) {
     const next = prepared.mixer.clipAction(clip);
     next.reset().setLoop(LoopRepeat, Infinity).play();
-    if (prepared.current) prepared.current.action.crossFadeTo(next, 0.25, false);
-    prepared.current = { name: spec.clip, action: next };
+    // Döngüdeki geçişler daha yavaş ve yumuşak; iş değişince hızlı.
+    if (prepared.current) prepared.current.action.crossFadeTo(next, cycled ? 0.8 : 0.25, false);
+    prepared.current = { name, action: next };
   }
   prepared.current.action.timeScale = spec.speed ?? 1;
   // Klipte izi olmayan kemikler dinlenmeye döner (önceki karenin prosedürel pozu birikmesin).

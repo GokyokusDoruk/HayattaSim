@@ -12,24 +12,22 @@ import {
 // Web smoke testleri (görev 8.2): oyunun ana yollarından her biri bir kez, gerçek API ve
 // veritabanıyla uçtan uca denenir.
 
-test("kayıt, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
+test("kullanıcı adıyla giriş, karakter, başlangıç puanı ve ana sayfa", async ({ page }) => {
   const name = uniqueName("Yeni");
-  await page.goto("/register");
+  await page.goto("/login");
   await page.getByTestId("language-tr").last().click();
-  await page.getByTestId("register-first-name").fill("Ada");
-  await page.getByTestId("register-last-name").fill("Yılmaz");
-  await page.getByTestId("register-email").fill(`${name.replace(/\s/g, "")}@example.com`);
-  await page.getByTestId("register-password").fill(PASSWORD);
-  await page.getByTestId("register-age").click();
-  await page.getByTestId("register-submit").click();
+  await page.getByTestId("login-username").fill(name);
+  await page.getByTestId("login-password").fill(PASSWORD);
+  await page.getByTestId("login-age").click();
+  await page.getByTestId("login-submit").click();
 
   // Önce oyunu tanıtan ekran gelir; son sayfadaki düğme karakter oluşturmaya geçirir.
   await expect(page.getByTestId("intro-title")).toBeVisible();
   for (let i = 0; i < 4; i += 1) await page.getByTestId("intro-next").click();
   await page.getByTestId("intro-start").click();
 
-  await page.getByTestId("character-name").fill(name);
-  await page.getByTestId("avatar-owl").click();
+  // Ad kullanıcı adıyla dolu gelir; avatar baştan seçilidir (önceden boştu, düğme işe yaramıyordu).
+  await expect(page.getByTestId("character-name")).toHaveValue(name);
   await page.getByTestId("character-submit").click();
 
   // Puanlar bölünmeden önce yetenek ağaçları görünür (salt okunur, maliyetleriyle).
@@ -115,8 +113,9 @@ test("günün olayı ilk açılışta gösteriyle gelir, aynı gün tekrar çık
   const player = await createPlayer("Gosteri", { chooseEvent: false });
   await page.goto("/login");
   await page.getByTestId("language-tr").last().click();
-  await page.getByTestId("login-email").fill(player.email);
+  await page.getByTestId("login-username").fill(player.name);
   await page.getByTestId("login-password").fill(PASSWORD);
+  await page.getByTestId("login-age").click();
   await page.getByTestId("login-submit").click();
   await expect(page.getByTestId("daily-event-reveal")).toBeVisible();
   await expect(page.getByTestId("daily-event-reveal-name")).not.toBeEmpty();
@@ -133,10 +132,11 @@ test("hatalı şifre uyarısı, giriş ve çıkış", async ({ page }) => {
   const player = await createPlayer("Giris");
   await page.goto("/login");
   await page.getByTestId("language-tr").last().click();
-  await page.getByTestId("login-email").fill(player.email);
+  await page.getByTestId("login-username").fill(player.name);
   await page.getByTestId("login-password").fill("yanlis-sifre-1");
+  await page.getByTestId("login-age").click();
   await page.getByTestId("login-submit").click();
-  await expect(page.getByTestId("form-error")).toHaveText("E-posta veya şifre hatalı.");
+  await expect(page.getByTestId("form-error")).toContainText("şifre hatalı");
 
   await page.getByTestId("login-password").fill(PASSWORD);
   await page.getByTestId("login-submit").click();
@@ -316,20 +316,6 @@ test("sıralama sayfası ve görevler sekmesi açılır", async ({ page }) => {
   await expect(page.getByTestId("quests-seasonal").last()).toBeVisible();
 });
 
-test("şifremi unuttum ekranı ve bozuk bağlantı", async ({ page }) => {
-  await page.goto("/login");
-  await page.getByTestId("language-tr").last().click();
-  await page.getByTestId("to-forgot").click();
-  await page.getByTestId("forgot-email").fill("kimse@example.com");
-  await page.getByTestId("forgot-submit").click();
-  await expect(page.getByTestId("forgot-sent")).toBeVisible();
-
-  await page.goto("/reset-password?token=bozuk");
-  await page.getByTestId("reset-password").fill("yeni-sifre-456");
-  await page.getByTestId("reset-submit").click();
-  await expect(page.getByTestId("form-error")).toContainText("Bu bağlantı geçersiz");
-});
-
 test("hesap silme", async ({ page }) => {
   const player = await createPlayer("Sil");
   await login(page, player);
@@ -340,8 +326,10 @@ test("hesap silme", async ({ page }) => {
   await page.getByTestId("delete-confirm-yes").click();
   await expect(page.getByTestId("login-submit")).toBeVisible();
 
-  await page.getByTestId("login-email").fill(player.email);
+  // Hesap silindi: aynı adla girince sıfırdan yeni hesap açılır (tanıtım ekranı gelir).
+  await page.getByTestId("login-username").fill(player.name);
   await page.getByTestId("login-password").fill(PASSWORD);
+  await page.getByTestId("login-age").click();
   await page.getByTestId("login-submit").click();
-  await expect(page.getByTestId("form-error")).toHaveText("E-posta veya şifre hatalı.");
+  await expect(page.getByTestId("intro-title")).toBeVisible();
 });

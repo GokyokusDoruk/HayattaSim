@@ -2,7 +2,7 @@ import "reflect-metadata";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { loadCatalog } from "@hayattasim/content";
-import { accessoryById } from "@hayattasim/shared";
+import { ACCESSORY_DROP_TIERS, accessoryById } from "@hayattasim/shared";
 import { PrismaPg } from "@prisma/adapter-pg";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -190,10 +190,10 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       for (const card of cards) {
         expect(card).toMatchObject({
           difficulty: "easy",
-          // Kolay 2 saat ÷ GAME_SPEED(16) = 7,5 → 8 dk (ödül ve kayıp bölünmez); Zihni Açık yalnız zihinsel işi hızlandırır.
-          durationMs: 8 * MIN,
+          // Kolay 2 saat ÷ GAME_SPEED(24) = 5 dk (ödül ve kayıp bölünmez); Zihni Açık yalnız zihinsel işi hızlandırır.
+          durationMs: 5 * MIN,
           successPct: 75,
-          endsAt: "2026-10-19T10:08:00.000Z",
+          endsAt: "2026-10-19T10:05:00.000Z",
           fitsSeason: true,
         });
         // Ana kategori Fiziksel; kolay task toplamı 60 puan (mutluluk dahil).
@@ -234,7 +234,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         // Kolay: 1 saatlik nadir (%50, 120) ya da efsanevi (%40, 480); Mutluluk her zaman var.
         // T69: seçilen zorluğa göre süre; yetenek yok.
         expect([50, 40]).toContain(rare.successPct);
-        expect(rare.durationMs).toBe(4 * MIN); // 1 sa ÷ 16 = 3,75 dk, yukarı yuvarlanır
+        expect(rare.durationMs).toBe(3 * MIN); // 1 sa ÷ 24 = 2,5 dk, yukarı yuvarlanır
         expect(rare.rewards.happiness).toBeGreaterThan(0);
         expect(rare.losses.happiness).toBeGreaterThan(0);
         const sum = (a: Record<string, number>) => Object.values(a).reduce((x, y) => x + y, 0);
@@ -284,8 +284,8 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
               durationMs: number;
             }[]
           )[3]!.durationMs / MIN;
-        expect([8, 15]).toContain(await extra("financial", "medium"));
-        expect([30, 45]).toContain(await extra("physical", "hard"));
+        expect([5, 10]).toContain(await extra("financial", "medium"));
+        expect([20, 30]).toContain(await extra("physical", "hard"));
 
         const run = (
           await start(token, {
@@ -397,7 +397,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
         status: "RUNNING",
         successPct: 75,
         startedAt: "2026-10-19T10:00:00.000Z",
-        endsAt: "2026-10-19T10:08:00.000Z",
+        endsAt: "2026-10-19T10:05:00.000Z",
       });
       expect(res.body.slots).toEqual({ used: 1, total: 3 });
 
@@ -525,7 +525,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       let fresh = await login(email);
       // Finansal: çocuklukta süre bonusu yok; ertesi gün Fiziksel aynı anda başlayabilsin (T69).
       const before = (await candidates(fresh, "financial", "easy").expect(200)).body.candidates[0];
-      expect(before).toMatchObject({ successPct: 85, durationMs: 8 * MIN });
+      expect(before).toMatchObject({ successPct: 85, durationMs: 5 * MIN });
       const lucky = await start(fresh, {
         category: "financial",
         difficulty: "easy",
@@ -538,7 +538,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       const after = (await candidates(fresh, "physical", "easy").expect(200)).body.candidates[0];
       // Şans eski hâline döner. Yağmur Fiziksel süreyi %10 uzatır, ama 2. gün gençliktir ve
       // Fiziksel süreyi %10 kısaltır: ikisi birbirini götürür, süre 8 dk kalır.
-      expect(after).toMatchObject({ successPct: 75, durationMs: 8 * MIN });
+      expect(after).toMatchObject({ successPct: 75, durationMs: 5 * MIN });
       await start(fresh, {
         category: "physical",
         difficulty: "easy",
@@ -592,7 +592,7 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
       expect(notified.at(-1)?.event.accessory).toBe(found[0]?.accessoryId);
     });
 
-    it("düşen aksesuarın nadirliği taskın nadirliğiyle aynıdır", async () => {
+    it("düşen aksesuarın kademesi taskın nadirliğine göre tablodan seçilir", async () => {
       for (const rarity of ["common", "rare", "legendary"] as const) {
         await db.characterAccessory.deleteMany();
         const { email, run } = await running(100);
@@ -612,7 +612,10 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
           where: { characterId: run.characterId },
         });
         expect(found).toHaveLength(1);
-        expect(accessoryById(found[0]?.accessoryId ?? "")?.rarity).toBe(rarity);
+        // Zar hep 0: tablonun ilk dilimi (sıradan → hurda, nadir → seyrek, efsanevi → üstün).
+        expect(accessoryById(found[0]?.accessoryId ?? "")?.rarity).toBe(
+          ACCESSORY_DROP_TIERS[rarity][0]?.rarity,
+        );
       }
     });
 
