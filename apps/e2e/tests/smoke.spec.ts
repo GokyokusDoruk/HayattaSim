@@ -40,8 +40,10 @@ test("kullanıcı adıyla giriş, karakter, başlangıç puanı ve ana sayfa", a
   await page.getByTestId("start-submit").click();
   await page.getByTestId("start-game").click();
 
-  // Oyuna başlayınca Eventler açılır; bugünün seçimli eventi seçilmeden başlanmaz.
+  // Oyun ana sayfada (İşler) açılır (T86); bekleyen seçimli olay Olaylar düğmesinden açılır.
   await closeReveal(page);
+  await expect(page.getByTestId("events-pending")).toBeVisible();
+  await page.getByTestId("open-events").click();
   await expect(page.getByTestId("personal-welcome")).toBeVisible();
   await page.getByTestId("personal-choose-1").click();
   await page.getByTestId("personal-welcome-close").click();
@@ -122,6 +124,9 @@ test("günün olayı ilk açılışta gösteriyle gelir, aynı gün tekrar çık
   // Gösteri bitmeden seçimli olay penceresi beklemede kalır.
   await expect(page.getByTestId("personal-welcome")).toHaveCount(0);
   await page.getByTestId("daily-event-reveal-close").click();
+  // Gösteriden sonra ana sayfa açılır (T86); seçimli olay Olaylar düğmesinden açılır.
+  await expect(page.getByTestId("events-pending")).toBeVisible();
+  await page.getByTestId("open-events").click();
   await expect(page.getByTestId("personal-welcome")).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("personal-welcome")).toBeVisible();
