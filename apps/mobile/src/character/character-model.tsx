@@ -1,7 +1,7 @@
 import type { AccessoryDef, Gender, LifeStage } from "@hayattasim/shared";
 import { createPortal, useFrame, useLoader } from "@react-three/fiber";
 import { Asset } from "expo-asset";
-import { type ReactNode, useEffect, useMemo } from "react";
+import { type ReactNode, Suspense, useEffect, useMemo } from "react";
 import {
   type AnimationAction,
   type AnimationClip,
@@ -31,6 +31,8 @@ import {
   ScarfWear,
   type WearSet,
 } from "./accessory-3d";
+import { AccessoryModel } from "./accessory-model";
+import { modelFitFor } from "./accessory-model-fit";
 import { ACTION_CLIPS, type LimbGroup } from "./avatar-actions";
 import { animationsAsset, avatarAsset, hairFor, shortHairFor, STAGE_SHAPE } from "./avatar-assets";
 import {
@@ -545,7 +547,9 @@ function applyWear(prepared: Prepared, wear: WearSet, gender: Gender, stage: Lif
   const shoes = plan(wear.shoes);
   const fullBody = top?.fullBody === true;
   const shown = new Map<string, { plan: GarmentPlan; def: AccessoryDef }>();
-  if (hat && wear.hat) shown.set(`cloth_${hat.key}`, { plan: hat, def: wear.hat });
+  // Hazır 3B modeli olan şapka ayrıca çizilir; kumaş parçası gösterilmez (saç kuralı aynı kalır).
+  if (hat && wear.hat && !modelFitFor(wear.hat))
+    shown.set(`cloth_${hat.key}`, { plan: hat, def: wear.hat });
   if (top && wear.top) shown.set(`cloth_${top.key}`, { plan: top, def: wear.top });
   if (bottom && wear.bottom && !fullBody) {
     shown.set(`cloth_${bottom.key}`, { plan: bottom, def: wear.bottom });
@@ -681,18 +685,34 @@ export function ModelAvatar({
   });
 
   const { dims, rig, anchors, propDims } = prepared;
-  const procHat = wear.hat && !garmentFor(wear.hat);
+  const hatFit = wear.hat ? modelFitFor(wear.hat) : null;
+  const glassesFit = wear.glasses ? modelFitFor(wear.glasses) : null;
+  const procHat = wear.hat && !hatFit && !garmentFor(wear.hat);
   return (
     <group>
       <primitive object={prepared.scene} />
       {createPortal(
         <>
           <HatWear def={procHat ? wear.hat : undefined} dims={dims} />
+          {wear.hat && hatFit ? (
+            <Suspense fallback={null}>
+              <AccessoryModel def={wear.hat} fit={hatFit} r={dims.headR} />
+            </Suspense>
+          ) : null}
           <EarringWear def={wear.earring} dims={dims} />
         </>,
         anchors.head,
       )}
-      {createPortal(<GlassesWear def={wear.glasses} dims={propDims.glasses} />, anchors.glasses)}
+      {createPortal(
+        wear.glasses && glassesFit ? (
+          <Suspense fallback={null}>
+            <AccessoryModel def={wear.glasses} fit={glassesFit} r={propDims.glasses.headR} />
+          </Suspense>
+        ) : (
+          <GlassesWear def={wear.glasses} dims={propDims.glasses} />
+        ),
+        anchors.glasses,
+      )}
       {createPortal(<BeltWear def={wear.belt} dims={propDims.belt} />, anchors.belt)}
       {createPortal(<ScarfWear def={wear.scarf} dims={propDims.scarf} />, anchors.scarf)}
       {createPortal(
