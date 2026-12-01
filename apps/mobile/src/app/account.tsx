@@ -126,12 +126,17 @@ export default function AccountScreen() {
             )}
           </View>
         )}
+        {/* CC BY lisanslı aksesuar modellerinin atfı (assets/accessories/LICENSE.txt). */}
+        <Text testID="model-credits" style={styles.credits}>
+          {t("account.credits")}
+        </Text>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  credits: { fontSize: 12, color: "#60646c" },
   info: { gap: 4 },
   infoText: { fontSize: 15, color: "#11181c" },
   danger: {

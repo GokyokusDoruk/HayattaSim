@@ -936,6 +936,8 @@ export const tr = {
     email: "E-posta: {{email}}",
     name: "Ad: {{name}}",
     username: "Kullanıcı adı: {{name}}",
+    credits:
+      "3B modeller (CC BY 3.0, renk ve boyut uyarlanmıştır): Top hat ve Fedora — Poly by Google; Beanie — J-Toastie; Hard hat — joney_lol. Kaynak: poly.pizza. Lisans: creativecommons.org/licenses/by/3.0",
     deleteTitle: "Hesabı sil",
     deleteInfo:
       "Hesabın, karakterin, puanların, arkadaşlıkların ve mesajların kalıcı olarak silinir. Bu geri alınamaz. Geçmiş sıralama arşivinde yalnızca karakter adın ve puanın kalır.",

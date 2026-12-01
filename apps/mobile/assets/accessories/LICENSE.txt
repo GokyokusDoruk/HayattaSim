@@ -1,0 +1,18 @@
+Aksesuar 3B modelleri (2026-12-01'de poly.pizza'dan indirildi). Dosyaların kendisi değiştirilmedi;
+uygulama çalışırken eşyanın rengine boyar ve kafaya göre ölçekler.
+
+CC0 1.0 (kamu malı) - https://creativecommons.org/publicdomain/zero/1.0/
+- glasses_round.glb    "Glasses" - iPoly3D, https://poly.pizza/m/LYEp20yfFh
+- glasses_shades.glb   "Glasses" - iPoly3D, https://poly.pizza/m/3jamofoetY
+- glasses_shield.glb   "Glasses" - iPoly3D, https://poly.pizza/m/DBEk0SMQCt
+- glasses_goggles.glb  "Ski Goggles" - iPoly3D, https://poly.pizza/m/4YCjSY3U6H
+- hat_crown.glb        "Crown" - Quaternius, https://poly.pizza/m/i0PZVuVlYv
+
+CC-BY 3.0 (yapan adı belirtilmelidir) - https://creativecommons.org/licenses/by/3.0/
+- hat_tophat.glb       "Top hat" - Poly by Google, https://poly.pizza/m/1PP65IsuNwv
+- hat_cap.glb          "Fedora" - Poly by Google, https://poly.pizza/m/8TpZrCG3aRf
+- hat_beanie.glb       "Beanie" - J-Toastie, https://poly.pizza/m/WEGNXQAOfy
+- hat_helmet.glb       "Hard hat" - joney_lol, https://poly.pizza/m/ccKTHG1Mpd
+
+Uygulama içindeki atıf: Hesabım ekranı (i18n "account.credits"). CC-BY bir model eklenirse ya da
+çıkarılırsa o metin de güncellenmelidir.
