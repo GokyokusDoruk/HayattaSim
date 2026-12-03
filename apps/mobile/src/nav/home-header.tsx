@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   profileIcon: { fontSize: 20 },
-  paper: { paddingHorizontal: 14, paddingVertical: 4 },
+  paper: { paddingHorizontal: 8, paddingVertical: 4 },
   paperIcon: { fontSize: 28 },
   dot: {
     position: "absolute",
