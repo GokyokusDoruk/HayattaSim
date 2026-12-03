@@ -140,10 +140,10 @@ export function nextAccessoryRarity(rarity: AccessoryRarity): AccessoryRarity | 
 }
 
 /**
- * Başarıyla biten her task için aksesuar bulma şansı (on binde): %25'ten %27'ye (+2 puan,
- * Doruk 2026-11-30). Hiçbir yetenek ya da bonus bunu değiştirmez.
+ * Başarıyla biten her task için aksesuar bulma şansı (on binde): %27'den %32'ye (+5 puan,
+ * Doruk 2026-12-03). Hiçbir yetenek ya da bonus bunu değiştirmez.
  */
-export const ACCESSORY_DROP_PER_10000 = 2700;
+export const ACCESSORY_DROP_PER_10000 = 3200;
 
 /**
  * Düşen aksesuarın kademesi taskın nadirliğine göre zarla seçilir (on binde, her satırın toplamı

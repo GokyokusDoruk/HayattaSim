@@ -53,6 +53,9 @@ import type { Action, Pose } from "./pose";
  * prosedürel pozdan gelir (`avatar-actions.ts`).
  */
 
+/** Bel kesimi yok: pantolonun tamamı çizilir. */
+const NO_HEM = 1e9;
+
 /** Gövde dokusundaki tenin ortanca rengi; ten rengi bu renge oranla boyanır. */
 const TEXTURE_REFERENCE = { male: "#aa7451", female: "#ab7752" } as const;
 
@@ -110,6 +113,8 @@ interface Prepared {
   propDims: { glasses: BodyDimensions; belt: BodyDimensions; scarf: BodyDimensions };
   /** Gövdede gizlenecek örtü bitleri (giyilen kıyafetlerin `coverBit` değerleri). */
   coverMask: { value: number };
+  /** Pantolonun kesileceği yükseklik (üst giysinin etek ucu); üst giysi yoksa sonsuz. */
+  hem: { value: number };
   bones: Record<BoneName, Bone>;
   restLocal: Map<Bone, Quaternion>;
   restPelvisPos: Vector3;
@@ -310,6 +315,46 @@ function addCoverMask(
     );
 }
 
+/**
+ * Pantolon malzemesine bel kesimi ekler: model uzayındaki yüksekliği `hemY`'den yüksek parçalar
+ * çizilmez. Üst giysi giyiliyken pantolonun bel şeridi kazağın içinden delik delik görünmesin.
+ */
+function addHemClip(
+  shader: {
+    uniforms: Record<string, { value: unknown }>;
+    vertexShader: string;
+    fragmentShader: string;
+  },
+  hem: { value: number },
+): void {
+  shader.uniforms.hemY = hem;
+  shader.vertexShader = shader.vertexShader
+    .replace("#include <common>", "#include <common>\nvarying float vHemHeight;")
+    .replace("#include <begin_vertex>", "#include <begin_vertex>\nvHemHeight = position.y;");
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      "#include <common>",
+      "#include <common>\nuniform float hemY;\nvarying float vHemHeight;",
+    )
+    .replace(
+      "#include <clipping_planes_fragment>",
+      "#include <clipping_planes_fragment>\nif (vHemHeight > hemY) discard;",
+    );
+}
+
+/** Giysinin alt kenarının (etek ucu) model uzayındaki yüksekliği: en alçak %2'lik dilim. */
+function hemHeightOf(mesh: SkinnedMesh): number {
+  const cached = (mesh.userData as { hemY?: number }).hemY;
+  if (cached !== undefined) return cached;
+  const position = mesh.geometry.getAttribute("position");
+  const ys: number[] = [];
+  for (let i = 0; i < position.count; i += 1) ys.push(position.getY(i));
+  ys.sort((a, b) => a - b);
+  const hemY = ys[Math.floor(ys.length * 0.02)] ?? -1e9;
+  (mesh.userData as { hemY?: number }).hemY = hemY;
+  return hemY;
+}
+
 function skinMaterial(
   material: MeshStandardMaterial,
   skin: string,
@@ -353,6 +398,7 @@ function prepare(
   const hairs = new Map<string, SkinnedMesh>();
   const hairColor = hairColorOf(stage);
   const coverMask = { value: 0 };
+  const hem = { value: NO_HEM };
   scene.traverse((o) => {
     if ((o as Bone).isBone) found[o.name as BoneName] = o as Bone;
     const mesh = o as SkinnedMesh;
@@ -372,10 +418,16 @@ function prepare(
         polygonOffsetFactor: -layer,
         polygonOffsetUnits: -4 * layer,
       });
-      if (mesh.geometry.getAttribute("_cover")) {
+      const covered = mesh.geometry.getAttribute("_cover") !== undefined;
+      const trousers = layer === 2;
+      if (covered || trousers) {
         const cloth = mesh.material as MeshStandardMaterial;
-        cloth.onBeforeCompile = (shader) => addCoverMask(shader, coverMask);
-        cloth.customProgramCacheKey = () => "cloth-cover";
+        cloth.onBeforeCompile = (shader) => {
+          if (covered) addCoverMask(shader, coverMask);
+          if (trousers) addHemClip(shader, hem);
+        };
+        cloth.customProgramCacheKey = () =>
+          `cloth-${covered ? "cover" : "plain"}-${trousers ? "hem" : "full"}`;
       }
       mesh.visible = false;
       garments.set(o.name, mesh);
@@ -426,6 +478,7 @@ function prepare(
   const prepared = {
     scene,
     coverMask,
+    hem,
     bones,
     restLocal,
     restPelvisPos,
@@ -570,6 +623,8 @@ function applyWear(prepared: Prepared, wear: WearSet, gender: Gender, stage: Lif
   }
 
   prepared.coverMask.value = mask;
+  const topMesh = top && !fullBody ? prepared.garments.get(`cloth_${top.key}`) : undefined;
+  prepared.hem.value = topMesh ? hemHeightOf(topMesh) : NO_HEM;
 
   // Saç: kask/maske/kapüşon saçı (ve sakalı) gizler, yumuşak şapka altında saç kısa kesilir.
   const style = hairFor(gender, stage);

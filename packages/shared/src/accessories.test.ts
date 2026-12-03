@@ -174,8 +174,8 @@ describe("10 kademe (2026-11-30)", () => {
     ]);
   });
 
-  it("eşya çıkma şansı %27; kademe tabloları 10000'e tamamlanır, kadim+kozmik binde 1", () => {
-    expect(ACCESSORY_DROP_PER_10000).toBe(2700);
+  it("eşya çıkma şansı %32; kademe tabloları 10000'e tamamlanır, kadim+kozmik binde 1", () => {
+    expect(ACCESSORY_DROP_PER_10000).toBe(3200);
     for (const tiers of Object.values(ACCESSORY_DROP_TIERS)) {
       expect(tiers.reduce((n, t) => n + t.per10000, 0)).toBe(10_000);
     }

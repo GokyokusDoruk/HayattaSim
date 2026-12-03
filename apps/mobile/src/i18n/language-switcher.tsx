@@ -3,19 +3,21 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
+import { useLayout } from "@/layout/use-layout";
 import { SiteLink } from "@/ui/site-link";
 
 /** Başlıktaki TR / EN düğmeleri; seçili dil vurgulanır. Giriş yapılmışsa seçim hesaba da yazılır. */
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation();
   const { changeLanguage } = useAuth();
+  const phone = useLayout().breakpoint === "phone";
   const current = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : undefined;
 
   return (
     <View style={styles.outer}>
       <SiteLink />
       <View
-        style={styles.row}
+        style={[styles.row, phone && styles.rowPhone]}
         accessibilityRole="radiogroup"
         accessibilityLabel={t("language.label")}
       >
@@ -45,6 +47,7 @@ export function LanguageSwitcher() {
 const styles = StyleSheet.create({
   outer: { flexDirection: "row", alignItems: "center" },
   row: { flexDirection: "row", gap: 4, marginHorizontal: 12 },
+  rowPhone: { marginHorizontal: 6 },
   option: {
     paddingVertical: 4,
     paddingHorizontal: 10,
