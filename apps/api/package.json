@@ -23,7 +23,7 @@
     "@hayattasim/game-engine": "workspace:*",
     "@hayattasim/shared": "workspace:*",
     "@nestjs/common": "^12.1.3",
-    "@nestjs/core": "^12.1.3",
+    "@nestjs/core": "^12.3.2",
     "@nestjs/platform-express": "^12.1.3",
     "@nestjs/platform-socket.io": "12.1.3",
     "@nestjs/websockets": "12.1.3",
