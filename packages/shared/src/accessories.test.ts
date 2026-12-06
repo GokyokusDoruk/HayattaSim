@@ -10,6 +10,8 @@ import {
   ACCESSORY_DROP_PER_10000,
   ACCESSORY_DROP_TIERS,
   ACCESSORY_MERGE_COUNT,
+  ACCESSORY_RARITY_ACCENT,
+  ACCESSORY_RARITY_BG,
   ACCESSORY_RARITY_COLOR,
   canWear,
 } from "./accessories.js";
@@ -112,49 +114,65 @@ describe("içerik: meslek ve kimlik grubu aksesuarları", () => {
   });
 });
 
-describe("fiyatlar ve birleştirme (T64)", () => {
-  it("bere 10'a alınır, 5'e satılır; satış alışın yarısıdır", async () => {
+describe("fiyatlar ve birleştirme", () => {
+  it("bere 10'a alınır, 10'a satılır; satış eski değerin iki katıdır", async () => {
     const { ACCESSORY_PRICE, accessorySellPrice, nextAccessoryRarity } =
       await import("./accessories.js");
     expect(ACCESSORY_PRICE.common).toBe(10);
-    expect(accessorySellPrice("common")).toBe(5);
+    expect(accessorySellPrice("common")).toBe(10);
     for (const r of ["common", "rare", "legendary"] as const) {
-      expect(accessorySellPrice(r)).toBe(Math.floor(ACCESSORY_PRICE[r] / 2));
+      expect(accessorySellPrice(r)).toBe(2 * Math.floor(ACCESSORY_PRICE[r] / 2));
     }
     expect(nextAccessoryRarity("junk")).toBe("common");
     expect(nextAccessoryRarity("common")).toBe("uncommon");
     expect(nextAccessoryRarity("legendary")).toBe("mythic");
-    expect(nextAccessoryRarity("ancient")).toBe("cosmic");
-    expect(nextAccessoryRarity("cosmic")).toBeNull();
+    expect(nextAccessoryRarity("mythic")).toBe("exotic");
+    expect(nextAccessoryRarity("exotic")).toBeNull();
     expect(ACCESSORY_MERGE_COUNT).toBe(3);
   });
 });
 
-describe("10 kademe (2026-11-30)", () => {
+describe("8 kademe (2026-12-07)", () => {
   it("kademeler sırayla ve istenen renklerde", () => {
     expect([...ACCESSORY_RARITIES]).toEqual([
       "junk",
       "common",
       "uncommon",
       "rare",
-      "superior",
       "epic",
       "legendary",
       "mythic",
-      "ancient",
-      "cosmic",
+      "exotic",
     ]);
     expect(Object.values(ACCESSORY_RARITY_COLOR)).toEqual([
-      "#6E6E6E",
-      "#D8D8D8",
-      "#4CAF50",
-      "#2196F3",
-      "#00BCD4",
-      "#9C27B0",
-      "#FF9800",
-      "#D32F2F",
-      "#FFD700",
-      "#E040FB",
+      "#9D9D9D",
+      "#F8FAFC",
+      "#22C55E",
+      "#3B82F6",
+      "#A855F7",
+      "#F97316",
+      "#EF4444",
+      "#E6CC80",
+    ]);
+    expect(Object.values(ACCESSORY_RARITY_ACCENT)).toEqual([
+      "#C4C4C4",
+      "#E2E8F0",
+      "#86EFAC",
+      "#93C5FD",
+      "#D8B4FE",
+      "#FDBA74",
+      "#FCA5A5",
+      "#67E8F9",
+    ]);
+    expect(Object.values(ACCESSORY_RARITY_BG)).toEqual([
+      "#2E2E2E",
+      "#475569",
+      "#14532D",
+      "#1E3A8A",
+      "#581C87",
+      "#7C2D12",
+      "#7F1D1D",
+      "#713F12",
     ]);
   });
 
@@ -162,27 +180,42 @@ describe("10 kademe (2026-11-30)", () => {
     for (const r of ACCESSORY_RARITIES) {
       expect(ACCESSORIES.some((a) => a.rarity === r)).toBe(true);
     }
-    const cosmic = accessoryById("worker-iron-man-mask~cosmic")!;
+    const exotic = accessoryById("worker-iron-man-mask~exotic")!;
     const base = accessoryById("worker-iron-man-mask")!;
-    expect(cosmic.rarity).toBe("cosmic");
-    expect(cosmic.look.color).toBe("#E040FB");
-    expect(cosmic.name.tr).toBe("Kozmik Demir Adam Maskesi");
-    expect([cosmic.slot, cosmic.category, cosmic.requires]).toEqual([
+    expect(exotic.rarity).toBe("exotic");
+    expect(exotic.look.color).toBe("#E6CC80");
+    expect(exotic.look.accent).toBe("#67E8F9");
+    expect([exotic.slot, exotic.category, exotic.requires]).toEqual([
       base.slot,
       base.category,
       base.requires,
     ]);
   });
 
-  it("eşya çıkma şansı %32; kademe tabloları 10000'e tamamlanır, kadim+kozmik binde 1", () => {
+  it("eşya çıkma şansı %32; her tablo 10000'e tamamlanır", () => {
     expect(ACCESSORY_DROP_PER_10000).toBe(3200);
-    for (const tiers of Object.values(ACCESSORY_DROP_TIERS)) {
-      expect(tiers.reduce((n, t) => n + t.per10000, 0)).toBe(10_000);
+    for (const byDifficulty of Object.values(ACCESSORY_DROP_TIERS)) {
+      for (const tiers of Object.values(byDifficulty)) {
+        expect(tiers.reduce((n, t) => n + t.per10000, 0)).toBe(10_000);
+      }
     }
-    const top = ACCESSORY_DROP_TIERS.legendary.filter(
-      (t) => t.rarity === "ancient" || t.rarity === "cosmic",
-    );
-    expect(top.reduce((n, t) => n + t.per10000, 0)).toBe(10);
-    expect(ACCESSORY_DROP_TIERS.common.some((t) => t.rarity === "ancient")).toBe(false);
+  });
+
+  it("işin türüne ve zorluğuna göre kademe aralığı ve oranlar", () => {
+    const range = (task: "common" | "rare" | "legendary", d: "easy" | "medium" | "hard") =>
+      ACCESSORY_DROP_TIERS[task][d].map((t) => ACCESSORY_RARITIES.indexOf(t.rarity) + 1);
+    expect(range("common", "easy")).toEqual([1, 2, 3, 4, 5]);
+    expect(range("common", "medium")).toEqual([2, 3, 4, 5, 6]);
+    expect(range("common", "hard")).toEqual([3, 4, 5, 6, 7]);
+    expect(range("rare", "easy")).toEqual([2, 3, 4, 5, 6]);
+    expect(range("rare", "medium")).toEqual([3, 4, 5, 6, 7]);
+    expect(range("rare", "hard")).toEqual([4, 5, 6, 7, 8]);
+    expect(range("legendary", "easy")).toEqual([3, 4, 5, 6, 7]);
+    expect(range("legendary", "medium")).toEqual([4, 5, 6, 7, 8]);
+    expect(range("legendary", "hard")).toEqual([6, 7, 8]);
+    expect(ACCESSORY_DROP_TIERS.common.easy.map((t) => t.per10000)).toEqual([
+      2900, 2600, 2000, 1500, 1000,
+    ]);
+    expect(ACCESSORY_DROP_TIERS.legendary.hard.map((t) => t.per10000)).toEqual([5000, 3000, 2000]);
   });
 });

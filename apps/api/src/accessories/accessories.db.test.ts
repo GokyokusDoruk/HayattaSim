@@ -215,31 +215,31 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
         .send({ accessoryId });
     const coinsOf = async () => (await db.account.findFirstOrThrow()).coins;
 
-    it("alış fiyatının yarısına satılır: bere 10'a alınır, 5'e satılır; adet düşer", async () => {
+    it("alış fiyatına satılır (eski değerin iki katı): bere 10'a alınır, 10'a satılır; adet düşer", async () => {
       const { token, characterId } = await player();
       await service.grant(characterId, "beanie", "grant");
       await service.grant(characterId, "beanie", "grant");
       const sold = await sell(token, "beanie").expect(200);
-      expect(sold.body.coins).toBe(5);
+      expect(sold.body.coins).toBe(10);
       expect(sold.body.owned[0]).toMatchObject({ id: "beanie", quantity: 1 });
-      expect(await coinsOf()).toBe(5);
+      expect(await coinsOf()).toBe(10);
       expect(await db.coinLedger.findMany({ where: { reason: "accessory_sale" } })).toMatchObject([
-        { delta: 5, balanceAfter: 5 },
+        { delta: 10, balanceAfter: 10 },
       ]);
       // Son kopya da satılır; satır silinir.
       const last = await sell(token, "beanie").expect(200);
       expect(last.body.owned).toEqual([]);
-      expect(last.body.coins).toBe(10);
+      expect(last.body.coins).toBe(20);
     });
 
-    it("nadir ve efsanevi fiyatın yarısına satılır (15 / 50)", async () => {
+    it("nadir ve efsanevi alış fiyatına satılır (30 / 100)", async () => {
       const { token, characterId } = await player();
       await db.character.update({ where: { id: characterId }, data: { profession: "WORKER" } });
       await service.grant(characterId, "worker-hat-rare", "grant").catch(() => {});
       await service.grant(characterId, "worker-welder-mask", "grant");
       await service.grant(characterId, "worker-iron-man-mask", "grant");
-      expect((await sell(token, "worker-welder-mask").expect(200)).body.coins).toBe(15);
-      expect((await sell(token, "worker-iron-man-mask").expect(200)).body.coins).toBe(65);
+      expect((await sell(token, "worker-welder-mask").expect(200)).body.coins).toBe(30);
+      expect((await sell(token, "worker-iron-man-mask").expect(200)).body.coins).toBe(130);
     });
 
     it("giyilen aksesuarın son kopyası satılamaz; fazlası satılır", async () => {
@@ -289,14 +289,14 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
       expect(owned).toEqual({ "worker-hardhat": 1, [result.id]: 1 });
     });
 
-    it("2 tane yetmez; kozmik birleştirilemez; giyilen son kopya harcanamaz", async () => {
+    it("2 tane yetmez; egzotik birleştirilemez; giyilen son kopya harcanamaz", async () => {
       const { token } = await workerWith("worker-hardhat", 2);
       const few = await merge(token, "worker-hardhat");
       expect(few.status).toBe(409);
       expect(few.body.code).toBe("NOT_ENOUGH_COPIES");
 
-      const top = await workerWith("worker-iron-man-mask~cosmic", 3);
-      expect((await merge(top.token, "worker-iron-man-mask~cosmic")).body.code).toBe(
+      const top = await workerWith("worker-iron-man-mask~exotic", 3);
+      expect((await merge(top.token, "worker-iron-man-mask~exotic")).body.code).toBe(
         "CANNOT_MERGE",
       );
 
@@ -309,10 +309,10 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
       expect((await merge(worn.token, "worker-hardhat")).body.code).toBe("WORN_LAST_COPY");
     });
 
-    it("kadim eşya birleştirilince kozmik olur; mesleksiz oyuncu da üst kademeye çıkabilir", async () => {
-      const ancient = await workerWith("worker-iron-man-mask~ancient", 3);
-      const res = await merge(ancient.token, "worker-iron-man-mask~ancient").expect(200);
-      expect(accessoryById(res.body.result)?.rarity).toBe("cosmic");
+    it("mitik eşya birleştirilince egzotik olur; mesleksiz oyuncu da üst kademeye çıkabilir", async () => {
+      const mythic = await workerWith("worker-iron-man-mask~mythic", 3);
+      const res = await merge(mythic.token, "worker-iron-man-mask~mythic").expect(200);
+      expect(accessoryById(res.body.result)?.rarity).toBe("exotic");
 
       const { token, characterId } = await player();
       for (let i = 0; i < 3; i += 1) await service.grant(characterId, "sneakers", "grant");

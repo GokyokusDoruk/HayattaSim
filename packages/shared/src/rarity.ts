@@ -25,9 +25,11 @@ export function rareDifficulty(hours: RareTaskHours): Difficulty {
  * T72 (Doruk, 2026-11-02). Her satır bir seçim için ayrı bir dilimdir; sırayla (efsanevi önce) tek
  * zarla seçilir; aynı anda en çok bir nadir ya da efsanevi aday çıkar, kalan olasılıkta hiçbiri çıkmaz.
  * Aday her zaman seçilen kategoriden gelir.
- * - Kolay: efsanevi 1 saat %5, nadir 1 saat %20.
- * - Orta: efsanevi 2 saat %5 ve 4 saat %4, nadir 2 saat %15 ve 4 saat %10.
- * - Zor: efsanevi 8 saat %3 ve 12 saat %2, nadir 8 saat %3.
+ * Doruk, 2026-12-07: toplam nadir şansı kolay %25, orta %15, zor %10; efsanevi kolay %5, orta %4,
+ * zor %3 (süreler arasında bölünür).
+ * - Kolay: efsanevi 1 saat %5, nadir 1 saat %25.
+ * - Orta: efsanevi 2 ve 4 saat %2'şer, nadir 2 saat %9 ve 4 saat %6.
+ * - Zor: efsanevi 8 saat %1,8 ve 12 saat %1,2, nadir 8 saat %10.
  */
 export interface RarityTier {
   rarity: Exclude<TaskRarity, "common">;
@@ -38,18 +40,18 @@ export interface RarityTier {
 export const RARITY_TIERS: Record<Difficulty, readonly RarityTier[]> = {
   easy: [
     { rarity: "legendary", hours: 1, per10000: 500 },
-    { rarity: "rare", hours: 1, per10000: 2000 },
+    { rarity: "rare", hours: 1, per10000: 2500 },
   ],
   medium: [
-    { rarity: "legendary", hours: 2, per10000: 500 },
-    { rarity: "legendary", hours: 4, per10000: 400 },
-    { rarity: "rare", hours: 2, per10000: 1500 },
-    { rarity: "rare", hours: 4, per10000: 1000 },
+    { rarity: "legendary", hours: 2, per10000: 200 },
+    { rarity: "legendary", hours: 4, per10000: 200 },
+    { rarity: "rare", hours: 2, per10000: 900 },
+    { rarity: "rare", hours: 4, per10000: 600 },
   ],
   hard: [
-    { rarity: "legendary", hours: 8, per10000: 300 },
-    { rarity: "legendary", hours: 12, per10000: 200 },
-    { rarity: "rare", hours: 8, per10000: 300 },
+    { rarity: "legendary", hours: 8, per10000: 180 },
+    { rarity: "legendary", hours: 12, per10000: 120 },
+    { rarity: "rare", hours: 8, per10000: 1000 },
   ],
 };
 

@@ -20,12 +20,10 @@ const pool = [
   { id: "c2", rarity: "common" as const },
   { id: "u1", rarity: "uncommon" as const },
   { id: "r1", rarity: "rare" as const },
-  { id: "s1", rarity: "superior" as const },
   { id: "e1", rarity: "epic" as const },
   { id: "l1", rarity: "legendary" as const },
   { id: "m1", rarity: "mythic" as const },
-  { id: "a1", rarity: "ancient" as const },
-  { id: "k1", rarity: "cosmic" as const },
+  { id: "x1", rarity: "exotic" as const },
 ];
 
 /** Uzun vadeli ölçüm için basit, deterministik zar. */
@@ -38,45 +36,66 @@ function lcg(seed = 12345) {
 
 describe("rollAccessoryDrop", () => {
   it("şans zarı %32: 3200 ve üstü düşürmez (başka zar atılmaz), altı düşürür", () => {
-    expect(rollAccessoryDrop(pool, "common", dice(3200))).toBeNull();
-    // 2. zar kademe: sıradan taskta 0–2499 hurda, 2500–6999 sıradan; 3. zar kademedeki eşya.
-    expect(rollAccessoryDrop(pool, "common", dice(3199, 0, 0))).toBe("j1");
-    expect(rollAccessoryDrop(pool, "common", dice(0, 2500, 1))).toBe("c2");
+    expect(rollAccessoryDrop(pool, "common", "easy", dice(3200))).toBeNull();
+    // 2. zar kademe: sıradan kolay taskta 0–2899 çöp, 2900–5499 sıradan; 3. zar kademedeki eşya.
+    expect(rollAccessoryDrop(pool, "common", "easy", dice(3199, 0, 0))).toBe("j1");
+    expect(rollAccessoryDrop(pool, "common", "easy", dice(0, 2900, 1))).toBe("c2");
   });
 
-  it("kademe taskın nadirliğine göre seçilir: kadim ve kozmik yalnız efsanevi taskın en ucunda", () => {
-    expect(rollAccessoryDrop(pool, "rare", dice(0, 0, 0))).toBe("u1");
-    expect(rollAccessoryDrop(pool, "legendary", dice(0, 9989, 0))).toBe("m1");
-    expect(rollAccessoryDrop(pool, "legendary", dice(0, 9990, 0))).toBe("a1");
-    expect(rollAccessoryDrop(pool, "legendary", dice(0, 9999, 0))).toBe("k1");
+  it("kademe taskın nadirliğine ve zorluğuna göre seçilir", () => {
+    // Sıradan orta: 2-6. kademe (sıradan ... efsanevi); ilk dilim %29 sıradan.
+    expect(rollAccessoryDrop(pool, "common", "medium", dice(0, 0, 0))).toBe("c1");
+    expect(rollAccessoryDrop(pool, "common", "medium", dice(0, 9999, 0))).toBe("l1");
+    // Nadir zor: 4-8. kademe; son dilim %10 egzotik.
+    expect(rollAccessoryDrop(pool, "rare", "hard", dice(0, 0, 0))).toBe("r1");
+    expect(rollAccessoryDrop(pool, "rare", "hard", dice(0, 9000, 0))).toBe("x1");
+    // Efsanevi zor: yalnız 6-8. kademe, %50-30-20.
+    expect(rollAccessoryDrop(pool, "legendary", "hard", dice(0, 0, 0))).toBe("l1");
+    expect(rollAccessoryDrop(pool, "legendary", "hard", dice(0, 5000, 0))).toBe("m1");
+    expect(rollAccessoryDrop(pool, "legendary", "hard", dice(0, 8000, 0))).toBe("x1");
+    // Sıradan kolay taskta hiçbir zaman mitik ya da egzotik düşmez.
+    for (let roll = 0; roll < 10_000; roll += 250) {
+      expect(["m1", "x1"]).not.toContain(
+        rollAccessoryDrop(pool, "common", "easy", dice(0, roll, 0)),
+      );
+    }
   });
 
   it("o kademede aday yoksa hiçbir şey düşmez", () => {
     const onlyCommon = [{ id: "c1", rarity: "common" as const }];
-    expect(rollAccessoryDrop(onlyCommon, "legendary", dice(0, 0))).toBeNull();
-    expect(rollAccessoryDrop([], "common", dice(0, 0))).toBeNull();
+    expect(rollAccessoryDrop(onlyCommon, "legendary", "hard", dice(0, 0))).toBeNull();
+    expect(rollAccessoryDrop([], "common", "easy", dice(0, 0))).toBeNull();
   });
 
-  it("her task nadirliğinde uzun vadede yaklaşık %32 düşer (adaylar tam)", () => {
+  it("her task nadirliğinde ve zorluğunda uzun vadede yaklaşık %32 düşer (adaylar tam)", () => {
     for (const rarity of ["common", "rare", "legendary"] as const) {
-      const random = lcg();
-      let drops = 0;
-      for (let i = 0; i < 4000; i += 1) if (rollAccessoryDrop(pool, rarity, random)) drops += 1;
-      expect(drops / 4000).toBeGreaterThan(0.29);
-      expect(drops / 4000).toBeLessThan(0.35);
+      for (const difficulty of ["easy", "medium", "hard"] as const) {
+        const random = lcg();
+        let drops = 0;
+        for (let i = 0; i < 4000; i += 1) {
+          if (rollAccessoryDrop(pool, rarity, difficulty, random)) drops += 1;
+        }
+        expect(drops / 4000).toBeGreaterThan(0.29);
+        expect(drops / 4000).toBeLessThan(0.35);
+      }
     }
   });
 
-  it("son iki kademe çok zor: 200 bin efsanevi zarda kadim+kozmik binde 1 civarı", () => {
+  it("kademe oranları: sıradan kolay işte 29-26-20-15-10", () => {
     const random = lcg(7);
-    let top = 0;
-    const n = 200_000;
+    const n = 100_000;
+    const seen = new Map<string, number>();
     for (let i = 0; i < n; i += 1) {
-      const t = rollDropTier("legendary", random);
-      if (t === "ancient" || t === "cosmic") top += 1;
+      const t = rollDropTier("common", "easy", random);
+      seen.set(t, (seen.get(t) ?? 0) + 1);
     }
-    expect(top / n).toBeLessThan(0.002);
-    expect(top).toBeGreaterThan(0);
+    const share = (r: string) => (seen.get(r) ?? 0) / n;
+    expect(share("junk")).toBeCloseTo(0.29, 1);
+    expect(share("common")).toBeCloseTo(0.26, 1);
+    expect(share("uncommon")).toBeCloseTo(0.2, 1);
+    expect(share("rare")).toBeCloseTo(0.15, 1);
+    expect(share("epic")).toBeCloseTo(0.1, 1);
+    expect(share("legendary")).toBe(0);
   });
 });
 
@@ -113,20 +132,18 @@ describe("dailyShopOffer", () => {
   });
 });
 
-describe("pickMergeResult (T64)", () => {
+describe("pickMergeResult", () => {
   const wearable = [
     { id: "c-hat", slot: "hat", rarity: "common" },
     { id: "u-hat", slot: "hat", rarity: "uncommon" },
     { id: "u-top", slot: "top", rarity: "uncommon" },
-    { id: "a-top", slot: "top", rarity: "ancient" },
-    { id: "k-top", slot: "top", rarity: "cosmic" },
+    { id: "m-top", slot: "top", rarity: "mythic" },
+    { id: "x-top", slot: "top", rarity: "exotic" },
   ] as unknown as AccessoryDef[];
 
-  it("bir üst kademeden, aynı slot varsa yalnız ondan seçer (kadim → kozmik dahil)", () => {
+  it("bir üst kademeden, aynı slot varsa yalnız ondan seçer (mitik → egzotik dahil)", () => {
     expect(pickMergeResult({ rarity: "common", slot: "hat" }, wearable, () => 0)?.id).toBe("u-hat");
-    expect(pickMergeResult({ rarity: "ancient", slot: "top" }, wearable, () => 0)?.id).toBe(
-      "k-top",
-    );
+    expect(pickMergeResult({ rarity: "mythic", slot: "top" }, wearable, () => 0)?.id).toBe("x-top");
   });
 
   it("aynı slotta yoksa başka slottan seçer", () => {
@@ -135,8 +152,8 @@ describe("pickMergeResult (T64)", () => {
     );
   });
 
-  it("kozmik birleştirilemez; aday yoksa null", () => {
-    expect(pickMergeResult({ rarity: "cosmic", slot: "top" }, wearable, () => 0)).toBeNull();
+  it("egzotik birleştirilemez; aday yoksa null", () => {
+    expect(pickMergeResult({ rarity: "exotic", slot: "top" }, wearable, () => 0)).toBeNull();
     expect(pickMergeResult({ rarity: "common", slot: "hat" }, [], () => 0)).toBeNull();
   });
 });

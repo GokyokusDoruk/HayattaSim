@@ -1,38 +1,42 @@
-import { ACCESSORY_RARITY_COLOR, type AccessoryRarity, COSMIC_GRADIENT } from "@hayattasim/shared";
-import { Platform, type ViewStyle } from "react-native";
+import {
+  ACCESSORY_RARITY_ACCENT,
+  ACCESSORY_RARITY_BG,
+  ACCESSORY_RARITY_COLOR,
+  type AccessoryRarity,
+} from "@hayattasim/shared";
+import type { ViewStyle } from "react-native";
 
 /**
- * 10 kademenin renkleri (Doruk, 2026-11-30): Hurda koyu gri, Sıradan açık gri, Seyrek yeşil, Nadir mavi,
- * Üstün turkuaz, Destansı mor, Efsanevi turuncu, Mitik kızıl, Kadim altın/siyah, Kozmik prizmatik.
+ * 8 kademenin renkleri (Doruk, 2026-12-07): Çöp kül grisi, Sıradan saf beyaz, Az Bulunan zümrüt yeşili,
+ * Nadir safir mavisi, Destansı ametist moru, Efsanevi kehribar turuncusu, Mitik yakut kırmızısı,
+ * Egzotik antik altın (turkuaz vurgu).
  */
 export const RARITY_COLOR = ACCESSORY_RARITY_COLOR;
+export const RARITY_ACCENT = ACCESSORY_RARITY_ACCENT;
+export const RARITY_BG = ACCESSORY_RARITY_BG;
 
-/** Beyaz zeminde yazı rengi: açık gri ve altın okunmadığı için koyulaştırılır. */
+/** Beyaz zeminde yazı rengi: beyaz ve açık gri okunmadığı için koyu tonu kullanılır. */
 export function rarityTextColor(rarity: AccessoryRarity): string {
-  if (rarity === "common") return "#8a8a8a";
-  if (rarity === "ancient") return "#b8860b";
+  if (rarity === "common") return "#475569";
+  if (rarity === "junk") return "#6E6E6E";
+  if (rarity === "exotic") return "#B8860B";
   return ACCESSORY_RARITY_COLOR[rarity];
 }
 
-/** Kartın çerçevesi: kademe rengi; kadimde siyah-altın, kozmikte (web'de) gökkuşağı gradyanı. */
+/** Kartın çerçevesi: kademe rengi (beyaz sıradan çerçeve beyaz zeminde görünmez, koyu ton kullanılır). */
 export function rarityBorderStyle(rarity: AccessoryRarity): ViewStyle {
+  if (rarity === "common") return { borderColor: ACCESSORY_RARITY_BG.common };
   const color = ACCESSORY_RARITY_COLOR[rarity];
-  if (rarity === "ancient") {
-    return { borderColor: color, shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 4 };
-  }
-  if (rarity === "cosmic") {
-    const glow: ViewStyle = {
+  if (rarity === "exotic") {
+    return {
       borderColor: color,
-      shadowColor: color,
-      shadowOpacity: 0.8,
+      shadowColor: ACCESSORY_RARITY_ACCENT.exotic,
+      shadowOpacity: 0.9,
       shadowRadius: 8,
     };
-    if (Platform.OS !== "web") return glow;
-    // Web: çerçeve prizmatik gradyan (border-image), çevresinde mor parıltı.
-    return {
-      ...glow,
-      borderImage: `linear-gradient(135deg, ${COSMIC_GRADIENT.join(", ")}) 1`,
-    } as ViewStyle;
+  }
+  if (rarity === "mythic" || rarity === "legendary") {
+    return { borderColor: color, shadowColor: color, shadowOpacity: 0.5, shadowRadius: 5 };
   }
   return { borderColor: color };
 }

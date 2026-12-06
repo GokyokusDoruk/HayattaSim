@@ -97,6 +97,7 @@ export class TaskResolveHandler implements JobHandler<TaskResolveData> {
           const id = rollAccessoryDrop(
             await dropCandidates(tx, r.characterId),
             r.rarity,
+            r.difficulty,
             this.random,
           );
           if (!id) continue;

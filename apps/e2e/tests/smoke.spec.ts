@@ -343,8 +343,8 @@ test("sıralama sayfası ve görevler sekmesi açılır", async ({ page }) => {
   await expect(page.getByTestId("quest-fill").first()).toBeAttached();
   await page.getByTestId("quests-tab-weekly").last().click();
   await expect(page.getByTestId("quests-weekly").last()).toBeVisible();
-  await page.getByTestId("quests-tab-seasonal").last().click();
-  await expect(page.getByTestId("quests-seasonal").last()).toBeVisible();
+  // Sezonluk görevler kaldırıldı: sekmesi yoktur.
+  await expect(page.getByTestId("quests-tab-seasonal")).toHaveCount(0);
 });
 
 test("hesap silme", async ({ page }) => {

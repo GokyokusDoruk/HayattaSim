@@ -43,10 +43,10 @@ const run = (def: QuestDefinition, ...events: QuestEvent[]) =>
   events.reduce((p, e) => advanceQuest(def, p, e), fresh);
 
 describe("günlük görev havuzu", () => {
-  it("27 görev, hepsi 5 coin, kimlikler benzersiz, başlıkta {n} hedefle dolar", () => {
+  it("27 görev, hepsi 10 coin, kimlikler benzersiz, başlıkta {n} hedefle dolar", () => {
     expect(DAILY_QUESTS).toHaveLength(27);
     expect(new Set(DAILY_QUESTS.map((q) => q.id)).size).toBe(27);
-    expect(DAILY_QUESTS.every((q) => q.coins === 5 && q.period === "daily")).toBe(true);
+    expect(DAILY_QUESTS.every((q) => q.coins === 10 && q.period === "daily")).toBe(true);
     expect(questTitle(quest("physical"))).toEqual({
       tr: "2 Fiziksel task tamamla",
       en: "Complete 2 Physical tasks",
@@ -136,20 +136,17 @@ describe("advanceQuest", () => {
 });
 
 describe("haftalık ve sezonluk görev havuzları", () => {
-  it("18 haftalık görev (25, 50 ya da 75 coin), 18 sezonluk görev; sezona rastgele 5 görev", () => {
+  it("18 haftalık görev (50, 100 ya da 150 coin), 18 sezonluk görev; sezonluk görev verilmez", () => {
     expect(WEEKLY_QUESTS).toHaveLength(18);
     expect(
-      WEEKLY_QUESTS.every((q) => q.period === "weekly" && [25, 50, 75].includes(q.coins)),
+      WEEKLY_QUESTS.every((q) => q.period === "weekly" && [50, 100, 150].includes(q.coins)),
     ).toBe(true);
     expect(SEASONAL_QUESTS).toHaveLength(18);
     const ids = [...WEEKLY_QUESTS, ...SEASONAL_QUESTS].map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
-    const all = (n: number) => n - 1;
-    for (const random of [() => 0, all]) {
-      // Çocuklukta da bütün sezonluk görevler açık: karakter sezonda büyür.
-      const picked = pickQuests(SEASONAL_QUESTS, "childhood", SEASONAL_QUEST_COUNT, random);
-      expect(new Set(picked.map((q) => q.id)).size).toBe(5);
-    }
+    // Sezonluk görevler kaldırıldı (2026-12-07): havuzdan hiç görev seçilmez.
+    expect(SEASONAL_QUEST_COUNT).toBe(0);
+    expect(pickQuests(SEASONAL_QUESTS, "childhood", SEASONAL_QUEST_COUNT, () => 0)).toHaveLength(0);
     const child = pickQuests(WEEKLY_QUESTS, "childhood", 30, () => 0);
     expect(child.map((q) => q.id)).not.toContain("weekly-all-categories");
     expect(child).toHaveLength(15);

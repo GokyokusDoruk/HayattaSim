@@ -73,9 +73,11 @@ export function periodKeys(now: Date): Record<QuestPeriod, string> {
  */
 export async function currentQuests(tx: Tx, characterId: string, now: Date): Promise<Quest[]> {
   const keys = periodKeys(now);
+  // Sezonluk görevler kaldırıldı (Doruk, 2026-12-07): yalnız günlük ve haftalık görevler okunur.
+  const periods = (Object.keys(keys) as QuestPeriod[]).filter((p) => p !== "seasonal");
   const where = {
     characterId,
-    OR: (Object.keys(keys) as QuestPeriod[]).map((period) => ({
+    OR: periods.map((period) => ({
       period,
       periodKey: keys[period],
     })),
@@ -84,9 +86,7 @@ export async function currentQuests(tx: Tx, characterId: string, now: Date): Pro
     where,
     orderBy: [{ period: "asc" }, { slot: "asc" }],
   });
-  const missing = (Object.keys(keys) as QuestPeriod[]).filter(
-    (period) => !existing.some((q) => q.period === period),
-  );
+  const missing = periods.filter((period) => !existing.some((q) => q.period === period));
   if (missing.length === 0) return existing;
   const character = await tx.character.findUniqueOrThrow({ where: { id: characterId } });
   const stage = lifeStatus(character.birthDate.toISOString().slice(0, 10), now).stage;

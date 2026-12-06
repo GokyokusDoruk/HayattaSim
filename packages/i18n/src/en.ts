@@ -125,16 +125,14 @@ export const en: Messages = {
     bonus: "+{{pct}}% {{category}} success chance",
     requiresProfession: "{{profession}} only",
     rarity: {
-      junk: "Junk",
+      junk: "Poor",
       common: "Common",
       uncommon: "Uncommon",
       rare: "Rare",
-      superior: "Superior",
       epic: "Epic",
       legendary: "Legendary",
       mythic: "Mythic",
-      ancient: "Ancient",
-      cosmic: "Cosmic",
+      exotic: "Exotic",
     },
     slot: {
       hat: "Hat",

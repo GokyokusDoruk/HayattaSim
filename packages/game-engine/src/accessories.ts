@@ -6,6 +6,7 @@ import {
   ACCESSORY_DROP_TIERS,
   type AccessoryDef,
   type AccessoryRarity,
+  type Difficulty,
   nextAccessoryRarity,
   SHOP_RARITIES,
   type TaskRarity,
@@ -14,27 +15,32 @@ import type { RandomInt } from "./candidates.js";
 
 /**
  * Başarıyla biten taskın aksesuar düşmesi: şans zarı her zaman %32'dir (yetenek ya da bonus şansı
- * değiştirmez). Düşerse kademe taskın nadirliğine göre `ACCESSORY_DROP_TIERS` tablosundan ikinci bir
- * zarla seçilir (sıradan task çoğunlukla hurda/sıradan/seyrek, efsanevi task destansı ve üstü; kadim
- * ve kozmik neredeyse hiç) ve o kademeden eşit olasılıkla bir eşya seçilir. O kademede aday yoksa
+ * değiştirmez). Düşerse kademe taskın nadirliğine ve zorluğuna göre `ACCESSORY_DROP_TIERS`
+ * tablosundan ikinci bir zarla seçilir (ör. sıradan kolay task 1-5. kademe, efsanevi zor task 6-8.
+ * kademe) ve o kademeden eşit olasılıkla bir eşya seçilir. O kademede aday yoksa
  * hiçbir şey düşmez. Adaylar önceden süzülmüş olmalı: giyebileceği aksesuarlar.
  * Task başarısızsa çağıran bu fonksiyonu hiç çağırmaz.
  */
 export function rollAccessoryDrop(
   candidates: readonly Pick<AccessoryDef, "id" | "rarity">[],
   taskRarity: TaskRarity,
+  difficulty: Difficulty,
   random: RandomInt,
 ): string | null {
   if (random(10_000) >= ACCESSORY_DROP_PER_10000) return null;
-  const rarity = rollDropTier(taskRarity, random);
+  const rarity = rollDropTier(taskRarity, difficulty, random);
   const pool = candidates.filter((c) => c.rarity === rarity);
   if (pool.length === 0) return null;
   return (pool[random(pool.length)] as (typeof pool)[number]).id;
 }
 
 /** Düşen eşyanın kademesi: tablodaki dilimlere göre tek zar. */
-export function rollDropTier(taskRarity: TaskRarity, random: RandomInt): AccessoryRarity {
-  const tiers = ACCESSORY_DROP_TIERS[taskRarity];
+export function rollDropTier(
+  taskRarity: TaskRarity,
+  difficulty: Difficulty,
+  random: RandomInt,
+): AccessoryRarity {
+  const tiers = ACCESSORY_DROP_TIERS[taskRarity][difficulty];
   let roll = random(10_000);
   for (const tier of tiers) {
     if (roll < tier.per10000) return tier.rarity;
@@ -76,9 +82,9 @@ export function dailyShopOffer(
 }
 
 /**
- * Birleştirme sonucu (T64): 5 aksesuar bir üst nadirlikte bir aksesuara dönüşür. Sonuç, oyuncunun
+ * Birleştirme sonucu: 3 aynı aksesuar bir üst nadirlikte bir aksesuara dönüşür. Sonuç, oyuncunun
  * giyebileceği bir üst nadirlik aksesuarlarından rastgele seçilir; aynı slottan olan varsa yalnız
- * onlar aday olur. Kozmik birleştirilemez; aday yoksa null.
+ * onlar aday olur. Egzotik birleştirilemez; aday yoksa null.
  */
 export function pickMergeResult(
   source: Pick<AccessoryDef, "rarity" | "slot">,
