@@ -1,22 +1,61 @@
+import { LIFE_STAGE_BONUS } from "@hayattasim/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { bonusEffects, EFFECT_ICON } from "./bonus-effects";
 import type { Character } from "./character-client";
 import { lifeStripModel } from "./life-strip-model";
+import {
+  LifeStripPopup,
+  PROFESSION_BLUE,
+  PROFESSION_ICON,
+  STAGE_COLOR,
+  STAGE_ICON,
+  type StripPopup,
+  useEffectLabel,
+} from "./life-strip-popups";
 
-const STAGE_COLOR = {
-  childhood: "#0d74ce",
-  youth: "#12a594",
-  adulthood: "#218358",
-  middleAge: "#cc7a00",
-  oldAge: "#8e4ec6",
-} as const;
+/** Şeritte tek bir rozet: dokununca ilgili açıklama pop-up'ı açılır. */
+function Chip({
+  testID,
+  label,
+  color,
+  filled = false,
+  onPress,
+}: {
+  testID: string;
+  label: string;
+  color: string;
+  filled?: boolean;
+  onPress(): void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityHint={t("lifeStrip.hint")}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.chip,
+        filled
+          ? { backgroundColor: color, borderColor: color }
+          : { backgroundColor: `${color}14`, borderColor: `${color}66` },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text style={[styles.chipText, { color: filled ? "#ffffff" : color }]}>{label}</Text>
+    </Pressable>
+  );
+}
 
-/** Ana ekranın üstündeki sabit şerit: yaş, dönem, dönem bonusu, sonraki dönem, sezon bitişi. */
+/** Ana ekranın üstündeki şerit: dönem, yaş, dönem bonusları, sonraki dönem, sezon ve meslek rozetleri. */
 export function LifeStrip({ character }: { character: Character }) {
   const { t } = useTranslation();
+  const effectLabel = useEffectLabel();
   const [now, setNow] = useState(() => new Date());
+  const [popup, setPopup] = useState<StripPopup | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000);
@@ -24,34 +63,70 @@ export function LifeStrip({ character }: { character: Character }) {
   }, []);
 
   const model = lifeStripModel(character, now);
-  const items = [
-    t("lifeStrip.age", { age: model.age }),
-    t("lifeStrip.day", { day: model.personalDay }),
-    t(`lifeStrip.bonus.${model.stage}`),
-    model.next
-      ? t(`lifeStrip.nextStage.${model.next.stage}`, { days: model.next.inDays })
-      : t("lifeStrip.lastStage"),
+  const color = STAGE_COLOR[model.stage];
+  const countdown =
     model.seasonLeft.days > 0
-      ? t("lifeStrip.seasonLeft", model.seasonLeft)
-      : t("lifeStrip.seasonLeftShort", model.seasonLeft),
-    ...(character.profession ? [t(`profession.names.${character.profession}`)] : []),
-  ];
+      ? t("lifeStrip.seasonChip", model.seasonLeft)
+      : t("lifeStrip.seasonChipShort", model.seasonLeft);
 
   return (
     <View
       testID="life-strip"
-      accessibilityRole="summary"
       accessibilityLabel={t("lifeStrip.label")}
-      style={[styles.strip, { borderBottomColor: STAGE_COLOR[model.stage] }]}
+      style={[styles.strip, { borderBottomColor: color }]}
     >
-      <Text style={[styles.stage, { backgroundColor: STAGE_COLOR[model.stage] }]}>
-        {t(`lifeStrip.stage.${model.stage}`)}
-      </Text>
-      {items.map((item) => (
-        <Text key={item} style={styles.item}>
-          {item}
-        </Text>
+      <Chip
+        testID="strip-stage"
+        filled
+        color={color}
+        label={`${STAGE_ICON[model.stage]} ${t(`lifeStrip.stage.${model.stage}`)} · ${t(
+          "lifeStrip.ageDay",
+          { age: model.age, day: model.personalDay },
+        )}`}
+        onPress={() => setPopup("stages")}
+      />
+      {bonusEffects(LIFE_STAGE_BONUS[model.stage]).map((effect) => (
+        <Chip
+          key={`${effect.kind}-${"category" in effect ? effect.category : ""}`}
+          testID={`strip-bonus-${effect.kind}${"category" in effect ? `-${effect.category}` : ""}`}
+          color={color}
+          label={`${EFFECT_ICON[effect.kind]} ${effectLabel(effect)}`}
+          onPress={() => setPopup("bonus")}
+        />
       ))}
+      <Chip
+        testID="strip-next"
+        color={model.next ? STAGE_COLOR[model.next.stage] : color}
+        label={
+          model.next
+            ? `⏭️ ${t(`lifeStrip.nextStage.${model.next.stage}`, { days: model.next.inDays })}`
+            : `🏁 ${t("lifeStrip.lastStage")}`
+        }
+        onPress={() => setPopup("stages")}
+      />
+      <Chip
+        testID="strip-season"
+        color="#a35200"
+        label={`⏳ ${countdown}`}
+        onPress={() => setPopup("season")}
+      />
+      {character.profession && (
+        <Chip
+          testID="strip-profession"
+          color={PROFESSION_BLUE}
+          label={`${PROFESSION_ICON[character.profession]} ${t(
+            `profession.names.${character.profession}`,
+          )}`}
+          onPress={() => setPopup("profession")}
+        />
+      )}
+      <LifeStripPopup
+        popup={popup}
+        model={model}
+        profession={character.profession ?? null}
+        countdown={countdown}
+        onClose={() => setPopup(null)}
+      />
     </View>
   );
 }
@@ -62,20 +137,18 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    paddingHorizontal: 12,
+    gap: 6,
+    paddingHorizontal: 10,
     paddingVertical: 8,
     backgroundColor: "#ffffff",
     borderBottomWidth: 3,
   },
-  stage: {
-    color: "#ffffff",
-    fontWeight: "700",
-    fontSize: 14,
+  chip: {
     paddingHorizontal: 10,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 999,
-    overflow: "hidden",
+    borderWidth: 1,
   },
-  item: { fontSize: 14, color: "#11181c" },
+  chipText: { fontSize: 13, fontWeight: "700" },
+  pressed: { opacity: 0.7, transform: [{ scale: 0.97 }] },
 });

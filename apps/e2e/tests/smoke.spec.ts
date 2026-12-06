@@ -38,6 +38,8 @@ test("kullanıcı adıyla giriş, karakter, başlangıç puanı ve ana sayfa", a
   await page.getByTestId("start-mental").fill("400");
   await expect(page.getByTestId("start-financial")).toHaveValue("500");
   await page.getByTestId("start-submit").click();
+  // Dağıtılan puan hemen yeteneklere harcanabilir görünür (önceden 0 yazıyordu).
+  await expect(page.getByTestId("wallet-physical")).toHaveText("600");
   await page.getByTestId("start-game").click();
 
   // Oyun ana sayfada (İşler) açılır (T86); bekleyen seçimli olay Olaylar düğmesinden açılır.
@@ -108,6 +110,30 @@ test("puan şeridinden dokununca o yeteneğin ağacı açılır", async ({ page 
   await expect(page.getByTestId("wallet-mental")).toBeVisible();
   // Geri tuşuyla ana ekrana dönülür.
   await page.goBack();
+  await expect(page.getByTestId("task-slots")).toBeVisible();
+});
+
+test("yaşam şeridi rozetleri dokununca açıklama pop-up'ı açar", async ({ page }) => {
+  const player = await createPlayer("Rozet");
+  await login(page, player);
+  await dismissWelcome(page);
+  // Yeni karakter 1. gündedir: çocukluk, 0 yaş; meslek rozeti henüz yoktur.
+  await expect(page.getByTestId("strip-stage")).toContainText("0 yaş");
+  await expect(page.getByTestId("strip-profession")).toHaveCount(0);
+
+  await page.getByTestId("strip-stage").click();
+  await expect(page.getByTestId("strip-popup-stages")).toBeVisible();
+  await expect(page.getByTestId("stage-row-oldAge")).toBeVisible();
+  await page.getByTestId("strip-popup-close").click();
+  await expect(page.getByTestId("strip-popup-stages")).toHaveCount(0);
+
+  await page.getByTestId("strip-bonus-categoryGain-mental").click();
+  await expect(page.getByTestId("strip-popup-bonus")).toContainText("Zihni Açık");
+  await page.getByTestId("strip-popup-close").click();
+
+  await page.getByTestId("strip-season").click();
+  await expect(page.getByTestId("strip-popup-season")).toContainText("pazartesi");
+  await page.getByTestId("strip-popup-close").click();
   await expect(page.getByTestId("task-slots")).toBeVisible();
 });
 
