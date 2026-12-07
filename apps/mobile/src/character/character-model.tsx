@@ -32,7 +32,21 @@ import {
 } from "./accessory-3d";
 import { AccessoryModel } from "./accessory-model";
 import { modelFitFor } from "./accessory-model-fit";
+import {
+  addBrows,
+  addLids,
+  addMouth,
+  EXPRESSION_FACE,
+  type Expression,
+  type FaceState,
+  type FaceUniforms,
+  faceLandmarks,
+  faceUniforms,
+  stepFace,
+} from "./face";
+import { Ground, topRarity } from "./ground";
 import { Necklace, necklacePath } from "./necklace";
+import { Sparkles } from "./sparkles";
 import { applyGlow, Glow, RARITY_GLOW } from "./rarity-glow";
 import { ACTION_CLIPS, type LimbGroup } from "./avatar-actions";
 import { animationsAsset, avatarAsset, hairFor, shortHairFor, STAGE_SHAPE } from "./avatar-assets";
@@ -141,6 +155,9 @@ interface Prepared {
   /** Animasyon dosyasındaki (manken) kalçanın dinlenme konumu: klip konumu buna göre farka çevrilir. */
   clipPelvisRest: Vector3;
   stoop: number;
+  /** Yüz ifadesi değerleri (gölgelendiricilerle paylaşılır); yüz ölçülemezse null. */
+  face: FaceUniforms | null;
+  faceState: FaceState;
   /** Klip döngüsü için geçen süre (sn). */
   elapsed: number;
 }
@@ -367,6 +384,7 @@ function skinMaterial(
   skin: string,
   reference: string,
   coverMask: { value: number },
+  face: FaceUniforms | null,
 ): void {
   const target = new Color(skin);
   const ref = new Color(reference);
@@ -378,6 +396,7 @@ function skinMaterial(
   material.onBeforeCompile = (shader) => {
     shader.uniforms.skinTint = { value: tint };
     addCoverMask(shader, coverMask);
+    if (face) addMouth(shader, face);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform vec3 skinTint;")
       .replace(
@@ -387,7 +406,7 @@ function skinMaterial(
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * skinTint, smoothstep(0.03, 0.09, sat));`,
       );
   };
-  material.customProgramCacheKey = () => `skin-${tint.getHexString()}`;
+  material.customProgramCacheKey = () => `skin-${tint.getHexString()}${face ? "-face" : ""}`;
   material.needsUpdate = true;
 }
 
@@ -400,6 +419,17 @@ function prepare(
   targetHeight: number,
 ): Prepared {
   const scene = cloneSkinned(avatar.scene);
+  // Yüz ölçüleri bağlama uzayında (deri dönüşümünden önce): ifade gölgelendiricide uygulanır.
+  const positionsOf = (name: string) =>
+    (scene.getObjectByName(name) as Mesh | undefined)?.geometry.getAttribute("position") ?? null;
+  const bodyPositions = positionsOf("Body");
+  const eyePositions = positionsOf("Eyes");
+  const landmarks =
+    bodyPositions && eyePositions
+      ? faceLandmarks(bodyPositions, eyePositions, positionsOf("Eyebrows"))
+      : null;
+  // Göz kapağı: ten renginin biraz gölgeli tonu.
+  const face = landmarks ? faceUniforms(landmarks, new Color(skin).multiplyScalar(0.86)) : null;
   const found: Partial<Record<BoneName, Bone>> = {};
   const garments = new Map<string, SkinnedMesh>();
   const hairs = new Map<string, SkinnedMesh>();
@@ -414,7 +444,7 @@ function prepare(
     const own = (mesh.material as Material).clone() as MeshStandardMaterial;
     mesh.material = own;
     if (o.name === "Body") {
-      skinMaterial(own, skin, TEXTURE_REFERENCE[gender], coverMask);
+      skinMaterial(own, skin, TEXTURE_REFERENCE[gender], coverMask, face);
     } else if (o.name.startsWith("cloth_")) {
       const layer = layerOf(o.name.slice("cloth_".length));
       mesh.material = new MeshStandardMaterial({
@@ -447,8 +477,15 @@ function prepare(
       if (stage === "oldAge") own.color.multiplyScalar(1.6);
       mesh.visible = false;
       hairs.set(o.name, mesh);
-    } else if (o.name === "Eyebrows" && stage === "oldAge") {
-      own.color.set("#d8d8d8");
+    } else if (o.name === "Eyebrows") {
+      if (stage === "oldAge") own.color.set("#d8d8d8");
+      if (face) {
+        own.onBeforeCompile = (shader) => addBrows(shader, face);
+        own.customProgramCacheKey = () => "brows-face";
+      }
+    } else if (o.name === "Eyes" && face) {
+      own.onBeforeCompile = (shader) => addLids(shader, face);
+      own.customProgramCacheKey = () => "eyes-face";
     }
   });
   const bones = found as Record<BoneName, Bone>;
@@ -498,6 +535,8 @@ function prepare(
     clips,
     clipPelvisRest: clipPelvis ? clipPelvis.position.clone() : restPelvisPos.clone(),
     stoop: shape.stoop,
+    face,
+    faceState: { ...EXPRESSION_FACE.neutral },
     elapsed: 0,
   } as Prepared;
   // Ölçüler dinlenme (kollar aşağıda) pozunda alınır; çapalar da bu pozda dünya eksenine hizalanır.
@@ -634,6 +673,30 @@ function prepare(
   // Boyut: model hedef boya ölçeklenir (kamera ve sahne objeleri bu boya göre kurulu).
   scene.scale.setScalar(targetHeight / height);
   return prepared;
+}
+
+/**
+ * Kumaş giysilerin parıltı kutuları (çapaların yerel ekseninde, dinlenme ölçüsü): üst giysi gövdede
+ * (atkı çapası kalça hizasındadır), alt giysi ve ayakkabı bacaklarda (kemer çapası), kumaş şapka başta.
+ */
+function garmentBoxes(d: BodyDimensions) {
+  const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
+  const r = d.headR;
+  return {
+    top: new Box3(
+      v(-d.torsoW, d.torsoH * 0.05, -d.torsoW * 0.4),
+      v(d.torsoW, d.torsoH, d.torsoW * 0.4),
+    ),
+    bottom: new Box3(
+      v(-d.hipW * 0.6, -d.legH * 0.85, -d.hipW * 0.35),
+      v(d.hipW * 0.6, 0, d.hipW * 0.35),
+    ),
+    shoes: new Box3(
+      v(-d.hipW * 0.6, -d.legH, -d.hipW * 0.3),
+      v(d.hipW * 0.6, -d.legH * 0.86, d.hipW * 0.5),
+    ),
+    hat: new Box3(v(-r * 1.1, -r * 0.3, -r * 1.1), v(r * 1.1, r * 1.3, r * 1.1)),
+  };
 }
 
 /** Kolyenin üstünde duracağı yüzey: giyilen üst giysi (tam vücut olanlar da göğsü örter). */
@@ -774,6 +837,7 @@ export function ModelAvatar({
   getPose,
   heldRight,
   targetHeight,
+  expression = "neutral",
 }: {
   gender: Gender;
   skin: string;
@@ -783,6 +847,8 @@ export function ModelAvatar({
   getPose(): Pose;
   heldRight?: ReactNode;
   targetHeight: number;
+  /** Yüz ifadesi; değişince yüz yumuşakça yeni ifadeye geçer. */
+  expression?: Expression;
 }) {
   const [avatarGltf, animGltf] = useLoader(GLTFLoader, [
     Asset.fromModule(avatarAsset(gender)).uri,
@@ -797,8 +863,18 @@ export function ModelAvatar({
   }, [prepared, wear, gender, stage]);
   useEffect(() => () => void prepared.mixer.stopAllAction(), [prepared]);
 
-  useFrame((_state, delta) => {
-    animate(prepared, action, getPose(), Math.min(delta, 0.1));
+  useFrame(({ clock }, delta) => {
+    const step = Math.min(delta, 0.1);
+    animate(prepared, action, getPose(), step);
+    if (prepared.face) {
+      stepFace(
+        prepared.face,
+        prepared.faceState,
+        EXPRESSION_FACE[expression],
+        step,
+        clock.elapsedTime,
+      );
+    }
   });
 
   const { dims, anchors, propDims } = prepared;
@@ -808,9 +884,30 @@ export function ModelAvatar({
   const beltFit = wear.belt ? modelFitFor(wear.belt) : null;
   const scarfFit = wear.scarf ? modelFitFor(wear.scarf) : null;
   const procHat = wear.hat && !hatFit && !garmentFor(wear.hat);
+  const clothHat = wear.hat && !hatFit && garmentFor(wear.hat) !== null;
+  const boxes = useMemo(() => garmentBoxes(prepared.dims), [prepared]);
+  const rarest = topRarity(Object.values(wear));
   return (
     <group>
       <primitive object={prepared.scene} />
+      <Ground radius={targetHeight * 0.26} rarity={rarest} />
+      {/* Kumaş giysilerin (deri ağ) parıltıları: gövde bölgesine bağlı kutularda. */}
+      {createPortal(
+        <>
+          <Sparkles rarity={wear.top?.rarity} box={boxes.top} />
+        </>,
+        anchors.scarf,
+      )}
+      {createPortal(
+        <>
+          <Sparkles rarity={wear.bottom?.rarity} box={boxes.bottom} />
+          <Sparkles rarity={wear.shoes?.rarity} box={boxes.shoes} />
+        </>,
+        anchors.belt,
+      )}
+      {clothHat
+        ? createPortal(<Sparkles rarity={wear.hat?.rarity} box={boxes.hat} />, anchors.head)
+        : null}
       {createPortal(
         <>
           <Glow rarity={wear.hat?.rarity}>

@@ -391,6 +391,19 @@ function Slot({
             height={136}
           />
         </View>
+      ) : (state === "succeeded" || state === "failed") && actor ? (
+        // Biten işte karakter sonuca göre güler ya da üzülür.
+        <View testID={`task-face-${state}`} pointerEvents="none" style={styles.stage}>
+          <Character3D
+            gender={actor.gender}
+            skinTone={actor.skinTone}
+            stage={actor.stage}
+            worn={actor.worn}
+            action="idle"
+            expression={state === "succeeded" ? "happy" : "sad"}
+            height={136}
+          />
+        </View>
       ) : null}
       <Text
         testID={`task-rarity-${run.rarity}`}
@@ -452,7 +465,7 @@ function Slot({
     styles.slot,
     { backgroundColor: colors.background, borderColor: colors.border },
     rarityGlow(run.rarity),
-    state === "running" && actor ? styles.withStage : null,
+    state !== "waiting" && actor ? styles.withStage : null,
   ];
   // Süren taska dokununca "hemen bitir" penceresi açılır; biten slotta Topla düğmesi vardır.
   return state === "running" ? (

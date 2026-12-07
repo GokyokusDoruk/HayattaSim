@@ -8,6 +8,8 @@ import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useRef } from "react";
 import type { Group, Material, Mesh, MeshStandardMaterial } from "three";
 
+import { Sparkles } from "./sparkles";
+
 /**
  * Nadirlik görünüşü (Doruk, 2026-12-07): eşyanın rengini nadirliği belirler; daha nadir eşya daha
  * ışıltılıdır. Değer, malzemenin kendi renginde ışıma gücüdür (0: hiç). Efsanevi ve üstü yavaşça
@@ -79,7 +81,10 @@ export function applyGlow(material: MeshStandardMaterial, rarity: AccessoryRarit
   material.metalness = Math.max(saved.metalness, Math.min(0.6, base * 1.1));
 }
 
-/** İçindeki tüm parçaları nadirliğe göre parlatır (yüklenen modeller sonradan gelse de). */
+/**
+ * İçindeki tüm parçaları nadirliğe göre parlatır (yüklenen modeller sonradan gelse de) ve nadir
+ * eşyanın çevresinde parıltılar uçurur.
+ */
 export function Glow({
   rarity,
   children,
@@ -102,5 +107,10 @@ export function Glow({
       }
     });
   });
-  return <group ref={ref}>{children}</group>;
+  return (
+    <group ref={ref}>
+      {children}
+      <Sparkles rarity={rarity} />
+    </group>
+  );
 }
