@@ -16,6 +16,11 @@ export interface GarmentPlan {
   softHat?: boolean;
   /** Parlak (metal) malzeme. */
   metal?: boolean;
+  /**
+   * Altına giyilen gövde parçası: zırh parçası yalnızca omuzluk, kolluk ve dizliktir; göğsü bu
+   * parça örter (bel kesimi de onun etek ucundan alınır).
+   */
+  under?: GarmentKey;
 }
 
 /** Kıyafet kümesinde bulunan tüm parça anahtarları (fit.py GARMENTS ile aynı). */
@@ -65,10 +70,11 @@ const HAT: Record<string, GarmentPlan | null> = {
   ironman: { key: "mask", hidesHair: true, metal: true },
   beanie: { key: "cloche", softHat: true },
   cap: { key: "cap", softHat: true },
-  beret: { key: "cap", softHat: true },
+  // Bere: kasket kumaşı bere gibi durmuyordu; kodla çizilen yassı bere kullanılır.
+  beret: null,
   tophat: { key: "fedora", softHat: true },
   hood: { key: "hood", hidesHair: true },
-  // Taç, hale, vizör: eski kodla üretilen küçük parçalar.
+  // Taç, hale, vizör, bere: kodla ya da hazır modelle çizilen parçalar.
   crown: null,
   halo: null,
   visor: null,
@@ -79,7 +85,7 @@ const TOP: Record<string, GarmentPlan | null> = {
   jersey: { key: "polo" },
   jacket: { key: "suit", fullBody: true },
   hoodie: { key: "sweater" },
-  armor: { key: "armor", metal: true },
+  armor: { key: "armor", under: "sweater", metal: true },
   robe: { key: "robe", fullBody: true },
   cape: { key: "tunic" },
 };

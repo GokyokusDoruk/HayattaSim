@@ -24,7 +24,6 @@ const FILES: Record<string, number> = {
   belt: require("../../assets/accessories/belt.glb") as number,
   belt_sash: require("../../assets/accessories/belt_sash.glb") as number,
   scarf: require("../../assets/accessories/scarf.glb") as number,
-  necklace: require("../../assets/accessories/necklace.glb") as number,
   earring_hoop: require("../../assets/accessories/earring_hoop.glb") as number,
   earring_stud: require("../../assets/accessories/earring_stud.glb") as number,
 };

@@ -1,4 +1,4 @@
-import type { AccessoryDef, Gender, LifeStage } from "@hayattasim/shared";
+import { ACCESSORIES, type AccessoryDef, type Gender, type LifeStage } from "@hayattasim/shared";
 import { createPortal, useFrame, useLoader } from "@react-three/fiber";
 import { Asset } from "expo-asset";
 import { type ReactNode, Suspense, useEffect, useMemo } from "react";
@@ -31,7 +31,9 @@ import {
   type WearSet,
 } from "./accessory-3d";
 import { AccessoryModel } from "./accessory-model";
-import { modelFitFor, NECKLACE_FIT } from "./accessory-model-fit";
+import { modelFitFor } from "./accessory-model-fit";
+import { Necklace, necklacePath } from "./necklace";
+import { applyGlow, Glow, RARITY_GLOW } from "./rarity-glow";
 import { ACTION_CLIPS, type LimbGroup } from "./avatar-actions";
 import { animationsAsset, avatarAsset, hairFor, shortHairFor, STAGE_SHAPE } from "./avatar-assets";
 import {
@@ -110,6 +112,10 @@ interface Prepared {
   scene: Object3D;
   /** Gözlük, kemer ve atkının bu gövdeye göre ölçüleri (çöp adam ölçüsü yerine). */
   propDims: { glasses: BodyDimensions; belt: BodyDimensions; scarf: BodyDimensions };
+  /** Sağ kulak memesi, baş çapasına göre (sol kulak x'in aynası). */
+  earLobe: Vector3;
+  /** Kolye yolu: üst giysi yokken "" anahtarı, giyiliyken üst giysi parçasının anahtarı. */
+  necklacePaths: Map<string, Vector3[]>;
   /** Gövdede gizlenecek örtü bitleri (giyilen kıyafetlerin `coverBit` değerleri). */
   coverMask: { value: number };
   /** Pantolonun kesileceği yükseklik (üst giysinin etek ucu); üst giysi yoksa sonsuz. */
@@ -146,6 +152,8 @@ interface Anchors {
   /** Kemer ve atkı: orijin kalça hizasında gövde ekseni (çöp adamdaki gibi). */
   belt: Object3D;
   scarf: Object3D;
+  /** Kolye: orijin boyun dibinde, boyun ekseninde. */
+  necklace: Object3D;
   handL: Object3D;
   handR: Object3D;
   foreArmL: Object3D;
@@ -540,22 +548,25 @@ function prepare(
   });
   const base = prepared.dims;
   const torsoH = base.torsoH;
-  // Kemer: kalça çizgisinin torsoH*0.2 üstü; pantolon ve gömleğin dışında kalsın diye 3 cm pay.
+  // Kemer: kalça çizgisinin torsoH*0.2 üstü; pantolon ve gömleğin dışında kalsın diye 1,8 cm pay (daha fazlası yanlardan taşıyordu).
   const beltY = pelvis.y + torsoH * 0.2;
   const waist = band(beltY, 0.02);
   const waistZ = waist.reduce((a, v) => a + v.z, 0) / Math.max(1, waist.length);
   const we = extent(waist, waistZ);
-  const beltW = (we.w + 0.03) / 0.98;
-  const beltD = (Math.max(we.front, we.back) + 0.03) / 0.98;
+  const beltW = (we.w + 0.018) / 0.98;
+  const beltD = (Math.max(we.front, we.back) + 0.018) / 0.98;
   // Atkı: boyun dibinde halka.
   const neck = P("neck_01");
   // Boyun kalınlığı boyun ortasından (dipte trapez kasları da banda girer).
   const neckMid = (neck.y + headJoint.y) / 2;
   const neckBand = band(neckMid, 0.012).filter((v) => Math.abs(v.x) < 0.1);
   const neckZ = neckBand.reduce((a, v) => a + v.z, 0) / Math.max(1, neckBand.length);
-  const ne = extent(neckBand, neckZ);
-  // Halkanın iç yarıçapı (0.33·W) boyun kalınlığı + 5 mm: boyuna sıkı oturur.
-  const scarfW = (Math.max(ne.w, ne.front, ne.back) + 0.005) / 0.33;
+  // Boyun yarıçapı: banttaki köşelerin ortanca uzaklığı. En uzak köşe çene ya da trapez olabiliyordu;
+  // atkı boyundan huni gibi açılıyordu.
+  const neckDist = neckBand.map((v) => Math.hypot(v.x, v.z - neckZ)).sort((a, b) => a - b);
+  const neckR = neckDist[Math.floor(neckDist.length / 2)] ?? 0.06;
+  // Halkanın iç yarıçapı (0.33·W) boyun kalınlığı + 1,2 cm (yaka ya da giysi payı).
+  const scarfW = (neckR + 0.012) / 0.33;
   const scarfD = scarfW * 1.1;
   // Gözlük: camlar gözlerin önünde, cam aralığı göz aralığı kadar.
   const eyes = scene.getObjectByName("Eyes") as Mesh | undefined;
@@ -568,6 +579,17 @@ function prepare(
     eyeC.y - glassesR * 0.12,
     (eyeBox ? eyeBox.max.z : eyeC.z) + 0.008 - glassesR * 0.93,
   );
+  // Küpe: kulak memesi. Kulak, göz hizası çevresinde başın en geniş yeridir; memesi kulağın dışa
+  // taşan kısmının en alt noktası (çene ve boyun kulaktan içeride kalır).
+  const earBand = restBody.filter(
+    (v) => v.x > 0 && v.y > eyeC.y - eyeHalf * 3 && v.y < eyeC.y + eyeHalf,
+  );
+  const ear = earBand.reduce((a, v) => (v.x > a.x ? v : a), earBand[0] ?? eyeC);
+  const lobe = earBand
+    .filter((v) => v.x > ear.x - eyeHalf * 0.5 && Math.abs(v.z - ear.z) < eyeHalf)
+    .reduce((a, v) => (v.y < a.y ? v : a), ear);
+  const headOrigin = new Vector3(headJoint.x, headJoint.y + headH * 0.48, headJoint.z);
+  prepared.earLobe = new Vector3(lobe.x, lobe.y + eyeHalf * 0.1, lobe.z).sub(headOrigin);
   prepared.propDims = {
     glasses: { ...base, headR: glassesR },
     belt: { ...base, torsoW: beltW, torsoD: beltD },
@@ -575,18 +597,51 @@ function prepare(
   };
 
   prepared.anchors = {
-    head: makeAnchor(bones.Head, new Vector3(headJoint.x, headJoint.y + headH * 0.48, headJoint.z)),
+    head: makeAnchor(bones.Head, headOrigin),
     glasses: makeAnchor(bones.Head, glassesAt),
     belt: makeAnchor(bones.pelvis, new Vector3(0, pelvis.y, waistZ)),
     scarf: makeAnchor(bones.spine_03, new Vector3(0, neck.y - torsoH, neckZ)),
+    necklace: makeAnchor(bones.spine_03, new Vector3(0, neck.y, neckZ)),
     handL: makeAnchor(bones.hand_l, P("hand_l")),
     handR: makeAnchor(bones.hand_r, P("hand_r")),
     foreArmL: makeAnchor(bones.lowerarm_l, P("lowerarm_l"), P("hand_l")),
   };
 
+  // Kolye: yüzey çıplak gövdeden, ya da üst giysi (ve altındaki parça) giyiliyse ondan ölçülür.
+  const restOf = (mesh: SkinnedMesh) => {
+    const pos = mesh.geometry.getAttribute("position");
+    const out: Vector3[] = [];
+    for (let i = 0; i < pos.count; i++) {
+      out.push(mesh.getVertexPosition(i, new Vector3()).applyMatrix4(mesh.matrixWorld));
+    }
+    return out;
+  };
+  const neckSurface = (vs: Vector3[]) =>
+    vs.filter((v) => v.y > neck.y - torsoH * 0.4 && v.y < neck.y + torsoH * 0.2);
+  const drop = torsoH * 0.2;
+  const bodyNeck = neckSurface(restBody);
+  prepared.necklacePaths = new Map([["", necklacePath(bodyNeck, neck.y, neckZ, drop)]]);
+  for (const def of ACCESSORIES) {
+    const top = def.slot === "top" ? garmentFor(def) : null;
+    if (!top || prepared.necklacePaths.has(top.key)) continue;
+    const parts = [top.key, ...(top.under ? [top.under] : [])].flatMap((key) => {
+      const mesh = garments.get(`cloth_${key}`);
+      return mesh ? neckSurface(restOf(mesh)) : [];
+    });
+    prepared.necklacePaths.set(top.key, necklacePath([...bodyNeck, ...parts], neck.y, neckZ, drop));
+  }
+
   // Boyut: model hedef boya ölçeklenir (kamera ve sahne objeleri bu boya göre kurulu).
   scene.scale.setScalar(targetHeight / height);
   return prepared;
+}
+
+/** Kolyenin üstünde duracağı yüzey: giyilen üst giysi (tam vücut olanlar da göğsü örter). */
+function necklacePathFor(prepared: Prepared, wear: WearSet): Vector3[] {
+  const top = wear.top ? garmentFor(wear.top) : null;
+  return (
+    (top && prepared.necklacePaths.get(top.key)) ?? (prepared.necklacePaths.get("") as Vector3[])
+  );
 }
 
 /** Giyilen aksesuarlara göre kıyafet parçalarını, renklerini ve saçı ayarlar. */
@@ -602,7 +657,10 @@ function applyWear(prepared: Prepared, wear: WearSet, gender: Gender, stage: Lif
   // Hazır 3B modeli olan şapka ayrıca çizilir; kumaş parçası gösterilmez (saç kuralı aynı kalır).
   if (hat && wear.hat && !modelFitFor(wear.hat))
     shown.set(`cloth_${hat.key}`, { plan: hat, def: wear.hat });
-  if (top && wear.top) shown.set(`cloth_${top.key}`, { plan: top, def: wear.top });
+  if (top && wear.top) {
+    shown.set(`cloth_${top.key}`, { plan: top, def: wear.top });
+    if (top.under) shown.set(`cloth_${top.under}`, { plan: top, def: wear.top });
+  }
   if (bottom && wear.bottom && !fullBody) {
     shown.set(`cloth_${bottom.key}`, { plan: bottom, def: wear.bottom });
   }
@@ -619,10 +677,15 @@ function applyWear(prepared: Prepared, wear: WearSet, gender: Gender, stage: Lif
     material.color.set(entry.def.look.color);
     material.metalness = entry.plan.metal ? 0.6 : 0.02;
     material.roughness = entry.plan.metal ? 0.35 : 0.8;
+    // Önceki eşyanın kaydı silinir; nadir giysi kendi renginde hafifçe ışır.
+    delete (material.userData as { glow?: unknown }).glow;
+    material.emissive.set(0);
+    applyGlow(material, entry.def.rarity, RARITY_GLOW[entry.def.rarity]);
   }
 
   prepared.coverMask.value = mask;
-  const topMesh = top && !fullBody ? prepared.garments.get(`cloth_${top.key}`) : undefined;
+  const topMesh =
+    top && !fullBody ? prepared.garments.get(`cloth_${top.under ?? top.key}`) : undefined;
   prepared.hem.value = topMesh ? hemHeightOf(topMesh) : NO_HEM;
 
   // Saç: kask/maske/kapüşon saçı (ve sakalı) gizler, yumuşak şapka altında saç kısa kesilir.
@@ -750,79 +813,84 @@ export function ModelAvatar({
       <primitive object={prepared.scene} />
       {createPortal(
         <>
-          <HatWear def={procHat ? wear.hat : undefined} dims={dims} />
-          {wear.hat && hatFit ? (
-            <Suspense fallback={null}>
-              <AccessoryModel def={wear.hat} fit={hatFit} r={dims.headR} />
-            </Suspense>
-          ) : null}
-          {wear.earring && earringFit ? (
-            <Suspense fallback={null}>
-              {([-1, 1] as const).map((side) => (
-                // Sol kulakta model aynalanır; orijin kulak memesi.
-                <group
-                  key={side}
-                  position={[side * dims.headR * 0.99, -dims.headR * 0.2, 0]}
-                  scale={[side, 1, 1]}
-                >
-                  <AccessoryModel def={wear.earring!} fit={earringFit} r={dims.headR} />
-                </group>
-              ))}
-            </Suspense>
-          ) : (
-            <EarringWear def={wear.earring} dims={dims} />
-          )}
+          <Glow rarity={wear.hat?.rarity}>
+            <HatWear def={procHat ? wear.hat : undefined} dims={dims} />
+            {wear.hat && hatFit ? (
+              <Suspense fallback={null}>
+                <AccessoryModel def={wear.hat} fit={hatFit} r={dims.headR} />
+              </Suspense>
+            ) : null}
+          </Glow>
+          <Glow rarity={wear.earring?.rarity}>
+            {wear.earring && earringFit ? (
+              <Suspense fallback={null}>
+                {([-1, 1] as const).map((side) => (
+                  // Sol kulakta model aynalanır; orijin gövdeden ölçülen kulak memesi.
+                  <group
+                    key={side}
+                    position={[side * prepared.earLobe.x, prepared.earLobe.y, prepared.earLobe.z]}
+                    scale={[side, 1, 1]}
+                  >
+                    <AccessoryModel def={wear.earring!} fit={earringFit} r={dims.headR} />
+                  </group>
+                ))}
+              </Suspense>
+            ) : (
+              <EarringWear def={wear.earring} dims={dims} />
+            )}
+          </Glow>
         </>,
         anchors.head,
       )}
       {createPortal(
-        wear.glasses && glassesFit ? (
-          <Suspense fallback={null}>
-            <AccessoryModel def={wear.glasses} fit={glassesFit} r={propDims.glasses.headR} />
-          </Suspense>
-        ) : (
-          <GlassesWear def={wear.glasses} dims={propDims.glasses} />
-        ),
+        <Glow rarity={wear.glasses?.rarity}>
+          {wear.glasses && glassesFit ? (
+            <Suspense fallback={null}>
+              <AccessoryModel def={wear.glasses} fit={glassesFit} r={propDims.glasses.headR} />
+            </Suspense>
+          ) : (
+            <GlassesWear def={wear.glasses} dims={propDims.glasses} />
+          )}
+        </Glow>,
         anchors.glasses,
       )}
       {createPortal(
-        wear.belt && beltFit ? (
-          // Bel eni ölçü, derinlik gövdeye göre basık; yükseklik kodla çizilen kemerle aynı.
-          <group
-            position={[0, propDims.belt.torsoH * 0.2, 0]}
-            scale={[1, 1, propDims.belt.torsoD / propDims.belt.torsoW]}
-          >
-            <Suspense fallback={null}>
-              <AccessoryModel def={wear.belt} fit={beltFit} r={propDims.belt.torsoW} />
-            </Suspense>
-          </group>
-        ) : (
-          <BeltWear def={wear.belt} dims={propDims.belt} />
-        ),
+        <Glow rarity={wear.belt?.rarity}>
+          {wear.belt && beltFit ? (
+            // Bel eni ölçü, derinlik gövdeye göre basık; yükseklik kodla çizilen kemerle aynı.
+            <group
+              position={[0, propDims.belt.torsoH * 0.2, 0]}
+              scale={[1, 1, propDims.belt.torsoD / propDims.belt.torsoW]}
+            >
+              <Suspense fallback={null}>
+                <AccessoryModel def={wear.belt} fit={beltFit} r={propDims.belt.torsoW} />
+              </Suspense>
+            </group>
+          ) : (
+            <BeltWear def={wear.belt} dims={propDims.belt} />
+          )}
+        </Glow>,
         anchors.belt,
       )}
       {createPortal(
-        wear.scarf && scarfFit ? (
-          <group position={[0, propDims.scarf.torsoH, 0]}>
-            <Suspense fallback={null}>
-              <AccessoryModel def={wear.scarf} fit={scarfFit} r={propDims.scarf.torsoW * 0.5} />
-            </Suspense>
-          </group>
-        ) : (
-          <ScarfWear def={wear.scarf} dims={propDims.scarf} />
-        ),
+        <Glow rarity={wear.scarf?.rarity}>
+          {wear.scarf && scarfFit ? (
+            <group position={[0, propDims.scarf.torsoH, 0]}>
+              <Suspense fallback={null}>
+                <AccessoryModel def={wear.scarf} fit={scarfFit} r={propDims.scarf.torsoW * 0.5} />
+              </Suspense>
+            </group>
+          ) : (
+            <ScarfWear def={wear.scarf} dims={propDims.scarf} />
+          )}
+        </Glow>,
         anchors.scarf,
       )}
       {createPortal(
-        wear.ring ? (
-          // Boyun anchor'ının orijini boyun dibinin bir gövde boyu altındadır (atkı gibi).
-          <group position={[0, propDims.scarf.torsoH, 0]}>
-            <Suspense fallback={null}>
-              <AccessoryModel def={wear.ring} fit={NECKLACE_FIT} r={propDims.scarf.torsoW * 0.5} />
-            </Suspense>
-          </group>
-        ) : null,
-        anchors.scarf,
+        <Glow rarity={wear.ring?.rarity}>
+          {wear.ring ? <Necklace def={wear.ring} path={necklacePathFor(prepared, wear)} /> : null}
+        </Glow>,
+        anchors.necklace,
       )}
       {heldRight ? createPortal(<group>{heldRight}</group>, anchors.handR) : null}
     </group>

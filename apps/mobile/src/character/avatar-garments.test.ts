@@ -5,7 +5,7 @@ import { GARMENT_KEYS, garmentFor } from "./avatar-garments";
 
 describe("garmentFor", () => {
   it("giyilebilir slotlardaki (şapka, üst, alt, ayakkabı) her aksesuar bilinen bir parçaya ya da bilinçli olarak null'a eşlenir", () => {
-    const procedural = new Set(["crown", "halo", "visor"]);
+    const procedural = new Set(["crown", "halo", "visor", "beret"]);
     for (const def of ACCESSORIES) {
       if (!["hat", "top", "bottom", "shoes"].includes(def.slot)) continue;
       const plan = garmentFor(def);
@@ -33,6 +33,13 @@ describe("garmentFor", () => {
     expect(garmentFor(byStyle("hat", "helmet"))?.hidesHair).toBe(true);
     expect(garmentFor(byStyle("hat", "welder"))?.hidesHair).toBe(true);
     expect(garmentFor(byStyle("hat", "cap"))?.softHat).toBe(true);
+  });
+
+  it("zırh göğsü örten bir gövde parçasının üstüne giyilir (zırh parçasında göğüs yok)", () => {
+    const armor = ACCESSORIES.find((a) => a.slot === "top" && a.look.style === "armor")!;
+    const plan = garmentFor(armor)!;
+    expect(plan.under).toBeDefined();
+    expect(GARMENT_KEYS as readonly string[]).toContain(plan.under);
   });
 
   it("işçi pantolonu kargo, diğerleri kumaş pantolon", () => {

@@ -70,16 +70,6 @@ export const SCARF_FIT: ModelFit = {
   z: { middle: 0.2 },
 };
 
-/** Kolye (ring slotu): boyun anchor'ında, atkıyla aynı çevrede durur; r = boyun yarıçapı. */
-export const NECKLACE_FIT: ModelFit = {
-  file: "necklace",
-  width: 1.75,
-  y: { middle: -0.3 },
-  z: { middle: 0.1 },
-  // Dik duran halka boyun çevresine yatırılır; önü göğse doğru biraz sarkar.
-  rotate: [-0.85, 0, 0],
-};
-
 /**
  * Küpeler: modelde iki küpe tek parçaydı; tek küpe ayrılıp kaydedildi (`assets/accessories/LICENSE.txt`).
  * Orijin kulak memesidir; sol kulakta x aynalanır. Halka yanaktan bakınca görünecek şekilde dikilir.
@@ -97,8 +87,9 @@ const EARRING_MODELS: Record<string, ModelFit> = {
     file: "earring_stud",
     width: 0.26,
     scaleBy: "max",
-    x: 0.08,
-    y: { middle: -0.02 },
+    // Taş kulak memesinin dışına, memeye yapışık.
+    x: 0.03,
+    y: { middle: 0 },
     z: { middle: 0 },
   },
 };
@@ -106,7 +97,6 @@ const EARRING_MODELS: Record<string, ModelFit> = {
 export function modelFitFor(def: Pick<AccessoryDef, "slot" | "look">): ModelFit | null {
   if (def.slot === "hat") return HAT_MODELS[def.look.style] ?? null;
   if (def.slot === "glasses") return GLASSES_MODELS[def.look.style] ?? null;
-  if (def.slot === "ring") return NECKLACE_FIT;
   if (def.slot === "earring") return EARRING_MODELS[def.look.style] ?? null;
   if (def.slot === "belt") return BELT_MODELS[def.look.style] ?? null;
   if (def.slot === "scarf") return SCARF_FIT;
@@ -116,7 +106,6 @@ export function modelFitFor(def: Pick<AccessoryDef, "slot" | "look">): ModelFit 
 export const MODEL_FILES: readonly string[] = [
   ...Object.values(HAT_MODELS),
   ...Object.values(GLASSES_MODELS),
-  NECKLACE_FIT,
   ...Object.values(EARRING_MODELS),
   ...Object.values(BELT_MODELS),
   SCARF_FIT,

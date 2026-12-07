@@ -12,7 +12,7 @@ import {
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAccessories } from "@/accessories/use-accessories";
 import { authClient } from "@/auth/auth-context";
@@ -295,8 +295,8 @@ export function TaskSlots({
         ) : (
           <>
             <Text style={styles.meta}>
-              {t("tasks.speedUpAsk")}{" "}
-              {t("tasks.speedUpConfirm", { cost: askingCost ?? 0, coins: coins ?? 0 })}
+              {t("tasks.speedUpAsk", { cost: askingCost ?? 0 })}{" "}
+              {t("tasks.speedUpConfirm", { coins: coins ?? 0 })}
             </Text>
             <Button
               testID="task-speed-up-yes"
@@ -379,6 +379,7 @@ function Slot({
           },
         ]}
       />
+      {state === "succeeded" || state === "failed" ? <FinishedBlink color={colors.border} /> : null}
       {state === "running" && actor ? (
         <View testID="task-stage" pointerEvents="none" style={styles.stage}>
           <Character3D
@@ -470,6 +471,35 @@ function Slot({
   );
 }
 
+/**
+ * Biten görev toplanana kadar yanıp söner (Doruk, 2026-12-07): kartın üstünde sonuç renginde
+ * (yeşil ya da kırmızı) bir çerçeve ve hafif dolgu belirip kaybolur.
+ */
+function FinishedBlink({ color }: { color: string }) {
+  const blink = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const native = Platform.OS !== "web";
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(blink, { toValue: 1, duration: 600, useNativeDriver: native }),
+        Animated.timing(blink, { toValue: 0, duration: 600, useNativeDriver: native }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [blink]);
+  return (
+    <Animated.View
+      testID="task-finished-blink"
+      pointerEvents="none"
+      style={[
+        styles.finishedBlink,
+        { borderColor: color, backgroundColor: `${color}2e`, opacity: blink },
+      ]}
+    />
+  );
+}
+
 /** Süren işin başarıda kazandıkları ve başarısızlıkta kaybettikleri (başlarken kilitlenen değerler). */
 function Pending({ run }: { run: TaskRun }) {
   const { t } = useTranslation();
@@ -499,6 +529,15 @@ const styles = StyleSheet.create({
   count: { fontSize: 15, color: "#60646c" },
   slot: { gap: 6, padding: 14, borderRadius: 14, borderWidth: 2, overflow: "hidden" },
   progress: { position: "absolute", top: 0, bottom: 0, left: 0 },
+  finishedBlink: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    borderRadius: 12,
+    borderWidth: 4,
+  },
   slotTitle: { fontSize: 17, fontWeight: "700", color: "#11181c" },
   badge: { fontSize: 13, fontWeight: "800", color: "#1d4ed8" },
   badgeCommon: { color: "#60646c" },
