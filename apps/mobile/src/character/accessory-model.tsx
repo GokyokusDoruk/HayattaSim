@@ -20,6 +20,8 @@ const FILES: Record<string, number> = {
   glasses_shield: require("../../assets/accessories/glasses_shield.glb") as number,
   glasses_goggles: require("../../assets/accessories/glasses_goggles.glb") as number,
   necklace: require("../../assets/accessories/necklace.glb") as number,
+  earring_hoop: require("../../assets/accessories/earring_hoop.glb") as number,
+  earring_stud: require("../../assets/accessories/earring_stud.glb") as number,
 };
 
 /**
@@ -51,6 +53,16 @@ function paint(def: AccessoryDef, index: number, frame: boolean) {
       opacity: lens ? (dark ? 0.94 : 0.5) : 1,
       metalness: lens ? 0.1 : 0.5,
       roughness: lens ? 0.1 : 0.35,
+      side: DoubleSide,
+    });
+  }
+  if (def.slot === "earring") {
+    // Metal = eşyanın rengi; taşlı küpede taş = vurgu rengi.
+    const gem = index > 0;
+    return new MeshStandardMaterial({
+      color: gem ? (def.look.accent ?? color) : color,
+      metalness: gem ? 0.3 : 0.85,
+      roughness: gem ? 0.1 : 0.2,
       side: DoubleSide,
     });
   }
@@ -87,7 +99,7 @@ export function AccessoryModel({
   const gltf = useLoader(GLTFLoader, Asset.fromModule(FILES[fit.file] as number).uri) as GLTF;
   const object = useMemo(() => {
     const scene = gltf.scene.clone(true);
-    if (fit.tiltX) scene.rotation.x = fit.tiltX;
+    if (fit.rotate) scene.rotation.set(...fit.rotate);
     scene.updateMatrixWorld(true);
     const meshes: Mesh[] = [];
     scene.traverse((o) => {
@@ -103,7 +115,8 @@ export function AccessoryModel({
     const box = new Box3().setFromObject(scene, true);
     const size = box.getSize(new Vector3());
     const middle = box.getCenter(new Vector3());
-    const scale = (fit.width * r) / size.x;
+    const measured = fit.scaleBy === "max" ? Math.max(size.x, size.y, size.z) : size.x;
+    const scale = (fit.width * r) / measured;
     const y =
       "bottom" in fit.y
         ? fit.y.bottom * r - box.min.y * scale
@@ -113,7 +126,7 @@ export function AccessoryModel({
     const holder = new Group();
     holder.add(scene);
     holder.scale.setScalar(scale);
-    holder.position.set(-middle.x * scale, y, z);
+    holder.position.set((fit.x ?? 0) * r - middle.x * scale, y, z);
     return holder;
   }, [gltf, def, fit, r]);
   return <primitive object={object} />;

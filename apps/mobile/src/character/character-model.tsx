@@ -741,6 +741,7 @@ export function ModelAvatar({
   const { dims, anchors, propDims } = prepared;
   const hatFit = wear.hat ? modelFitFor(wear.hat) : null;
   const glassesFit = wear.glasses ? modelFitFor(wear.glasses) : null;
+  const earringFit = wear.earring ? modelFitFor(wear.earring) : null;
   const procHat = wear.hat && !hatFit && !garmentFor(wear.hat);
   return (
     <group>
@@ -753,7 +754,22 @@ export function ModelAvatar({
               <AccessoryModel def={wear.hat} fit={hatFit} r={dims.headR} />
             </Suspense>
           ) : null}
-          <EarringWear def={wear.earring} dims={dims} />
+          {wear.earring && earringFit ? (
+            <Suspense fallback={null}>
+              {([-1, 1] as const).map((side) => (
+                // Sol kulakta model aynalanır; orijin kulak memesi.
+                <group
+                  key={side}
+                  position={[side * dims.headR * 0.99, -dims.headR * 0.2, 0]}
+                  scale={[side, 1, 1]}
+                >
+                  <AccessoryModel def={wear.earring!} fit={earringFit} r={dims.headR} />
+                </group>
+              ))}
+            </Suspense>
+          ) : (
+            <EarringWear def={wear.earring} dims={dims} />
+          )}
         </>,
         anchors.head,
       )}

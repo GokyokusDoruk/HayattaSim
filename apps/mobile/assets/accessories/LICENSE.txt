@@ -15,5 +15,11 @@ CC-BY 3.0 (yapan adı belirtilmelidir) - https://creativecommons.org/licenses/by
 - hat_beanie.glb       "Beanie" - J-Toastie, https://poly.pizza/m/WEGNXQAOfy
 - hat_helmet.glb       "Hard hat" - joney_lol, https://poly.pizza/m/ccKTHG1Mpd
 
+CC-BY 3.0 (yapan adı belirtilmelidir) - https://creativecommons.org/licenses/by/3.0/ (2026-12-07)
+- earring_hoop.glb     "Hoop Earrings" - Jarlan Perez, https://poly.pizza/m/e0bs2OQ8rzJ
+- earring_stud.glb     "Diamond Stud Earrings" - Jarlan Perez, https://poly.pizza/m/9J30K8TvDsY
+  Değişiklik: modeldeki iki küpeden biri (taşlıda arka tıpalar hariç) ayrılıp tek küpe olarak
+  kaydedildi; uygulama sol kulakta aynalar.
+
 Uygulama içindeki atıf: Hesabım ekranı (i18n "account.credits"). CC-BY bir model eklenirse ya da
 çıkarılırsa o metin de güncellenmelidir.

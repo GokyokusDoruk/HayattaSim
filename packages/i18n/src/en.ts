@@ -995,7 +995,7 @@ export const en: Messages = {
     name: "Name: {{name}}",
     username: "Username: {{name}}",
     credits:
-      "3D models (CC BY 3.0, recoloured and resized): Top hat and Fedora — Poly by Google; Beanie — J-Toastie; Hard hat — joney_lol. Source: poly.pizza. Licence: creativecommons.org/licenses/by/3.0",
+      "3D models (CC BY 3.0, recoloured and resized): Top hat and Fedora — Poly by Google; Beanie — J-Toastie; Hard hat — joney_lol; Hoop Earrings and Diamond Stud Earrings — Jarlan Perez (split into single earrings). Source: poly.pizza. Licence: creativecommons.org/licenses/by/3.0",
     deleteTitle: "Delete account",
     deleteInfo:
       "Your account, character, points, friendships and messages will be deleted permanently. This cannot be undone. Only your character name and score stay in the past leaderboard archive.",
