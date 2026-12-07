@@ -14,7 +14,7 @@ import {
 import type { RandomInt } from "./candidates.js";
 
 /**
- * Başarıyla biten taskın aksesuar düşmesi: şans zarı her zaman %32'dir (yetenek ya da bonus şansı
+ * Başarıyla biten taskın aksesuar düşmesi: şans zarı her zaman %50'dir (yetenek ya da bonus şansı
  * değiştirmez). Düşerse kademe taskın nadirliğine ve zorluğuna göre `ACCESSORY_DROP_TIERS`
  * tablosundan ikinci bir zarla seçilir (ör. sıradan kolay task 1-5. kademe, efsanevi zor task 6-8.
  * kademe) ve o kademeden eşit olasılıkla bir eşya seçilir. O kademede aday yoksa

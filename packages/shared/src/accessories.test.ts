@@ -192,8 +192,8 @@ describe("8 kademe (2026-12-07)", () => {
     ]);
   });
 
-  it("eşya çıkma şansı %32; her tablo 10000'e tamamlanır", () => {
-    expect(ACCESSORY_DROP_PER_10000).toBe(3200);
+  it("eşya çıkma şansı %50; her tablo 10000'e tamamlanır", () => {
+    expect(ACCESSORY_DROP_PER_10000).toBe(5000);
     for (const byDifficulty of Object.values(ACCESSORY_DROP_TIERS)) {
       for (const tiers of Object.values(byDifficulty)) {
         expect(tiers.reduce((n, t) => n + t.per10000, 0)).toBe(10_000);

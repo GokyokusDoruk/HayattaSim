@@ -185,8 +185,9 @@ test("task başlatma", async ({ page }) => {
   await login(page, player);
   await page.getByTestId("task-empty-slot").first().click();
   await page.getByTestId("task-category-physical").click();
-  await page.getByTestId("task-difficulty-easy").click();
-  await expect(page.getByTestId("task-card-easy").first()).toBeVisible();
+  // Orta iş: hemen bitirme ücreti (30 coin) yeni oyuncunun giriş ödülünden (10 coin) fazladır.
+  await page.getByTestId("task-difficulty-medium").click();
+  await expect(page.getByTestId("task-card-medium").first()).toBeVisible();
   // Her kartta kategori fotoğrafı ve tür etiketi vardır (T52); sekmeler fotoğraflı gelir.
   await expect(page.getByTestId("card-photo").first()).toBeAttached();
   await expect(page.getByTestId("task-rarity-common").first()).toHaveText("Sıradan İş");

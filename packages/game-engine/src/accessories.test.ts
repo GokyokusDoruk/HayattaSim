@@ -35,10 +35,10 @@ function lcg(seed = 12345) {
 }
 
 describe("rollAccessoryDrop", () => {
-  it("şans zarı %32: 3200 ve üstü düşürmez (başka zar atılmaz), altı düşürür", () => {
-    expect(rollAccessoryDrop(pool, "common", "easy", dice(3200))).toBeNull();
+  it("şans zarı %50: 5000 ve üstü düşürmez (başka zar atılmaz), altı düşürür", () => {
+    expect(rollAccessoryDrop(pool, "common", "easy", dice(5000))).toBeNull();
     // 2. zar kademe: sıradan kolay taskta 0–2899 çöp, 2900–5499 sıradan; 3. zar kademedeki eşya.
-    expect(rollAccessoryDrop(pool, "common", "easy", dice(3199, 0, 0))).toBe("j1");
+    expect(rollAccessoryDrop(pool, "common", "easy", dice(4999, 0, 0))).toBe("j1");
     expect(rollAccessoryDrop(pool, "common", "easy", dice(0, 2900, 1))).toBe("c2");
   });
 
@@ -67,7 +67,7 @@ describe("rollAccessoryDrop", () => {
     expect(rollAccessoryDrop([], "common", "easy", dice(0, 0))).toBeNull();
   });
 
-  it("her task nadirliğinde ve zorluğunda uzun vadede yaklaşık %32 düşer (adaylar tam)", () => {
+  it("her task nadirliğinde ve zorluğunda uzun vadede yaklaşık %50 düşer (adaylar tam)", () => {
     for (const rarity of ["common", "rare", "legendary"] as const) {
       for (const difficulty of ["easy", "medium", "hard"] as const) {
         const random = lcg();
@@ -75,8 +75,8 @@ describe("rollAccessoryDrop", () => {
         for (let i = 0; i < 4000; i += 1) {
           if (rollAccessoryDrop(pool, rarity, difficulty, random)) drops += 1;
         }
-        expect(drops / 4000).toBeGreaterThan(0.29);
-        expect(drops / 4000).toBeLessThan(0.35);
+        expect(drops / 4000).toBeGreaterThan(0.46);
+        expect(drops / 4000).toBeLessThan(0.54);
       }
     }
   });

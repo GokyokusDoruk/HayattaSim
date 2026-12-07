@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { existsSync, readFileSync } from "node:fs";
 import { ACCESSORIES } from "@hayattasim/shared";
 import { describe, expect, it } from "vitest";
