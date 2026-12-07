@@ -8,6 +8,7 @@ import { Flag, ActionProps } from "./action-props";
 import { wearSet } from "./accessory-3d";
 import { bodyDimensions, bodyKindOf, rigOf, SKIN_COLORS } from "./body-model";
 import { ModelAvatar } from "./character-model";
+import { type Expression, expressionForAction } from "./face";
 import { type Action, poseFor } from "./pose";
 import { StickRig, stickDimensions } from "./stick-rig";
 
@@ -83,6 +84,7 @@ export function Character3D({
   stage,
   worn = [],
   action,
+  expression,
   height = 340,
 }: {
   gender: Gender;
@@ -92,6 +94,8 @@ export function Character3D({
   worn?: readonly AccessoryDef[];
   /** Verilirse karakter bu işi yapar (profil dönüşü kapanır). */
   action?: Action;
+  /** Yüz ifadesi; verilmezse işe göre (iş yoksa sakin, yeni eşya takılınca şaşırıp güler). */
+  expression?: Expression;
   height?: number;
 }) {
   const spin = useRef<Spin>({ offset: 0, dragging: false }).current;
@@ -130,6 +134,20 @@ export function Character3D({
     if (changed) setFocus({ slot: changed, startedAt: Date.now() });
   }, [worn, action]);
 
+  // Yeni eşya takılınca kısa bir şaşkınlık, ardından gülümseme; sonra sakin yüze döner.
+  const [reaction, setReaction] = useState<Expression | null>(null);
+  useEffect(() => {
+    if (!focus) return;
+    setReaction("surprised");
+    const smile = setTimeout(() => setReaction("happy"), 700);
+    const calm = setTimeout(() => setReaction(null), 3200);
+    return () => {
+      clearTimeout(smile);
+      clearTimeout(calm);
+    };
+  }, [focus]);
+  const face = expression ?? reaction ?? expressionForAction(action);
+
   return (
     <View
       testID={action ? `character-3d-${action}` : "character-3d"}
@@ -150,6 +168,7 @@ export function Character3D({
           action={action}
           spin={spin}
           focus={focus}
+          expression={face}
         />
       </Canvas>
     </View>
@@ -189,6 +208,7 @@ function Scene({
   action,
   spin,
   focus,
+  expression,
 }: {
   dims: ReturnType<typeof bodyDimensions>;
   gender: Gender;
@@ -198,6 +218,7 @@ function Scene({
   action: Action | undefined;
   spin: Spin;
   focus: Focus | null;
+  expression: Expression;
 }) {
   const group = useRef<Group>(null);
   const camera = useThree((s) => s.camera);
@@ -282,6 +303,7 @@ function Scene({
               getPose={getPose}
               heldRight={heldRight}
               targetHeight={dims.height}
+              expression={expression}
             />
           </Suspense>
         </ModelBoundary>
