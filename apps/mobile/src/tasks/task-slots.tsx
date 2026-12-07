@@ -399,7 +399,7 @@ function Slot({
             skinTone={actor.skinTone}
             stage={actor.stage}
             worn={actor.worn}
-            action="idle"
+            action={state === "succeeded" ? "cheer" : "sulk"}
             expression={state === "succeeded" ? "happy" : "sad"}
             height={136}
           />

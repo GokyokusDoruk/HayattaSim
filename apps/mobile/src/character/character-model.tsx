@@ -818,7 +818,9 @@ function animate(prepared: Prepared, action: Action, pose: Pose, delta: number):
     }
   }
   prepared.scene.updateMatrixWorld(true);
-  if (spec.override?.length) {
+  // Prosedürel uzuvlar yalnız işin ana klibinde; döngüdeki diğer klipler (ör. baş sallama) kendi
+  // hareketini oynar.
+  if (spec.override?.length && name === spec.clip) {
     const only = new Set<BoneName>(spec.override.flatMap((g) => GROUP_BONES[g]));
     applyPose(prepared, pose, only);
   }

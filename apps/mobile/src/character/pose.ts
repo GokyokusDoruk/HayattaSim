@@ -5,7 +5,18 @@ import type { TaskCategory } from "@hayattasim/shared";
  * Açılar radyandır; eksenler (+z ileri): kalça/omuz/dirsek için negatif x ileri-yukarı, diz için
  * pozitif x geri bükülme, gövde için pozitif x öne eğilme.
  */
-export const ACTIONS = ["idle", "run", "think", "count", "sport", "pray", "speech"] as const;
+export const ACTIONS = [
+  "idle",
+  "run",
+  "think",
+  "count",
+  "sport",
+  "pray",
+  "speech",
+  // Biten görev kartı (2026-12-07): başarıda sevinir, başarısızlıkta "hayır" diye başını sallar.
+  "cheer",
+  "sulk",
+] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Task kategorisine göre animasyon: fiziksel koşar, zihinsel düşünür, finansal para sayar... */
@@ -72,6 +83,8 @@ export const ACTION_SPEED: Record<Action, number> = {
   sport: 3.6,
   pray: 1.8,
   speech: 4.5,
+  cheer: 1.4,
+  sulk: 1.4,
 };
 
 /** Döngü anı: 0..1. */

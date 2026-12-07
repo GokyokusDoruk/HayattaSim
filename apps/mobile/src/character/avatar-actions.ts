@@ -25,14 +25,24 @@ export interface ActionClip {
 export const ACTION_CLIPS: Record<Action, ActionClip> = {
   // Boşta: normal duruş ile kollarını kavuşturup bekleme arasında gidip gelir (UAL2).
   idle: { clip: "Idle_Loop", cycle: ["Idle_Loop", "Idle_FoldArms_Loop"], cycleSeconds: 7 },
-  run: { clip: "Jog_Fwd_Loop" },
-  // Düşünme: kollar kavuşturulmuş tam vücut klibi; baş prosedürel olarak yana yatıp sallanır.
-  think: { clip: "Idle_FoldArms_Loop", override: ["head"] },
+  // Koşu: tempolu koşuyla ara ara depar (2026-12-07).
+  run: { clip: "Jog_Fwd_Loop", cycle: ["Jog_Fwd_Loop", "Sprint_Loop"], cycleSeconds: 5 },
+  // Düşünme: kollar kavuşturulmuş tam vücut klibi, baş prosedürel olarak yana yatıp sallanır; ara
+  // ara "buldum" diye başını sallar (UAL2 Yes).
+  think: {
+    clip: "Idle_FoldArms_Loop",
+    cycle: ["Idle_FoldArms_Loop", "Idle_FoldArms_Loop", "Yes"],
+    cycleSeconds: 4,
+    override: ["head"],
+  },
   count: { clip: "Idle_Loop", override: ["armR", "armL", "head"] },
   sport: { clip: "Idle_Loop", override: ["legs", "armR", "armL"] },
   // Kütüphanedeki diz çökme klibi yere eğilip tamir ediyor; ibadet için dik diz çöküş prosedürel.
   pray: {},
   speech: { clip: "Idle_Talking_Loop", override: ["armR"] },
+  // Biten görev: başarıda "evet" diye başını sallayıp dans eder, başarısızlıkta "hayır" der.
+  cheer: { clip: "Yes", cycle: ["Yes", "Dance_Loop"], cycleSeconds: 2.5 },
+  sulk: { clip: "Idle_No_Loop" },
 };
 
 /** Animasyon dosyasında bulunan klipler (fit.py CLIPS ile aynı). */
@@ -45,4 +55,7 @@ export const AVAILABLE_CLIPS = [
   "Interact",
   "Dance_Loop",
   "Idle_FoldArms_Loop",
+  "Sprint_Loop",
+  "Yes",
+  "Idle_No_Loop",
 ] as const;

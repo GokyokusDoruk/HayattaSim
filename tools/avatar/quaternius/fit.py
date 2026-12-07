@@ -923,6 +923,8 @@ CLIPS = [
     "Walk_Loop",
     "Interact",
     "Dance_Loop",
+    # 2026-12-07: koşuda ara ara depar.
+    "Sprint_Loop",
 ]
 
 # Universal Animation Library 2 (CC0) klipleri: aynı iskelet, kemikler adla eşlenir. Kollarını
@@ -930,6 +932,10 @@ CLIPS = [
 # kullanılanlar alınır; yenisi eklenecekse avatar-actions.ts AVAILABLE_CLIPS de güncellenir.
 CLIPS_UAL2 = [
     "Idle_FoldArms_Loop",
+    # 2026-12-07: düşünürken "buldum" diye baş sallama; biten görevde başarıda evet, başarısızlıkta
+    # hayır diye baş sallama.
+    "Yes",
+    "Idle_No_Loop",
 ]
 
 
