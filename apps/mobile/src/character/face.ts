@@ -37,7 +37,10 @@ export function expressionForAction(action: Action | undefined): Expression {
     case "think":
       return "focused";
     case "speech":
+    case "cheer":
       return "happy";
+    case "sulk":
+      return "sad";
     default:
       return "neutral";
   }
