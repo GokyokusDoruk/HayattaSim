@@ -96,6 +96,10 @@ export const en: Messages = {
     },
   },
   accessories: {
+    pickSlot:
+      "Tap a slot next to the model: the items you can wear there are listed below, rarest first.",
+    noneForSlot: "You have no other items for this slot.",
+    takeOffNamed: "Take off: {{name}}",
     title: "Inventory",
     empty: "You have no accessories yet. Earn them by finishing tasks or buy them in the shop.",
     loadError: "Could not load your inventory.",
@@ -991,7 +995,7 @@ export const en: Messages = {
     name: "Name: {{name}}",
     username: "Username: {{name}}",
     credits:
-      "3D models (CC BY 3.0, recoloured and resized): Top hat and Fedora — Poly by Google; Beanie — J-Toastie; Hard hat — joney_lol. Source: poly.pizza. Licence: creativecommons.org/licenses/by/3.0",
+      "3D models (CC BY 3.0, recoloured and resized): Top hat and Fedora — Poly by Google; Beanie — J-Toastie; Hard hat — joney_lol; Hoop Earrings and Diamond Stud Earrings — Jarlan Perez (split into single earrings). Source: poly.pizza. Licence: creativecommons.org/licenses/by/3.0. CC BY 4.0 (Sketchfab, recoloured and resized): Angel Halo Blue — Emperor Apsu; Monocle — Una.K.Carlström; Belt Stylized — neutralize; Low-poly Medieval Belt — Kogeniku; Scarf (Simple Low Poly) — KJ. Licence: creativecommons.org/licenses/by/4.0",
     deleteTitle: "Delete account",
     deleteInfo:
       "Your account, character, points, friendships and messages will be deleted permanently. This cannot be undone. Only your character name and score stay in the past leaderboard archive.",

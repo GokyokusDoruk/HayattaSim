@@ -27,12 +27,11 @@ import {
   EarringWear,
   GlassesWear,
   HatWear,
-  NecklaceWear,
   ScarfWear,
   type WearSet,
 } from "./accessory-3d";
 import { AccessoryModel } from "./accessory-model";
-import { modelFitFor } from "./accessory-model-fit";
+import { modelFitFor, NECKLACE_FIT } from "./accessory-model-fit";
 import { ACTION_CLIPS, type LimbGroup } from "./avatar-actions";
 import { animationsAsset, avatarAsset, hairFor, shortHairFor, STAGE_SHAPE } from "./avatar-assets";
 import {
@@ -739,9 +738,12 @@ export function ModelAvatar({
     animate(prepared, action, getPose(), Math.min(delta, 0.1));
   });
 
-  const { dims, rig, anchors, propDims } = prepared;
+  const { dims, anchors, propDims } = prepared;
   const hatFit = wear.hat ? modelFitFor(wear.hat) : null;
   const glassesFit = wear.glasses ? modelFitFor(wear.glasses) : null;
+  const earringFit = wear.earring ? modelFitFor(wear.earring) : null;
+  const beltFit = wear.belt ? modelFitFor(wear.belt) : null;
+  const scarfFit = wear.scarf ? modelFitFor(wear.scarf) : null;
   const procHat = wear.hat && !hatFit && !garmentFor(wear.hat);
   return (
     <group>
@@ -754,7 +756,22 @@ export function ModelAvatar({
               <AccessoryModel def={wear.hat} fit={hatFit} r={dims.headR} />
             </Suspense>
           ) : null}
-          <EarringWear def={wear.earring} dims={dims} />
+          {wear.earring && earringFit ? (
+            <Suspense fallback={null}>
+              {([-1, 1] as const).map((side) => (
+                // Sol kulakta model aynalanır; orijin kulak memesi.
+                <group
+                  key={side}
+                  position={[side * dims.headR * 0.99, -dims.headR * 0.2, 0]}
+                  scale={[side, 1, 1]}
+                >
+                  <AccessoryModel def={wear.earring!} fit={earringFit} r={dims.headR} />
+                </group>
+              ))}
+            </Suspense>
+          ) : (
+            <EarringWear def={wear.earring} dims={dims} />
+          )}
         </>,
         anchors.head,
       )}
@@ -768,15 +785,44 @@ export function ModelAvatar({
         ),
         anchors.glasses,
       )}
-      {createPortal(<BeltWear def={wear.belt} dims={propDims.belt} />, anchors.belt)}
-      {createPortal(<ScarfWear def={wear.scarf} dims={propDims.scarf} />, anchors.scarf)}
       {createPortal(
-        <NecklaceWear
-          def={wear.ring}
-          dims={{ ...dims, armR: dims.armR * 1.25 }}
-          y={-rig.foreArm * 0.78}
-        />,
-        anchors.foreArmL,
+        wear.belt && beltFit ? (
+          // Bel eni ölçü, derinlik gövdeye göre basık; yükseklik kodla çizilen kemerle aynı.
+          <group
+            position={[0, propDims.belt.torsoH * 0.2, 0]}
+            scale={[1, 1, propDims.belt.torsoD / propDims.belt.torsoW]}
+          >
+            <Suspense fallback={null}>
+              <AccessoryModel def={wear.belt} fit={beltFit} r={propDims.belt.torsoW} />
+            </Suspense>
+          </group>
+        ) : (
+          <BeltWear def={wear.belt} dims={propDims.belt} />
+        ),
+        anchors.belt,
+      )}
+      {createPortal(
+        wear.scarf && scarfFit ? (
+          <group position={[0, propDims.scarf.torsoH, 0]}>
+            <Suspense fallback={null}>
+              <AccessoryModel def={wear.scarf} fit={scarfFit} r={propDims.scarf.torsoW * 0.5} />
+            </Suspense>
+          </group>
+        ) : (
+          <ScarfWear def={wear.scarf} dims={propDims.scarf} />
+        ),
+        anchors.scarf,
+      )}
+      {createPortal(
+        wear.ring ? (
+          // Boyun anchor'ının orijini boyun dibinin bir gövde boyu altındadır (atkı gibi).
+          <group position={[0, propDims.scarf.torsoH, 0]}>
+            <Suspense fallback={null}>
+              <AccessoryModel def={wear.ring} fit={NECKLACE_FIT} r={propDims.scarf.torsoW * 0.5} />
+            </Suspense>
+          </group>
+        ) : null,
+        anchors.scarf,
       )}
       {heldRight ? createPortal(<group>{heldRight}</group>, anchors.handR) : null}
     </group>

@@ -19,6 +19,14 @@ const FILES: Record<string, number> = {
   glasses_shades: require("../../assets/accessories/glasses_shades.glb") as number,
   glasses_shield: require("../../assets/accessories/glasses_shield.glb") as number,
   glasses_goggles: require("../../assets/accessories/glasses_goggles.glb") as number,
+  hat_halo: require("../../assets/accessories/hat_halo.glb") as number,
+  glasses_monocle: require("../../assets/accessories/glasses_monocle.glb") as number,
+  belt: require("../../assets/accessories/belt.glb") as number,
+  belt_sash: require("../../assets/accessories/belt_sash.glb") as number,
+  scarf: require("../../assets/accessories/scarf.glb") as number,
+  necklace: require("../../assets/accessories/necklace.glb") as number,
+  earring_hoop: require("../../assets/accessories/earring_hoop.glb") as number,
+  earring_stud: require("../../assets/accessories/earring_stud.glb") as number,
 };
 
 /**
@@ -41,6 +49,19 @@ function frameMaterial(meshes: readonly Mesh[]): string {
 /** Modelin parçaları eşyanın renklerine boyanır; nadirlik rengi böylece modelde de görünür. */
 function paint(def: AccessoryDef, index: number, frame: boolean) {
   const { color, style } = def.look;
+  if (style === "monocle") {
+    // Tek parça: cam ve zincir aynı malzemede; metal çerçeve rengiyle boyanır.
+    return new MeshStandardMaterial({ color, metalness: 0.7, roughness: 0.25, side: DoubleSide });
+  }
+  if (style === "halo") {
+    return new MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 0.9,
+      roughness: 0.4,
+      side: DoubleSide,
+    });
+  }
   if (def.slot === "glasses") {
     const lens = !frame;
     const dark = style === "shades";
@@ -53,7 +74,28 @@ function paint(def: AccessoryDef, index: number, frame: boolean) {
       side: DoubleSide,
     });
   }
-  const metal = style === "crown" || style === "helmet";
+  if (def.slot === "earring") {
+    // Metal = eşyanın rengi; taşlı küpede taş = vurgu rengi.
+    const gem = index > 0;
+    return new MeshStandardMaterial({
+      color: gem ? (def.look.accent ?? color) : color,
+      metalness: gem ? 0.3 : 0.85,
+      roughness: gem ? 0.1 : 0.2,
+      side: DoubleSide,
+    });
+  }
+  if (def.slot === "ring") {
+    // İp = eşyanın rengi, tutucu = koyu ton, taş = vurgu (nadirlik) rengi.
+    const tone =
+      [color, shade(color, -0.25), def.look.accent ?? color][Math.min(index, 2)] ?? color;
+    return new MeshStandardMaterial({
+      color: tone,
+      metalness: index === 0 ? 0.1 : 0.7,
+      roughness: index === 0 ? 0.7 : 0.25,
+      side: DoubleSide,
+    });
+  }
+  const metal = style === "crown" || style === "helmet" || (def.slot === "belt" && index > 0);
   return new MeshStandardMaterial({
     color: index === 0 ? color : (def.look.accent ?? shade(color, -0.3)),
     metalness: metal ? 0.55 : 0.02,
@@ -75,6 +117,7 @@ export function AccessoryModel({
   const gltf = useLoader(GLTFLoader, Asset.fromModule(FILES[fit.file] as number).uri) as GLTF;
   const object = useMemo(() => {
     const scene = gltf.scene.clone(true);
+    if (fit.rotate) scene.rotation.set(...fit.rotate);
     scene.updateMatrixWorld(true);
     const meshes: Mesh[] = [];
     scene.traverse((o) => {
@@ -90,7 +133,8 @@ export function AccessoryModel({
     const box = new Box3().setFromObject(scene, true);
     const size = box.getSize(new Vector3());
     const middle = box.getCenter(new Vector3());
-    const scale = (fit.width * r) / size.x;
+    const measured = fit.scaleBy === "max" ? Math.max(size.x, size.y, size.z) : size.x;
+    const scale = (fit.width * r) / measured;
     const y =
       "bottom" in fit.y
         ? fit.y.bottom * r - box.min.y * scale
@@ -100,7 +144,7 @@ export function AccessoryModel({
     const holder = new Group();
     holder.add(scene);
     holder.scale.setScalar(scale);
-    holder.position.set(-middle.x * scale, y, z);
+    holder.position.set((fit.x ?? 0) * r - middle.x * scale, y, z);
     return holder;
   }, [gltf, def, fit, r]);
   return <primitive object={object} />;

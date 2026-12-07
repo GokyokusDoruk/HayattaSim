@@ -1,12 +1,10 @@
 import {
   ACCESSORY_MERGE_COUNT,
   ACCESSORY_RARITIES,
-  ACCESSORY_SLOTS,
-  type AccessoryRarity,
+  type AccessorySlot,
   accessoryById,
   accessorySellPrice,
   nextAccessoryRarity,
-  type TaskCategory,
 } from "@hayattasim/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,24 +13,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Button } from "@/ui/form";
 
 import { AccessoryDetails } from "./accessory-info";
-import { rarityBorderStyle, rarityTextColor } from "./rarity-colors";
-import { CATEGORY_COLOR, CATEGORY_TINT } from "./category-colors";
+import { rarityBorderStyle } from "./rarity-colors";
+import { CATEGORY_TINT } from "./category-colors";
 import type { useAccessories } from "./use-accessories";
-
-// En yüksek kademe (egzotik) en üstte.
-const RARITY_DESC: AccessoryRarity[] = [...ACCESSORY_RARITIES].reverse();
-const CATEGORY_ORDER: TaskCategory[] = [
-  "physical",
-  "mental",
-  "financial",
-  "religion",
-  "team",
-  "ideology",
-];
-/** Kademe başlığının rengi (açık griler beyaz zeminde okunsun diye koyulaştırıldı). */
-const RARITY_STYLE = Object.fromEntries(
-  ACCESSORY_RARITIES.map((r) => [r, { color: rarityTextColor(r) }]),
-) as Record<AccessoryRarity, { color: string }>;
 
 type Accessories = ReturnType<typeof useAccessories>;
 
@@ -43,9 +26,12 @@ type Accessories = ReturnType<typeof useAccessories>;
  */
 export function InventoryPanel({
   accessories,
+  slot,
   onMerged,
 }: {
   accessories: Accessories;
+  /** Seçili slot: yalnız o slotun eşyaları gösterilir; kuşanılan eşya listede çıkmaz. */
+  slot: AccessorySlot | null;
   /** Birleştirme sonucu yeni aksesuarın kimliğiyle bildirilir (pop-up için). */
   onMerged?(accessoryId: string): void;
 }) {
@@ -68,22 +54,16 @@ export function InventoryPanel({
         ]
       : [];
   });
-  items.sort(
-    (a, b) =>
-      ACCESSORY_SLOTS.indexOf(a.def.slot) - ACCESSORY_SLOTS.indexOf(b.def.slot) ||
-      a.def.name[lang].localeCompare(b.def.name[lang], lang),
-  );
-
-  // Nadirliğe göre bölümler (efsanevi en üstte), her bölümde kategoriye göre alt gruplar.
-  const sections = RARITY_DESC.flatMap((rarity) => {
-    const inRarity = items.filter((i) => i.def.rarity === rarity);
-    if (inRarity.length === 0) return [];
-    const groups = CATEGORY_ORDER.flatMap((category) => {
-      const list = inRarity.filter((i) => i.def.category === category);
-      return list.length > 0 ? [{ category, list }] : [];
-    });
-    return [{ rarity, total: inRarity.reduce((n, i) => n + i.quantity, 0), groups }];
-  });
+  // Seçili slotun, giyili olmayan eşyaları: nadirlik sırasına göre (en yüksek önce), sonra ada göre.
+  const rarityRank = (r: (typeof items)[number]["def"]["rarity"]) => ACCESSORY_RARITIES.indexOf(r);
+  const list = items
+    .filter((i) => i.def.slot === slot && !i.worn)
+    .sort(
+      (a, b) =>
+        rarityRank(b.def.rarity) - rarityRank(a.def.rarity) ||
+        a.def.name[lang].localeCompare(b.def.name[lang], lang),
+    );
+  const wornInSlot = slot ? accessoryById(view?.equipped[slot] ?? "") : undefined;
 
   const act = async (op: () => Promise<unknown>) => {
     setBusy(true);
@@ -190,31 +170,32 @@ export function InventoryPanel({
           {t(`accessories.errors.${error}`)}
         </Text>
       ) : null}
-      {items.length === 0 && view ? (
-        <Text testID="inventory-empty" style={styles.hint}>
-          {t("accessories.empty")}
+      {slot === null ? (
+        <Text testID="inventory-pick-slot" style={styles.hint}>
+          {t("accessories.pickSlot")}
         </Text>
-      ) : null}
-      {sections.map(({ rarity, total, groups }) => (
-        <View key={rarity} testID={`inventory-rarity-${rarity}`} style={styles.section}>
-          <Text style={[styles.rarityTitle, RARITY_STYLE[rarity]]} accessibilityRole="header">
-            {t(`accessories.rarity.${rarity}`)} ({total})
+      ) : (
+        <View testID={`inventory-slot-${slot}`} style={styles.section}>
+          <Text style={styles.rarityTitle} accessibilityRole="header">
+            {t(`accessories.slot.${slot}`)} ({list.length})
           </Text>
-          {groups.map(({ category, list }) => (
-            <View
-              key={category}
-              testID={`inventory-group-${rarity}-${category}`}
-              style={styles.group}
-            >
-              <View style={styles.groupHead}>
-                <View style={[styles.dot, { backgroundColor: CATEGORY_COLOR[category] }]} />
-                <Text style={styles.groupTitle}>{t(`categories.${category}`)}</Text>
-              </View>
-              <View style={styles.grid}>{list.map(renderCard)}</View>
-            </View>
-          ))}
+          {slot !== null && wornInSlot ? (
+            <Button
+              testID={`slot-takeoff-${slot}`}
+              title={t("accessories.takeOffNamed", { name: wornInSlot.name[lang] })}
+              variant="secondary"
+              busy={busy}
+              onPress={() => void act(() => accessories.toggle(wornInSlot.id, slot, true))}
+            />
+          ) : null}
+          {list.length === 0 && view ? (
+            <Text testID="inventory-empty" style={styles.hint}>
+              {t("accessories.noneForSlot")}
+            </Text>
+          ) : null}
+          <View style={styles.grid}>{list.map(renderCard)}</View>
         </View>
-      ))}
+      )}
     </View>
   );
 }
@@ -226,10 +207,6 @@ const styles = StyleSheet.create({
   error: { fontSize: 14, color: "#ce2c31" },
   section: { gap: 8 },
   rarityTitle: { fontSize: 16, fontWeight: "800" },
-  group: { gap: 6 },
-  groupHead: { flexDirection: "row", alignItems: "center", gap: 6 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  groupTitle: { fontSize: 13, fontWeight: "700", color: "#3c3f45" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   card: { width: 190, gap: 8, padding: 10, borderRadius: 12, borderWidth: 4 },
   cardWorn: { shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 6, elevation: 4 },

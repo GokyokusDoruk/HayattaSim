@@ -7,12 +7,27 @@ CC0 1.0 (kamu malı) - https://creativecommons.org/publicdomain/zero/1.0/
 - glasses_shield.glb   "Glasses" - iPoly3D, https://poly.pizza/m/DBEk0SMQCt
 - glasses_goggles.glb  "Ski Goggles" - iPoly3D, https://poly.pizza/m/4YCjSY3U6H
 - hat_crown.glb        "Crown" - Quaternius, https://poly.pizza/m/i0PZVuVlYv
+- necklace.glb         "Necklace" - Quaternius, https://poly.pizza/m/Jvhs8DCNDZ (2026-12-07)
 
 CC-BY 3.0 (yapan adı belirtilmelidir) - https://creativecommons.org/licenses/by/3.0/
 - hat_tophat.glb       "Top hat" - Poly by Google, https://poly.pizza/m/1PP65IsuNwv
 - hat_cap.glb          "Fedora" - Poly by Google, https://poly.pizza/m/8TpZrCG3aRf
 - hat_beanie.glb       "Beanie" - J-Toastie, https://poly.pizza/m/WEGNXQAOfy
 - hat_helmet.glb       "Hard hat" - joney_lol, https://poly.pizza/m/ccKTHG1Mpd
+
+CC-BY 3.0 (yapan adı belirtilmelidir) - https://creativecommons.org/licenses/by/3.0/ (2026-12-07)
+- earring_hoop.glb     "Hoop Earrings" - Jarlan Perez, https://poly.pizza/m/e0bs2OQ8rzJ
+- earring_stud.glb     "Diamond Stud Earrings" - Jarlan Perez, https://poly.pizza/m/9J30K8TvDsY
+  Değişiklik: modeldeki iki küpeden biri (taşlıda arka tıpalar hariç) ayrılıp tek küpe olarak
+  kaydedildi; uygulama sol kulakta aynalar.
+
+CC-BY 4.0 (yapan adı belirtilmelidir) - https://creativecommons.org/licenses/by/4.0/ (2026-12-07)
+Sketchfab'dan indirildi; FBX/OBJ/DAE kaynaktan GLB'ye çevrildi, dokular çıkarıldı (uygulama boyar).
+- hat_halo.glb         "Angel Halo Blue" - Emperor Apsu, https://sketchfab.com/3d-models/cae7f47b905d4d01ab16d71f0c22dd42
+- glasses_monocle.glb  "Monocle" - Una.K.Carlström, https://sketchfab.com/3d-models/4f04956ecea24108869f5cbd785fd854
+- belt.glb             "Belt Stylized" - neutralize, https://sketchfab.com/3d-models/40503b7bc0224e6391a76b732d0bf51c
+- belt_sash.glb        "Low-poly Medieval Belt" - Kogeniku, https://sketchfab.com/3d-models/e75a702742b045028314586105e1595a
+- scarf.glb            "Scarf (Simple Low Poly)" - KJ, https://sketchfab.com/3d-models/99251059433d454a983ebc74981f0871
 
 Uygulama içindeki atıf: Hesabım ekranı (i18n "account.credits"). CC-BY bir model eklenirse ya da
 çıkarılırsa o metin de güncellenmelidir.

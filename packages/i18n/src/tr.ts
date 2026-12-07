@@ -97,6 +97,10 @@ export const tr = {
     },
   },
   accessories: {
+    pickSlot:
+      "Modelin yanındaki bir slota dokun: o slota giyilebilen eşyaların altta nadirlik sırasıyla listelenir.",
+    noneForSlot: "Bu slot için başka eşyan yok.",
+    takeOffNamed: "Çıkar: {{name}}",
     title: "Envanter",
     empty:
       "Henüz aksesuarın yok. Aksesuarları işleri bitirerek ya da mağazadan alarak kazanabilirsin.",
@@ -993,7 +997,7 @@ export const tr = {
     name: "Ad: {{name}}",
     username: "Kullanıcı adı: {{name}}",
     credits:
-      "3B modeller (CC BY 3.0, renk ve boyut uyarlanmıştır): Top hat ve Fedora — Poly by Google; Beanie — J-Toastie; Hard hat — joney_lol. Kaynak: poly.pizza. Lisans: creativecommons.org/licenses/by/3.0",
+      "3B modeller (CC BY 3.0, renk ve boyut uyarlanmıştır): Top hat ve Fedora — Poly by Google; Beanie — J-Toastie; Hard hat — joney_lol; Hoop Earrings ve Diamond Stud Earrings — Jarlan Perez (tek küpe olarak ayrıldı). Kaynak: poly.pizza. Lisans: creativecommons.org/licenses/by/3.0. CC BY 4.0 (Sketchfab, renk ve boyut uyarlanmıştır): Angel Halo Blue — Emperor Apsu; Monocle — Una.K.Carlström; Belt Stylized — neutralize; Low-poly Medieval Belt — Kogeniku; Scarf (Simple Low Poly) — KJ. Lisans: creativecommons.org/licenses/by/4.0",
     deleteTitle: "Hesabı sil",
     deleteInfo:
       "Hesabın, karakterin, puanların, arkadaşlıkların ve mesajların kalıcı olarak silinir. Bu geri alınamaz. Geçmiş sıralama arşivinde yalnızca karakter adın ve puanın kalır.",
