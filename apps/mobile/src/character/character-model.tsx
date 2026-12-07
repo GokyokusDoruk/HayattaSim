@@ -742,6 +742,8 @@ export function ModelAvatar({
   const hatFit = wear.hat ? modelFitFor(wear.hat) : null;
   const glassesFit = wear.glasses ? modelFitFor(wear.glasses) : null;
   const earringFit = wear.earring ? modelFitFor(wear.earring) : null;
+  const beltFit = wear.belt ? modelFitFor(wear.belt) : null;
+  const scarfFit = wear.scarf ? modelFitFor(wear.scarf) : null;
   const procHat = wear.hat && !hatFit && !garmentFor(wear.hat);
   return (
     <group>
@@ -783,8 +785,34 @@ export function ModelAvatar({
         ),
         anchors.glasses,
       )}
-      {createPortal(<BeltWear def={wear.belt} dims={propDims.belt} />, anchors.belt)}
-      {createPortal(<ScarfWear def={wear.scarf} dims={propDims.scarf} />, anchors.scarf)}
+      {createPortal(
+        wear.belt && beltFit ? (
+          // Bel eni ölçü, derinlik gövdeye göre basık; yükseklik kodla çizilen kemerle aynı.
+          <group
+            position={[0, propDims.belt.torsoH * 0.2, 0]}
+            scale={[1, 1, propDims.belt.torsoD / propDims.belt.torsoW]}
+          >
+            <Suspense fallback={null}>
+              <AccessoryModel def={wear.belt} fit={beltFit} r={propDims.belt.torsoW} />
+            </Suspense>
+          </group>
+        ) : (
+          <BeltWear def={wear.belt} dims={propDims.belt} />
+        ),
+        anchors.belt,
+      )}
+      {createPortal(
+        wear.scarf && scarfFit ? (
+          <group position={[0, propDims.scarf.torsoH, 0]}>
+            <Suspense fallback={null}>
+              <AccessoryModel def={wear.scarf} fit={scarfFit} r={propDims.scarf.torsoW * 0.5} />
+            </Suspense>
+          </group>
+        ) : (
+          <ScarfWear def={wear.scarf} dims={propDims.scarf} />
+        ),
+        anchors.scarf,
+      )}
       {createPortal(
         wear.ring ? (
           // Boyun anchor'ının orijini boyun dibinin bir gövde boyu altındadır (atkı gibi).

@@ -19,6 +19,11 @@ const FILES: Record<string, number> = {
   glasses_shades: require("../../assets/accessories/glasses_shades.glb") as number,
   glasses_shield: require("../../assets/accessories/glasses_shield.glb") as number,
   glasses_goggles: require("../../assets/accessories/glasses_goggles.glb") as number,
+  hat_halo: require("../../assets/accessories/hat_halo.glb") as number,
+  glasses_monocle: require("../../assets/accessories/glasses_monocle.glb") as number,
+  belt: require("../../assets/accessories/belt.glb") as number,
+  belt_sash: require("../../assets/accessories/belt_sash.glb") as number,
+  scarf: require("../../assets/accessories/scarf.glb") as number,
   necklace: require("../../assets/accessories/necklace.glb") as number,
   earring_hoop: require("../../assets/accessories/earring_hoop.glb") as number,
   earring_stud: require("../../assets/accessories/earring_stud.glb") as number,
@@ -44,6 +49,19 @@ function frameMaterial(meshes: readonly Mesh[]): string {
 /** Modelin parçaları eşyanın renklerine boyanır; nadirlik rengi böylece modelde de görünür. */
 function paint(def: AccessoryDef, index: number, frame: boolean) {
   const { color, style } = def.look;
+  if (style === "monocle") {
+    // Tek parça: cam ve zincir aynı malzemede; metal çerçeve rengiyle boyanır.
+    return new MeshStandardMaterial({ color, metalness: 0.7, roughness: 0.25, side: DoubleSide });
+  }
+  if (style === "halo") {
+    return new MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 0.9,
+      roughness: 0.4,
+      side: DoubleSide,
+    });
+  }
   if (def.slot === "glasses") {
     const lens = !frame;
     const dark = style === "shades";
@@ -77,7 +95,7 @@ function paint(def: AccessoryDef, index: number, frame: boolean) {
       side: DoubleSide,
     });
   }
-  const metal = style === "crown" || style === "helmet";
+  const metal = style === "crown" || style === "helmet" || (def.slot === "belt" && index > 0);
   return new MeshStandardMaterial({
     color: index === 0 ? color : (def.look.accent ?? shade(color, -0.3)),
     metalness: metal ? 0.55 : 0.02,

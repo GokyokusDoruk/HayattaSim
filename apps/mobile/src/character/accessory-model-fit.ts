@@ -29,6 +29,7 @@ const HAT_MODELS: Record<string, ModelFit> = {
   beanie: { file: "hat_beanie", width: 2.3, y: { bottom: 0.18 }, z: { middle: -0.08 } },
   cap: { file: "hat_cap", width: 2.85, y: { bottom: 0.42 }, z: { middle: -0.05 } },
   helmet: { file: "hat_helmet", width: 2.45, y: { bottom: 0.2 }, z: { middle: 0.1 } },
+  halo: { file: "hat_halo", width: 1.7, y: { middle: 1.5 }, z: { middle: 0 } },
 };
 
 const GLASSES_MODELS: Record<string, ModelFit> = {
@@ -36,6 +37,37 @@ const GLASSES_MODELS: Record<string, ModelFit> = {
   shades: { file: "glasses_shades", width: 2.1, y: { middle: 0.12 }, z: { front: 1.2 } },
   shield: { file: "glasses_shield", width: 2.12, y: { middle: 0.12 }, z: { front: 1.22 } },
   goggles: { file: "glasses_goggles", width: 2.25, y: { middle: 0.12 }, z: { front: 1.28 } },
+  // Cam sağ gözde; zinciri aşağı sarkar (orta, camın biraz sağı ve altı).
+  monocle: {
+    file: "glasses_monocle",
+    width: 0.8,
+    x: 0.47,
+    y: { middle: -0.24 },
+    z: { front: 1.22 },
+  },
+};
+
+/**
+ * Kemer (r = bel yarı eni değil, bel eni; derinlik ayrıca ölçeklenir) ve atkı (r = boyun yarıçapı).
+ * Zincirli kemer ve alet kemeri kodla çizilir.
+ */
+const BELT_MODELS: Record<string, ModelFit> = {
+  belt: {
+    file: "belt",
+    width: 2.08,
+    y: { middle: 0 },
+    z: { middle: 0 },
+    rotate: [Math.PI / 2, 0, 0],
+  },
+  // Önde düğümlü, ucu sarkan kuşak.
+  sash: { file: "belt_sash", width: 2.1, y: { middle: -0.9 }, z: { middle: 0.05 } },
+};
+
+export const SCARF_FIT: ModelFit = {
+  file: "scarf",
+  width: 1.85,
+  y: { middle: -0.2 },
+  z: { middle: 0.2 },
 };
 
 /** Kolye (ring slotu): boyun anchor'ında, atkıyla aynı çevrede durur; r = boyun yarıçapı. */
@@ -76,6 +108,8 @@ export function modelFitFor(def: Pick<AccessoryDef, "slot" | "look">): ModelFit 
   if (def.slot === "glasses") return GLASSES_MODELS[def.look.style] ?? null;
   if (def.slot === "ring") return NECKLACE_FIT;
   if (def.slot === "earring") return EARRING_MODELS[def.look.style] ?? null;
+  if (def.slot === "belt") return BELT_MODELS[def.look.style] ?? null;
+  if (def.slot === "scarf") return SCARF_FIT;
   return null;
 }
 
@@ -84,4 +118,6 @@ export const MODEL_FILES: readonly string[] = [
   ...Object.values(GLASSES_MODELS),
   NECKLACE_FIT,
   ...Object.values(EARRING_MODELS),
+  ...Object.values(BELT_MODELS),
+  SCARF_FIT,
 ].map((m) => m.file);
