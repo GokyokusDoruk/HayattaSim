@@ -27,9 +27,10 @@ describe("hazır aksesuar modelleri", () => {
     expect([...used].sort()).toEqual([...MODEL_FILES].sort());
   });
 
-  it("yalnız şapka ve gözlük slotu modele eşlenir; modeli olmayan stil kodla çizilir", () => {
+  it("şapka, gözlük ve kolye modele eşlenir; diğerleri ve modeli olmayan stil kodla çizilir", () => {
     for (const def of ACCESSORIES) {
-      if (def.slot !== "hat" && def.slot !== "glasses") expect(modelFitFor(def)).toBeNull();
+      if (def.slot === "ring") expect(modelFitFor(def)?.file).toBe("necklace");
+      else if (def.slot !== "hat" && def.slot !== "glasses") expect(modelFitFor(def)).toBeNull();
     }
     expect(modelFitFor({ slot: "hat", look: { style: "halo", color: "#fff" } })).toBeNull();
     expect(modelFitFor({ slot: "glasses", look: { style: "monocle", color: "#fff" } })).toBeNull();

@@ -27,12 +27,11 @@ import {
   EarringWear,
   GlassesWear,
   HatWear,
-  NecklaceWear,
   ScarfWear,
   type WearSet,
 } from "./accessory-3d";
 import { AccessoryModel } from "./accessory-model";
-import { modelFitFor } from "./accessory-model-fit";
+import { modelFitFor, NECKLACE_FIT } from "./accessory-model-fit";
 import { ACTION_CLIPS, type LimbGroup } from "./avatar-actions";
 import { animationsAsset, avatarAsset, hairFor, shortHairFor, STAGE_SHAPE } from "./avatar-assets";
 import {
@@ -739,7 +738,7 @@ export function ModelAvatar({
     animate(prepared, action, getPose(), Math.min(delta, 0.1));
   });
 
-  const { dims, rig, anchors, propDims } = prepared;
+  const { dims, anchors, propDims } = prepared;
   const hatFit = wear.hat ? modelFitFor(wear.hat) : null;
   const glassesFit = wear.glasses ? modelFitFor(wear.glasses) : null;
   const procHat = wear.hat && !hatFit && !garmentFor(wear.hat);
@@ -771,12 +770,15 @@ export function ModelAvatar({
       {createPortal(<BeltWear def={wear.belt} dims={propDims.belt} />, anchors.belt)}
       {createPortal(<ScarfWear def={wear.scarf} dims={propDims.scarf} />, anchors.scarf)}
       {createPortal(
-        <NecklaceWear
-          def={wear.ring}
-          dims={{ ...dims, armR: dims.armR * 1.25 }}
-          y={-rig.foreArm * 0.78}
-        />,
-        anchors.foreArmL,
+        wear.ring ? (
+          // Boyun anchor'ının orijini boyun dibinin bir gövde boyu altındadır (atkı gibi).
+          <group position={[0, propDims.scarf.torsoH, 0]}>
+            <Suspense fallback={null}>
+              <AccessoryModel def={wear.ring} fit={NECKLACE_FIT} r={propDims.scarf.torsoW * 0.5} />
+            </Suspense>
+          </group>
+        ) : null,
+        anchors.scarf,
       )}
       {heldRight ? createPortal(<group>{heldRight}</group>, anchors.handR) : null}
     </group>

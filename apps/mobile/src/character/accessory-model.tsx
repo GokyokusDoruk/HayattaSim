@@ -19,6 +19,7 @@ const FILES: Record<string, number> = {
   glasses_shades: require("../../assets/accessories/glasses_shades.glb") as number,
   glasses_shield: require("../../assets/accessories/glasses_shield.glb") as number,
   glasses_goggles: require("../../assets/accessories/glasses_goggles.glb") as number,
+  necklace: require("../../assets/accessories/necklace.glb") as number,
 };
 
 /**
@@ -53,6 +54,17 @@ function paint(def: AccessoryDef, index: number, frame: boolean) {
       side: DoubleSide,
     });
   }
+  if (def.slot === "ring") {
+    // İp = eşyanın rengi, tutucu = koyu ton, taş = vurgu (nadirlik) rengi.
+    const tone =
+      [color, shade(color, -0.25), def.look.accent ?? color][Math.min(index, 2)] ?? color;
+    return new MeshStandardMaterial({
+      color: tone,
+      metalness: index === 0 ? 0.1 : 0.7,
+      roughness: index === 0 ? 0.7 : 0.25,
+      side: DoubleSide,
+    });
+  }
   const metal = style === "crown" || style === "helmet";
   return new MeshStandardMaterial({
     color: index === 0 ? color : (def.look.accent ?? shade(color, -0.3)),
@@ -75,6 +87,7 @@ export function AccessoryModel({
   const gltf = useLoader(GLTFLoader, Asset.fromModule(FILES[fit.file] as number).uri) as GLTF;
   const object = useMemo(() => {
     const scene = gltf.scene.clone(true);
+    if (fit.tiltX) scene.rotation.x = fit.tiltX;
     scene.updateMatrixWorld(true);
     const meshes: Mesh[] = [];
     scene.traverse((o) => {

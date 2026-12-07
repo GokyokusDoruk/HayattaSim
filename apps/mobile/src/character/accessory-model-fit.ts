@@ -15,6 +15,8 @@ export interface ModelFit {
   y: { bottom: number } | { middle: number };
   /** `front`: ön yüzün z'si (gözlük); `middle`: ortanın z'si (şapka). */
   z: { front: number } | { middle: number };
+  /** Model, ölçülmeden önce x ekseninde bu kadar döndürülür (radyan). */
+  tiltX?: number;
 }
 
 const HAT_MODELS: Record<string, ModelFit> = {
@@ -32,13 +34,25 @@ const GLASSES_MODELS: Record<string, ModelFit> = {
   goggles: { file: "glasses_goggles", width: 2.25, y: { middle: 0.12 }, z: { front: 1.28 } },
 };
 
+/** Kolye (ring slotu): boyun anchor'ında, atkıyla aynı çevrede durur; r = boyun yarıçapı. */
+export const NECKLACE_FIT: ModelFit = {
+  file: "necklace",
+  width: 1.75,
+  y: { middle: -0.3 },
+  z: { middle: 0.1 },
+  // Dik duran halka boyun çevresine yatırılır; önü göğse doğru biraz sarkar.
+  tiltX: -0.85,
+};
+
 export function modelFitFor(def: Pick<AccessoryDef, "slot" | "look">): ModelFit | null {
   if (def.slot === "hat") return HAT_MODELS[def.look.style] ?? null;
   if (def.slot === "glasses") return GLASSES_MODELS[def.look.style] ?? null;
+  if (def.slot === "ring") return NECKLACE_FIT;
   return null;
 }
 
 export const MODEL_FILES: readonly string[] = [
   ...Object.values(HAT_MODELS),
   ...Object.values(GLASSES_MODELS),
+  NECKLACE_FIT,
 ].map((m) => m.file);
