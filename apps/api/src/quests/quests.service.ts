@@ -95,7 +95,6 @@ export class QuestsService {
           OR: [
             { period: "daily" as const, periodKey: keys.daily },
             { period: "weekly" as const, periodKey: keys.weekly },
-            { period: "seasonal" as const, periodKey: keys.seasonal },
           ],
         },
       };

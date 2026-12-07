@@ -612,9 +612,10 @@ describe.skipIf(!url)("task adayları, başlatma ve bitiş (görev 4.2, 4.3)", (
           where: { characterId: run.characterId },
         });
         expect(found).toHaveLength(1);
-        // Zar hep 0: tablonun ilk dilimi (sıradan → hurda, nadir → seyrek, efsanevi → üstün).
+        // Zar hep 0: tablonun ilk dilimi (işin türüne ve zorluğuna göre).
+        const { difficulty } = await db.taskRun.findUniqueOrThrow({ where: { id: run.id } });
         expect(accessoryById(found[0]?.accessoryId ?? "")?.rarity).toBe(
-          ACCESSORY_DROP_TIERS[rarity][0]?.rarity,
+          ACCESSORY_DROP_TIERS[rarity][difficulty][0]?.rarity,
         );
       }
     });

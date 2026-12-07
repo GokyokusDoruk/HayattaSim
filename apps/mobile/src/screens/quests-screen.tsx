@@ -7,7 +7,7 @@ import { type Period, QuestsPanel } from "@/quests/quests-panel";
 import { Screen } from "@/layout/screen";
 import { Chips } from "@/ui/chips";
 
-const PERIODS: readonly Period[] = ["daily", "weekly", "seasonal"];
+const PERIODS: readonly Period[] = ["daily", "weekly"];
 
 /** Görevler sekmesi: üstte coin sayımız, altında günlük / haftalık / sezonluk alt sekmeleri (Doruk, T39). */
 export function QuestsScreen() {

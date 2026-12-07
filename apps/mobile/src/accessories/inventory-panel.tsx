@@ -19,7 +19,7 @@ import { rarityBorderStyle, rarityTextColor } from "./rarity-colors";
 import { CATEGORY_COLOR, CATEGORY_TINT } from "./category-colors";
 import type { useAccessories } from "./use-accessories";
 
-// En yüksek kademe (kozmik) en üstte.
+// En yüksek kademe (egzotik) en üstte.
 const RARITY_DESC: AccessoryRarity[] = [...ACCESSORY_RARITIES].reverse();
 const CATEGORY_ORDER: TaskCategory[] = [
   "physical",

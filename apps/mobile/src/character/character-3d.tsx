@@ -28,7 +28,7 @@ function useStickAvatar(): boolean {
   }, []);
 }
 
-/** Model yüklenemezse (ya da yüklenirken) çöp adama düşer. */
+/** Model yüklenemezse çöp adama düşer. */
 class ModelBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },
   { failed: boolean }
@@ -271,7 +271,8 @@ function Scene({
         stick
       ) : (
         <ModelBoundary fallback={stick}>
-          <Suspense fallback={stick}>
+          {/* Yüklenirken boş kalır: çöp adam yalnızca model yüklenemezse gösterilir. */}
+          <Suspense fallback={null}>
             <ModelAvatar
               gender={gender}
               skin={skin}

@@ -35,6 +35,9 @@ export default function StartPointsScreen() {
   if (step === "review") {
     return (
       <SkillsPanel
+        // Ayrı anahtar: bölme ekranındaki panel yeniden kullanılırsa puanlar yenilenmez ve
+        // harcanmamış puan 0 görünür; panel baştan kurulup dağıtılan puanları yükler.
+        key="review"
         intro={
           <View style={styles.review}>
             <Text style={authStyles.title} accessibilityRole="header">
@@ -72,6 +75,7 @@ export default function StartPointsScreen() {
   // ona göre böler (Doruk, 2026-10-20).
   return (
     <SkillsPanel
+      key="split"
       preview
       intro={
         <View style={authStyles.form}>

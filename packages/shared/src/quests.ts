@@ -3,22 +3,22 @@
 
 import type { Difficulty, LifeStage, SkillLevel, TaskCategory } from "./game-config.js";
 
-/** Her gün oyuna ilk girişte verilen coin. */
-export const LOGIN_REWARD_COINS = 5;
+/** Her gün oyuna ilk girişte verilen coin (2026-12-07'de 5'ten 10'a). */
+export const LOGIN_REWARD_COINS = 10;
 /** Her gün oyuncuya verilen günlük görev sayısı. */
 export const DAILY_QUEST_COUNT = 3;
 /** Günlük görev ödülü. */
-export const DAILY_QUEST_COINS = 5;
+export const DAILY_QUEST_COINS = 10;
 /** "Toplam {n} puan kazan" görevinin hedefi (Doruk T27: 100 az; 200 ≈ 5 Kolay ya da 2–3 Orta task). */
 export const DAILY_POINTS_QUEST_TARGET = 200;
 /** "Bu hafta toplam {n} puan kazan" hedefi: günlük 200 × 7 (Doruk T27'ye göre taslaktaki 800 artırıldı). */
 export const WEEKLY_POINTS_QUEST_TARGET = 1400;
 /** Her pazartesi verilen haftalık görev sayısı. */
 export const WEEKLY_QUEST_COUNT = 3;
-/** Haftalık görev ödülleri zorluğa göre: kolay 25, orta 50, zor 75 coin (Doruk, T29). */
-export const WEEKLY_QUEST_COINS = { easy: 25, medium: 50, hard: 75 } as const;
-/** Sezon başında havuzdan rastgele seçilen sezonluk görev sayısı (Doruk, T29). */
-export const SEASONAL_QUEST_COUNT = 5;
+/** Haftalık görev ödülleri zorluğa göre: kolay 50, orta 100, zor 150 coin (Doruk, T29; 2026-12-07'de iki katı). */
+export const WEEKLY_QUEST_COINS = { easy: 50, medium: 100, hard: 150 } as const;
+/** Sezonluk görevler kaldırıldı (Doruk, 2026-12-07): yeni görev verilmez. */
+export const SEASONAL_QUEST_COUNT = 0;
 
 export type QuestPeriod = "daily" | "weekly" | "seasonal";
 

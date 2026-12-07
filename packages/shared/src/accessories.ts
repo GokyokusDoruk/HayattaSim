@@ -3,7 +3,7 @@
 // Meslek ya da kimlik grubuna özel aksesuarı yalnızca o meslek / o gruba mensup oyuncu giyebilir.
 
 import { ACCESSORY_CATALOG } from "./accessory-catalog.js";
-import type { Profession, TaskCategory } from "./game-config.js";
+import type { Difficulty, Profession, TaskCategory } from "./game-config.js";
 import type { TaskRarity } from "./rarity.js";
 
 export const ACCESSORY_SLOTS = [
@@ -23,9 +23,10 @@ import { ACCESSORY_RARITIES, type AccessoryRarity } from "./accessory-rarity.js"
 
 export {
   ACCESSORY_RARITIES,
+  ACCESSORY_RARITY_ACCENT,
+  ACCESSORY_RARITY_BG,
   ACCESSORY_RARITY_COLOR,
   type AccessoryRarity,
-  COSMIC_GRADIENT,
 } from "./accessory-rarity.js";
 
 /** Aksesuarın ilgili kategorideki task başarı oranına kattığı yüzde puanı (kolay oyun: cömert). */
@@ -34,12 +35,10 @@ export const ACCESSORY_SUCCESS_PCT: Record<AccessoryRarity, number> = {
   common: 1,
   uncommon: 2,
   rare: 2,
-  superior: 3,
   epic: 4,
   legendary: 5,
   mythic: 6,
-  ancient: 8,
-  cosmic: 10,
+  exotic: 10,
 };
 
 /** 3D karakterde aksesuarın nasıl çizileceği: slota göre bir stil ve ana renk. */
@@ -101,18 +100,16 @@ export function canWear(
   return true;
 }
 
-/** Fiyatlar (coin): satış bunun yarısıdır. Mağaza yalnız `SHOP_RARITIES` kademelerini satar. */
+/** Fiyatlar (coin): satış bedeli bununla aynıdır. Mağaza yalnız `SHOP_RARITIES` kademelerini satar. */
 export const ACCESSORY_PRICE: Record<AccessoryRarity, number> = {
   junk: 4,
   common: 10,
   uncommon: 20,
   rare: 30,
-  superior: 50,
   epic: 75,
   legendary: 100,
   mythic: 200,
-  ancient: 400,
-  cosmic: 800,
+  exotic: 500,
 };
 
 /** Günlük mağazada her gün bu kademelerden birer eşya çıkar (eskisi gibi üç ürün). */
@@ -122,9 +119,12 @@ export const SHOP_RARITIES = [
   "legendary",
 ] as const satisfies readonly AccessoryRarity[];
 
-/** Satış fiyatı alış fiyatının yarısıdır (Doruk, T64): bere 10 coine alınır, 5 coine satılır. */
+/**
+ * Satış fiyatı: önceki değerin iki katı (Doruk, 2026-12-07); bu da alış fiyatına eşittir: bere 10
+ * coine alınır, 10 coine satılır.
+ */
 export function accessorySellPrice(rarity: AccessoryRarity): number {
-  return Math.floor(ACCESSORY_PRICE[rarity] / 2);
+  return ACCESSORY_PRICE[rarity];
 }
 
 /**
@@ -140,39 +140,47 @@ export function nextAccessoryRarity(rarity: AccessoryRarity): AccessoryRarity | 
 }
 
 /**
- * Başarıyla biten her task için aksesuar bulma şansı (on binde): %27'den %32'ye (+5 puan,
+ * Başarıyla biten her task için aksesuar bulma şansı (on binde): %27 → %32 → %50 (Doruk, 2026-12-07; önceki artış +5 puan,
  * Doruk 2026-12-03). Hiçbir yetenek ya da bonus bunu değiştirmez.
  */
-export const ACCESSORY_DROP_PER_10000 = 3200;
+export const ACCESSORY_DROP_PER_10000 = 5000;
 
 /**
- * Düşen aksesuarın kademesi taskın nadirliğine göre zarla seçilir (on binde, her satırın toplamı
- * 10000). Kadim ve kozmik yalnız efsanevi taskta, binde 1'in altında çıkar: oyuncular onları
- * birleştirmeyle yapmaya çalışır.
+ * Düşen aksesuarın kademesi: taskın nadirliğine ve zorluğuna göre ardışık beş (zor efsanevide üç)
+ * kademeden zarla seçilir (Doruk, 2026-12-07). Oranlar yüzde 29-26-20-15-10; zor efsanevide
+ * 50-30-20. Kademe numaraları: 1 çöp, 2 sıradan, 3 az bulunan, 4 nadir, 5 destansı, 6 efsanevi,
+ * 7 mitik, 8 egzotik.
  */
+const FIVE_TIER_SPLIT = [2900, 2600, 2000, 1500, 1000] as const;
+const THREE_TIER_SPLIT = [5000, 3000, 2000] as const;
+
+function tierRange(
+  from: number,
+  split: readonly number[],
+): readonly { rarity: AccessoryRarity; per10000: number }[] {
+  return split.map((per10000, i) => ({
+    rarity: ACCESSORY_RARITIES[from - 1 + i] as AccessoryRarity,
+    per10000,
+  }));
+}
+
 export const ACCESSORY_DROP_TIERS: Record<
   TaskRarity,
-  readonly { rarity: AccessoryRarity; per10000: number }[]
+  Record<Difficulty, readonly { rarity: AccessoryRarity; per10000: number }[]>
 > = {
-  common: [
-    { rarity: "junk", per10000: 2500 },
-    { rarity: "common", per10000: 4500 },
-    { rarity: "uncommon", per10000: 2300 },
-    { rarity: "rare", per10000: 600 },
-    { rarity: "superior", per10000: 100 },
-  ],
-  rare: [
-    { rarity: "uncommon", per10000: 2000 },
-    { rarity: "rare", per10000: 4500 },
-    { rarity: "superior", per10000: 2500 },
-    { rarity: "epic", per10000: 1000 },
-  ],
-  legendary: [
-    { rarity: "superior", per10000: 2000 },
-    { rarity: "epic", per10000: 4000 },
-    { rarity: "legendary", per10000: 3500 },
-    { rarity: "mythic", per10000: 490 },
-    { rarity: "ancient", per10000: 9 },
-    { rarity: "cosmic", per10000: 1 },
-  ],
+  common: {
+    easy: tierRange(1, FIVE_TIER_SPLIT),
+    medium: tierRange(2, FIVE_TIER_SPLIT),
+    hard: tierRange(3, FIVE_TIER_SPLIT),
+  },
+  rare: {
+    easy: tierRange(2, FIVE_TIER_SPLIT),
+    medium: tierRange(3, FIVE_TIER_SPLIT),
+    hard: tierRange(4, FIVE_TIER_SPLIT),
+  },
+  legendary: {
+    easy: tierRange(3, FIVE_TIER_SPLIT),
+    medium: tierRange(4, FIVE_TIER_SPLIT),
+    hard: tierRange(6, THREE_TIER_SPLIT),
+  },
 };

@@ -38,6 +38,8 @@ test("kullanıcı adıyla giriş, karakter, başlangıç puanı ve ana sayfa", a
   await page.getByTestId("start-mental").fill("400");
   await expect(page.getByTestId("start-financial")).toHaveValue("500");
   await page.getByTestId("start-submit").click();
+  // Dağıtılan puan hemen yeteneklere harcanabilir görünür (önceden 0 yazıyordu).
+  await expect(page.getByTestId("wallet-physical")).toHaveText("600");
   await page.getByTestId("start-game").click();
 
   // Oyun ana sayfada (İşler) açılır (T86); bekleyen seçimli olay Olaylar düğmesinden açılır.
@@ -111,6 +113,30 @@ test("puan şeridinden dokununca o yeteneğin ağacı açılır", async ({ page 
   await expect(page.getByTestId("task-slots")).toBeVisible();
 });
 
+test("yaşam şeridi rozetleri dokununca açıklama pop-up'ı açar", async ({ page }) => {
+  const player = await createPlayer("Rozet");
+  await login(page, player);
+  await dismissWelcome(page);
+  // Yeni karakter 1. gündedir: çocukluk, 0 yaş; meslek rozeti henüz yoktur.
+  await expect(page.getByTestId("strip-stage")).toContainText("0 yaş");
+  await expect(page.getByTestId("strip-profession")).toHaveCount(0);
+
+  await page.getByTestId("strip-stage").click();
+  await expect(page.getByTestId("strip-popup-stages")).toBeVisible();
+  await expect(page.getByTestId("stage-row-oldAge")).toBeVisible();
+  await page.getByTestId("strip-popup-close").click();
+  await expect(page.getByTestId("strip-popup-stages")).toHaveCount(0);
+
+  await page.getByTestId("strip-bonus-categoryGain-mental").click();
+  await expect(page.getByTestId("strip-popup-bonus")).toContainText("Zihni Açık");
+  await page.getByTestId("strip-popup-close").click();
+
+  await page.getByTestId("strip-season").click();
+  await expect(page.getByTestId("strip-popup-season")).toContainText("pazartesi");
+  await page.getByTestId("strip-popup-close").click();
+  await expect(page.getByTestId("task-slots")).toBeVisible();
+});
+
 test("günün olayı ilk açılışta gösteriyle gelir, aynı gün tekrar çıkmaz", async ({ page }) => {
   const player = await createPlayer("Gosteri", { chooseEvent: false });
   await page.goto("/login");
@@ -159,8 +185,9 @@ test("task başlatma", async ({ page }) => {
   await login(page, player);
   await page.getByTestId("task-empty-slot").first().click();
   await page.getByTestId("task-category-physical").click();
-  await page.getByTestId("task-difficulty-easy").click();
-  await expect(page.getByTestId("task-card-easy").first()).toBeVisible();
+  // Orta iş: hemen bitirme ücreti (30 coin) yeni oyuncunun giriş ödülünden (10 coin) fazladır.
+  await page.getByTestId("task-difficulty-medium").click();
+  await expect(page.getByTestId("task-card-medium").first()).toBeVisible();
   // Her kartta kategori fotoğrafı ve tür etiketi vardır (T52); sekmeler fotoğraflı gelir.
   await expect(page.getByTestId("card-photo").first()).toBeAttached();
   await expect(page.getByTestId("task-rarity-common").first()).toHaveText("Sıradan İş");
@@ -317,8 +344,8 @@ test("sıralama sayfası ve görevler sekmesi açılır", async ({ page }) => {
   await expect(page.getByTestId("quest-fill").first()).toBeAttached();
   await page.getByTestId("quests-tab-weekly").last().click();
   await expect(page.getByTestId("quests-weekly").last()).toBeVisible();
-  await page.getByTestId("quests-tab-seasonal").last().click();
-  await expect(page.getByTestId("quests-seasonal").last()).toBeVisible();
+  // Sezonluk görevler kaldırıldı: sekmesi yoktur.
+  await expect(page.getByTestId("quests-tab-seasonal")).toHaveCount(0);
 });
 
 test("hesap silme", async ({ page }) => {

@@ -1,37 +1,54 @@
 // Aksesuar kademeleri ve renkleri: katalog ile kurallar arasında döngü olmasın diye ayrı dosya.
 
 /**
- * Aksesuar nadirlikleri (Doruk, 2026-11-30): 10 kademe, düşükten yükseğe. Sıradan, nadir ve efsanevi
+ * Aksesuar nadirlikleri (Doruk, 2026-12-07): 8 kademe, düşükten yükseğe. Sıradan, nadir ve efsanevi
  * kataloğun asıl eşyalarıdır; diğer kademeler aynı eşyaların kademe rengine boyanmış hâlleridir
- * (accessory-catalog.ts). Son iki kademe (kadim, kozmik) neredeyse hiç düşmez: birleştirmeyle yapılır.
+ * (accessory-catalog.ts). Egzotik en üst kademedir; neredeyse hiç düşmez, birleştirmeyle de yapılır.
  */
 export const ACCESSORY_RARITIES = [
   "junk",
   "common",
   "uncommon",
   "rare",
-  "superior",
   "epic",
   "legendary",
   "mythic",
-  "ancient",
-  "cosmic",
+  "exotic",
 ] as const;
 export type AccessoryRarity = (typeof ACCESSORY_RARITIES)[number];
 
-/** Kademe renkleri (çerçeve, yazı ve boyanmış eşyaların ana rengi). Kozmik gökkuşağı gradyanıdır. */
+/** Kademe renkleri (Doruk'un tablosu): ana renk eşyanın ve çerçevenin rengidir. */
 export const ACCESSORY_RARITY_COLOR: Record<AccessoryRarity, string> = {
-  junk: "#6E6E6E",
-  common: "#D8D8D8",
-  uncommon: "#4CAF50",
-  rare: "#2196F3",
-  superior: "#00BCD4",
-  epic: "#9C27B0",
-  legendary: "#FF9800",
-  mythic: "#D32F2F",
-  ancient: "#FFD700",
-  cosmic: "#E040FB",
+  junk: "#9D9D9D",
+  common: "#F8FAFC",
+  uncommon: "#22C55E",
+  rare: "#3B82F6",
+  epic: "#A855F7",
+  legendary: "#F97316",
+  mythic: "#EF4444",
+  exotic: "#E6CC80",
 };
 
-/** Kozmik kademenin prizmatik gradyan durakları (çerçeve ve 3B parıltı için). */
-export const COSMIC_GRADIENT = ["#E040FB", "#536DFE", "#18FFFF", "#69F0AE", "#FFFF00", "#FF5252"];
+/** Parlama / vurgu tonu: boyanmış eşyanın ikinci rengi ve kartın üst ışığı. */
+export const ACCESSORY_RARITY_ACCENT: Record<AccessoryRarity, string> = {
+  junk: "#C4C4C4",
+  common: "#E2E8F0",
+  uncommon: "#86EFAC",
+  rare: "#93C5FD",
+  epic: "#D8B4FE",
+  legendary: "#FDBA74",
+  mythic: "#FCA5A5",
+  exotic: "#67E8F9",
+};
+
+/** Arka plan / çerçeve tonu: koyu zemin (rozet ve vurgulu yazı zemini). */
+export const ACCESSORY_RARITY_BG: Record<AccessoryRarity, string> = {
+  junk: "#2E2E2E",
+  common: "#475569",
+  uncommon: "#14532D",
+  rare: "#1E3A8A",
+  epic: "#581C87",
+  legendary: "#7C2D12",
+  mythic: "#7F1D1D",
+  exotic: "#713F12",
+};
