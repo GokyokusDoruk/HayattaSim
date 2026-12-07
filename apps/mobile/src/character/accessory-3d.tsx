@@ -2,6 +2,7 @@ import { ACCESSORY_RARITY_COLOR, type AccessoryDef } from "@hayattasim/shared";
 import { useMemo } from "react";
 
 import { torsoPoints } from "./body-geometry";
+import { rarityLook } from "./rarity-glow";
 import { type BodyDimensions, type Rig, shade } from "./body-model";
 
 /** Giyilen aksesuarlar slotlara göre; karakter iskeleti her eklemde ilgili parçayı çizer. */
@@ -45,7 +46,8 @@ function basic(
 
 export function wearSet(items: readonly AccessoryDef[]): WearSet {
   const set: WearSet = {};
-  for (const def of items) set[def.slot] = def;
+  // Rengi nadirlik belirler (Doruk, 2026-12-07); sade kıyafet kendi renginde kalır.
+  for (const def of items) set[def.slot] = rarityLook(def);
   // Tam vücut üst giysi (takım, cüppe) alt giyimi zaten gizler.
   set.top ??= BASIC_OUTFIT.top;
   set.bottom ??= BASIC_OUTFIT.bottom;
@@ -180,12 +182,17 @@ export function HatWear({ def, dims }: { def: AccessoryDef | undefined; dims: Bo
       );
     case "beret":
       return (
-        <group position={[r * 0.12, r * 0.88, 0]} rotation={[0, 0, 0.2]}>
-          <mesh scale={[1, 0.36, 1]}>
-            <sphereGeometry args={[r * 1.2, 24, 14]} />
+        // Başın üstüne oturan, bir yana yatık yumuşak bere: alçak kubbe + kenar şeridi + sap.
+        <group position={[r * 0.1, r * 0.74, -r * 0.08]} rotation={[-0.12, 0, 0.3]}>
+          <mesh position={[0, r * 0.06, 0]} scale={[1, 0.3, 1.02]}>
+            <sphereGeometry args={[r * 1.22, 28, 16]} />
             <Mat color={color} />
           </mesh>
-          <mesh position={[0, r * 0.22, 0]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[r * 0.98, r * 0.07, 10, 36]} />
+            <Mat color={shade(color, -0.22)} />
+          </mesh>
+          <mesh position={[0, r * 0.44, 0]}>
             <cylinderGeometry args={[r * 0.05, r * 0.07, r * 0.2, 8]} />
             <Mat color={shade(color, -0.3)} />
           </mesh>

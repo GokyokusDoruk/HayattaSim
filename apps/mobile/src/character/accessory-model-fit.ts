@@ -73,11 +73,12 @@ export const SCARF_FIT: ModelFit = {
 /** Kolye (ring slotu): boyun anchor'ında, atkıyla aynı çevrede durur; r = boyun yarıçapı. */
 export const NECKLACE_FIT: ModelFit = {
   file: "necklace",
-  width: 1.75,
-  y: { middle: -0.3 },
-  z: { middle: 0.1 },
+  width: 1.55,
+  y: { middle: -0.32 },
+  // Giysinin (kazak, zırh) üstünde dursun diye göğüsten biraz önde.
+  z: { middle: 0.26 },
   // Dik duran halka boyun çevresine yatırılır; önü göğse doğru biraz sarkar.
-  rotate: [-0.85, 0, 0],
+  rotate: [-1.0, 0, 0],
 };
 
 /**

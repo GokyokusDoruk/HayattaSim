@@ -1,4 +1,4 @@
-import { SPEED_UP_COIN_COST_PER_HOUR } from "@hayattasim/shared";
+import { SPEED_UP_COIN_COST } from "@hayattasim/shared";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -68,7 +68,7 @@ export function CoinsPanel() {
           {t("coins.short")}
         </Text>
       ) : null}
-      <Text style={styles.rule}>{t("coins.rule", { perHour: SPEED_UP_COIN_COST_PER_HOUR })}</Text>
+      <Text style={styles.rule}>{t("coins.rule", { cost: SPEED_UP_COIN_COST })}</Text>
       {error ? <FormError>{t(`coins.errors.${error}`)}</FormError> : null}
       {overview ? (
         <>

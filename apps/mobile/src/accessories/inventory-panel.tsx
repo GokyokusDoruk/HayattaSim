@@ -13,7 +13,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Button } from "@/ui/form";
 
 import { AccessoryDetails } from "./accessory-info";
-import { rarityBorderStyle } from "./rarity-colors";
+import { RARITY_COLOR, rarityBorderStyle } from "./rarity-colors";
 import { CATEGORY_TINT } from "./category-colors";
 import type { useAccessories } from "./use-accessories";
 
@@ -95,7 +95,7 @@ export function InventoryPanel({
           onPress={() => setSelected(open ? null : def.id)}
           style={styles.cardTop}
         >
-          <View style={[styles.swatch, { backgroundColor: def.look.color }]} />
+          <View style={[styles.swatch, { backgroundColor: RARITY_COLOR[def.rarity] }]} />
           {quantity > 1 ? (
             <Text testID={`accessory-qty-${def.id}`} style={styles.qty}>
               x{quantity}
@@ -180,13 +180,27 @@ export function InventoryPanel({
             {t(`accessories.slot.${slot}`)} ({list.length})
           </Text>
           {slot !== null && wornInSlot ? (
-            <Button
-              testID={`slot-takeoff-${slot}`}
-              title={t("accessories.takeOffNamed", { name: wornInSlot.name[lang] })}
-              variant="secondary"
-              busy={busy}
-              onPress={() => void act(() => accessories.toggle(wornInSlot.id, slot, true))}
-            />
+            // Kuşanılmış eşyanın özellikleri slotun altında görünür (Doruk, 2026-12-07).
+            <View
+              testID={`slot-worn-${slot}`}
+              style={[
+                styles.card,
+                styles.wornCard,
+                rarityBorderStyle(wornInSlot.rarity),
+                { backgroundColor: CATEGORY_TINT[wornInSlot.category] },
+              ]}
+            >
+              <Text style={styles.worn}>{t("accessories.worn")}</Text>
+              <View style={[styles.swatch, { backgroundColor: RARITY_COLOR[wornInSlot.rarity] }]} />
+              <AccessoryDetails def={wornInSlot} />
+              <Button
+                testID={`slot-takeoff-${slot}`}
+                title={t("accessories.takeOffNamed", { name: wornInSlot.name[lang] })}
+                variant="secondary"
+                busy={busy}
+                onPress={() => void act(() => accessories.toggle(wornInSlot.id, slot, true))}
+              />
+            </View>
           ) : null}
           {list.length === 0 && view ? (
             <Text testID="inventory-empty" style={styles.hint}>
@@ -201,6 +215,7 @@ export function InventoryPanel({
 }
 
 const styles = StyleSheet.create({
+  wornCard: { alignSelf: "stretch", gap: 6 },
   wrap: { gap: 10 },
   title: { fontSize: 18, fontWeight: "700", color: "#11181c" },
   hint: { fontSize: 13, color: "#60646c" },

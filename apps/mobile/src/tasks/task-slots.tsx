@@ -295,8 +295,8 @@ export function TaskSlots({
         ) : (
           <>
             <Text style={styles.meta}>
-              {t("tasks.speedUpAsk")}{" "}
-              {t("tasks.speedUpConfirm", { cost: askingCost ?? 0, coins: coins ?? 0 })}
+              {t("tasks.speedUpAsk", { cost: askingCost ?? 0 })}{" "}
+              {t("tasks.speedUpConfirm", { coins: coins ?? 0 })}
             </Text>
             <Button
               testID="task-speed-up-yes"
