@@ -1,10 +1,12 @@
 import { lifeStatus } from "@hayattasim/game-engine";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/auth/auth-context";
-import { type AccessoryDef, accessoryById } from "@hayattasim/shared";
+import { type AccessoryDef, type AccessorySlot, accessoryById } from "@hayattasim/shared";
+import { EquipmentStage } from "@/accessories/equipment-slots";
 import { InventoryPanel } from "@/accessories/inventory-panel";
 import { useAccessories } from "@/accessories/use-accessories";
 import { AVATAR_EMOJI } from "@/character/avatars";
@@ -40,6 +42,7 @@ export function HomeScreen() {
   const character = characterState.status === "ready" ? characterState.character : null;
   const tradesLeft = useTradesLeft();
   const [coins] = useCoins();
+  const [slot, setSlot] = useState<AccessorySlot | null>(null);
 
   return (
     <Screen>
@@ -52,12 +55,18 @@ export function HomeScreen() {
       <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
       {character ? (
         <View style={styles.card}>
-          <Character3D
-            gender={character.gender}
-            skinTone={character.skinTone}
-            stage={lifeStatus(character.birthDate, new Date()).stage}
-            worn={worn}
-          />
+          <EquipmentStage
+            equipped={accessories.view?.equipped ?? {}}
+            selected={slot}
+            onSelect={(next) => setSlot((cur) => (cur === next ? null : next))}
+          >
+            <Character3D
+              gender={character.gender}
+              skinTone={character.skinTone}
+              stage={lifeStatus(character.birthDate, new Date()).stage}
+              worn={worn}
+            />
+          </EquipmentStage>
           <Text style={styles.cardTitle}>
             {t(
               `character.appearance.body.${bodyKindOf(lifeStatus(character.birthDate, new Date()).stage)}`,
@@ -65,6 +74,7 @@ export function HomeScreen() {
           </Text>
           <InventoryPanel
             accessories={accessories}
+            slot={slot}
             onMerged={(id) => showAccessory(id, "merged")}
           />
         </View>

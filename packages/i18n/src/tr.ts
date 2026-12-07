@@ -97,6 +97,10 @@ export const tr = {
     },
   },
   accessories: {
+    pickSlot:
+      "Modelin yanındaki bir slota dokun: o slota giyilebilen eşyaların altta nadirlik sırasıyla listelenir.",
+    noneForSlot: "Bu slot için başka eşyan yok.",
+    takeOffNamed: "Çıkar: {{name}}",
     title: "Envanter",
     empty:
       "Henüz aksesuarın yok. Aksesuarları işleri bitirerek ya da mağazadan alarak kazanabilirsin.",

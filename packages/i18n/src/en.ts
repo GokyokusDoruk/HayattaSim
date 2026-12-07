@@ -96,6 +96,10 @@ export const en: Messages = {
     },
   },
   accessories: {
+    pickSlot:
+      "Tap a slot next to the model: the items you can wear there are listed below, rarest first.",
+    noneForSlot: "You have no other items for this slot.",
+    takeOffNamed: "Take off: {{name}}",
     title: "Inventory",
     empty: "You have no accessories yet. Earn them by finishing tasks or buy them in the shop.",
     loadError: "Could not load your inventory.",
