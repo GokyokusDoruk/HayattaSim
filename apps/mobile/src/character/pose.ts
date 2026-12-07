@@ -69,10 +69,48 @@ export const ACTION_SPEED: Record<Action, number> = {
   run: 9,
   think: 1.6,
   count: 5,
-  sport: 5.5,
+  sport: 3.6,
   pray: 1.8,
   speech: 4.5,
 };
+
+/** Döngü anı: 0..1. */
+const fract = (x: number) => x - Math.floor(x);
+
+/**
+ * Anahtar karelerden yumuşak eğri (2026-12-07, "animasyonlar güzelleşsin"): düz sinüs yerine
+ * hazırlık, vuruş ve toparlanma anları olan hareket. `keys` [an, değer] çiftleri, an 0..1 artan;
+ * döngü sondan başa yumuşakça bağlanır. Aralarda yavaş başlayıp yavaş biten geçiş.
+ */
+export function track(p: number, keys: readonly (readonly [number, number])[]): number {
+  const t = fract(p);
+  const n = keys.length;
+  const first = keys[0]!;
+  const last = keys[n - 1]!;
+  let a = last;
+  let b = first;
+  let start = last[0] - 1;
+  let end = first[0];
+  for (let i = 0; i < n; i++) {
+    const k = keys[i]!;
+    if (k[0] > t) {
+      b = k;
+      end = k[0];
+      a = i > 0 ? keys[i - 1]! : last;
+      start = i > 0 ? a[0] : last[0] - 1;
+      break;
+    }
+    if (i === n - 1) {
+      a = k;
+      start = k[0];
+      b = first;
+      end = first[0] + 1;
+    }
+  }
+  const x = end > start ? (t - start) / (end - start) : 0;
+  const e = x * x * x * (x * (x * 6 - 15) + 10);
+  return a[1] + (b[1] - a[1]) * e;
+}
 
 /**
  * `t` saniye cinsinden zaman; dönen poz o andaki eklem açılarıdır. Fonksiyon saftır ve her eylem için
@@ -103,14 +141,34 @@ export function poseFor(action: Action, t: number): Pose {
         headX: -0.1,
       });
     }
-    case "think":
-      // Sağ el çenede, baş hafif yana yatık ve yavaşça sallanıyor.
+    case "think": {
+      // Elini çenesine koymuş düşünüyor: bakışı ara ara yukarı kaçar ("hmm"), başını iki yana yatırır.
+      const p = fract(t / 7);
       return pose({
         facing: 0.55,
-        lean: 0.04,
-        headX: 0.12 + s * 0.03,
-        headY: -0.25 + c * 0.05,
-        headZ: 0.18,
+        lean: 0.04 + Math.sin(w) * 0.01,
+        headX: track(p, [
+          [0, 0.14],
+          [0.3, 0.12],
+          [0.4, -0.22],
+          [0.58, -0.2],
+          [0.68, 0.16],
+        ]),
+        headY: track(p, [
+          [0, -0.28],
+          [0.3, -0.25],
+          [0.4, 0.12],
+          [0.58, 0.16],
+          [0.68, -0.05],
+          [0.9, -0.28],
+        ]),
+        headZ: track(p, [
+          [0, 0.2],
+          [0.35, 0.18],
+          [0.45, -0.06],
+          [0.68, -0.1],
+          [0.85, 0.2],
+        ]),
         shR: { x: -1.35, z: 0.15 },
         elR: -2.15,
         shL: { x: -0.35, z: 0.1 },
@@ -118,70 +176,171 @@ export function poseFor(action: Action, t: number): Pose {
         hipR: 0.06,
         footR: 0,
       });
-    case "count":
-      // İki elle para sayıyor: eller dönüşümlü aşağı-yukarı, bakış ellerde.
+    }
+    case "count": {
+      // Sol el desteyi göğüs hizasında tutar; sağ el her parada başparmakla hızlı bir fiske atar
+      // (para tam o an uçar), baş her sayışta hafifçe sallanır.
+      const p = fract(t * 1.2);
+      const flick = track(p, [
+        [0, 0],
+        [0.08, 1],
+        [0.3, 0.15],
+        [0.85, 0],
+      ]);
       return pose({
         facing: 0.5,
-        lean: 0.12,
-        headX: 0.35,
-        shL: { x: -0.95 + s * 0.18, z: 0.28 },
-        shR: { x: -0.95 - s * 0.18, z: -0.28 },
-        elL: -1.35 - s * 0.35,
-        elR: -1.35 + s * 0.35,
+        lean: 0.12 + Math.sin(t * 0.9) * 0.02,
+        headX: 0.33 + flick * 0.06,
+        headY: Math.sin(t * 0.6) * 0.08,
+        shL: { x: -0.75, z: 0.26 },
+        elL: -1.15 + Math.sin(t * 0.9) * 0.04,
+        shR: { x: -0.75 - flick * 0.15, z: -0.3 + flick * 0.06 },
+        elR: -1.2 + flick * 0.45,
         hipL: 0.04,
         hipR: -0.04,
       });
+    }
     case "sport": {
-      // Futbol: sağ ayak topa vuruyor (ileri-geri sallanma), kollar denge için açık.
-      const kick = Math.max(0, s);
+      // Futbol vuruşu: geri kurulma, hızlı vuruş (an 0.25'te topa değer), takip, küçük sekme ve
+      // toparlanma. Kollar dengede karşı yöne savrulur, baş önce topa sonra topun gidişine bakar.
+      const p = fract(w / (Math.PI * 2));
       return pose({
         facing: Math.PI / 2,
-        lean: 0.08,
-        bob: -0.01,
-        hipR: -kick * 1.15 + (s < 0 ? -s * 0.5 : 0),
-        kneeR: s < 0 ? -s * 0.9 : 0.1,
-        footR: -kick * 0.5,
-        hipL: 0.1,
-        kneeL: 0.12,
-        shL: { x: kick * 0.5, z: 0.65 },
-        shR: { x: -kick * 0.5, z: -0.65 },
+        lean: track(p, [
+          [0, 0.08],
+          [0.14, 0.16],
+          [0.25, -0.1],
+          [0.36, -0.14],
+          [0.62, 0.08],
+        ]),
+        bob: track(p, [
+          [0, -0.01],
+          [0.14, -0.045],
+          [0.25, 0],
+          [0.33, 0.025],
+          [0.45, -0.025],
+          [0.62, -0.01],
+        ]),
+        hipR: track(p, [
+          [0, 0.08],
+          [0.14, 0.6],
+          [0.25, -1.1],
+          [0.36, -1.3],
+          [0.62, 0.05],
+        ]),
+        kneeR: track(p, [
+          [0, 0.12],
+          [0.14, 1.35],
+          [0.22, 0.4],
+          [0.27, 0.05],
+          [0.4, 0.2],
+          [0.62, 0.12],
+        ]),
+        footR: track(p, [
+          [0, 0],
+          [0.14, 0.35],
+          [0.25, -0.5],
+          [0.4, -0.3],
+          [0.62, 0],
+        ]),
+        hipL: track(p, [
+          [0, 0.1],
+          [0.14, 0.2],
+          [0.3, 0.05],
+          [0.62, 0.1],
+        ]),
+        kneeL: track(p, [
+          [0, 0.12],
+          [0.14, 0.38],
+          [0.3, 0.1],
+          [0.45, 0.3],
+          [0.62, 0.12],
+        ]),
+        shL: {
+          x: track(p, [
+            [0, 0],
+            [0.14, -0.7],
+            [0.27, 0.6],
+            [0.42, 0.45],
+            [0.7, 0],
+          ]),
+          z: 0.6,
+        },
+        shR: {
+          x: track(p, [
+            [0, 0],
+            [0.14, 0.55],
+            [0.27, -0.6],
+            [0.42, -0.45],
+            [0.7, 0],
+          ]),
+          z: -0.6,
+        },
         elL: -0.5,
         elR: -0.5,
-        headX: 0.18,
+        headX: track(p, [
+          [0, 0.2],
+          [0.25, 0.28],
+          [0.38, -0.05],
+          [0.55, -0.08],
+          [0.75, 0.2],
+        ]),
       });
     }
-    case "pray":
-      // Diz çökmüş, eller göğüste birleşik, baş hafif öne eğik; nefes alır gibi hafif sallanma.
+    case "pray": {
+      // Diz çökmüş dua: bir süre eller göğüste dik durur, sonra yavaşça öne eğilip eller dizlere
+      // iner, bir an kalır ve doğrulur. Hep hafif nefes alıp verir.
+      const p = fract(t / 8);
+      const bow = track(p, [
+        [0, 0],
+        [0.38, 0],
+        [0.55, 1],
+        [0.75, 1],
+        [0.92, 0],
+      ]);
+      const breath = Math.sin(t * 1.8) * 0.02;
       return pose({
         facing: Math.PI / 2,
-        bob: -0.46,
-        lean: 0.22 + s * 0.02,
-        headX: 0.3,
-        hipL: -0.4,
-        hipR: -0.4,
-        kneeL: 1.9,
-        kneeR: 1.9,
+        bob: -0.46 - bow * 0.04,
+        lean: 0.18 + bow * 0.62 + breath,
+        headX: 0.28 + bow * 0.25,
+        hipL: -0.4 - bow * 0.35,
+        hipR: -0.4 - bow * 0.35,
+        kneeL: 1.9 + bow * 0.25,
+        kneeR: 1.9 + bow * 0.25,
         footL: 0.7,
         footR: 0.7,
-        shL: { x: -0.85, z: 0.35 },
-        shR: { x: -0.85, z: -0.35 },
-        elL: -1.9,
-        elR: -1.9,
+        shL: { x: -0.85 + bow * 0.2, z: 0.35 - bow * 0.15 },
+        shR: { x: -0.85 + bow * 0.2, z: -0.35 + bow * 0.15 },
+        elL: -1.9 + bow * 1.3,
+        elR: -1.9 + bow * 1.3,
       });
-    case "speech":
-      // Bayrak sallayan, yumruk sıkan konuşmacı: sağ kol yukarıda dalgalanıyor.
+    }
+    case "speech": {
+      // Bayraklı konuşmacı: sözünü vurgularken sağ kolunu ritimle yukarı iter, sol yumruğu
+      // vurgu anlarında öne çıkar; gövde ve baş vurguya eşlik eder.
+      const p = fract(t * 0.75);
+      const beat = track(p, [
+        [0, 0],
+        [0.1, 1],
+        [0.3, 0.35],
+        [0.5, 0.1],
+        [0.6, 0.8],
+        [0.8, 0.2],
+      ]);
       return pose({
         facing: 0.45,
-        lean: -0.04,
-        headX: -0.12,
-        headY: -0.2,
-        shR: { x: -2.55 + s * 0.12, z: -0.35 },
-        elR: -0.35 - c * 0.12,
-        shL: { x: -0.7 + Math.max(0, s) * 0.6, z: 0.25 },
-        elL: -1.9 + Math.max(0, s) * 0.5,
+        lean: -0.04 + beat * 0.05,
+        headX: -0.12 + beat * 0.08,
+        headY: -0.2 + Math.sin(t * 0.7) * 0.15,
+        shR: { x: -2.45 - beat * 0.25, z: -0.35 },
+        elR: -0.45 + beat * 0.3,
+        shL: { x: -0.6 - beat * 0.55, z: 0.25 },
+        elL: -1.95 + beat * 0.6,
         hipL: 0.05,
         hipR: -0.05,
       });
+    }
     default:
       // Nefes: omuzlar ve baş çok hafif kıpırdar.
       return pose({

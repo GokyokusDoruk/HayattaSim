@@ -1,7 +1,7 @@
 import { TASK_CATEGORIES } from "@hayattasim/shared";
 import { describe, expect, it } from "vitest";
 
-import { ACTION_BY_CATEGORY, ACTIONS, poseFor } from "./pose";
+import { ACTION_BY_CATEGORY, ACTIONS, poseFor, track } from "./pose";
 
 function numbers(value: unknown): number[] {
   if (typeof value === "number") return [value];
@@ -47,5 +47,30 @@ describe("poseFor", () => {
 
   it("zamanla değişir: koşu iki farklı anda farklı poz verir", () => {
     expect(poseFor("run", 0.0).hipL).not.toBeCloseTo(poseFor("run", 0.2).hipL, 3);
+  });
+
+  it("anahtar kare eğrisi karelerden geçer ve döngüde kesintisizdir", () => {
+    const keys = [
+      [0.1, 1],
+      [0.5, -1],
+      [0.8, 0.5],
+    ] as const;
+    expect(track(0.1, keys)).toBeCloseTo(1);
+    expect(track(0.5, keys)).toBeCloseTo(-1);
+    expect(track(0.3, keys)).toBeCloseTo(0);
+    // 0.8'den sonra başa (1.1) sarar: uçlarda sıçrama yok.
+    expect(track(0.999, keys)).toBeCloseTo(track(-0.001, keys), 5);
+    expect(track(1.5, keys)).toBeCloseTo(track(0.5, keys));
+  });
+
+  it("futbolda top anında (0.25) bacak öndedir, kurulurken geride", () => {
+    const at = (p: number) => poseFor("sport", (p * Math.PI * 2) / 3.6);
+    expect(at(0.14).hipR).toBeGreaterThan(0.4);
+    expect(at(0.25).hipR).toBeLessThan(-1);
+  });
+
+  it("duada eğilip doğrulur", () => {
+    expect(poseFor("pray", 0).lean).toBeLessThan(0.3);
+    expect(poseFor("pray", 8 * 0.65).lean).toBeGreaterThan(0.7);
   });
 });
