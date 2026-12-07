@@ -185,7 +185,6 @@ test("task başlatma", async ({ page }) => {
   await login(page, player);
   await page.getByTestId("task-empty-slot").first().click();
   await page.getByTestId("task-category-physical").click();
-  // Orta iş: hemen bitirme ücreti (30 coin) yeni oyuncunun giriş ödülünden (10 coin) fazladır.
   await page.getByTestId("task-difficulty-medium").click();
   await expect(page.getByTestId("task-card-medium").first()).toBeVisible();
   // Her kartta kategori fotoğrafı ve tür etiketi vardır (T52); sekmeler fotoğraflı gelir.
@@ -216,15 +215,17 @@ test("task başlatma", async ({ page }) => {
   await page.goBack();
   await expect(page.getByTestId("task-run-running")).toBeVisible();
 
-  // Süren slota dokununca "hemen bitir" penceresi açılır; coin yoksa uyarı verir.
+  // Süren işe dokununca "5 coin karşılığında işi bitirmek ister misin?" diye sorulur; giriş ödülü
+  // (10 coin) yeter, iş hemen ve başarılı biter.
   await page.getByTestId("task-run-running").click();
   await expect(page.getByTestId("task-speed-up-dialog")).toBeVisible();
+  await expect(page.getByTestId("task-speed-up-dialog")).toContainText(
+    "5 coin karşılığında işi bitirmek ister misin?",
+  );
   await expect(page.getByTestId("task-progress")).toBeAttached();
   await page.getByTestId("task-speed-up-yes").click();
-  // Coin yetmiyorsa Kasa açılır ve coin satın alma yeri gösterilir.
-  await expect(page.getByTestId("coins-short")).toBeVisible();
-  await expect(page.getByTestId("coins-buy-coins")).toBeVisible();
-  await page.goBack();
+  await expect(page.getByTestId("task-result")).toHaveText("Hemen bitirildi: başarılı");
+  await expect(page.getByTestId("task-collect")).toBeVisible();
 
   // 4. slot kilitli görünür, fiyatı yazar; coin yokken dokunmak Kasa'yı açar.
   await expect(page.getByTestId("task-buy-slot")).toContainText("4. slot");

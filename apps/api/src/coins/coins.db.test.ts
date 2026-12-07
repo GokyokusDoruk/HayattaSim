@@ -254,12 +254,12 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect(active.slots).toEqual({ used: 4, total: 4 });
   });
 
-  it("süre kısaltma: kalan saat aşağı yuvarlanır, saati 10 coin; task zarsız başarılı biter", async () => {
+  it("hemen bitir: her zaman 5 coin; task zarsız başarılı biter", async () => {
     const p = await player(100);
     const run = await startTask(p);
     // Başarı şansı %0 olsa da hızlandırılan task başarılıdır.
     await db.taskRun.update({ where: { id: run.id }, data: { successPct: 0 } });
-    // Oyun 24 kat hızlı: gerçek 9 dk = oyun ölçeğinde 3 sa 36 dk → 3 saat → 30 coin.
+    // Kalan süreden bağımsız sabit ücret.
     await db.taskRun.update({
       where: { id: run.id },
       data: {
@@ -270,8 +270,8 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(200))
       .body;
     expect(res).toMatchObject({
-      cost: 30,
-      coins: 70,
+      cost: 5,
+      coins: 95,
       run: {
         id: run.id,
         status: "SUCCEEDED",
@@ -281,7 +281,7 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     });
     expect(res.run.endsAt).toBe(clock.now().toISOString());
     expect(cancelled.map((j) => (j.data as { runId: string }).runId)).toEqual([run.id]);
-    expect((await coins(p)).history[0]).toMatchObject({ delta: -30, reason: "speed_up" });
+    expect((await coins(p)).history[0]).toMatchObject({ delta: -5, reason: "speed_up" });
     const saved = await db.taskRun.findUniqueOrThrow({ where: { id: run.id } });
     expect(saved).toMatchObject({ roll: null, status: "SUCCEEDED" });
 
@@ -298,7 +298,7 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect(collected.body.run.collected).toMatchObject({ physical: run.rewards.physical });
   });
 
-  it("süre kısaltma: 1 oyun saatinden az (gerçek 2 dk) kaldıysa hemen bitirilemez", async () => {
+  it("hemen bitir: son 2 dakikada bitirilemez", async () => {
     const p = await player(100);
     const run = await startTask(p);
     await db.taskRun.update({
@@ -315,7 +315,7 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     expect((await db.taskRun.findUniqueOrThrow({ where: { id: run.id } })).status).toBe("RUNNING");
   });
 
-  it("süre kısaltma: gerçek 4 dakika kalan task 1 oyun saatidir, 10 coinle biter", async () => {
+  it("hemen bitir: 4 dakika kalan iş de 5 coinle biter", async () => {
     const p = await player(100);
     const run = await startTask(p);
     await db.taskRun.update({
@@ -327,11 +327,11 @@ describe.skipIf(!url)("coin ve satın almalar (görev 7.1)", () => {
     });
     const res = (await http().post(`/tasks/${run.id}/speed-up`).set(auth(p.token)).expect(200))
       .body;
-    expect(res).toMatchObject({ cost: 10, coins: 90 });
+    expect(res).toMatchObject({ cost: 5, coins: 95 });
   });
 
   it("süre kısaltma: coin yetmezse ya da grup taskıysa 409", async () => {
-    const p = await player(5);
+    const p = await player(4);
     const run = await startTask(p);
     // Süreler 16 kat kısa (8 dk); hızlandırma için gerçek 1 saatten fazla kalmalı.
     await db.taskRun.update({

@@ -88,7 +88,10 @@ export const EXTRA_TASK_SLOT_COIN_COST = 5000;
 export const BASE_FRIEND_LIMIT = 4;
 export const EXTRA_FRIEND_SLOT_COIN_COSTS = [1000, 1000] as const;
 
-export const SPEED_UP_COIN_COST_PER_HOUR = 10;
+/** Süren işi hemen bitirmenin sabit fiyatı (Doruk, 2026-12-07; önceden kalan oyun saati başına 10). */
+export const SPEED_UP_COIN_COST = 5;
+/** İşin bitmesine bu kadar (gerçek süre) ya da daha az kaldıysa hemen bitirilemez: son 2 dakika. */
+export const SPEED_UP_LOCK_MS = 2 * 60_000;
 
 export const TRADE_TAX_RATE = 0.25;
 /** "Takas vergisini sıfırla" hakkının coin fiyatı (Doruk, T41); hesaba kalıcı eklenir. */
