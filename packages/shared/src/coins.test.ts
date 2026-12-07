@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { GAME_SPEED } from "./game-config.js";
 import { nextFriendSlotPrice, nextTaskSlotPrice, speedUpCost, tradeTaxFreePrice } from "./coins.js";
 
 describe("coin fiyatları", () => {
