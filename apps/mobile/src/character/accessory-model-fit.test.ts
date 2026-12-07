@@ -27,10 +27,9 @@ describe("hazır aksesuar modelleri", () => {
     expect([...used].sort()).toEqual([...MODEL_FILES].sort());
   });
 
-  it("şapka, gözlük, kolye, küpe, kemer ve atkı modele eşlenir; diğerleri ve modeli olmayan stil kodla çizilir", () => {
+  it("şapka, gözlük, küpe, kemer ve atkı modele eşlenir; kolye, diğerleri ve modeli olmayan stil kodla çizilir", () => {
     for (const def of ACCESSORIES) {
-      if (def.slot === "ring") expect(modelFitFor(def)?.file).toBe("necklace");
-      else if (def.slot === "earring") expect(modelFitFor(def)?.file).toMatch(/^earring_/);
+      if (def.slot === "earring") expect(modelFitFor(def)?.file).toMatch(/^earring_/);
       else if (def.slot === "scarf") expect(modelFitFor(def)?.file).toBe("scarf");
       else if (def.slot === "belt")
         expect(modelFitFor(def)?.file ?? null).toBe(

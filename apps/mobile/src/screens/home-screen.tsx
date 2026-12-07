@@ -8,6 +8,7 @@ import { useAuth } from "@/auth/auth-context";
 import { type AccessoryDef, type AccessorySlot, accessoryById } from "@hayattasim/shared";
 import { EquipmentStage } from "@/accessories/equipment-slots";
 import { InventoryPanel } from "@/accessories/inventory-panel";
+import { upgradeSlots } from "@/accessories/upgrade-slots";
 import { useAccessories } from "@/accessories/use-accessories";
 import { AVATAR_EMOJI } from "@/character/avatars";
 import { bodyKindOf } from "@/character/body-model";
@@ -57,6 +58,7 @@ export function HomeScreen() {
         <View style={styles.card}>
           <EquipmentStage
             equipped={accessories.view?.equipped ?? {}}
+            upgrades={upgradeSlots(accessories.view?.owned ?? [], accessories.view?.equipped ?? {})}
             selected={slot}
             onSelect={(next) => setSlot((cur) => (cur === next ? null : next))}
           >

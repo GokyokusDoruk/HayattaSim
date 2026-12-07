@@ -7,7 +7,6 @@ CC0 1.0 (kamu malı) - https://creativecommons.org/publicdomain/zero/1.0/
 - glasses_shield.glb   "Glasses" - iPoly3D, https://poly.pizza/m/DBEk0SMQCt
 - glasses_goggles.glb  "Ski Goggles" - iPoly3D, https://poly.pizza/m/4YCjSY3U6H
 - hat_crown.glb        "Crown" - Quaternius, https://poly.pizza/m/i0PZVuVlYv
-- necklace.glb         "Necklace" - Quaternius, https://poly.pizza/m/Jvhs8DCNDZ (2026-12-07)
 
 CC-BY 3.0 (yapan adı belirtilmelidir) - https://creativecommons.org/licenses/by/3.0/
 - hat_tophat.glb       "Top hat" - Poly by Google, https://poly.pizza/m/1PP65IsuNwv
