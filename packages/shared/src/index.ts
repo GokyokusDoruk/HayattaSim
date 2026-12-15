@@ -1,4 +1,5 @@
 export * from "./accessories.js";
+export { IDENTITY_SET_NAMES } from "./accessory-set-names.js";
 export * from "./auth.js";
 export * from "./character.js";
 export * from "./coins.js";

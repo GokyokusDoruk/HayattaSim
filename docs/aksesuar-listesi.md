@@ -2,6 +2,19 @@
 
 Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklenir; her slotta bir aksesuar giyilir.
 
+## Set bonusu ve kombinler (2026-12-15)
+
+- **Set bonusu:** Aynı meslekten ya da aynı kimlik grubundan parçalar birlikte giyilince o setin
+  alanına ek başarı gelir:
+  - 3 parça +%2,
+  - 5 parça +%4,
+  - 9 parçanın hepsi +%8.
+
+  Basamaklar birikmez; ulaşılan en yüksek basamak geçer. Herkesin giyebildiği eşyaların seti yoktur.
+  Profilde 2 ve daha fazla parçası giyilen setler, sıradaki basamakla birlikte görünür.
+- **Kombinler:** Oyuncu giydiklerini 3 kombine kaydeder ve bir kombini tek dokunuşla giyer. Kombinde
+  olmayan slotlar boşalır. Artık elde olmayan ya da giyilemeyen parça atlanır ve oyuncuya söylenir.
+
 ## Herkesin giyebildiği
 
 | Ad | İngilizce | Slot | Nadirlik | Kategori | Giyme şartı |

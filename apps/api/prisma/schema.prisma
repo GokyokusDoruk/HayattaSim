@@ -111,6 +111,8 @@ model Character {
   /// Görünüm: "male" / "female" ve "tone1".."tone6" (packages/shared/src/character.ts).
   /// Giydiği aksesuarlar: { slot: aksesuar kimliği } (packages/shared/src/accessories.ts).
   equipped           Json                 @default("{}")
+  /// Kayıtlı kombinler: en çok 3 tane, her biri `equipped` biçiminde; boş kombin {}.
+  outfits            Json                 @default("[]")
   gender             String               @default("male")
   skinTone           String               @default("tone3") @map("skin_tone")
   /// Karakterin oluşturulduğu İstanbul günü = 1. kişisel gün. Yaş ve yaşam dönemi buradan hesaplanır.

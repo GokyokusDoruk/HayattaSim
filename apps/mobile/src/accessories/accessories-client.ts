@@ -14,6 +14,8 @@ export interface OwnedAccessory {
 export interface AccessoriesView {
   owned: OwnedAccessory[];
   equipped: Equipped;
+  /** Kayıtlı kombinler (3 tane; boşu {}). */
+  outfits: Equipped[];
 }
 
 export function fetchAccessories(client: AuthClient): Promise<AccessoriesView> {
@@ -29,6 +31,19 @@ export function unequipAccessory(
   slot: AccessorySlot,
 ): Promise<AccessoriesView> {
   return client.request("POST", "/accessories/unequip", { slot });
+}
+
+/** Giyilenleri `index`. kombine kaydeder. */
+export function saveOutfit(client: AuthClient, index: number): Promise<AccessoriesView> {
+  return client.request("POST", "/accessories/outfits/save", { index });
+}
+
+/** Kombini giyer; `skipped` artık elde olmayan ya da giyilemeyen parça sayısı. */
+export function wearOutfit(
+  client: AuthClient,
+  index: number,
+): Promise<AccessoriesView & { skipped: number }> {
+  return client.request("POST", "/accessories/outfits/wear", { index });
 }
 
 /** Bir tane satar; alış fiyatının yarısı coin olarak gelir. `coins` yeni bakiyedir. */

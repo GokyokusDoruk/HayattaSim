@@ -3,6 +3,7 @@ import { ConflictException, Inject, Injectable, NotFoundException } from "@nestj
 import { pickMergeResult } from "@hayattasim/game-engine";
 import {
   ACCESSORY_MERGE_COUNT,
+  ACCESSORY_OUTFIT_COUNT,
   accessoryById,
   type AccessoryDef,
   accessorySellPrice,
@@ -10,6 +11,7 @@ import {
   canWear,
   type Equipped,
   type Profession,
+  resolveOutfit,
 } from "@hayattasim/shared";
 import { CharactersService } from "../characters/characters.service.js";
 import { Clock } from "../clock/clock.js";
@@ -38,6 +40,13 @@ export interface OwnedAccessory {
 export interface AccessoriesView {
   owned: OwnedAccessory[];
   equipped: Equipped;
+  /** Kayıtlı kombinler: her zaman `ACCESSORY_OUTFIT_COUNT` tane; boşu {}. */
+  outfits: Equipped[];
+}
+
+function outfitsOf(raw: unknown): Equipped[] {
+  const list = Array.isArray(raw) ? (raw as Equipped[]) : [];
+  return Array.from({ length: ACCESSORY_OUTFIT_COUNT }, (_, i) => list[i] ?? {});
 }
 
 function conflict(code: AccessoryErrorCode) {
@@ -97,6 +106,46 @@ export class AccessoriesService {
       await tx.character.update({ where: { id: character.id }, data: { equipped } });
     });
     return this.viewOf(character.id);
+  }
+
+  /** Şu an giyilenleri `index`. kombine kaydeder (öncekinin üzerine yazar). */
+  async saveOutfit(accountId: string, index: number): Promise<AccessoriesView> {
+    const { character } = await this.characters.own(accountId);
+    await this.db.$transaction(async (tx) => {
+      const fresh = await tx.character.findUniqueOrThrow({ where: { id: character.id } });
+      const outfits = outfitsOf(fresh.outfits);
+      outfits[index] = { ...(fresh.equipped as Equipped) };
+      await tx.character.update({ where: { id: character.id }, data: { outfits } });
+    });
+    return this.viewOf(character.id);
+  }
+
+  /**
+   * `index`. kombini giyer: kombindeki slotlar dolar, kombinde olmayan slotlar boşalır. Artık elde
+   * olmayan ya da giyilemeyen parçalar atlanır; `skipped` kaç parçanın atlandığıdır.
+   */
+  async wearOutfit(
+    accountId: string,
+    index: number,
+  ): Promise<AccessoriesView & { skipped: number }> {
+    const { character } = await this.characters.own(accountId);
+    const player = await wearerFacts(this.db, character.id, character.profession);
+    const skipped = await this.db.$transaction(async (tx) => {
+      const fresh = await tx.character.findUniqueOrThrow({ where: { id: character.id } });
+      const outfit = outfitsOf(fresh.outfits)[index] ?? {};
+      const rows = await tx.characterAccessory.findMany({
+        where: { characterId: character.id, quantity: { gte: 1 } },
+        select: { accessoryId: true },
+      });
+      const have = new Set(rows.map((r) => r.accessoryId));
+      const result = resolveOutfit(outfit, (def) => have.has(def.id) && canWear(def, player));
+      await tx.character.update({
+        where: { id: character.id },
+        data: { equipped: result.equipped },
+      });
+      return result.skipped;
+    });
+    return { ...(await this.viewOf(character.id)), skipped };
   }
 
   /**
@@ -215,6 +264,7 @@ export class AccessoriesService {
         ];
       }),
       equipped: character.equipped as Equipped,
+      outfits: outfitsOf(character.outfits),
     };
   }
 

@@ -4,7 +4,9 @@ import {
   ACCESSORIES,
   ACCESSORY_RARITIES,
   ACCESSORY_SLOTS,
+  type AccessoryDef,
   accessoryById,
+  accessorySetBonuses,
   accessorySuccessBonus,
   accessorySuccessPct,
   ACCESSORY_DROP_PER_10000,
@@ -14,6 +16,8 @@ import {
   ACCESSORY_RARITY_BG,
   ACCESSORY_RARITY_COLOR,
   canWear,
+  type Equipped,
+  resolveOutfit,
 } from "./accessories.js";
 
 /** Asıl eşyalar (boyanmış kademe varyantları hariç). */
@@ -217,5 +221,71 @@ describe("8 kademe (2026-12-07)", () => {
       2900, 2600, 2000, 1500, 1000,
     ]);
     expect(ACCESSORY_DROP_TIERS.legendary.hard.map((t) => t.per10000)).toEqual([5000, 3000, 2000]);
+  });
+});
+
+describe("set bonusu", () => {
+  const setOf = (pred: (a: AccessoryDef) => boolean, count: number): Equipped => {
+    const out: Equipped = {};
+    for (const a of ACCESSORIES) {
+      if (Object.keys(out).length >= count) break;
+      if (pred(a) && !out[a.slot]) out[a.slot] = a.id;
+    }
+    return out;
+  };
+  const worker = (a: AccessoryDef) => a.requires?.profession === "WORKER";
+  const orsspor = (a: AccessoryDef) =>
+    a.requires?.identityGroupId === "identity-anatolia-demirspor";
+
+  it("2 parça set gösterilir ama bonus vermez; 3 parçada +2", () => {
+    expect(accessorySetBonuses(setOf(worker, 2))).toEqual([
+      expect.objectContaining({
+        setId: "profession:WORKER",
+        pieces: 2,
+        pct: 0,
+        next: { pieces: 3, pct: 2 },
+      }),
+    ]);
+    const three = setOf(worker, 3);
+    expect(accessorySetBonuses(three)[0]).toMatchObject({
+      pieces: 3,
+      pct: 2,
+      category: "physical",
+    });
+    const base = Object.values(three).reduce(
+      (sum, id) => sum + accessorySuccessPct(accessoryById(id as string)!),
+      0,
+    );
+    expect(accessorySuccessBonus(three).physical).toBe(base + 2);
+  });
+
+  it("tam set (9 parça) +8 verir ve sıradaki basamak yoktur", () => {
+    const full = setOf(orsspor, 9);
+    expect(Object.keys(full)).toHaveLength(9);
+    expect(accessorySetBonuses(full)[0]).toMatchObject({
+      name: { tr: "Anadolu Örsspor", en: "Anadolu Örsspor" },
+      category: "team",
+      pieces: 9,
+      pct: 8,
+      next: null,
+    });
+  });
+
+  it("herkese açık eşyanın seti yoktur", () => {
+    const free = setOf((a) => !a.requires, 9);
+    expect(accessorySetBonuses(free)).toEqual([]);
+  });
+});
+
+describe("kombinler", () => {
+  it("elde olmayan ya da yanlış slottaki parça atlanır", () => {
+    const hat = ACCESSORIES.find((a) => a.slot === "hat" && !a.requires)!;
+    const top = ACCESSORIES.find((a) => a.slot === "top" && !a.requires)!;
+    const shoes = ACCESSORIES.find((a) => a.slot === "shoes" && !a.requires)!;
+    const outfit: Equipped = { hat: hat.id, top: top.id, belt: shoes.id, ring: "yok" };
+    expect(resolveOutfit(outfit, (d) => d.id !== top.id)).toEqual({
+      equipped: { hat: hat.id },
+      skipped: 3,
+    });
   });
 });
