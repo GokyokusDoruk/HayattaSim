@@ -98,7 +98,11 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
 
   it("yeni karakterin envanteri boştur ve hiçbir şey giymez", async () => {
     const { token } = await player();
-    expect((await view(token).expect(200)).body).toEqual({ owned: [], equipped: {} });
+    expect((await view(token).expect(200)).body).toEqual({
+      owned: [],
+      equipped: {},
+      outfits: [{}, {}, {}],
+    });
   });
 
   it("verilen aksesuar envantere girer; aynısı tekrar verilirse adedi artar", async () => {
@@ -134,6 +138,34 @@ describe.skipIf(!url)("aksesuar envanteri", () => {
     expect((await unequip(token, "hat")).status).toBe(409);
     expect((await unequip(token, "hat")).body.code).toBe("NOT_WORN");
     await unequip(token, "kemer").expect(400);
+  });
+
+  it("kombin kaydedilir ve giyilir; elde kalmayan parça atlanır", async () => {
+    const { token, characterId } = await player();
+    const outfit = (path: string, index: number) =>
+      http()
+        .post(`/accessories/outfits/${path}`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({ index });
+    await service.grant(characterId, "beanie", "grant");
+    await service.grant(characterId, "silver-earring", "grant");
+    await equip(token, "beanie").expect(200);
+    await equip(token, "silver-earring").expect(200);
+    const saved = (await outfit("save", 1).expect(200)).body;
+    expect(saved.outfits).toEqual([{}, { hat: "beanie", earring: "silver-earring" }, {}]);
+
+    // Boş kombini giymek her şeyi çıkarır.
+    expect((await outfit("wear", 0).expect(200)).body).toMatchObject({ equipped: {}, skipped: 0 });
+
+    // Küpe satılınca kombin onsuz giyilir.
+    await db.characterAccessory.delete({
+      where: { characterId_accessoryId: { characterId, accessoryId: "silver-earring" } },
+    });
+    expect((await outfit("wear", 1).expect(200)).body).toMatchObject({
+      equipped: { hat: "beanie" },
+      skipped: 1,
+    });
+    await outfit("wear", 3).expect(400);
   });
 
   it("sahip olunmayan ya da bilinmeyen aksesuar giyilemez", async () => {

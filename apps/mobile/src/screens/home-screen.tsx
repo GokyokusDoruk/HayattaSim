@@ -8,6 +8,8 @@ import { useAuth } from "@/auth/auth-context";
 import { type AccessoryDef, type AccessorySlot, accessoryById } from "@hayattasim/shared";
 import { EquipmentStage } from "@/accessories/equipment-slots";
 import { InventoryPanel } from "@/accessories/inventory-panel";
+import { OutfitBar } from "@/accessories/outfit-bar";
+import { SetBonusList } from "@/accessories/set-bonus-list";
 import { upgradeSlots } from "@/accessories/upgrade-slots";
 import { useAccessories } from "@/accessories/use-accessories";
 import { AVATAR_EMOJI } from "@/character/avatars";
@@ -74,6 +76,8 @@ export function HomeScreen() {
               `character.appearance.body.${bodyKindOf(lifeStatus(character.birthDate, new Date()).stage)}`,
             )}
           </Text>
+          <SetBonusList equipped={accessories.view?.equipped ?? {}} />
+          <OutfitBar accessories={accessories} />
           <InventoryPanel
             accessories={accessories}
             slot={slot}

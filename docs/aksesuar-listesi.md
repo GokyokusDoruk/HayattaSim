@@ -2,6 +2,19 @@
 
 Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklenir; her slotta bir aksesuar giyilir.
 
+## Set bonusu ve kombinler (2026-12-15)
+
+- **Set bonusu:** Aynı meslekten ya da aynı kimlik grubundan parçalar birlikte giyilince o setin
+  alanına ek başarı gelir:
+  - 3 parça +%2,
+  - 5 parça +%4,
+  - 9 parçanın hepsi +%8.
+
+  Basamaklar birikmez; ulaşılan en yüksek basamak geçer. Herkesin giyebildiği eşyaların seti yoktur.
+  Profilde 2 ve daha fazla parçası giyilen setler, sıradaki basamakla birlikte görünür.
+- **Kombinler:** Oyuncu giydiklerini 3 kombine kaydeder ve bir kombini tek dokunuşla giyer. Kombinde
+  olmayan slotlar boşalır. Artık elde olmayan ya da giyilemeyen parça atlanır ve oyuncuya söylenir.
+
 ## Herkesin giyebildiği
 
 | Ad | İngilizce | Slot | Nadirlik | Kategori | Giyme şartı |
@@ -19,7 +32,7 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 |---|---|---|---|---|---|
 | Baret | Hard Hat | Şapka | Sıradan (+%1) | Fiziksel | Meslek: İşçi |
 | Kaynakçı Maskesi | Welder's Mask | Şapka | Nadir (+%2) | Fiziksel | Meslek: İşçi |
-| Demir Adam Maskesi | Iron Man Mask | Şapka | Efsanevi (+%3) | Fiziksel | Meslek: İşçi |
+| Çelik Yüz Maskesi | Steel Face Mask | Şapka | Efsanevi (+%3) | Fiziksel | Meslek: İşçi |
 | İş Tulumu | Work Overalls | Üst | Sıradan (+%1) | Fiziksel | Meslek: İşçi |
 | Reflektörlü Yelek | Hi-Vis Vest | Üst | Nadir (+%2) | Fiziksel | Meslek: İşçi |
 | Çelik Zırh | Steel Plate Armor | Üst | Efsanevi (+%3) | Fiziksel | Meslek: İşçi |
@@ -126,16 +139,16 @@ Toplam 114 aksesuar. Bonus, ilgili görev kategorisinin başarı şansına eklen
 | Maç Şortu | Match Shorts | Alt | Sıradan (+%1) | Takım | Grup: Galaktik İdman Yurdu |
 | Krampon | Cleats | Ayakkabı | Sıradan (+%1) | Takım | Grup: Galaktik İdman Yurdu |
 
-## Kimlik grubu: Anadolu Demirspor
+## Kimlik grubu: Anadolu Örsspor
 
 | Ad | İngilizce | Slot | Nadirlik | Kategori | Giyme şartı |
 |---|---|---|---|---|---|
-| Demir Bere | Iron Beanie | Şapka | Nadir (+%2) | Takım | Grup: Anadolu Demirspor |
-| Demirspor Forması | Demirspor Jersey | Üst | Efsanevi (+%3) | Takım | Grup: Anadolu Demirspor |
-| Çelik Küpe | Steel Stud | Küpe | Sıradan (+%1) | Takım | Grup: Anadolu Demirspor |
-| Demir Yumruk Kolyesi | Iron Fist Necklace | Yüzük | Nadir (+%2) | Takım | Grup: Anadolu Demirspor |
-| Tribün Şortu | Terrace Shorts | Alt | Sıradan (+%1) | Takım | Grup: Anadolu Demirspor |
-| Çelik Tabanlı Krampon | Steel-Stud Cleats | Ayakkabı | Sıradan (+%1) | Takım | Grup: Anadolu Demirspor |
+| Demir Bere | Iron Beanie | Şapka | Nadir (+%2) | Takım | Grup: Anadolu Örsspor |
+| Örsspor Forması | Örsspor Jersey | Üst | Efsanevi (+%3) | Takım | Grup: Anadolu Örsspor |
+| Çelik Küpe | Steel Stud | Küpe | Sıradan (+%1) | Takım | Grup: Anadolu Örsspor |
+| Demir Yumruk Kolyesi | Iron Fist Necklace | Yüzük | Nadir (+%2) | Takım | Grup: Anadolu Örsspor |
+| Tribün Şortu | Terrace Shorts | Alt | Sıradan (+%1) | Takım | Grup: Anadolu Örsspor |
+| Çelik Tabanlı Krampon | Steel-Stud Cleats | Ayakkabı | Sıradan (+%1) | Takım | Grup: Anadolu Örsspor |
 
 ## Kimlik grubu: Metropol United
 
