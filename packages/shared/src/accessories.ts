@@ -3,6 +3,7 @@
 // Meslek ya da kimlik grubuna özel aksesuarı yalnızca o meslek / o gruba mensup oyuncu giyebilir.
 
 import { ACCESSORY_CATALOG } from "./accessory-catalog.js";
+import { IDENTITY_SET_NAMES, PROFESSION_SET_NAMES } from "./accessory-set-names.js";
 import type { Difficulty, Profession, TaskCategory } from "./game-config.js";
 import type { TaskRarity } from "./rarity.js";
 
@@ -77,7 +78,7 @@ export function accessoryById(id: string): AccessoryDef | undefined {
 /** Karakterin giydikleri: slot → aksesuar kimliği. */
 export type Equipped = Partial<Record<AccessorySlot, string>>;
 
-/** Giyilmiş aksesuarların kategori başına başarı oranı artışı (yüzde puanı). */
+/** Giyilmiş aksesuarların kategori başına başarı oranı artışı (yüzde puanı), set bonusları dahil. */
 export function accessorySuccessBonus(equipped: Equipped): Partial<Record<TaskCategory, number>> {
   const total: Partial<Record<TaskCategory, number>> = {};
   for (const id of Object.values(equipped)) {
@@ -85,7 +86,74 @@ export function accessorySuccessBonus(equipped: Equipped): Partial<Record<TaskCa
     if (!def) continue;
     total[def.category] = (total[def.category] ?? 0) + accessorySuccessPct(def);
   }
+  for (const set of accessorySetBonuses(equipped)) {
+    if (set.pct > 0) total[set.category] = (total[set.category] ?? 0) + set.pct;
+  }
   return total;
+}
+
+/**
+ * Set bonusu (Doruk, 2026-12-15: "eşya yapısı hoşuma gitti"): aynı meslekten ya da aynı kimlik
+ * grubundan parçalar birlikte giyilince o setin alanına ek başarı gelir. Basamaklar birikmez; ulaşılan
+ * en yüksek basamak geçer. 9 slotun hepsi tam settir.
+ */
+export const ACCESSORY_SET_STEPS: readonly { pieces: number; pct: number }[] = [
+  { pieces: 3, pct: 2 },
+  { pieces: 5, pct: 4 },
+  { pieces: 9, pct: 8 },
+];
+
+/** Eşyanın ait olduğu set: meslek ya da kimlik grubu; herkese açık eşyanın seti yoktur. */
+export function accessorySetOf(def: Pick<AccessoryDef, "requires">): string | null {
+  if (def.requires?.profession) return `profession:${def.requires.profession}`;
+  if (def.requires?.identityGroupId) return `group:${def.requires.identityGroupId}`;
+  return null;
+}
+
+export interface AccessorySetBonus {
+  setId: string;
+  name: { tr: string; en: string };
+  category: TaskCategory;
+  /** Giyilen parça sayısı. */
+  pieces: number;
+  /** Şu an verdiği bonus (yüzde puanı; basamağa ulaşılmadıysa 0). */
+  pct: number;
+  /** Sıradaki basamak (tam sette yok). */
+  next: { pieces: number; pct: number } | null;
+}
+
+function setName(setId: string): { tr: string; en: string } {
+  const [kind, key = ""] = setId.split(":");
+  if (kind === "profession") return PROFESSION_SET_NAMES[key as Profession] ?? { tr: key, en: key };
+  return IDENTITY_SET_NAMES[key] ?? { tr: key, en: key };
+}
+
+/** Giyilenlerden en az 2 parçası olan setler, parça sayısına göre çoktan aza. */
+export function accessorySetBonuses(equipped: Equipped): AccessorySetBonus[] {
+  const sets = new Map<string, { category: TaskCategory; pieces: number }>();
+  for (const id of Object.values(equipped)) {
+    const def = id ? accessoryById(id) : undefined;
+    const setId = def ? accessorySetOf(def) : null;
+    if (!def || !setId) continue;
+    const entry = sets.get(setId) ?? { category: def.category, pieces: 0 };
+    entry.pieces += 1;
+    sets.set(setId, entry);
+  }
+  const out: AccessorySetBonus[] = [];
+  for (const [setId, { category, pieces }] of sets) {
+    if (pieces < 2) continue;
+    let pct = 0;
+    let next: AccessorySetBonus["next"] = null;
+    for (const step of ACCESSORY_SET_STEPS) {
+      if (pieces >= step.pieces) pct = step.pct;
+      else {
+        next = step;
+        break;
+      }
+    }
+    out.push({ setId, name: setName(setId), category, pieces, pct, next });
+  }
+  return out.sort((a, b) => b.pieces - a.pieces || a.setId.localeCompare(b.setId));
 }
 
 /** Oyuncu bu aksesuarı giyebilir mi? Mesleği ya da mensup olduğu grup uyuşmalıdır. */
@@ -184,3 +252,29 @@ export const ACCESSORY_DROP_TIERS: Record<
     hard: tierRange(6, THREE_TIER_SPLIT),
   },
 };
+
+/**
+ * Kayıtlı kombinler (Doruk, 2026-12-15): oyuncu giydiklerini 3 kombine kaydeder, işe başlamadan uygun
+ * kombini tek dokunuşla giyer. Kombin bir `Equipped` haritasıdır; boş kombin `{}`.
+ */
+export const ACCESSORY_OUTFIT_COUNT = 3;
+
+/**
+ * Kombini giyilecek hâle getirir: artık elde olmayan ya da giyilemeyen eşyalar atlanır, slotu boş kalır.
+ * `skipped` kaç parçanın atlandığını söyler.
+ */
+export function resolveOutfit(
+  outfit: Equipped,
+  available: (def: AccessoryDef) => boolean,
+): { equipped: Equipped; skipped: number } {
+  const equipped: Equipped = {};
+  let skipped = 0;
+  for (const slot of ACCESSORY_SLOTS) {
+    const id = outfit[slot];
+    if (!id) continue;
+    const def = accessoryById(id);
+    if (def && def.slot === slot && available(def)) equipped[slot] = id;
+    else skipped += 1;
+  }
+  return { equipped, skipped };
+}

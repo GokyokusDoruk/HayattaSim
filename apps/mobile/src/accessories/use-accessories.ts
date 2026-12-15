@@ -10,8 +10,10 @@ import {
   equipAccessory,
   fetchAccessories,
   mergeAccessory,
+  saveOutfit,
   sellAccessory,
   unequipAccessory,
+  wearOutfit,
 } from "./accessories-client";
 
 /** Envanter ve giyilenler; ekrana dönünce yenilenir. Okunamadıysa `failed`. */
@@ -64,8 +66,14 @@ export function useAccessories() {
     [run],
   );
 
+  const outfits = {
+    save: (index: number) => run(() => saveOutfit(authClient, index)),
+    wear: (index: number) => run(() => wearOutfit(authClient, index)),
+  };
+
   return {
     view,
+    outfits,
     failed,
     error,
     clearError: () => setError(null),
