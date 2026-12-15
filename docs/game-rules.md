@@ -48,7 +48,7 @@ Bu belge kullanıcı tarafından verilen kuralların uygulanabilir hâlidir. **[
 |---|---|---|---|
 | Din | Mesopotamian Root / Mezopotamya Kökü | Anunnaki Path / Anunnaki Yolu | Solar Mysticism / Güneş Gizenciliği |
 | İdeoloji (film temalı) | Romantic Drama Enthusiasts / Romantik Dram Tutkunları | Sci-Fi & Cyberpunk Legion / Bilimkurgu & Distopya Yandaşları | Horror & Thriller Syndicate / Korku & Gerilim Sendikası |
-| Takım | Galaktik İdman Yurdu | Anadolu Demirspor | Metropol United |
+| Takım | Galaktik İdman Yurdu | Anadolu Örsspor | Metropol United |
 
 - **Mensubiyet** = oyuncunun o alanda en çok puan yatırdığı grup. Eşitlikte o puana **ilk ulaşılan** grup (din, takım ve ideoloji için aynı) (Doruk).
 - Grup adları için havuz: [name-pool-draft.md](name-pool-draft.md).

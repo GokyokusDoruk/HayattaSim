@@ -67,7 +67,7 @@ export const LONG_LEG_SCALE = 0.35;
 const HAT: Record<string, GarmentPlan | null> = {
   helmet: { key: "helmet", hidesHair: true, metal: true },
   welder: { key: "mask", hidesHair: true, metal: true },
-  ironman: { key: "mask", hidesHair: true, metal: true },
+  facemask: { key: "mask", hidesHair: true, metal: true },
   beanie: { key: "cloche", softHat: true },
   cap: { key: "cap", softHat: true },
   // Bere: kasket kumaşı bere gibi durmuyordu; kodla çizilen yassı bere kullanılır.
