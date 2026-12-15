@@ -9,6 +9,7 @@ import { wearSet } from "./accessory-3d";
 import { bodyDimensions, bodyKindOf, rigOf, SKIN_COLORS } from "./body-model";
 import { ModelAvatar } from "./character-model";
 import { type Expression, expressionForAction } from "./face";
+import { StudioLights } from "./lighting";
 import { type Action, poseFor } from "./pose";
 import { StickRig, stickDimensions } from "./stick-rig";
 
@@ -156,9 +157,7 @@ export function Character3D({
       {...responder.panHandlers}
     >
       <Canvas camera={{ fov: 32, near: 0.1, far: 50 }} style={styles.canvas}>
-        <ambientLight intensity={1.15} />
-        <directionalLight position={[2, 4, 3]} intensity={2.2} />
-        <directionalLight position={[-3, 2, -2]} intensity={0.7} />
+        <StudioLights />
         <Scene
           dims={dims}
           gender={gender}
