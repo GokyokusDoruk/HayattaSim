@@ -27,7 +27,7 @@ Durum: **⭐ işaretli 9 grup kataloğa yazıldı (görev 3.3, `packages/content
 | # | Ad |
 |---|---|
 | T1 ⭐ | Galaktik İdman Yurdu |
-| T2 ⭐ | Anadolu Demirspor |
+| T2 ⭐ | Anadolu Örsspor |
 | T3 ⭐ | Metropol United |
 | T4 | Toros Kaplanları SK |
 | T5 | Ege Fırtınası FK |

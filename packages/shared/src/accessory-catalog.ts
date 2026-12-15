@@ -130,8 +130,8 @@ const WORKER: Omit<ProfessionSet, NewSlot> = {
       { style: "welder", color: "#4b5563", accent: "#101418" },
     ],
     [
-      { tr: "Demir Adam Maskesi", en: "Iron Man Mask" },
-      { style: "ironman", color: "#b3141b", accent: "#f2c200" },
+      { tr: "Çelik Yüz Maskesi", en: "Steel Face Mask" },
+      { style: "facemask", color: "#8a96a6", accent: "#3b4452" },
     ],
   ],
   top: [
@@ -550,8 +550,8 @@ const IDENTITY_BASE: IdentityBase[] = [
       { style: "beanie", color: "#2a5db0" },
     ],
     top: [
-      { tr: "Demirspor Forması", en: "Demirspor Jersey" },
-      { style: "jersey", color: "#2a5db0", accent: "#b7202a" },
+      { tr: "Örsspor Forması", en: "Örsspor Jersey" },
+      { style: "jersey", color: "#3b4452", accent: "#e8590c" },
     ],
     earring: [
       { tr: "Çelik Küpe", en: "Steel Stud" },
@@ -891,8 +891,8 @@ const IDENTITY_EXTRA: Record<string, IdentityExtra> = {
       { style: "belt", color: "#4b5563", accent: "#c0c4cc" },
     ],
     scarf: [
-      { tr: "Demirspor Atkısı", en: "Demirspor Scarf" },
-      { style: "scarf", color: "#1c4fa3", accent: "#b3141b" },
+      { tr: "Örsspor Atkısı", en: "Örsspor Scarf" },
+      { style: "scarf", color: "#3b4452", accent: "#e8590c" },
     ],
   },
   metropol: {

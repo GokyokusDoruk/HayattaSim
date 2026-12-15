@@ -55,7 +55,7 @@ export function wearSet(items: readonly AccessoryDef[]): WearSet {
   return set;
 }
 
-const METAL = new Set(["armor", "welder", "ironman", "visor", "crown", "helmet", "boot"]);
+const METAL = new Set(["armor", "welder", "facemask", "visor", "crown", "helmet", "boot"]);
 
 function Mat({ color, style, emissive }: { color: string; style?: string; emissive?: number }) {
   const metal = style ? METAL.has(style) : false;
@@ -111,14 +111,14 @@ export function HatWear({ def, dims }: { def: AccessoryDef | undefined; dims: Bo
           </mesh>
         </group>
       );
-    case "ironman":
+    case "facemask":
       return (
         <group>
           <mesh scale={[0.98, 1.08, 1.02]}>
             <sphereGeometry args={[r * 1.12, 28, 20]} />
             <Mat color={color} style={style} />
           </mesh>
-          {/* Altın yüz plakası */}
+          {/* Koyu yüz plakası */}
           <mesh position={[0, -r * 0.05, r * 0.86]} scale={[0.85, 1, 0.45]}>
             <sphereGeometry args={[r * 0.95, 24, 16]} />
             <Mat color={accent} style={style} />

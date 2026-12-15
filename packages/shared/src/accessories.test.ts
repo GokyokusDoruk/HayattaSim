@@ -30,11 +30,11 @@ describe("aksesuar kataloğu", () => {
     }
   });
 
-  it("Doruk'un örneği: Baret +%1, Kaynakçı Maskesi +%2, Demir Adam Maskesi +%5 (İşçi, fiziksel)", () => {
+  it("Doruk'un örneği: Baret +%1, Kaynakçı Maskesi +%2, Çelik Yüz Maskesi +%5 (İşçi, fiziksel)", () => {
     const trio = ["worker-hardhat", "worker-welder-mask", "worker-iron-man-mask"].map((id) =>
       accessoryById(id)!,
     );
-    expect(trio.map((a) => a.name.tr)).toEqual(["Baret", "Kaynakçı Maskesi", "Demir Adam Maskesi"]);
+    expect(trio.map((a) => a.name.tr)).toEqual(["Baret", "Kaynakçı Maskesi", "Çelik Yüz Maskesi"]);
     expect(trio.map(accessorySuccessPct)).toEqual([1, 2, 5]);
     for (const a of trio) {
       expect(a.category).toBe("physical");
